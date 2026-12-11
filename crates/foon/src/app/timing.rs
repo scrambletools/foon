@@ -1,4 +1,4 @@
-//! How long after it was taken each picture a Mac's camera sends comes out of its coder, in stages: to the camera's callback, which shows it here first, then through the coder.
+//! How long after it was taken each picture a Mac's camera sends comes out of its coder, in stages: to the camera's callback, which shows it here first, then through the coder. From that, how much later than the transit its pictures go.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
 use std::collections::VecDeque;
@@ -12,6 +12,17 @@ const MOST_SHOWN: usize = 64;
 
 /// Whole milliseconds counted, past which a time counts in the last.
 const MOST_MS: usize = 250;
+
+/// The first pictures a camera takes, slower as it starts, left out of what it needs.
+const WARMING: u32 = 30;
+/// The pictures timed after those before how much later pictures go is known.
+const LEARNING: u32 = 120;
+/// The share of pictures that leave in time.
+const ON_TIME: f64 = 0.98;
+/// What a coded picture's frames take to leave, a quarter millisecond each.
+const SENDING: Duration = Duration::from_millis(5);
+/// The most later pictures go, whatever a camera needs.
+const MOST_LAG: Duration = Duration::from_millis(100);
 
 /// Times counted by the millisecond, with the longest.
 struct Spread {
@@ -71,6 +82,8 @@ pub(crate) struct Timing {
     /// When the camera's callback had each picture not coded yet.
     shown: VecDeque<Instant>,
     total: Spread,
+    /// The pictures' times after the camera warmed up.
+    learned: Spread,
     to_callback: Spread,
     coding: Spread,
     over: u32,
@@ -89,6 +102,9 @@ impl Timing {
     pub(crate) fn coded(&mut self, taken: Instant, now: Instant) {
         let total = now.saturating_duration_since(taken);
         self.total.add(total);
+        if self.total.total() > WARMING {
+            self.learned.add(total);
+        }
         if total > BUDGET {
             self.over += 1;
         }
@@ -100,6 +116,15 @@ impl Timing {
             self.to_callback.add(shown.saturating_duration_since(taken));
             self.coding.add(now.saturating_duration_since(shown));
         }
+    }
+
+    /// How much later than the transit pictures must be due for nearly all to leave in time, once enough are timed.
+    pub(crate) fn camera_lag(&self) -> Option<Duration> {
+        if self.learned.total() < LEARNING {
+            return None;
+        }
+        let coded = Duration::from_millis(u64::try_from(self.learned.within(ON_TIME)).ok()?);
+        Some((coded + SENDING).saturating_sub(BUDGET).min(MOST_LAG))
     }
 
     pub(crate) fn told(&self) -> String {
@@ -136,6 +161,35 @@ mod tests {
         assert_eq!(timing.to_callback.within(0.5), 21);
         assert_eq!(timing.coding.within(0.99), 35);
         assert_eq!(timing.total.longest, MS * 54);
+    }
+
+    #[test]
+    fn a_slow_camera_sends_as_late_as_it_needs_once_it_warmed_up() {
+        fn timed(pictures: &[(u32, u64)]) -> Timing {
+            let start = Instant::now();
+            let mut timing = Timing::default();
+            for (count, ms) in pictures {
+                for _ in 0..*count {
+                    timing.coded(start, start + MS * u32::try_from(*ms).unwrap());
+                }
+            }
+            timing
+        }
+        let warmed = (WARMING, 300);
+        assert_eq!(timed(&[warmed, (LEARNING - 1, 70)]).camera_lag(), None);
+        // 71 ms coded and 5 to send, past the 49.5 the transit leaves.
+        assert_eq!(
+            timed(&[warmed, (LEARNING, 70)]).camera_lag(),
+            Some(Duration::from_micros(26_500))
+        );
+        assert_eq!(
+            timed(&[(WARMING + LEARNING, 240)]).camera_lag(),
+            Some(MOST_LAG)
+        );
+        assert_eq!(
+            timed(&[(WARMING + LEARNING, 20)]).camera_lag(),
+            Some(Duration::ZERO)
+        );
     }
 
     #[test]

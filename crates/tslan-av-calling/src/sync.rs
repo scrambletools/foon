@@ -73,6 +73,8 @@ pub(crate) struct Lining {
     hold: Arc<AtomicU64>,
     /// This side's unstamped sound lag, once known in the call.
     sent_lag: Option<Duration>,
+    /// How much later still this side's camera needs its pictures due, once known in the call.
+    camera_lag: Option<Duration>,
     /// When the call came under way.
     since: Option<Duration>,
     /// How it lined up, once.
@@ -92,9 +94,18 @@ impl Lining {
     }
 
     /// How much later than its output says this side's pictures are sent
-    /// due, as much as this side's sound is, once known in a call.
+    /// due, once known in a call: as much as this side's sound is, and as
+    /// much more as its camera needs.
     pub(crate) fn sent_lag(&self) -> Option<Duration> {
-        self.sent_lag
+        match (self.sent_lag, self.camera_lag) {
+            (None, None) => None,
+            (sound, camera) => Some(sound.unwrap_or_default() + camera.unwrap_or_default()),
+        }
+    }
+
+    /// Sends this side's pictures due `lag` later still, until the call ends.
+    pub(crate) fn set_camera_lag(&mut self, lag: Duration) {
+        self.camera_lag = Some(lag);
     }
 
     /// Follows the call at `since`: whether one is `in_call`, the lag
@@ -111,6 +122,7 @@ impl Lining {
         if !in_call {
             self.since = None;
             self.sent_lag = None;
+            self.camera_lag = None;
             self.hold.store(0, Ordering::Relaxed);
             let early = std::mem::take(&mut self.early);
             let least = self.lined.take().and_then(|lined| lined.sound_least);
@@ -138,7 +150,7 @@ impl Lining {
             playout.unwrap_or_default().as_secs_f64() * 1e3,
             lined.pictures_held.as_secs_f64() * 1e3,
             lined.sound_least.unwrap_or_default().as_secs_f64() * 1e3,
-            self.sent_lag.unwrap_or_default().as_secs_f64() * 1e3,
+            self.sent_lag().unwrap_or_default().as_secs_f64() * 1e3,
         );
         lined.sound_least.map(Some)
     }
@@ -192,6 +204,23 @@ mod tests {
         // Over, the least goes.
         assert_eq!(lining.turn(at(9), false, None, None), Some(None));
         assert_eq!(lining.turn(at(10), false, None, None), None);
+    }
+
+    #[test]
+    fn a_slow_camera_sends_its_pictures_later_until_the_call_ends() {
+        let mut lining = Lining::new(Arc::new(AtomicU64::new(0)));
+        let at = Duration::from_secs;
+        let ms = Duration::from_millis;
+        lining.turn(at(1), true, None, None);
+        assert_eq!(lining.sent_lag(), None);
+        lining.set_camera_lag(ms(30));
+        assert_eq!(lining.sent_lag(), Some(ms(30)));
+        let mut stamped = Lining::new(Arc::new(AtomicU64::new(0)));
+        stamped.turn(at(1), true, Some(ms(8)), None);
+        stamped.set_camera_lag(ms(30));
+        assert_eq!(stamped.sent_lag(), Some(ms(38)));
+        lining.turn(at(9), false, None, None);
+        assert_eq!(lining.sent_lag(), None);
     }
 
     #[test]

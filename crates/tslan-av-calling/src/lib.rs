@@ -129,6 +129,12 @@ impl Calling {
         self.sender.send(Input::Mute(muted));
     }
 
+    /// Sends this side's pictures due `lag` later in the call under way, as
+    /// its camera needs to take and code them; the call's end lets it go.
+    pub fn set_camera_lag(&self, lag: Duration) {
+        self.sender.send(Input::CameraLag(lag));
+    }
+
     /// Watches the other side's video in a call, its pictures held back as
     /// the call lines them up with its sound.
     pub fn watch_video(&self, network: &Network, talker: End) -> Watching {
@@ -145,6 +151,7 @@ enum Input {
     Leave,
     Dismiss,
     Mute(bool),
+    CameraLag(Duration),
 }
 
 /// The calls on the network's thread.
@@ -342,6 +349,12 @@ impl Extension for Running {
             Input::Leave => calls.leave(since),
             Input::Dismiss => calls.dismiss(),
             Input::Mute(muted) => self.muted = muted,
+            // One told as a call ends is not kept for the next.
+            Input::CameraLag(lag) => {
+                if self.in_call().is_some() {
+                    self.lining.set_camera_lag(lag);
+                }
+            }
         }
         self.follow_live(cx);
     }

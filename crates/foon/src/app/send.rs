@@ -29,6 +29,8 @@ pub(crate) struct VideoSending {
     camera: EncodedCamera,
     sending: Sending,
     timing: Arc<Mutex<Timing>>,
+    /// The call was told how much later its camera needs pictures due.
+    lag_told: bool,
 }
 
 impl Drop for VideoSending {
@@ -124,11 +126,21 @@ impl Foon {
             self.video_sending = None;
             return;
         };
-        if self
-            .video_sending
-            .as_ref()
-            .is_some_and(|sending| sending.format == format)
+        if let Some(sending) = &mut self.video_sending
+            && sending.format == format
         {
+            if !sending.lag_told
+                && let Some(lag) = lock(&sending.timing).camera_lag()
+            {
+                sending.lag_told = true;
+                eprintln!(
+                    "foon: this side's pictures go {:.1} ms later, as its camera needs",
+                    lag.as_secs_f64() * 1e3
+                );
+                if let Some(calling) = &self.calling {
+                    calling.set_camera_lag(lag);
+                }
+            }
             return;
         }
         self.video_sending = None;
@@ -191,6 +203,7 @@ impl Foon {
                     camera: opened,
                     sending,
                     timing,
+                    lag_told: false,
                 });
                 self.follow_call_media();
             }
