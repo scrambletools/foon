@@ -13,6 +13,10 @@ const CONTROLLER_INSTANCE: u8 = 0xf9;
 impl Foon {
     /// Starts calls on the interface Settings name while calls are on, else stops them, as at start and whenever those change.
     pub(crate) fn apply_avb(&mut self) {
+        #[cfg(target_os = "macos")]
+        {
+            self.video_sending = None;
+        }
         self.calling = None;
         self.avb = None;
         self.avb_error = None;
@@ -82,9 +86,8 @@ impl Foon {
                     VideoOutput::Keep,
                     CallOffer::Withdraw { wake: wake.clone() },
                 );
-                if let Some(mut camera) = self.camera.take() {
-                    camera.remove();
-                }
+                // foon lets go of the camera there; the output keeps it for other holders.
+                self.camera = None;
             }
             if let Some(interface) = &wanted {
                 avb_media::enable_daemon(interface);

@@ -18,6 +18,8 @@ use crate::tray::{Asked, Tray};
 
 pub(crate) mod call;
 mod network;
+#[cfg(target_os = "macos")]
+mod send;
 
 /// foon's id, reversed domain style: its desktop entry and bus name on Linux.
 pub const APP_ID: &str = if PRODUCTION {
@@ -96,6 +98,8 @@ pub struct Foon {
     pub(crate) cameras: Vec<crate::camera::Local>,
     #[cfg(target_os = "linux")]
     pub(crate) camera: Option<crate::camera::Camera>,
+    #[cfg(target_os = "macos")]
+    pub(crate) video_sending: Option<send::VideoSending>,
 }
 
 impl Foon {
@@ -150,6 +154,8 @@ impl Foon {
             cameras: Vec::new(),
             #[cfg(target_os = "linux")]
             camera: None,
+            #[cfg(target_os = "macos")]
+            video_sending: None,
         };
         foon.reload_omarchy();
         foon.apply_avb();
@@ -239,12 +245,16 @@ impl Foon {
             calling.leave();
         }
         self.ringer = None;
-        self.calling = None;
-        self.avb = None;
         #[cfg(target_os = "linux")]
         {
             self.camera = None;
         }
+        #[cfg(target_os = "macos")]
+        {
+            self.video_sending = None;
+        }
+        self.calling = None;
+        self.avb = None;
         iced::exit()
     }
 
@@ -315,6 +325,8 @@ impl Foon {
                 camera.set_unmuted(on);
             }
         }
+        #[cfg(target_os = "macos")]
+        self.follow_sending();
         task
     }
 

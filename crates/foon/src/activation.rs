@@ -9,11 +9,7 @@ use zbus::zvariant::OwnedValue;
 use crate::paths::PRODUCTION;
 
 /// foon's application ID, and so its name on the bus.
-pub const NAME: &str = if PRODUCTION {
-    "run.foon"
-} else {
-    "run.foon.dev"
-};
+pub const NAME: &str = crate::app::APP_ID;
 
 /// The object the specification makes of the name.
 const PATH: &str = if PRODUCTION {

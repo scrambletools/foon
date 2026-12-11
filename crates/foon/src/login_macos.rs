@@ -8,7 +8,7 @@ pub const BACKGROUND: &str = "--background";
 
 /// The agent's label: the app's identifier, so foon and a dev build each have their own.
 fn label(bundle: Option<&str>) -> String {
-    bundle.unwrap_or("run.foon").to_owned()
+    bundle.unwrap_or(crate::app::APP_ID).to_owned()
 }
 
 fn escaped(text: &str) -> String {
@@ -130,7 +130,7 @@ mod tests {
     fn a_dev_build_and_a_build_out_of_a_bundle_have_agents_of_their_own() {
         assert_eq!(label(Some("run.foon.dev")), "run.foon.dev");
         let text = agent("/Users/me/foon/target/release/foon", None);
-        assert!(text.contains("<string>run.foon</string>"));
+        assert!(text.contains(&format!("<string>{}</string>", crate::app::APP_ID)));
         assert!(!text.contains("AssociatedBundleIdentifiers"));
     }
 }

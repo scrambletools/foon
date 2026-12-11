@@ -220,7 +220,7 @@ impl Foon {
     }
 
     /// The pictures of the call's window, where one shows.
-    fn call_media_mut(&mut self) -> Option<&mut CallMedia> {
+    pub(crate) fn call_media_mut(&mut self) -> Option<&mut CallMedia> {
         let id = self.call_window()?;
         match &mut self.windows.get_mut(&id)?.content {
             Content::Call(media) => Some(media),

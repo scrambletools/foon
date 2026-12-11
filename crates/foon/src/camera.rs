@@ -1,13 +1,15 @@
-//! The camera calls send, which avb-endpointd on Linux sends from the entity that takes them while foon turns it on.
+//! The camera calls send: on Linux avb-endpointd sends it from the entity that takes calls while foon turns it on, and on a Mac foon sends it itself.
 
-/// A camera here, by its /dev/v4l/by-id path and the name its driver gives.
+/// A camera here, by its /dev/v4l/by-id path on Linux or its capture id on a Mac, and its name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Local {
     pub device: String,
     pub name: String,
+    /// The video output calls go out on has it as its camera already.
+    pub on_output: bool,
 }
 
-/// The cameras avb-endpointd on `interface` can send, none where it runs without that.
+/// The cameras calls can send: on Linux those avb-endpointd on `interface` lists, none where it runs without that.
 pub fn cameras(interface: &str) -> Vec<Local> {
     #[cfg(target_os = "linux")]
     {
@@ -16,7 +18,14 @@ pub fn cameras(interface: &str) -> Vec<Local> {
     #[cfg(not(target_os = "linux"))]
     {
         let _ = interface;
-        Vec::new()
+        plaa_media::capture::cameras()
+            .into_iter()
+            .map(|camera| Local {
+                device: camera.id,
+                name: camera.name,
+                on_output: false,
+            })
+            .collect()
     }
 }
 
@@ -42,19 +51,31 @@ mod linux {
     const LOOK: Duration = Duration::from_secs(1);
 
     pub fn cameras(interface: &str) -> Vec<Local> {
-        status::read(interface)
-            .filter(knows)
-            .map(|status| {
-                status
-                    .local_cameras
-                    .into_iter()
-                    .map(|camera| Local {
-                        device: camera.device,
-                        name: camera.card,
-                    })
-                    .collect()
+        let Some(status) = status::read(interface).filter(knows) else {
+            return Vec::new();
+        };
+        let on_output = config::path(interface)
+            .and_then(|path| config::load(&path).ok())
+            .and_then(|file| file.default_entity().and_then(output_camera));
+        status
+            .local_cameras
+            .into_iter()
+            .map(|camera| Local {
+                on_output: on_output.as_ref() == Some(&camera.device),
+                device: camera.device,
+                name: camera.card,
             })
-            .unwrap_or_default()
+            .collect()
+    }
+
+    /// The camera `entity`'s video output sends, where it has one.
+    fn output_camera(entity: &config::EndpointConfig) -> Option<String> {
+        entity
+            .streams
+            .iter()
+            .find(|stream| stream.is_video_output())
+            .and_then(|stream| stream.capture_device())
+            .map(str::to_owned)
     }
 
     fn knows(status: &status::DaemonStatus) -> bool {
@@ -67,10 +88,8 @@ mod linux {
     }
 
     enum Edit {
-        /// Send this camera, or the first the daemon lists.
+        /// Send this camera, or with none the output's own, else the first the daemon lists.
         Capture(Option<String>),
-        /// Take the camera off the video output.
-        Remove,
         Unmuted(bool),
     }
 
@@ -103,19 +122,13 @@ mod linux {
             }
         }
 
-        /// Sends `device`'s camera, or the first the daemon lists with none, on as it was.
+        /// Sends `device`'s camera, or with none the one the output has, else the first the daemon lists; on as it was.
         pub fn capture(&mut self, device: Option<String>) {
             self.send(Edit::Capture(device));
             // A new device comes muted.
             if self.unmuted {
                 self.send(Edit::Unmuted(true));
             }
-        }
-
-        /// Takes the camera off the video output, as foon stops taking calls there.
-        pub fn remove(&mut self) {
-            self.send(Edit::Remove);
-            self.unmuted = false;
         }
 
         pub fn set_unmuted(&mut self, on: bool) {
@@ -148,7 +161,7 @@ mod linux {
     fn apply(interface: &str, edit: &Edit, stopping: &AtomicBool) {
         let status = match edit {
             Edit::Capture(_) => running(interface, stopping),
-            Edit::Remove | Edit::Unmuted(_) => status::read(interface),
+            Edit::Unmuted(_) => status::read(interface),
         };
         let Some(status) = status else {
             return;
@@ -161,23 +174,27 @@ mod linux {
             }
             return;
         }
-        let device = match edit {
-            Edit::Capture(Some(device)) => Some(device.clone()),
-            Edit::Capture(None) => match status.local_cameras.first() {
-                Some(camera) => Some(camera.device.clone()),
-                None => return,
-            },
-            Edit::Remove | Edit::Unmuted(_) => None,
-        };
+        let first = status
+            .local_cameras
+            .first()
+            .map(|camera| camera.device.clone());
         let edited = config::edit(interface, |file| {
             file.ensure_default(config::computer_name);
             let Some(entity) = file.default_entity_mut() else {
                 return;
             };
             match edit {
-                Edit::Unmuted(on) => entity.set_video_unmuted(Some(&holder()), *on),
-                Edit::Capture(_) | Edit::Remove => entity.set_video_capture(device.as_deref()),
-            };
+                Edit::Unmuted(on) => {
+                    entity.set_video_unmuted(Some(&holder()), *on);
+                }
+                // Another camera clears the output's holders, so the one it has stays unless Settings names another.
+                Edit::Capture(device) => {
+                    if let Some(device) = device.clone().or_else(|| output_camera(entity)).or(first)
+                    {
+                        entity.set_video_capture(Some(&device));
+                    }
+                }
+            }
         });
         if let Err(error) = edited {
             eprintln!("foon: could not set the camera of avb-endpointd on {interface}: {error}");

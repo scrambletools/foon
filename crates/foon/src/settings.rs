@@ -12,7 +12,7 @@ pub struct Settings {
     /// Empty for the computer's own name.
     pub call_name: String,
     pub interface: Option<String>,
-    /// The camera calls send by its /dev/v4l/by-id path, none for the first avb-endpointd lists.
+    /// The camera calls send, by its /dev/v4l/by-id path on Linux or capture id on a Mac; none for the first listed.
     pub camera: Option<String>,
     /// The ring's output device by id, none for the system's default.
     pub audio_device: Option<String>,

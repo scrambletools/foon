@@ -1,0 +1,202 @@
+//! A Mac's camera in a call: coded here, through AVFoundation and VideoToolbox, and sent from avb-media's own entity while the other side takes it.
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{SyncSender, sync_channel};
+
+use avb_media::StreamFormat;
+use avb_media::video::send::{Picture, Sending};
+use avb_media::video::{Codec, video_format};
+use plaa_media::coded::{Coding, EncodedCamera};
+use plaa_media::{LiveCodec, LiveItem, LivePicture};
+
+use super::Foon;
+
+/// The most pictures a second sent.
+const MOST_RATE: u32 = 30;
+/// The size and bits a second of the H.264 foon codes.
+const H264_HERE: ((u32, u32), usize) = ((1280, 720), 4_000_000);
+/// The MJPEG foon codes at 720p, which every call endpoint takes, and its bits a second; another size gets bits for its area.
+const MJPEG_HERE: ((u32, u32), usize) = ((1280, 720), 20_000_000);
+/// The RFC 2435 type of the JPEGs foon codes: 1, 4:2:0.
+const MJPEG_HERE_KIND: u8 = 1;
+
+/// A camera being sent; the camera closes before the sending stops.
+pub(crate) struct VideoSending {
+    format: StreamFormat,
+    camera: EncodedCamera,
+    sending: Sending,
+}
+
+impl Drop for VideoSending {
+    fn drop(&mut self) {
+        let [pictures, frames, dropped, late, failed] = self.sending.counts().read();
+        let why = self
+            .camera
+            .ended_because()
+            .map(|why| format!(", {why}"))
+            .unwrap_or_default();
+        eprintln!(
+            "foon: sent {pictures} pictures in {frames} frames, \
+             {dropped} dropped, {late} late, {failed} frames failed{why}"
+        );
+    }
+}
+
+impl Foon {
+    /// The camera calls send: the one Settings names, or the first there is.
+    fn sent_camera(&self) -> Option<plaa_media::capture::Camera> {
+        let cameras = plaa_media::capture::cameras();
+        let named = self
+            .settings
+            .camera
+            .as_ref()
+            .and_then(|id| cameras.iter().find(|camera| &camera.id == id));
+        named.or(cameras.first()).cloned()
+    }
+
+    /// Sends the camera while a call is under way, its camera is on and the other side takes it, in the format it chose.
+    pub(crate) fn follow_sending(&mut self) {
+        let wanted = (self.in_call() && !self.call_camera_off)
+            .then_some(self.avb_snapshot.video_output.as_ref())
+            .flatten()
+            .filter(|talker| talker.listeners > 0)
+            .map(|talker| talker.format);
+        let Some(format) = wanted else {
+            self.video_sending = None;
+            return;
+        };
+        if self
+            .video_sending
+            .as_ref()
+            .is_some_and(|sending| sending.format == format)
+        {
+            return;
+        }
+        self.video_sending = None;
+        let Some((coding, size, bits)) = coded_here(format) else {
+            eprintln!("foon: no coding of {format:?} to send");
+            return;
+        };
+        let Some(camera) = self.sent_camera() else {
+            return;
+        };
+        let sending = match self.avb.as_ref().map(avb_media::Network::send_video) {
+            Some(Ok(sending)) => sending,
+            Some(Err(error)) => {
+                eprintln!("foon: could not send video: {error}");
+                return;
+            }
+            None => return,
+        };
+        let sink = sending.sink();
+        let previews = self.call_previews();
+        let codec = match coding {
+            Coding::Mjpeg => LiveCodec::Mjpeg,
+            Coding::H264 => LiveCodec::H264,
+        };
+        // The camera shows its own pictures as it takes them, in place of those it sends, once it does.
+        let shows = Arc::new(AtomicBool::new(false));
+        let picture = {
+            let (previews, shows) = (previews.clone(), shows.clone());
+            move |data: Vec<u8>, at| {
+                if !shows.load(Ordering::Relaxed) {
+                    let key = codec == LiveCodec::Mjpeg || h264_key(&data);
+                    let _ = previews.try_send(LiveItem::Coded(LivePicture {
+                        codec,
+                        data: data.clone(),
+                        key,
+                        at: None,
+                    }));
+                }
+                sink.send(Picture::new(data, at));
+            }
+        };
+        let shown = move |frame| {
+            shows.store(true, Ordering::Relaxed);
+            let _ = previews.try_send(LiveItem::Ready(frame));
+        };
+        match EncodedCamera::open_showing(&camera, coding, size, MOST_RATE, bits, picture, shown) {
+            Ok(opened) => {
+                eprintln!(
+                    "foon: sending {} as {coding:?} at {}x{}, {MOST_RATE} a second",
+                    camera.name, size.0, size.1
+                );
+                self.video_sending = Some(VideoSending {
+                    format,
+                    camera: opened,
+                    sending,
+                });
+                self.follow_call_media();
+            }
+            Err(error) => eprintln!("foon: could not open {} to send it: {error}", camera.name),
+        }
+    }
+
+    /// Where the pictures sent go for the call's window to show this side's own, which it shows from now on.
+    fn call_previews(&mut self) -> SyncSender<LiveItem> {
+        let (previews, taken) = sync_channel(2);
+        self.call_preview = Some(taken);
+        if let Some(media) = self.call_media_mut() {
+            media.own = None;
+        }
+        previews
+    }
+}
+
+/// How foon codes `format`: H.264 at [`H264_HERE`], or MJPEG of its own type at the format's size with bits for its area; none for another.
+fn coded_here(format: StreamFormat) -> Option<(Coding, (u32, u32), usize)> {
+    let video = video_format(format)?;
+    match (video.codec, video.size) {
+        (Codec::H264, _) => Some((Coding::H264, H264_HERE.0, H264_HERE.1)),
+        (Codec::Mjpeg, Some(size)) if mjpeg_kind(format) == MJPEG_HERE_KIND => {
+            let ((width, height), bits) = MJPEG_HERE;
+            let area = |(width, height): (u32, u32)| u64::from(width) * u64::from(height);
+            let bits = u64::try_from(bits).ok()? * area(size) / area((width, height));
+            Some((Coding::Mjpeg, size, usize::try_from(bits).ok()?))
+        }
+        _ => None,
+    }
+}
+
+/// An MJPEG format's RFC 2435 type, its sixth octet.
+fn mjpeg_kind(format: StreamFormat) -> u8 {
+    format.0.to_be_bytes()[5]
+}
+
+/// Whether an H.264 access unit in Annex B holds an IDR picture, or the parameter sets before one.
+fn h264_key(data: &[u8]) -> bool {
+    data.windows(4)
+        .any(|window| window[..3] == [0, 0, 1] && matches!(window[3] & 0x1f, 5 | 7))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use avb_media::video::cvf;
+
+    #[test]
+    fn idr_pictures_and_parameter_sets_are_keys() {
+        assert!(h264_key(&[0, 0, 0, 1, 0x67, 1, 2, 0, 0, 1, 0x68, 3]));
+        assert!(h264_key(&[0, 0, 1, 0x65, 9, 9]));
+        assert!(!h264_key(&[0, 0, 0, 1, 0x41, 9, 9, 9]));
+    }
+
+    #[test]
+    fn foon_codes_h264_and_its_own_type_of_mjpeg() {
+        assert_eq!(
+            coded_here(cvf::h264_format()),
+            Some((Coding::H264, (1280, 720), 4_000_000))
+        );
+        assert_eq!(
+            coded_here(cvf::mjpeg_format(1, 1280, 720)),
+            Some((Coding::Mjpeg, (1280, 720), 20_000_000))
+        );
+        assert_eq!(
+            coded_here(cvf::mjpeg_format(1, 1920, 1080)),
+            Some((Coding::Mjpeg, (1920, 1080), 45_000_000))
+        );
+        assert_eq!(coded_here(cvf::mjpeg_format(0, 1280, 720)), None);
+        assert_eq!(mjpeg_kind(cvf::mjpeg_format(0, 1280, 720)), 0);
+    }
+}

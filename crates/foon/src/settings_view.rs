@@ -72,7 +72,7 @@ impl Foon {
             content = content.push(self.call_name_row());
         }
         content = content.push(self.interface_row());
-        if cfg!(target_os = "linux") && self.settings.calls && self.settings.interface.is_some() {
+        if self.settings.calls && self.settings.interface.is_some() {
             content = content.push(self.camera_row());
         }
         if let Some(said) = &self.avb_error {
@@ -196,11 +196,21 @@ impl Foon {
     fn camera_row(&self) -> Element<'_, SettingsMessage> {
         let mut row = column![
             scramble_ui::styled(crate::fl!("settings-camera"), Type::BodyLarge),
-            note(crate::fl!("settings-camera-note")),
+            note(if cfg!(target_os = "macos") {
+                crate::fl!("settings-camera-note-mac")
+            } else {
+                crate::fl!("settings-camera-note")
+            }),
         ]
         .spacing(8);
         if self.cameras.is_empty() {
-            return row.push(note(crate::fl!("settings-camera-none"))).into();
+            return row
+                .push(note(if cfg!(target_os = "macos") {
+                    crate::fl!("settings-camera-none-mac")
+                } else {
+                    crate::fl!("settings-camera-none")
+                }))
+                .into();
         }
         let names: Vec<String> = self
             .cameras
@@ -212,6 +222,7 @@ impl Foon {
             .camera
             .as_ref()
             .and_then(|device| self.cameras.iter().find(|camera| &camera.device == device))
+            .or_else(|| self.cameras.iter().find(|camera| camera.on_output))
             .or(self.cameras.first())
             .map(|camera| camera.name.clone());
         let cameras = self.cameras.clone();
@@ -254,6 +265,11 @@ impl Foon {
                 #[cfg(target_os = "linux")]
                 if let Some(camera) = &mut self.camera {
                     camera.capture(self.settings.camera.clone());
+                }
+                // A call under way sends the camera chosen from now on.
+                #[cfg(target_os = "macos")]
+                {
+                    self.video_sending = None;
                 }
             }
             SettingsMessage::Tray(on) => {

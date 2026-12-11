@@ -107,3 +107,5 @@ tray-quit = Quit foon
 settings-camera = Camera
 settings-camera-note = The camera calls send. avb-endpointd sends it from this computer's AVB entity.
 settings-camera-none = avb-endpointd lists no camera on this port, so calls send no picture.
+settings-camera-note-mac = The camera calls send, which foon codes and sends from this Mac's own AVB entity.
+settings-camera-none-mac = No camera found, so calls send no picture.
