@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=foon
+GenericName=Video Calls
+Comment=Video calls with the other computers on an AVB network
+Exec=foon
+Icon=call-start
+Terminal=false
+Categories=Network;Telephony;VideoConference;
+Keywords=call;video;camera;AVB;
+StartupWMClass=run.foon

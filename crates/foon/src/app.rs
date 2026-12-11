@@ -1,0 +1,513 @@
+//! The iced app: the home window listing the computers to call, Settings, and a call's window.
+
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+
+use iced::window::{self, settings::PlatformSpecific};
+use iced::{Color, Element, Event, Size, Subscription, Task, Theme, event};
+use scramble_ui::omarchy;
+
+use crate::External;
+use crate::home_view::HomeAction;
+use crate::paths::PRODUCTION;
+use crate::settings::Settings;
+use crate::settings_view::SettingsMessage;
+use crate::tray::{Asked, Tray};
+
+pub(crate) mod call;
+mod network;
+
+/// foon's id, reversed domain style: its desktop entry and bus name on Linux.
+pub const APP_ID: &str = if PRODUCTION {
+    "run.foon"
+} else {
+    "run.foon.dev"
+};
+
+/// foon's own color, where the desktop gives no accent.
+const FOON_SEED: Color = Color::from_rgb8(0x00, 0x87, 0x7a);
+
+const HOME_WINDOW: Size = Size::new(400.0, 480.0);
+const SETTINGS_WINDOW: Size = Size::new(520.0, 600.0);
+
+/// How often a call's window looks again at whether the other side's pictures still come.
+const TICK: Duration = Duration::from_millis(250);
+
+pub(crate) struct Window {
+    pub(crate) content: Content,
+    pub(crate) size: Size,
+}
+
+pub(crate) enum Content {
+    Home,
+    Settings,
+    Call(Box<call::CallMedia>),
+}
+
+#[derive(Debug, Clone)]
+pub enum Message {
+    External(External),
+    Call(call::CallAction),
+    Home(HomeAction),
+    Settings(SettingsMessage),
+    WindowClosed(window::Id),
+    CloseRequested(window::Id),
+    Resized(window::Id, Size),
+    Tick,
+    SystemTheme(iced::theme::Mode),
+    SystemAccent(Option<(u8, u8, u8)>),
+    Interfaces(Vec<avb_media::Interface>),
+    Cameras(Vec<crate::camera::Local>),
+}
+
+pub struct Foon {
+    pub(crate) settings: Settings,
+    settings_path: Option<PathBuf>,
+    pub(crate) settings_error: Option<String>,
+    pub(crate) windows: BTreeMap<window::Id, Window>,
+    theme: Theme,
+    omarchy_dir: Option<PathBuf>,
+    omarchy: Option<omarchy::Palette>,
+    system_mode: iced::theme::Mode,
+    system_accent: Option<Color>,
+    /// Started for a ring or at login: foon goes once its windows close.
+    background: bool,
+    pub(crate) avb: Option<avb_media::Network>,
+    pub(crate) calling: Option<tslan_av_calling::Calling>,
+    pub(crate) avb_error: Option<String>,
+    pub(crate) avb_snapshot: Arc<avb_media::Snapshot>,
+    pub(crate) calls: tslan_av_calling::Snapshot,
+    pub(crate) interfaces: Vec<avb_media::Interface>,
+    pub(crate) call_name_applied: Option<String>,
+    pub(crate) call_listing: bool,
+    /// The interface avb-endpointd was last asked to take calls on for foon.
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    pub(crate) offered_on: Option<String>,
+    pub(crate) ringer: Option<plaa_media::ring::Ringer>,
+    pub(crate) call_muted: bool,
+    pub(crate) call_camera_off: bool,
+    pub(crate) call_ended: Option<u64>,
+    pub(crate) call_preview: Option<std::sync::mpsc::Receiver<plaa_media::LiveItem>>,
+    pub(crate) next_surface: u64,
+    pub(crate) tray: Option<Tray>,
+    /// The cameras avb-endpointd lists on the interface calls are taken on.
+    pub(crate) cameras: Vec<crate::camera::Local>,
+    #[cfg(target_os = "linux")]
+    pub(crate) camera: Option<crate::camera::Camera>,
+}
+
+impl Foon {
+    /// foon as it starts; `background` when started for a ring or at login, with no window of its own.
+    pub fn boot(omarchy_dir: Option<PathBuf>, background: bool) -> (Foon, Task<Message>) {
+        crate::i18n::label_components();
+        let settings_path = crate::paths::config_file();
+        let (mut settings, mut settings_error) = match &settings_path {
+            Some(path) => match Settings::load(path) {
+                Ok(settings) => (settings, None),
+                Err(error) => (Settings::default(), Some(error.to_string())),
+            },
+            None => (Settings::default(), None),
+        };
+        let plaa =
+            crate::paths::plaa_config_file().and_then(|path| std::fs::read_to_string(path).ok());
+        if settings_error.is_none()
+            && settings.take_from_plaa(plaa.as_deref())
+            && let Some(path) = &settings_path
+            && let Err(error) = settings.save_to(path)
+        {
+            settings_error = Some(error.to_string());
+        }
+        let offered_on = settings.interface.clone();
+        let mut foon = Foon {
+            settings,
+            settings_path,
+            settings_error,
+            windows: BTreeMap::new(),
+            theme: Theme::Dark,
+            omarchy_dir,
+            omarchy: None,
+            system_mode: iced::theme::Mode::Dark,
+            system_accent: None,
+            background,
+            avb: None,
+            calling: None,
+            avb_error: None,
+            avb_snapshot: Arc::new(avb_media::Snapshot::default()),
+            calls: tslan_av_calling::Snapshot::default(),
+            interfaces: Vec::new(),
+            call_name_applied: None,
+            call_listing: false,
+            offered_on,
+            ringer: None,
+            call_muted: false,
+            call_camera_off: false,
+            call_ended: None,
+            call_preview: None,
+            next_surface: 0,
+            tray: None,
+            cameras: Vec::new(),
+            #[cfg(target_os = "linux")]
+            camera: None,
+        };
+        foon.reload_omarchy();
+        foon.apply_avb();
+        let system = iced::system::theme().map(Message::SystemTheme);
+        let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
+        let mut tasks = vec![system, accent, crate::redraws(), refresh_interfaces()];
+        if !background {
+            tasks.push(foon.show_home());
+        } else if !foon.keeps_running() {
+            // Started at login on a Mac with calls turned off since.
+            #[cfg(target_os = "macos")]
+            crate::post(External::WokenIdle);
+        }
+        (foon, Task::batch(tasks))
+    }
+
+    pub(crate) fn new_window(
+        &mut self,
+        size: Size,
+        content: Content,
+    ) -> (window::Id, Task<Message>) {
+        let (id, opened) = window::open(window::Settings {
+            size,
+            min_size: Some(Size::new(320.0, 240.0)),
+            platform_specific: platform_settings(),
+            exit_on_close_request: false,
+            ..window::Settings::default()
+        });
+        self.windows.insert(id, Window { content, size });
+        (id, opened.discard())
+    }
+
+    fn window_showing(&self, wanted: impl Fn(&Content) -> bool) -> Option<window::Id> {
+        self.windows
+            .iter()
+            .find(|(_, window)| wanted(&window.content))
+            .map(|(id, _)| *id)
+    }
+
+    /// Opens the home window, or brings it forward.
+    fn show_home(&mut self) -> Task<Message> {
+        if let Some(id) = self.window_showing(|content| matches!(content, Content::Home)) {
+            return window::gain_focus(id);
+        }
+        let (id, opened) = self.new_window(HOME_WINDOW, Content::Home);
+        Task::batch([opened, window::gain_focus(id)])
+    }
+
+    fn show_settings(&mut self) -> Task<Message> {
+        if let Some(id) = self.window_showing(|content| matches!(content, Content::Settings)) {
+            return window::gain_focus(id);
+        }
+        let (id, opened) = self.new_window(SETTINGS_WINDOW, Content::Settings);
+        Task::batch([
+            opened,
+            window::gain_focus(id),
+            refresh_interfaces(),
+            self.refresh_cameras(),
+        ])
+    }
+
+    /// Reads again the cameras avb-endpointd lists on the interface calls are taken on.
+    pub(crate) fn refresh_cameras(&self) -> Task<Message> {
+        let Some(interface) = self.settings.interface.clone() else {
+            return Task::done(Message::Cameras(Vec::new()));
+        };
+        Task::perform(
+            async move {
+                let (sender, receiver) = iced::futures::channel::oneshot::channel();
+                std::thread::spawn(move || {
+                    let _ = sender.send(crate::camera::cameras(&interface));
+                });
+                receiver.await.unwrap_or_default()
+            },
+            Message::Cameras,
+        )
+    }
+
+    /// Whether foon stays running with no window: in the tray, or on a Mac with calls on so calls ring.
+    fn keeps_running(&self) -> bool {
+        self.settings.tray || cfg!(target_os = "macos") && self.settings.calls
+    }
+
+    /// Ends a call under way, leaves the network and quits.
+    fn quit(&mut self) -> Task<Message> {
+        if let Some(calling) = &self.calling {
+            calling.leave();
+        }
+        self.ringer = None;
+        self.calling = None;
+        self.avb = None;
+        #[cfg(target_os = "linux")]
+        {
+            self.camera = None;
+        }
+        iced::exit()
+    }
+
+    fn quit_if_unseen(&mut self) -> Task<Message> {
+        if self.windows.is_empty() && !self.keeps_running() {
+            self.quit()
+        } else {
+            Task::none()
+        }
+    }
+
+    /// Shows the tray icon or menu bar item, with the computers to call, while foon keeps running.
+    fn refresh_tray(&mut self) {
+        if !self.keeps_running() {
+            self.tray = None;
+            return;
+        }
+        let menu = crate::tray::Menu {
+            computers: self
+                .calls
+                .callable
+                .iter()
+                .map(|callable| (callable.entity, callable.name.clone()))
+                .collect(),
+            free: self.calls.call.is_none(),
+        };
+        match &mut self.tray {
+            Some(tray) => tray.show(menu),
+            None => self.tray = Some(Tray::start(menu)),
+        }
+    }
+
+    fn reload_omarchy(&mut self) {
+        self.omarchy = self.omarchy_dir.as_deref().and_then(omarchy::load);
+        self.refresh_theme();
+    }
+
+    fn refresh_theme(&mut self) {
+        let (seed, dark) = scramble_ui::appearance::choose(scramble_ui::appearance::Inputs {
+            appearance: scramble_ui::appearance::Appearance::System,
+            system_accent: true,
+            omarchy: self.omarchy.as_ref(),
+            system_accent_color: self.system_accent,
+            system_dark: self.system_mode == iced::theme::Mode::Dark,
+            chosen_accent: FOON_SEED,
+        });
+        self.theme = scramble_ui::scheme::theme("foon".to_owned(), seed, dark);
+    }
+
+    pub(crate) fn save_settings(&mut self) {
+        if let Some(path) = &self.settings_path {
+            self.settings_error = self
+                .settings
+                .save_to(path)
+                .err()
+                .map(|error| error.to_string());
+        }
+    }
+
+    pub fn update(&mut self, message: Message) -> Task<Message> {
+        let task = self.handle(message);
+        self.refresh_tray();
+        self.list_callable();
+        #[cfg(target_os = "linux")]
+        {
+            let on = self.in_call() && !self.call_camera_off;
+            if let Some(camera) = &mut self.camera {
+                camera.set_unmuted(on);
+            }
+        }
+        task
+    }
+
+    fn handle(&mut self, message: Message) -> Task<Message> {
+        match message {
+            Message::External(External::OmarchyThemeChanged) => {
+                self.reload_omarchy();
+                Task::none()
+            }
+            Message::External(External::Avb) => {
+                self.avb_changed();
+                self.follow_call()
+            }
+            Message::External(External::Call(parameter)) => {
+                self.rung(&parameter);
+                Task::none()
+            }
+            Message::External(External::CallEndedShown(id)) => self.call_ended_shown(id),
+            // The call's pictures need nothing but drawing.
+            Message::External(External::CallPlayer(_)) => Task::none(),
+            Message::External(External::Activate) => {
+                self.background = false;
+                self.show_home()
+            }
+            #[cfg(unix)]
+            Message::External(External::Terminate) => self.quit(),
+            Message::External(External::Tray(Asked::Open)) => {
+                self.background = false;
+                self.show_home()
+            }
+            Message::External(External::Tray(Asked::Call(entity))) => {
+                self.ring_computer(entity);
+                Task::none()
+            }
+            Message::External(External::Tray(Asked::Quit)) => self.quit(),
+            Message::External(External::WokenIdle) => {
+                if self.calls.call.is_some() {
+                    Task::none()
+                } else {
+                    self.quit_if_unseen()
+                }
+            }
+            Message::Call(action) => self.call_action(action),
+            Message::Home(HomeAction::Ring(entity)) => {
+                self.ring_computer(entity);
+                Task::none()
+            }
+            Message::Home(HomeAction::OpenSettings) => self.show_settings(),
+            Message::Settings(message) => self.settings_update(message),
+            Message::CloseRequested(id) => window::close(id),
+            Message::WindowClosed(id) => {
+                let Some(closed) = self.windows.remove(&id) else {
+                    return Task::none();
+                };
+                match closed.content {
+                    Content::Call(_) => self.call_window_closed(),
+                    Content::Home => {}
+                    Content::Settings => self.apply_call_name(),
+                }
+                self.quit_if_unseen()
+            }
+            Message::Resized(id, size) => {
+                if let Some(window) = self.windows.get_mut(&id) {
+                    window.size = size;
+                }
+                Task::none()
+            }
+            Message::Tick => Task::none(),
+            Message::SystemTheme(mode) => {
+                self.system_mode = mode;
+                self.refresh_theme();
+                Task::none()
+            }
+            Message::SystemAccent(accent) => {
+                self.system_accent =
+                    accent.map(|(red, green, blue)| Color::from_rgb8(red, green, blue));
+                self.refresh_theme();
+                Task::none()
+            }
+            Message::Interfaces(interfaces) => {
+                self.interfaces = interfaces;
+                Task::none()
+            }
+            Message::Cameras(cameras) => {
+                self.cameras = cameras;
+                Task::none()
+            }
+        }
+    }
+
+    pub fn view(&self, id: window::Id) -> Element<'_, Message> {
+        let Some(window) = self.windows.get(&id) else {
+            return iced::widget::space().into();
+        };
+        match &window.content {
+            Content::Home => crate::home_view::view(self).map(Message::Home),
+            Content::Settings => self.settings_view().map(Message::Settings),
+            Content::Call(media) => crate::call_view::view(
+                self.calls.call.as_ref(),
+                media,
+                (self.call_muted, self.call_camera_off),
+                self.call_sound_notices(),
+                window.size,
+                false,
+            )
+            .map(Message::Call),
+        }
+    }
+
+    pub fn title(&self, id: window::Id) -> String {
+        let base = match self.windows.get(&id).map(|window| &window.content) {
+            Some(Content::Settings) => crate::fl!("settings-title"),
+            Some(Content::Call(_)) => self
+                .calls
+                .call
+                .as_ref()
+                .map_or_else(|| crate::fl!("action-call"), |call| call.name.clone()),
+            _ => crate::fl!("app-name"),
+        };
+        if PRODUCTION {
+            base
+        } else {
+            format!("{base} (dev)")
+        }
+    }
+
+    pub fn theme(&self, _id: window::Id) -> Option<Theme> {
+        Some(self.theme.clone())
+    }
+
+    pub fn subscription(&self) -> Subscription<Message> {
+        let ticking = self.windows.values().any(
+            |window| matches!(&window.content, Content::Call(media) if media.shows_pictures()),
+        );
+        let timer = if ticking {
+            Subscription::run(ticks).map(|()| Message::Tick)
+        } else {
+            Subscription::none()
+        };
+        Subscription::batch([
+            timer,
+            iced::system::theme_changes().map(Message::SystemTheme),
+            Subscription::run(scramble_ui::desktop::accent_changes).map(Message::SystemAccent),
+            Subscription::run(crate::external_events).map(Message::External),
+            window::close_events().map(Message::WindowClosed),
+            window::close_requests().map(Message::CloseRequested),
+            event::listen_with(|event, _status, id| match event {
+                Event::Window(window::Event::Resized(size)) => Some(Message::Resized(id, size)),
+                _ => None,
+            }),
+        ])
+    }
+}
+
+/// The wired interfaces, found off the interface's thread.
+fn refresh_interfaces() -> Task<Message> {
+    Task::perform(
+        async {
+            let (sender, receiver) = iced::futures::channel::oneshot::channel();
+            std::thread::spawn(move || {
+                let _ = sender.send(avb_media::interfaces());
+            });
+            receiver.await.unwrap_or_default()
+        },
+        Message::Interfaces,
+    )
+}
+
+#[cfg(target_os = "linux")]
+fn platform_settings() -> PlatformSpecific {
+    PlatformSpecific {
+        application_id: APP_ID.to_owned(),
+        ..PlatformSpecific::default()
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn platform_settings() -> PlatformSpecific {
+    PlatformSpecific::default()
+}
+
+/// A tick every `TICK` from a thread of its own, as iced's executor has no timers.
+fn ticks() -> impl iced::futures::Stream<Item = ()> {
+    let (sender, receiver) = iced::futures::channel::mpsc::unbounded();
+    let _ = std::thread::Builder::new()
+        .name("foon-tick".into())
+        .spawn(move || {
+            loop {
+                std::thread::sleep(TICK);
+                if sender.unbounded_send(()).is_err() {
+                    return;
+                }
+            }
+        });
+    receiver
+}

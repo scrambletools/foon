@@ -1,0 +1,266 @@
+//! The Settings window: calls on or off, the name they show, the interface, and the tray icon.
+
+use iced::widget::{scrollable, toggler};
+use iced::{Center, Element, Fill, Task};
+use scramble_ui::component::{self, Backdrop};
+use scramble_ui::{Type, column, dropdown, row, style};
+
+use crate::app::{Foon, Message};
+use crate::paths::PRODUCTION;
+
+#[derive(Debug, Clone)]
+pub enum SettingsMessage {
+    Calls(bool),
+    CallName(String),
+    CallNameDone,
+    Interface(Option<String>),
+    Camera(String),
+    Tray(bool),
+}
+
+fn note<'a>(text: String) -> Element<'a, SettingsMessage> {
+    scramble_ui::aligned(
+        scramble_ui::styled(text, Type::BodyMedium).style(style::on_surface_variant),
+    )
+}
+
+fn error<'a>(text: String) -> Element<'a, SettingsMessage> {
+    scramble_ui::aligned(scramble_ui::styled(text, Type::BodyMedium).style(style::error_text))
+}
+
+fn switch_row<'a>(
+    title: String,
+    explanation: String,
+    on: bool,
+    toggled: fn(bool) -> SettingsMessage,
+) -> Element<'a, SettingsMessage> {
+    row![
+        column![
+            scramble_ui::styled(title, Type::BodyLarge),
+            note(explanation)
+        ]
+        .spacing(2)
+        .width(Fill),
+        toggler(on).on_toggle(toggled).size(28).style(style::switch),
+    ]
+    .spacing(16)
+    .align_y(Center)
+    .into()
+}
+
+impl Foon {
+    pub(crate) fn settings_view(&self) -> Element<'_, SettingsMessage> {
+        let mac = cfg!(target_os = "macos");
+        let mut content = column![
+            scramble_ui::aligned(scramble_ui::styled(
+                crate::fl!("settings-title"),
+                Type::HeadlineSmall
+            )),
+            switch_row(
+                crate::fl!("settings-avb-calls"),
+                if mac {
+                    crate::fl!("settings-avb-calls-note-mac")
+                } else {
+                    crate::fl!("settings-avb-calls-note")
+                },
+                self.settings.calls,
+                SettingsMessage::Calls,
+            ),
+        ]
+        .spacing(16);
+        if self.settings.calls {
+            content = content.push(self.call_name_row());
+        }
+        content = content.push(self.interface_row());
+        if cfg!(target_os = "linux") && self.settings.calls && self.settings.interface.is_some() {
+            content = content.push(self.camera_row());
+        }
+        if let Some(said) = &self.avb_error {
+            content = content.push(error(said.clone()));
+        }
+        let snapshot = &self.avb_snapshot;
+        for kept in snapshot.audio_errors.iter().filter(|kept| kept.call) {
+            let (stream, said) = (kept.stream.clone(), kept.error.clone());
+            content = content.push(error(if kept.output {
+                crate::fl!(
+                    "settings-avb-audio-error-output",
+                    stream = stream,
+                    error = said
+                )
+            } else {
+                crate::fl!(
+                    "settings-avb-audio-error-input",
+                    stream = stream,
+                    error = said
+                )
+            }));
+        }
+        if !snapshot.audio_errors.is_empty() && snapshot.pipewire_alsa_missing {
+            content = content.push(note(crate::fl!("avb-pipewire-alsa")));
+        }
+        content = content.push(switch_row(
+            if mac {
+                crate::fl!("settings-tray-mac")
+            } else {
+                crate::fl!("settings-tray")
+            },
+            if mac {
+                crate::fl!("settings-tray-note-mac")
+            } else {
+                crate::fl!("settings-tray-note")
+            },
+            self.settings.tray,
+            SettingsMessage::Tray,
+        ));
+        if let Some(said) = &self.settings_error {
+            content = content.push(error(said.clone()));
+        }
+        let build = env!("FOON_COMMIT").to_owned();
+        let version = env!("CARGO_PKG_VERSION").to_owned();
+        content = content.push(note(if PRODUCTION {
+            crate::fl!("settings-version", version = version, build = build)
+        } else {
+            crate::fl!(
+                "settings-version-development",
+                version = version,
+                build = build
+            )
+        }));
+        scrollable(content.padding(24)).height(Fill).into()
+    }
+
+    fn call_name_row(&self) -> Element<'_, SettingsMessage> {
+        let field = component::text_field(
+            crate::fl!("settings-avb-call-name"),
+            &self.settings.call_name,
+            Backdrop::Surface,
+            |input| {
+                input
+                    .on_input(SettingsMessage::CallName)
+                    .on_submit(SettingsMessage::CallNameDone)
+            },
+        );
+        column![
+            note(crate::fl!(
+                "settings-avb-call-name-note",
+                name = avb_media::computer_name()
+            )),
+            field,
+        ]
+        .spacing(8)
+        .into()
+    }
+
+    fn interface_row(&self) -> Element<'_, SettingsMessage> {
+        let off = crate::fl!("settings-avb-off");
+        let label = |interface: &avb_media::Interface| {
+            if interface.can_send {
+                interface.name.clone()
+            } else if cfg!(target_os = "macos") {
+                crate::fl!("settings-avb-off-mac", interface = interface.name.clone())
+            } else {
+                crate::fl!("settings-avb-no-clock", interface = interface.name.clone())
+            }
+        };
+        let mut options = vec![off.clone()];
+        options.extend(self.interfaces.iter().map(label));
+        let selected = self.settings.interface.as_ref().map_or(off, |name| {
+            self.interfaces
+                .iter()
+                .find(|interface| &interface.name == name)
+                .map_or_else(|| name.clone(), label)
+        });
+        let interfaces = self.interfaces.clone();
+        let pick = dropdown::pick(options, Some(selected), move |picked| {
+            SettingsMessage::Interface(
+                interfaces
+                    .iter()
+                    .find(|interface| label(interface) == picked)
+                    .map(|interface| interface.name.clone()),
+            )
+        })
+        .width(Fill);
+        column![
+            scramble_ui::styled(crate::fl!("settings-avb-interface"), Type::BodyLarge),
+            note(if cfg!(target_os = "macos") {
+                crate::fl!("settings-call-interface-note-mac")
+            } else {
+                crate::fl!("settings-call-interface-note")
+            }),
+            pick,
+        ]
+        .spacing(8)
+        .into()
+    }
+
+    fn camera_row(&self) -> Element<'_, SettingsMessage> {
+        let mut row = column![
+            scramble_ui::styled(crate::fl!("settings-camera"), Type::BodyLarge),
+            note(crate::fl!("settings-camera-note")),
+        ]
+        .spacing(8);
+        if self.cameras.is_empty() {
+            return row.push(note(crate::fl!("settings-camera-none"))).into();
+        }
+        let names: Vec<String> = self
+            .cameras
+            .iter()
+            .map(|camera| camera.name.clone())
+            .collect();
+        let selected = self
+            .settings
+            .camera
+            .as_ref()
+            .and_then(|device| self.cameras.iter().find(|camera| &camera.device == device))
+            .or(self.cameras.first())
+            .map(|camera| camera.name.clone());
+        let cameras = self.cameras.clone();
+        let pick = dropdown::pick(names, selected, move |picked| {
+            SettingsMessage::Camera(
+                cameras
+                    .iter()
+                    .find(|camera| camera.name == picked)
+                    .map(|camera| camera.device.clone())
+                    .unwrap_or_default(),
+            )
+        })
+        .width(Fill);
+        row = row.push(pick);
+        row.into()
+    }
+
+    pub(crate) fn settings_update(&mut self, message: SettingsMessage) -> Task<Message> {
+        match message {
+            SettingsMessage::Calls(on) => {
+                self.settings.calls = on;
+                self.save_settings();
+                self.apply_avb();
+                return self.refresh_cameras();
+            }
+            SettingsMessage::CallName(name) => self.settings.call_name = name,
+            SettingsMessage::CallNameDone => {
+                self.save_settings();
+                self.apply_call_name();
+            }
+            SettingsMessage::Interface(interface) => {
+                self.settings.interface = interface;
+                self.save_settings();
+                self.apply_avb();
+                return self.refresh_cameras();
+            }
+            SettingsMessage::Camera(device) => {
+                self.settings.camera = Some(device).filter(|device| !device.is_empty());
+                self.save_settings();
+                #[cfg(target_os = "linux")]
+                if let Some(camera) = &mut self.camera {
+                    camera.capture(self.settings.camera.clone());
+                }
+            }
+            SettingsMessage::Tray(on) => {
+                self.settings.tray = on;
+                self.save_settings();
+            }
+        }
+        Task::none()
+    }
+}

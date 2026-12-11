@@ -9,6 +9,11 @@ which made them until now.
 
 ## Crates
 
+- `foon`: the app. Its window lists the computers that take calls, each
+  with a Call button. Settings turns calls on and picks the wired port,
+  the name calls show, the camera on Linux, and the tray icon, which
+  keeps foon running with its window closed. A call opens a window of
+  its own.
 - `tslan-av-calling`: calls between computers on an AVB network, as
   tsLAN's AV Calling Profile describes them. It finds the computers that
   take calls, rings one or is rung, binds the other side's streams once
@@ -20,7 +25,8 @@ which made them until now.
 
 ## Building
 
-foon builds with stable Rust 1.95 or later.
+foon builds with stable Rust 1.95 or later, and FFmpeg's development
+libraries.
 
 ```
 cargo test

@@ -1,0 +1,66 @@
+//! Where foon keeps its settings and instance socket, and where plaa keeps its settings.
+
+use std::env;
+use std::path::PathBuf;
+
+/// Set for packages; a development build keeps its own files and bus name.
+pub const PRODUCTION: bool = option_env!("FOON_PRODUCTION").is_some();
+
+const APP_DIR: &str = if PRODUCTION { "foon" } else { "foon-dev" };
+const PLAA_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };
+
+fn home() -> Option<PathBuf> {
+    let variable = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
+    env::var_os(variable).map(PathBuf::from)
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn config_home() -> Option<PathBuf> {
+    env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| home().map(|home| home.join(".config")))
+}
+
+fn settings_of(app: &str) -> Option<PathBuf> {
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        config_home().map(|dir| dir.join(format!("{app}.toml")))
+    }
+    #[cfg(target_os = "macos")]
+    {
+        home().map(|home| {
+            home.join("Library/Application Support")
+                .join(app)
+                .join(format!("{app}.toml"))
+        })
+    }
+    #[cfg(windows)]
+    {
+        env::var_os("APPDATA")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .map(|dir| dir.join(app).join(format!("{app}.toml")))
+    }
+}
+
+pub fn config_file() -> Option<PathBuf> {
+    settings_of(APP_DIR)
+}
+
+pub fn plaa_config_file() -> Option<PathBuf> {
+    settings_of(PLAA_DIR)
+}
+
+/// `$XDG_RUNTIME_DIR/foon`, or under `$TMPDIR` on a Mac, which has no runtime folder.
+pub fn runtime_dir() -> Option<PathBuf> {
+    env::var_os("XDG_RUNTIME_DIR")
+        .or_else(|| {
+            cfg!(target_os = "macos")
+                .then(|| env::var_os("TMPDIR"))
+                .flatten()
+        })
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .map(|dir| dir.join(APP_DIR))
+}

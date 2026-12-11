@@ -1,0 +1,52 @@
+[package]
+name = "foon"
+description = "Video calls between computers on an AVB network"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+avb-media.workspace = true
+iced = { version = "0.14", features = ["advanced"] }
+# Redraws asked from other threads, which iced itself does not offer.
+iced_runtime = "0.14"
+# The interface's text, from i18n/<language>/foon.ftl (Project Fluent).
+i18n-embed = { version = "0.16", features = ["desktop-requester", "fluent-system"] }
+i18n-embed-fl = "0.10"
+plaa-media.workspace = true
+rust-embed = { version = "8", features = ["debug-embed"] }
+scramble-ui.workspace = true
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+tslan-av-calling.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# foon's name on the session bus, which avb-endpointd wakes it by for a ring.
+zbus = "5"
+# The camera calls send, which avb-endpointd sends from the entity that takes them.
+avb-endpointd.workspace = true
+# The tray icon, through the StatusNotifierItem protocol on the session bus.
+ksni = { version = "0.3.8", default-features = false, features = ["async-io", "blocking"] }
+
+# SIGTERM and its kin, as at logout or shutdown, quit foon as closing it
+# does, so a call under way ends on the other side too.
+[target.'cfg(unix)'.dependencies]
+signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Metal textures over the decoder's buffers, for wgpu's Metal backend:
+# the same metal as wgpu-hal's, so its textures are wgpu's.
+metal = "0.32"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSBundle", "NSString"] }
+
+[dev-dependencies]
+tempfile = "3"
+# Checks the video shader when tests run, as the graphics card would.
+naga = { version = "27", features = ["wgsl-in"] }

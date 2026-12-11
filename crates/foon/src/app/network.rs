@@ -1,0 +1,153 @@
+//! foon on the AVB network: calls started on the interface Settings name, and on Linux offered through avb-endpointd.
+
+use std::sync::Arc;
+
+use avb_media::EntityId;
+
+use super::Foon;
+use crate::External;
+
+/// The middle of foon's controller ID, beside plaa's 0xfc, triib's 0xfd and avb-endpointd's own.
+const CONTROLLER_INSTANCE: u8 = 0xf9;
+
+impl Foon {
+    /// Starts calls on the interface Settings name while calls are on, else stops them, as at start and whenever those change.
+    pub(crate) fn apply_avb(&mut self) {
+        self.calling = None;
+        self.avb = None;
+        self.avb_error = None;
+        self.avb_snapshot = Arc::new(avb_media::Snapshot::default());
+        self.calls = tslan_av_calling::Snapshot::default();
+        self.call_listing = false;
+        self.ringer = None;
+        #[cfg(target_os = "macos")]
+        crate::login_macos::follow(self.settings.calls);
+        self.offer_daemon();
+        let Some(interface) = self
+            .settings
+            .interface
+            .clone()
+            .filter(|_| self.settings.calls)
+        else {
+            self.call_name_applied = None;
+            return;
+        };
+        let name = self.call_name();
+        self.call_name_applied = Some(name.clone());
+        let config = avb_media::Config {
+            interface: interface.clone(),
+            controller_instance: CONTROLLER_INSTANCE,
+            talker: false,
+            // avb-endpointd's video input takes the call's pictures on Linux.
+            video_input: cfg!(target_os = "linux"),
+            // A Mac sends its camera from avb-media's own entity.
+            video_output: cfg!(target_os = "macos"),
+            call_name: Some(name),
+            holds_wake_name: crate::holds_bus_name(),
+        };
+        match tslan_av_calling::start(config, || crate::post(External::Avb)) {
+            Ok((network, calling)) => {
+                self.avb = Some(network);
+                self.calling = Some(calling);
+            }
+            Err(error) => {
+                self.avb_error = Some(crate::fl!(
+                    "avb-could-not-start",
+                    interface = interface,
+                    error = error.to_string()
+                ));
+            }
+        }
+        self.list_callable();
+    }
+
+    /// Has avb-endpointd take calls for foon on the interface while calls are on, and give them up where it no longer should.
+    fn offer_daemon(&mut self) {
+        #[cfg(target_os = "linux")]
+        {
+            use avb_media::{CallOffer, VideoOutput, Wake};
+            let wake = format!("dbus:{}", crate::activation::NAME);
+            let wanted = self
+                .settings
+                .interface
+                .clone()
+                .filter(|_| self.settings.calls);
+            if let Some(old) = self.offered_on.take()
+                && Some(&old) != wanted.as_ref()
+            {
+                avb_media::configure_daemon(
+                    &old,
+                    false,
+                    Wake::Keep,
+                    VideoOutput::Keep,
+                    CallOffer::Withdraw { wake: wake.clone() },
+                );
+                if let Some(mut camera) = self.camera.take() {
+                    camera.remove();
+                }
+            }
+            if let Some(interface) = &wanted {
+                avb_media::enable_daemon(interface);
+                avb_media::configure_daemon(
+                    interface,
+                    true,
+                    Wake::Keep,
+                    VideoOutput::Keep,
+                    CallOffer::Offer {
+                        name: self.call_name(),
+                        wake,
+                    },
+                );
+                let device = self.settings.camera.clone();
+                self.camera
+                    .get_or_insert_with(|| crate::camera::Camera::start(interface.clone()))
+                    .capture(device);
+            }
+            self.offered_on = wanted;
+        }
+    }
+
+    /// Takes calls by the name Settings now give, where it changed.
+    pub(crate) fn apply_call_name(&mut self) {
+        if self.settings.calls
+            && self.call_name_applied.as_deref() != Some(self.call_name().as_str())
+        {
+            self.apply_avb();
+        }
+    }
+
+    pub(crate) fn avb_changed(&mut self) {
+        if let Some(network) = &self.avb {
+            self.avb_snapshot = Arc::new(network.snapshot());
+        }
+        if let Some(calling) = &self.calling {
+            self.calls = calling.snapshot();
+        }
+    }
+}
+
+/// The id a player knows the pictures of a talker's video output by.
+pub(crate) fn video_id((entity, index): (EntityId, u16)) -> String {
+    format!("avb-video:{:016x}:{index}", entity.0)
+}
+
+/// The pictures of a talker's video, for a player, calling `seen` as each comes; watching stops as the player goes.
+pub(crate) fn live_pictures(
+    watching: avb_media::Watching,
+    seen: impl Fn() + Send + 'static,
+) -> plaa_media::LiveVideo {
+    let mut next = watching.open();
+    plaa_media::LiveVideo::new(Box::new(move |timeout| {
+        let coded = next(timeout)?;
+        seen();
+        Some(plaa_media::LiveItem::Coded(plaa_media::LivePicture {
+            codec: match coded.codec {
+                avb_media::Codec::H264 => plaa_media::LiveCodec::H264,
+                avb_media::Codec::Mjpeg => plaa_media::LiveCodec::Mjpeg,
+            },
+            data: coded.data,
+            key: coded.key,
+            at: coded.at,
+        }))
+    }))
+}

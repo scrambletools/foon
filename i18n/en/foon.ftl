@@ -1,0 +1,109 @@
+# foon's interface text in English, the source for every other language.
+#
+# Each line is `key = text`. Keys stay the same in every language; only the
+# text after `=` is translated. `{ $name }` is a value foon fills in; keep
+# it, and move it where the language needs it.
+
+## Language
+
+# This language's name in itself, as the Settings language list shows it,
+# such as English, Deutsch or עברית.
+language-name = English (US)
+
+## Common
+
+common-cancel = Cancel
+common-close = Close
+common-more = More
+overlay-keep-shown = Keep controls docked
+overlay-auto-hide = Float controls over the picture
+
+## Calls
+
+action-call = Call
+action-mute = Mute
+action-unmute = Unmute
+# Calls with the other foon computers on the AVB network: the
+# list's note, and a call's window, under the other side's
+# name.
+call-none = No computers here take calls
+call-calling = Calling…
+call-ringing = Ringing…
+call-incoming = Calling you
+call-in-call = In a call
+call-accept = Accept
+call-decline = Decline
+call-hang-up = Hang up
+call-camera = Camera
+call-camera-off = Camera off
+# In a call, while the other side has gone unheard a few seconds;
+# unheard for longer, the call is lost.
+call-interrupted = Connection interrupted…
+# $error is the sound device's own words, as avb-endpointd gives them,
+# often in English.
+call-microphone-error = Your microphone isn’t reaching the call: { $error }
+call-speakers-error = The call isn’t reaching your speakers: { $error }
+# In a call, not muted: the microphone sends only silence, as one
+# turned all the way down or muted by the system does.
+call-microphone-silent = Your microphone is silent. Check that it’s on and turned up.
+avb-pipewire-alsa = Install pipewire-alsa so AVB streams can use the sound server’s microphone and speakers.
+call-ended = Call ended
+call-declined = Declined
+call-busy = Busy, try again later
+call-no-answer = No answer
+call-unreachable = Couldn’t be reached
+call-unavailable = Doesn’t take calls
+call-missed = Missed call
+call-hung-up = Hung up
+call-lost = The connection was lost
+
+## Settings
+
+settings-title = Settings
+settings-version = foon { $version } ({ $build })
+settings-version-development = foon { $version } (dev build, { $build })
+settings-avb-interface = AVB interface
+settings-avb-off = Off
+# An interface foon can list streams on but not send from.
+settings-avb-no-clock = { $interface } (lists only: no PTP clock)
+settings-avb-off-mac = { $interface } (lists only: AVB is off)
+settings-avb-calls = Video calls
+settings-avb-calls-note = Call the other computers on this network that have calls on in foon, and take their calls. foon opens when a call rings. Calls carry each side’s camera and sound. Without headphones, the other side may hear itself.
+settings-avb-calls-note-mac = Call the other computers on this network that have calls on in foon, and take their calls. While calls are on, foon starts at login and stays open with no window, so it rings when a call comes. Calls carry each side’s camera and sound. Without headphones, the other side may hear itself.
+# $stream is the stream's name, as "Call"; $error as for
+# call-microphone-error.
+settings-avb-audio-error-output = { $stream } sends silence: { $error }
+settings-avb-audio-error-input = { $stream } plays nowhere: { $error }
+settings-avb-call-name = Name in calls
+settings-avb-call-name-note = What other computers list this one as. Left empty, it’s this computer’s name, { $name }.
+avb-could-not-start = Could not use { $interface }: { $error }
+
+## foon's own
+
+app-name = foon
+usage-help =
+    Usage: foon [OPTION]
+
+    Video calls with the other computers on this AVB network. Calls ring
+    the running foon, which starts if needed.
+
+    Options:
+      -h, --help        Show this help
+      -V, --version     Show the version
+          --interfaces  Show the wired interfaces, and whether foon can
+                        take calls on them
+settings-call-interface-note = The wired port foon finds the other computers on. Calls need a port with a PTP hardware clock, such as an Intel I210's.
+settings-call-interface-note-mac = The wired port foon finds the other computers on. Calls go through this Mac's own AVB entity, which needs AVB turned on for the port in Audio MIDI Setup's Network Device Browser.
+home-title = Calls
+home-calls-off = Calls are off. Turn them on in Settings to call the other computers here and take their calls.
+home-no-interface = Choose the wired port the other computers are on in Settings.
+settings-tray = Tray icon
+settings-tray-note = foon stays in the tray when its window closes, so calls still ring. Its menu opens foon and calls the other computers.
+settings-tray-mac = Menu bar item
+settings-tray-note-mac = foon stays in the menu bar when its window closes. Its menu opens foon and calls the other computers. While calls are on, foon stays open either way, so calls ring.
+tray-open = Open foon
+tray-call = Call { $name }
+tray-quit = Quit foon
+settings-camera = Camera
+settings-camera-note = The camera calls send. avb-endpointd sends it from this computer's AVB entity.
+settings-camera-none = avb-endpointd lists no camera on this port, so calls send no picture.
