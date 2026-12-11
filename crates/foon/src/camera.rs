@@ -46,12 +46,14 @@ mod linux {
 
     /// What a daemon's status lists when it sends a camera itself.
     const FEATURE: &str = "video-capture";
+    /// What it lists when an app in a call can hold its camera and shared mic off.
+    const HELD_OFF: &str = "held-off";
     /// How long a camera chosen waits for the daemon to say it runs.
     const DAEMON_WAIT: Duration = Duration::from_secs(60);
     const LOOK: Duration = Duration::from_secs(1);
 
     pub fn cameras(interface: &str) -> Vec<Local> {
-        let Some(status) = status::read(interface).filter(knows) else {
+        let Some(status) = status::read(interface).filter(|status| lists(status, FEATURE)) else {
             return Vec::new();
         };
         let on_output = config::path(interface)
@@ -78,8 +80,8 @@ mod linux {
             .map(str::to_owned)
     }
 
-    fn knows(status: &status::DaemonStatus) -> bool {
-        status.features.iter().any(|feature| feature == FEATURE)
+    fn lists(status: &status::DaemonStatus, wanted: &str) -> bool {
+        status.features.iter().any(|feature| feature == wanted)
     }
 
     /// The holder avb-endpointd keeps the camera on for, and lets go as foon's bus name goes.
@@ -91,14 +93,21 @@ mod linux {
         /// Send this camera, or with none the output's own, else the first the daemon lists.
         Capture(Option<String>),
         Unmuted(bool),
+        /// Holds the camera and the shared mic off for everyone, or lets them go.
+        HeldOff {
+            camera: bool,
+            mic: bool,
+        },
     }
 
-    /// avb-endpointd's camera on one interface, edited in order on a thread of its own.
+    /// avb-endpointd's camera on one interface, and the holds a call puts on sharing, edited in order on a thread of its own.
     pub struct Camera {
         edits: Option<Sender<Edit>>,
         worker: Option<JoinHandle<()>>,
         stopping: Arc<AtomicBool>,
         unmuted: bool,
+        /// None until first set, so a foon starting lets go of what one before it held.
+        held_off: Option<(bool, bool)>,
     }
 
     impl Camera {
@@ -119,6 +128,7 @@ mod linux {
                 worker,
                 stopping,
                 unmuted: false,
+                held_off: None,
             }
         }
 
@@ -138,6 +148,14 @@ mod linux {
             }
         }
 
+        /// Holds the camera and the shared mic off for everyone, as foon's camera is off or its mic muted in a call.
+        pub fn hold_off(&mut self, camera: bool, mic: bool) {
+            if self.held_off != Some((camera, mic)) {
+                self.held_off = Some((camera, mic));
+                self.send(Edit::HeldOff { camera, mic });
+            }
+        }
+
         fn send(&self, edit: Edit) {
             if let Some(edits) = &self.edits {
                 let _ = edits.send(edit);
@@ -150,6 +168,12 @@ mod linux {
             if self.unmuted {
                 self.send(Edit::Unmuted(false));
             }
+            if self.held_off.is_some_and(|(camera, mic)| camera || mic) {
+                self.send(Edit::HeldOff {
+                    camera: false,
+                    mic: false,
+                });
+            }
             self.stopping.store(true, Ordering::Release);
             self.edits = None;
             if let Some(worker) = self.worker.take() {
@@ -161,12 +185,16 @@ mod linux {
     fn apply(interface: &str, edit: &Edit, stopping: &AtomicBool) {
         let status = match edit {
             Edit::Capture(_) => running(interface, stopping),
-            Edit::Unmuted(_) => status::read(interface),
+            Edit::Unmuted(_) | Edit::HeldOff { .. } => status::read(interface),
         };
         let Some(status) = status else {
             return;
         };
-        if !knows(&status) {
+        let needs = match edit {
+            Edit::HeldOff { .. } => HELD_OFF,
+            _ => FEATURE,
+        };
+        if !lists(&status, needs) {
             if matches!(edit, Edit::Capture(_)) {
                 eprintln!(
                     "foon: avb-endpointd on {interface} is too old to send a camera; update it"
@@ -186,6 +214,10 @@ mod linux {
             match edit {
                 Edit::Unmuted(on) => {
                     entity.set_video_unmuted(Some(&holder()), *on);
+                }
+                Edit::HeldOff { camera, mic } => {
+                    entity.set_video_held_off(&holder(), *camera);
+                    entity.set_mic_held_off(&holder(), *mic);
                 }
                 // Another camera clears the output's holders, so the one it has stays unless Settings names another.
                 Edit::Capture(device) => {

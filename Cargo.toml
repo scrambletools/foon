@@ -12,9 +12,9 @@ repository = "https://github.com/scrambletools/foon"
 [workspace.dependencies]
 tslan-av-calling = { path = "crates/tslan-av-calling", version = "0.1.0" }
 atdecc = "0.3.1"
-avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "627e2e0cd8e580cedb6662ace1a886e4a32cf699", version = "0.7.1" }
+avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "7d099b9f1ebbbf40526aafbd83a089c859acdc1d", version = "0.7.1" }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "627e2e0cd8e580cedb6662ace1a886e4a32cf699", version = "0.5.0" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "7d099b9f1ebbbf40526aafbd83a089c859acdc1d", version = "0.5.0" }
 # Decoding the other side's pictures and the ring, from plaa.
 plaa-media = { git = "https://github.com/scrambletools/plaa", rev = "192e67acb223d316ba04f7dff1bd5c4855757303", version = "0.7.1" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
