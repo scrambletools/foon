@@ -1,0 +1,378 @@
+use super::*;
+use call_mailbox::{LinkId, MailboxId};
+
+const SECRET: Secret = Secret([5; 16]);
+const CALL: CallId = CallId(0xabc);
+const UNIX: u64 = 1_800_000_000;
+
+fn link() -> CallLink {
+    CallLink {
+        mailbox: MailboxId([1; 10]),
+        link: LinkId([2; 10]),
+        secret: SECRET,
+    }
+}
+
+fn secs(seconds: u64) -> Duration {
+    Duration::from_secs(seconds)
+}
+
+fn phase(calls: &Calls) -> Option<Phase> {
+    calls.call().map(|call| call.phase)
+}
+
+fn ringing_from(name: &str, secret: &Secret) -> ToCaller {
+    ToCaller::Call {
+        call: CALL,
+        message: CallMessage::Ringing {
+            name: name.into(),
+            proof: proof::make(secret, Purpose::Ringing, CALL, name, UNIX),
+        },
+    }
+}
+
+fn from_maker(message: CallMessage) -> ToCaller {
+    ToCaller::Call {
+        call: CALL,
+        message,
+    }
+}
+
+fn to_maker(message: CallMessage) -> Out {
+    Out::Caller(FromCaller::Call {
+        call: CALL,
+        message,
+    })
+}
+
+fn to_caller(call: CallId, message: CallMessage) -> Out {
+    Out::Owner(FromOwner::Call { call, message })
+}
+
+fn ring_proof(call: CallId, name: &str) -> String {
+    proof::make(&SECRET, Purpose::Ring, call, name, UNIX)
+}
+
+/// A call this side made, ringing at the maker's since second 1.
+fn calling_out() -> Calls {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.their_mailbox_said(ringing_from("Mac mini", &SECRET), secs(1), UNIX);
+    calls.drain();
+    calls
+}
+
+/// A call rung here at second 0.
+fn rung_here() -> Calls {
+    let mut calls = Calls::new("Mac mini".into());
+    let proof = ring_proof(CALL, "Linux Desktop");
+    calls.rung(CALL, Some(SECRET), "Linux Desktop", &proof, secs(0), UNIX);
+    calls.drain();
+    calls
+}
+
+#[test]
+fn a_call_out_dials_rings_and_proves_itself() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    assert_eq!(calls.drain(), vec![Out::Dial(CALL, link())]);
+    assert_eq!(phase(&calls), Some(Phase::Calling));
+    assert!(calls.wants_line(CALL));
+    calls.dialled(CALL, true, secs(0), UNIX);
+    let out = calls.drain();
+    let [Out::Caller(FromCaller::Ring { call, name, proof })] = out.as_slice() else {
+        panic!("{out:?}");
+    };
+    assert_eq!((*call, name.as_str()), (CALL, "Linux Desktop"));
+    assert!(proof::check(
+        &SECRET,
+        Purpose::Ring,
+        CALL,
+        name,
+        proof,
+        UNIX
+    ));
+    calls.their_mailbox_said(ringing_from("Mac mini", &SECRET), secs(1), UNIX);
+    let call = calls.call().unwrap();
+    assert_eq!(
+        (call.phase, call.name.as_str()),
+        (Phase::Ringing, "Mac mini")
+    );
+    assert!(call.outgoing);
+}
+
+#[test]
+fn ringing_without_the_secret_is_ignored() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.their_mailbox_said(ringing_from("Mac mini", &Secret([6; 16])), secs(1), UNIX);
+    assert_eq!(phase(&calls), Some(Phase::Calling));
+    assert_eq!(calls.call().unwrap().name, "");
+}
+
+#[test]
+fn an_answered_call_says_it_is_there_and_hangs_up() {
+    let mut calls = calling_out();
+    calls.their_mailbox_said(from_maker(CallMessage::Accept), secs(1), UNIX);
+    assert_eq!(phase(&calls), Some(Phase::InCall));
+    calls.step(secs(2));
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::Alive)]);
+    calls.step(secs(3));
+    assert_eq!(calls.drain(), vec![]);
+    calls.step(secs(4));
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::Alive)]);
+    calls.leave();
+    assert_eq!(
+        calls.drain(),
+        vec![to_maker(CallMessage::HangUp), Out::HangUpLine]
+    );
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Left)));
+}
+
+#[test]
+fn an_unheard_call_goes_quiet_then_is_lost() {
+    let mut calls = calling_out();
+    calls.their_mailbox_said(from_maker(CallMessage::Accept), secs(1), UNIX);
+    calls.step(secs(6));
+    assert!(calls.call().unwrap().quiet);
+    calls.their_mailbox_said(from_maker(CallMessage::Alive), secs(7), UNIX);
+    calls.step(secs(7));
+    assert!(!calls.call().unwrap().quiet);
+    calls.drain();
+    calls.step(secs(17));
+    assert_eq!(
+        calls.drain(),
+        vec![to_maker(CallMessage::HangUp), Out::HangUpLine]
+    );
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Lost)));
+}
+
+#[test]
+fn a_mailbox_refusing_says_why() {
+    for (why, ended) in [
+        (Refusal::Closed, Ended::Unavailable),
+        (Refusal::Busy, Ended::Busy),
+        (Refusal::Away, Ended::Unreachable),
+    ] {
+        let mut calls = Calls::new("Linux Desktop".into());
+        calls.open(link(), CALL, secs(0));
+        calls.dialled(CALL, true, secs(0), UNIX);
+        calls.drain();
+        calls.their_mailbox_said(ToCaller::Refused { why }, secs(0), UNIX);
+        assert_eq!(phase(&calls), Some(Phase::Ended(ended)));
+        assert_eq!(calls.drain(), vec![Out::HangUpLine]);
+    }
+}
+
+#[test]
+fn a_maker_that_never_rings_is_unreachable() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.drain();
+    calls.step(secs(19));
+    assert_eq!(calls.drain(), vec![]);
+    calls.step(secs(20));
+    assert_eq!(
+        calls.drain(),
+        vec![to_maker(CallMessage::Cancel), Out::HangUpLine]
+    );
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Unreachable)));
+}
+
+#[test]
+fn a_line_that_will_not_open_is_unreachable() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.drain();
+    calls.dialled(CALL, false, secs(1), UNIX);
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Unreachable)));
+    assert_eq!(calls.drain(), vec![]);
+    assert!(!calls.wants_line(CALL));
+}
+
+#[test]
+fn a_ring_nobody_answers_gives_up() {
+    let mut calls = calling_out();
+    for second in [9, 18, 27] {
+        calls.their_mailbox_said(from_maker(CallMessage::Alive), secs(second), UNIX);
+        calls.step(secs(second));
+    }
+    calls.drain();
+    calls.step(secs(31));
+    assert_eq!(
+        calls.drain(),
+        vec![to_maker(CallMessage::Cancel), Out::HangUpLine]
+    );
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::NoAnswer)));
+}
+
+#[test]
+fn the_makers_answers_end_the_call() {
+    for (message, ended) in [
+        (CallMessage::Decline, Ended::Declined),
+        (CallMessage::Busy, Ended::Busy),
+        (CallMessage::HangUp, Ended::HungUp),
+        (CallMessage::Cancel, Ended::Unreachable),
+    ] {
+        let mut calls = calling_out();
+        calls.their_mailbox_said(from_maker(message), secs(2), UNIX);
+        assert_eq!(phase(&calls), Some(Phase::Ended(ended)));
+        assert_eq!(calls.drain(), vec![Out::HangUpLine]);
+    }
+}
+
+#[test]
+fn a_line_closing_ends_the_call() {
+    let mut calls = calling_out();
+    calls.their_mailbox_said(from_maker(CallMessage::Accept), secs(1), UNIX);
+    calls.line_closed(CALL);
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Lost)));
+    assert_eq!(calls.drain(), vec![]);
+}
+
+#[test]
+fn a_ring_with_its_proof_rings_here_and_this_side_proves_itself() {
+    let mut calls = Calls::new("Mac mini".into());
+    let proof = ring_proof(CALL, "Linux Desktop");
+    calls.rung(CALL, Some(SECRET), "Linux Desktop", &proof, secs(0), UNIX);
+    let call = calls.call().unwrap();
+    assert_eq!(
+        (call.phase, call.name.as_str()),
+        (Phase::Incoming, "Linux Desktop")
+    );
+    assert!(!call.outgoing);
+    let out = calls.drain();
+    let [
+        Out::Owner(FromOwner::Call {
+            call,
+            message: CallMessage::Ringing { name, proof },
+        }),
+    ] = out.as_slice()
+    else {
+        panic!("{out:?}");
+    };
+    assert_eq!((*call, name.as_str()), (CALL, "Mac mini"));
+    assert!(proof::check(
+        &SECRET,
+        Purpose::Ringing,
+        CALL,
+        name,
+        proof,
+        UNIX
+    ));
+}
+
+#[test]
+fn a_ring_without_a_good_proof_is_cancelled() {
+    let mut calls = Calls::new("Mac mini".into());
+    let proof = ring_proof(CALL, "Linux Desktop");
+    calls.rung(CALL, None, "Linux Desktop", &proof, secs(0), UNIX);
+    calls.rung(CALL, Some(SECRET), "Someone Else", &proof, secs(0), UNIX);
+    calls.rung(
+        CALL,
+        Some(Secret([6; 16])),
+        "Linux Desktop",
+        &proof,
+        secs(0),
+        UNIX,
+    );
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Cancel); 3]);
+    assert_eq!(calls.call(), None);
+}
+
+#[test]
+fn a_ring_sent_again_rings_nothing() {
+    let mut calls = rung_here();
+    calls.leave();
+    calls.dismiss();
+    calls.drain();
+    let proof = ring_proof(CALL, "Linux Desktop");
+    calls.rung(
+        CALL,
+        Some(SECRET),
+        "Linux Desktop",
+        &proof,
+        secs(5),
+        UNIX + 5,
+    );
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Cancel)]);
+    assert_eq!(calls.call(), None);
+}
+
+#[test]
+fn a_ring_during_a_call_is_busy() {
+    let mut calls = rung_here();
+    let other = CallId(0xdef);
+    calls.rung(
+        other,
+        Some(SECRET),
+        "Pi",
+        &ring_proof(other, "Pi"),
+        secs(1),
+        UNIX,
+    );
+    assert_eq!(calls.drain(), vec![to_caller(other, CallMessage::Busy)]);
+    assert_eq!(calls.call().unwrap().id, CALL);
+}
+
+#[test]
+fn answering_takes_the_call() {
+    let mut calls = rung_here();
+    calls.answer(true, secs(1));
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Accept)]);
+    assert_eq!(phase(&calls), Some(Phase::InCall));
+    calls.step(secs(2));
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Alive)]);
+    calls.heard_from_caller(CALL, CallMessage::HangUp, secs(3));
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::HungUp)));
+    assert_eq!(calls.drain(), vec![]);
+}
+
+#[test]
+fn declining_says_so() {
+    let mut calls = rung_here();
+    calls.answer(false, secs(1));
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Decline)]);
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Left)));
+}
+
+#[test]
+fn a_caller_giving_up_or_going_is_missed_or_lost() {
+    let mut calls = rung_here();
+    calls.heard_from_caller(CALL, CallMessage::Cancel, secs(1));
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Missed)));
+
+    let mut calls = rung_here();
+    calls.caller_left(CALL);
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Missed)));
+
+    let mut calls = rung_here();
+    calls.answer(true, secs(1));
+    calls.caller_left(CALL);
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Lost)));
+}
+
+#[test]
+fn an_unheard_caller_is_missed() {
+    let mut calls = rung_here();
+    calls.step(secs(9));
+    calls.drain();
+    calls.step(secs(10));
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Decline)]);
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Missed)));
+}
+
+#[test]
+fn one_call_at_a_time_and_dismissed_once_over() {
+    let mut calls = rung_here();
+    calls.open(link(), CallId(1), secs(1));
+    assert_eq!(calls.drain(), vec![]);
+    calls.dismiss();
+    assert_eq!(calls.call().unwrap().id, CALL);
+    calls.leave();
+    calls.dismiss();
+    assert_eq!(calls.call(), None);
+}

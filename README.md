@@ -27,6 +27,13 @@ which made them until now.
   the two apps until the call ends. It holds the messages and the
   mailbox's logic, which does no I/O, so the service and tests both run
   it.
+- `internet-calling`: the app's side of calls over the internet. It
+  keeps this computer's mailbox and the links it made, rings a link's
+  maker and proves it holds the link's secret, and runs each call from
+  ringing to hanging up. It has no sound or pictures yet. Its tests run
+  two apps against a mailbox service on 127.0.0.1, which
+  `cargo run -p internet-calling --example mailbox_server` also starts
+  for trying calls by hand.
 
 ## Building
 

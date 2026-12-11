@@ -145,8 +145,9 @@ impl Mailbox {
             (Some(Caller::InCall(current)), FromCaller::Call { call, message })
                 if call == current =>
             {
+                let ends = message.ends();
                 let mut effects = vec![Effect::ToOwner(ToOwner::Call { call, message })];
-                if message.ends() {
+                if ends {
                     self.caller = None;
                     effects.push(Effect::CloseCaller);
                 }
@@ -220,8 +221,9 @@ impl Mailbox {
             }
             FromOwner::Call { call, message } => match self.caller {
                 Some(Caller::InCall(current)) if current == call => {
+                    let ends = message.ends();
                     let mut effects = vec![Effect::ToCaller(ToCaller::Call { call, message })];
-                    if message.ends() {
+                    if ends {
                         self.caller = None;
                         effects.push(Effect::CloseCaller);
                     }

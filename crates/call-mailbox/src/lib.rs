@@ -18,9 +18,9 @@ mod mailbox;
 mod message;
 
 pub use id::{BadId, CallId, Key, KeyHash, LinkId, MailboxId, Secret};
-pub use link::{CallLink, LINK_START, NEW_MAILBOX_PATH, NewMailbox, Route, owner_path};
+pub use link::{CallLink, LINK_START, Route, owner_path};
 pub use mailbox::{Caller, Effect, LINKS_MOST, Mailbox, Stored};
 pub use message::{
-    CallMessage, FromCaller, FromOwner, Link, MESSAGE_MOST, NAME_MOST, PROOF_MOST, Refusal,
-    ToCaller, ToOwner, from_text, to_text,
+    CallMessage, FromCaller, FromOwner, Link, MESSAGE_MOST, NAME_MOST, PING, PONG, PROOF_MOST,
+    Refusal, ToCaller, ToOwner, from_text, to_text,
 };

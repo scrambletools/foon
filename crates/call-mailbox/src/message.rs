@@ -14,12 +14,20 @@ pub const NAME_MOST: usize = 64;
 /// The most bytes of a ring's proof.
 pub const PROOF_MOST: usize = 128;
 
+/// What an owner's app sends now and then to keep its connection, answered with [`PONG`] without waking the mailbox.
+pub const PING: &str = "ping";
+
+pub const PONG: &str = "pong";
+
 /// What a call's two sides tell each other through the mailbox.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum CallMessage {
-    /// The maker's app rings.
-    Ringing,
+    /// The maker's app rings, as its name, with a proof that it holds the link's secret.
+    Ringing {
+        name: String,
+        proof: String,
+    },
     Accept,
     Decline,
     /// The maker is in another call.
@@ -33,7 +41,7 @@ pub enum CallMessage {
 
 impl CallMessage {
     /// Whether the call is over once this is said.
-    pub fn ends(self) -> bool {
+    pub fn ends(&self) -> bool {
         matches!(
             self,
             CallMessage::Decline | CallMessage::Busy | CallMessage::Cancel | CallMessage::HangUp
@@ -217,5 +225,28 @@ mod tests {
         assert!(CallMessage::Decline.ends());
         assert!(!CallMessage::Accept.ends());
         assert!(!CallMessage::Alive.ends());
+        assert!(
+            !CallMessage::Ringing {
+                name: String::new(),
+                proof: String::new()
+            }
+            .ends()
+        );
+    }
+
+    #[test]
+    fn ringing_reads_as_json() {
+        let ringing = FromOwner::Call {
+            call: CallId(2),
+            message: CallMessage::Ringing {
+                name: "Mac mini".into(),
+                proof: "p".into(),
+            },
+        };
+        assert_eq!(
+            to_text(&ringing),
+            r#"{"type":"call","call":"0000000000000002","message":{"ringing":{"name":"Mac mini","proof":"p"}}}"#
+        );
+        assert_eq!(from_text::<FromOwner>(&to_text(&ringing)), Some(ringing));
     }
 }

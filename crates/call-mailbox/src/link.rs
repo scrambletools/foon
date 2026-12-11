@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use crate::id::{Key, LinkId, MailboxId, Secret};
+use crate::id::{LinkId, MailboxId, Secret};
 
 /// How every call link starts.
 pub const LINK_START: &str = "https://foon.run/call/";
@@ -55,19 +55,14 @@ impl fmt::Debug for CallLink {
     }
 }
 
-/// The path a POST makes a new mailbox at, answered with a [`NewMailbox`](crate::NewMailbox).
-pub const NEW_MAILBOX_PATH: &str = "/mailbox";
-
-/// The path of the WebSocket that opens a mailbox to its owner, with the key as a bearer.
+/// The path of the owner's WebSocket to its mailbox, opened with the key as a bearer; the first opens a new mailbox to that key.
 pub fn owner_path(mailbox: MailboxId) -> String {
-    format!("{NEW_MAILBOX_PATH}/{mailbox}")
+    format!("/mailbox/{mailbox}")
 }
 
 /// What a request to the service asks for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Route {
-    /// A POST that makes a mailbox.
-    NewMailbox,
     /// The owner's WebSocket to its mailbox.
     Owner(MailboxId),
     /// A caller's WebSocket, which rings the maker of the link.
@@ -75,11 +70,8 @@ pub enum Route {
 }
 
 impl Route {
-    /// The route for a request's method and path, or `None` for one the service does not answer.
-    pub fn of(post: bool, path: &str) -> Option<Route> {
-        if post {
-            return (path == NEW_MAILBOX_PATH).then_some(Route::NewMailbox);
-        }
+    /// The route for a WebSocket's path, or `None` for one the service does not answer.
+    pub fn of(path: &str) -> Option<Route> {
         if let Some(mailbox) = path.strip_prefix("/mailbox/") {
             return mailbox.parse().ok().map(Route::Owner);
         }
@@ -87,20 +79,12 @@ impl Route {
         Some(Route::Caller(mailbox.parse().ok()?, link.parse().ok()?))
     }
 
-    /// The mailbox a request goes to, once made.
-    pub fn mailbox(&self) -> Option<MailboxId> {
+    /// The mailbox a request goes to.
+    pub fn mailbox(&self) -> MailboxId {
         match self {
-            Route::NewMailbox => None,
-            Route::Owner(mailbox) | Route::Caller(mailbox, _) => Some(*mailbox),
+            Route::Owner(mailbox) | Route::Caller(mailbox, _) => *mailbox,
         }
     }
-}
-
-/// What the service answers a new mailbox's POST with.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct NewMailbox {
-    pub mailbox: MailboxId,
-    pub key: Key,
 }
 
 #[cfg(test)]
@@ -158,18 +142,20 @@ mod tests {
     #[test]
     fn routes() {
         let link = link();
-        assert_eq!(Route::of(true, NEW_MAILBOX_PATH), Some(Route::NewMailbox));
-        assert_eq!(Route::of(false, NEW_MAILBOX_PATH), None);
         assert_eq!(
-            Route::of(false, &owner_path(link.mailbox)),
+            Route::of(&owner_path(link.mailbox)),
             Some(Route::Owner(link.mailbox))
         );
         assert_eq!(
-            Route::of(false, &link.caller_path()),
+            Route::of(&link.caller_path()),
             Some(Route::Caller(link.mailbox, link.link))
         );
-        assert_eq!(Route::of(true, &link.caller_path()), None);
-        assert_eq!(Route::of(false, "/call/nothing"), None);
-        assert_eq!(Route::of(false, "/"), None);
+        assert_eq!(
+            Route::of(&link.caller_path()).map(|route| route.mailbox()),
+            Some(link.mailbox)
+        );
+        assert_eq!(Route::of("/mailbox"), None);
+        assert_eq!(Route::of("/call/nothing"), None);
+        assert_eq!(Route::of("/"), None);
     }
 }

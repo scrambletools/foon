@@ -24,6 +24,13 @@ fn ring() -> FromCaller {
     }
 }
 
+fn ringing() -> CallMessage {
+    CallMessage::Ringing {
+        name: "Mac mini".into(),
+        proof: "proof".into(),
+    }
+}
+
 fn from_caller(message: CallMessage) -> FromCaller {
     FromCaller::Call {
         call: CALL,
@@ -86,10 +93,10 @@ fn a_ring_reaches_the_owner_and_the_call_passes_both_ways() {
         ]
     );
     assert_eq!(
-        mailbox.from_owner(from_owner(CallMessage::Ringing), NOW, || LINK),
+        mailbox.from_owner(from_owner(ringing()), NOW, || LINK),
         vec![Effect::ToCaller(ToCaller::Call {
             call: CALL,
-            message: CallMessage::Ringing
+            message: ringing()
         })]
     );
     assert_eq!(
