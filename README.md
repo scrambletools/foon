@@ -32,6 +32,17 @@ libraries.
 cargo test
 ```
 
+On a Mac, `packaging/macos/bundle.sh` builds foon-dev.app.
+
+A development build can make a test call nobody attends:
+`--call NAME` rings the computer of that name once it takes calls, and
+`--hang-up-after SECONDS` ends the call that long after it's answered.
+Each step goes to foon's log. Release builds don't take these options.
+
+```
+open target/macos/foon-dev.app --stderr /tmp/foon.log --args --call "Linux Desktop" --hang-up-after 120
+```
+
 ## License
 
 foon is licensed under either the [MIT License](LICENSE-MIT) or the

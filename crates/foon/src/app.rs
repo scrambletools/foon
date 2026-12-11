@@ -20,6 +20,9 @@ pub(crate) mod call;
 mod network;
 #[cfg(target_os = "macos")]
 mod send;
+mod test_call;
+
+pub use test_call::{TestCall, seconds};
 
 /// foon's id, reversed domain style: its desktop entry and bus name on Linux.
 pub const APP_ID: &str = if PRODUCTION {
@@ -100,11 +103,17 @@ pub struct Foon {
     pub(crate) camera: Option<crate::camera::Camera>,
     #[cfg(target_os = "macos")]
     pub(crate) video_sending: Option<send::VideoSending>,
+    /// A development build's test call, until it is over.
+    pub(crate) testing: Option<test_call::Testing>,
 }
 
 impl Foon {
     /// foon as it starts; `background` when started for a ring or at login, with no window of its own.
-    pub fn boot(omarchy_dir: Option<PathBuf>, background: bool) -> (Foon, Task<Message>) {
+    pub fn boot(
+        omarchy_dir: Option<PathBuf>,
+        background: bool,
+        test_call: Option<TestCall>,
+    ) -> (Foon, Task<Message>) {
         crate::i18n::label_components();
         let settings_path = crate::paths::config_file();
         let (mut settings, mut settings_error) = match &settings_path {
@@ -156,6 +165,7 @@ impl Foon {
             camera: None,
             #[cfg(target_os = "macos")]
             video_sending: None,
+            testing: test_call.map(|call| test_call::Testing::new(call, std::time::Instant::now())),
         };
         foon.reload_omarchy();
         foon.apply_avb();
@@ -317,6 +327,7 @@ impl Foon {
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
         self.refresh_tray();
+        self.follow_test_call();
         self.list_callable();
         #[cfg(target_os = "linux")]
         {

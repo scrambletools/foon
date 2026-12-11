@@ -438,6 +438,10 @@ impl Foon {
         };
         let listing = self.tray.is_some()
             || self
+                .testing
+                .as_ref()
+                .is_some_and(super::test_call::Testing::looking)
+            || self
                 .windows
                 .values()
                 .any(|window| matches!(window.content, Content::Home));

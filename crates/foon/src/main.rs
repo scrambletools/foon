@@ -132,6 +132,14 @@ fn version() -> String {
 }
 
 /// Says whether foon may use raw Ethernet, and which wired interfaces it could take calls on.
+/// The value an option takes, the next argument.
+fn value(arguments: &mut impl Iterator<Item = String>, option: &str) -> String {
+    arguments.next().unwrap_or_else(|| {
+        eprintln!("foon: {option} takes a value");
+        std::process::exit(2);
+    })
+}
+
 fn print_interfaces() {
     match avb_media::check_access() {
         Ok(()) => println!("raw Ethernet: ready"),
@@ -170,7 +178,10 @@ fn main() -> iced::Result {
     let mut woken = false;
     #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
     let mut background = false;
-    for argument in std::env::args().skip(1) {
+    let mut call = None;
+    let mut hang_up_after = None;
+    let mut arguments = std::env::args().skip(1);
+    while let Some(argument) = arguments.next() {
         match argument.as_str() {
             "" => {}
             "-h" | "--help" => {
@@ -188,12 +199,29 @@ fn main() -> iced::Result {
             "--gapplication-service" => woken = true,
             #[cfg(target_os = "macos")]
             login_macos::BACKGROUND => background = true,
+            // A development build's test call, with nobody there to press Call or hang up.
+            "--call" if !paths::PRODUCTION => call = Some(value(&mut arguments, "--call")),
+            "--hang-up-after" if !paths::PRODUCTION => {
+                let text = value(&mut arguments, "--hang-up-after");
+                hang_up_after = Some(app::seconds(&text).unwrap_or_else(|| {
+                    eprintln!("foon: --hang-up-after takes whole seconds, not {text:?}");
+                    std::process::exit(2);
+                }));
+            }
             option => {
                 eprintln!("foon: unknown option {option}\n\n{}\n", fl!("usage-help"));
                 std::process::exit(2);
             }
         }
     }
+    if hang_up_after.is_some() && call.is_none() {
+        eprintln!("foon: --hang-up-after goes with --call");
+        std::process::exit(2);
+    }
+    let test_call = call.map(|name| app::TestCall {
+        name,
+        hang_up_after,
+    });
     // Before anything looks for a sound device, so cpal reaches the sound server.
     #[cfg(target_os = "linux")]
     plaa_media::pulse_cookie::ensure();
@@ -204,7 +232,12 @@ fn main() -> iced::Result {
     #[cfg(unix)]
     if let Some(socket) = paths::runtime_dir().map(|dir| dir.join(instance::SOCKET_NAME)) {
         match instance::claim_or_forward(&socket) {
-            Ok(instance::Role::Forwarded) => return Ok(()),
+            Ok(instance::Role::Forwarded) => {
+                if test_call.is_some() {
+                    eprintln!("foon: foon runs already, so it makes no test call");
+                }
+                return Ok(());
+            }
             Ok(instance::Role::Primary(listener)) => {
                 listener.spawn(|| post(External::Activate));
             }
@@ -240,7 +273,7 @@ fn main() -> iced::Result {
     }
 
     iced::daemon(
-        move || app::Foon::boot(omarchy_dir.clone(), woken || background),
+        move || app::Foon::boot(omarchy_dir.clone(), woken || background, test_call.clone()),
         app::Foon::update,
         app::Foon::view,
     )
