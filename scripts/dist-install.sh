@@ -25,4 +25,7 @@ chmod 644 "$share/dbus-1/services/$id.service"
 install -Dm644 "$root/LICENSE-MIT" "$share/licenses/foon/LICENSE-MIT"
 install -Dm644 "$root/LICENSE-APACHE" "$share/licenses/foon/LICENSE-APACHE"
 install -Dm644 "$root/docs/THIRD-PARTY.md" "$share/licenses/foon/THIRD-PARTY.md"
+for font in "$root"/packaging/licenses/*; do
+    install -Dm644 "$font" "$share/licenses/foon/fonts/$(basename "$font")"
+done
 install -Dm644 "$root/README.md" "$share/doc/foon/README.md"

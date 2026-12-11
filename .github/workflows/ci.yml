@@ -33,6 +33,7 @@ jobs:
       # The crates and their licenses, as the packages name them.
       - run: python3 scripts/third-party.py --check
       - run: desktop-file-validate data/*.desktop
+      - run: shellcheck packaging/macos/bundle.sh
 
   macos:
     # Apple Silicon, with Homebrew's FFmpeg.
@@ -55,9 +56,9 @@ jobs:
         run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
-      - run: cargo build --release -p foon
-      - name: Check that it runs
-        run: target/release/foon --version
+      # Builds foon-dev.app, signs it ad hoc and runs it.
+      - name: App bundle
+        run: packaging/macos/bundle.sh
 
   msrv:
     runs-on: ubuntu-24.04
