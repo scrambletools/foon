@@ -1,0 +1,335 @@
+use super::*;
+use crate::message::{CallMessage, from_text, to_text};
+
+const NOW: u64 = 1_800_000_000;
+const HOUR: u64 = 3_600;
+const DAY: u64 = 24 * HOUR;
+const KEY: Key = Key([1; 32]);
+const LINK: LinkId = LinkId([2; 10]);
+const CALL: CallId = CallId(0x1234);
+
+/// A mailbox with its owner connected and one link, lasting a day.
+fn ready() -> Mailbox {
+    let mut mailbox = Mailbox::new(&KEY);
+    mailbox.owner_came();
+    mailbox.from_owner(FromOwner::MakeLink { lasts: Some(DAY) }, NOW, || LINK);
+    mailbox
+}
+
+fn ring() -> FromCaller {
+    FromCaller::Ring {
+        call: CALL,
+        name: "Linux Desktop".into(),
+        proof: "proof".into(),
+    }
+}
+
+fn from_caller(message: CallMessage) -> FromCaller {
+    FromCaller::Call {
+        call: CALL,
+        message,
+    }
+}
+
+fn from_owner(message: CallMessage) -> FromOwner {
+    FromOwner::Call {
+        call: CALL,
+        message,
+    }
+}
+
+/// A mailbox whose link was opened and rung.
+fn rung() -> Mailbox {
+    let mut mailbox = ready();
+    mailbox.knock(LINK, NOW).unwrap();
+    mailbox.from_caller(ring());
+    mailbox
+}
+
+#[test]
+fn a_new_link_is_stored_with_an_alarm_for_its_end() {
+    let mut mailbox = Mailbox::new(&KEY);
+    mailbox.owner_came();
+    let made = mailbox.from_owner(FromOwner::MakeLink { lasts: Some(DAY) }, NOW, || LINK);
+    let link = Link {
+        id: LINK,
+        expires: Some(NOW + DAY),
+    };
+    assert_eq!(
+        made,
+        vec![
+            Effect::Store,
+            Effect::Alarm(Some(NOW + DAY)),
+            Effect::ToOwner(ToOwner::LinkMade { link }),
+        ]
+    );
+    assert_eq!(mailbox.stored().links, vec![link]);
+}
+
+#[test]
+fn a_ring_reaches_the_owner_and_the_call_passes_both_ways() {
+    let mut mailbox = ready();
+    assert_eq!(
+        mailbox.knock(LINK, NOW),
+        Ok(vec![Effect::CallerIs(Caller::Knocked(LINK))])
+    );
+    assert_eq!(
+        mailbox.from_caller(ring()),
+        vec![
+            Effect::CallerIs(Caller::InCall(CALL)),
+            Effect::ToOwner(ToOwner::Rung {
+                call: CALL,
+                link: LINK,
+                name: "Linux Desktop".into(),
+                proof: "proof".into(),
+            }),
+        ]
+    );
+    assert_eq!(
+        mailbox.from_owner(from_owner(CallMessage::Ringing), NOW, || LINK),
+        vec![Effect::ToCaller(ToCaller::Call {
+            call: CALL,
+            message: CallMessage::Ringing
+        })]
+    );
+    assert_eq!(
+        mailbox.from_caller(from_caller(CallMessage::Alive)),
+        vec![Effect::ToOwner(ToOwner::Call {
+            call: CALL,
+            message: CallMessage::Alive
+        })]
+    );
+    assert_eq!(
+        mailbox.from_owner(from_owner(CallMessage::HangUp), NOW, || LINK),
+        vec![
+            Effect::ToCaller(ToCaller::Call {
+                call: CALL,
+                message: CallMessage::HangUp
+            }),
+            Effect::CloseCaller,
+        ]
+    );
+    assert_eq!(mailbox.caller(), None);
+    assert!(mailbox.knock(LINK, NOW + HOUR).is_ok());
+}
+
+#[test]
+fn the_caller_ending_the_call_frees_the_mailbox() {
+    let mut mailbox = rung();
+    assert_eq!(
+        mailbox.from_caller(from_caller(CallMessage::Cancel)),
+        vec![
+            Effect::ToOwner(ToOwner::Call {
+                call: CALL,
+                message: CallMessage::Cancel
+            }),
+            Effect::CloseCaller,
+        ]
+    );
+    assert_eq!(mailbox.caller(), None);
+}
+
+#[test]
+fn one_caller_at_a_time() {
+    let mut mailbox = ready();
+    assert!(mailbox.knock(LINK, NOW).is_ok());
+    assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Busy));
+    mailbox.from_caller(ring());
+    assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Busy));
+}
+
+#[test]
+fn closed_links_say_so_before_busy_or_away() {
+    let mut mailbox = rung();
+    mailbox.owner_left();
+    assert_eq!(mailbox.knock(LinkId([9; 10]), NOW), Err(Refusal::Closed));
+    assert_eq!(mailbox.knock(LINK, NOW + DAY), Err(Refusal::Closed));
+}
+
+#[test]
+fn withdrawn_links_are_closed() {
+    let mut mailbox = ready();
+    assert_eq!(
+        mailbox.from_owner(FromOwner::Withdraw { link: LINK }, NOW, || LINK),
+        vec![
+            Effect::Store,
+            Effect::Alarm(None),
+            Effect::ToOwner(ToOwner::Withdrawn { link: LINK }),
+        ]
+    );
+    assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Closed));
+    assert_eq!(
+        mailbox.from_owner(FromOwner::Withdraw { link: LINK }, NOW, || LINK),
+        vec![Effect::ToOwner(ToOwner::Withdrawn { link: LINK })]
+    );
+}
+
+#[test]
+fn away_while_the_owner_is_not_connected() {
+    let mut mailbox = ready();
+    mailbox.owner_left();
+    assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Away));
+}
+
+#[test]
+fn a_ring_after_the_owner_left_is_refused() {
+    let mut mailbox = ready();
+    mailbox.knock(LINK, NOW).unwrap();
+    mailbox.owner_left();
+    assert_eq!(
+        mailbox.from_caller(ring()),
+        vec![
+            Effect::ToCaller(ToCaller::Refused { why: Refusal::Away }),
+            Effect::CloseCaller,
+        ]
+    );
+    assert_eq!(mailbox.caller(), None);
+}
+
+#[test]
+fn messages_out_of_turn_are_dropped() {
+    let mut mailbox = ready();
+    mailbox.knock(LINK, NOW).unwrap();
+    assert_eq!(
+        mailbox.from_caller(from_caller(CallMessage::Accept)),
+        vec![]
+    );
+    assert_eq!(
+        mailbox.from_owner(from_owner(CallMessage::Accept), NOW, || LINK),
+        vec![]
+    );
+    mailbox.from_caller(ring());
+    assert_eq!(mailbox.from_caller(ring()), vec![]);
+    let other = FromCaller::Call {
+        call: CallId(7),
+        message: CallMessage::HangUp,
+    };
+    assert_eq!(mailbox.from_caller(other), vec![]);
+    assert_eq!(mailbox.caller(), Some(Caller::InCall(CALL)));
+}
+
+#[test]
+fn a_long_name_or_proof_closes_the_caller() {
+    let mut mailbox = ready();
+    mailbox.knock(LINK, NOW).unwrap();
+    let long = FromCaller::Ring {
+        call: CALL,
+        name: "x".repeat(NAME_MOST + 1),
+        proof: String::new(),
+    };
+    assert_eq!(mailbox.from_caller(long), vec![Effect::CloseCaller]);
+    assert_eq!(mailbox.caller(), None);
+}
+
+#[test]
+fn either_side_leaving_mid_call_is_told_to_the_other() {
+    let mut mailbox = rung();
+    assert_eq!(
+        mailbox.owner_left(),
+        vec![Effect::ToCaller(ToCaller::OwnerLeft { call: CALL })]
+    );
+    mailbox.owner_came();
+    assert_eq!(
+        mailbox.caller_left(),
+        vec![Effect::ToOwner(ToOwner::CallerLeft { call: CALL })]
+    );
+    assert_eq!(mailbox.caller(), None);
+}
+
+#[test]
+fn a_caller_leaving_before_ringing_tells_nobody() {
+    let mut mailbox = ready();
+    mailbox.knock(LINK, NOW).unwrap();
+    assert_eq!(mailbox.caller_left(), vec![]);
+    assert_eq!(mailbox.caller(), None);
+}
+
+#[test]
+fn the_alarm_takes_expired_links_and_waits_for_the_next() {
+    let mut mailbox = ready();
+    let hour = LinkId([3; 10]);
+    let never = LinkId([4; 10]);
+    mailbox.from_owner(FromOwner::MakeLink { lasts: Some(HOUR) }, NOW, || hour);
+    mailbox.from_owner(FromOwner::MakeLink { lasts: None }, NOW, || never);
+    assert_eq!(
+        mailbox.alarm(NOW + HOUR),
+        vec![Effect::Store, Effect::Alarm(Some(NOW + DAY))]
+    );
+    assert_eq!(
+        mailbox.alarm(NOW + HOUR),
+        vec![Effect::Alarm(Some(NOW + DAY))]
+    );
+    assert_eq!(
+        mailbox.alarm(NOW + DAY),
+        vec![Effect::Store, Effect::Alarm(None)]
+    );
+    assert_eq!(
+        mailbox.stored().links,
+        vec![Link {
+            id: never,
+            expires: None
+        }]
+    );
+}
+
+#[test]
+fn listing_links_leaves_out_expired_ones() {
+    let mut mailbox = ready();
+    assert_eq!(
+        mailbox.from_owner(FromOwner::ListLinks, NOW + DAY, || LINK),
+        vec![
+            Effect::Store,
+            Effect::Alarm(None),
+            Effect::ToOwner(ToOwner::Links { links: vec![] }),
+        ]
+    );
+}
+
+#[test]
+fn a_mailbox_holds_only_so_many_links() {
+    let mut mailbox = Mailbox::new(&KEY);
+    let mut next = 0u8;
+    let mut new_link = || {
+        next = next.wrapping_add(1);
+        LinkId([next; 10])
+    };
+    for _ in 0..LINKS_MOST {
+        mailbox.from_owner(FromOwner::MakeLink { lasts: None }, NOW, &mut new_link);
+    }
+    assert_eq!(mailbox.stored().links.len(), LINKS_MOST);
+    assert_eq!(
+        mailbox.from_owner(FromOwner::MakeLink { lasts: None }, NOW, &mut new_link),
+        vec![Effect::ToOwner(ToOwner::TooManyLinks)]
+    );
+}
+
+#[test]
+fn a_link_id_already_taken_is_never_given_twice() {
+    let mut mailbox = ready();
+    assert_eq!(
+        mailbox.from_owner(FromOwner::MakeLink { lasts: None }, NOW, || LINK),
+        vec![Effect::ToOwner(ToOwner::TooManyLinks)]
+    );
+    assert_eq!(mailbox.stored().links.len(), 1);
+}
+
+#[test]
+fn only_its_key_opens_a_mailbox() {
+    let mailbox = Mailbox::new(&KEY);
+    assert!(mailbox.opens_for(&KEY));
+    assert!(!mailbox.opens_for(&Key([2; 32])));
+}
+
+#[test]
+fn a_restored_mailbox_carries_on_the_call() {
+    let stored: Stored = from_text(&to_text(rung().stored())).unwrap();
+    let mut mailbox = Mailbox::restore(stored, true, Some(Caller::InCall(CALL)));
+    assert_eq!(
+        mailbox.from_owner(from_owner(CallMessage::Accept), NOW, || LINK),
+        vec![Effect::ToCaller(ToCaller::Call {
+            call: CALL,
+            message: CallMessage::Accept
+        })]
+    );
+    assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Busy));
+}

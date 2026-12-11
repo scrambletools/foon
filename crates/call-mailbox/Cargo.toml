@@ -1,0 +1,18 @@
+[package]
+name = "call-mailbox"
+description = "Call links and the mailbox that rings foon over the internet: its messages, and its logic without I/O"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The mailbox keeps only a hash of its key.
+sha2 = "0.11"

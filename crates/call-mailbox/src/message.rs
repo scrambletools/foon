@@ -1,0 +1,221 @@
+//! The messages on a mailbox's WebSockets, as JSON text.
+
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+
+use crate::id::{CallId, LinkId};
+
+/// The most bytes of a message's text; the service drops longer ones unread.
+pub const MESSAGE_MOST: usize = 16 * 1024;
+
+/// The most bytes of a caller's name, in UTF-8, as on AVB.
+pub const NAME_MOST: usize = 64;
+
+/// The most bytes of a ring's proof.
+pub const PROOF_MOST: usize = 128;
+
+/// What a call's two sides tell each other through the mailbox.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum CallMessage {
+    /// The maker's app rings.
+    Ringing,
+    Accept,
+    Decline,
+    /// The maker is in another call.
+    Busy,
+    /// The caller gives up, or either side has no such call.
+    Cancel,
+    HangUp,
+    /// Said every 2 seconds by each side while the call rings and lasts.
+    Alive,
+}
+
+impl CallMessage {
+    /// Whether the call is over once this is said.
+    pub fn ends(self) -> bool {
+        matches!(
+            self,
+            CallMessage::Decline | CallMessage::Busy | CallMessage::Cancel | CallMessage::HangUp
+        )
+    }
+}
+
+/// A link, and when it expires in seconds since 1970, if it does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Link {
+    pub id: LinkId,
+    pub expires: Option<u64>,
+}
+
+/// From an app to its own mailbox.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum FromOwner {
+    /// A new link lasting that many seconds, or until withdrawn.
+    MakeLink {
+        lasts: Option<u64>,
+    },
+    Withdraw {
+        link: LinkId,
+    },
+    ListLinks,
+    Call {
+        call: CallId,
+        message: CallMessage,
+    },
+}
+
+/// From a mailbox to its owner's app.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum ToOwner {
+    LinkMade {
+        link: Link,
+    },
+    /// The link is gone, or was never there.
+    Withdrawn {
+        link: LinkId,
+    },
+    Links {
+        links: Vec<Link>,
+    },
+    /// The mailbox holds as many links as it may.
+    TooManyLinks,
+    /// Someone opened a link; the proof shows whether they hold its secret.
+    Rung {
+        call: CallId,
+        link: LinkId,
+        name: String,
+        proof: String,
+    },
+    Call {
+        call: CallId,
+        message: CallMessage,
+    },
+    /// The caller's connection closed during the call.
+    CallerLeft {
+        call: CallId,
+    },
+}
+
+/// From an app that opened a link to the mailbox.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum FromCaller {
+    Ring {
+        call: CallId,
+        name: String,
+        proof: String,
+    },
+    Call {
+        call: CallId,
+        message: CallMessage,
+    },
+}
+
+/// From a mailbox to an app that opened one of its links.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "type", rename_all = "kebab-case")]
+pub enum ToCaller {
+    /// Sent before the mailbox closes the connection.
+    Refused {
+        why: Refusal,
+    },
+    Call {
+        call: CallId,
+        message: CallMessage,
+    },
+    /// The maker's connection closed during the call; it may come back.
+    OwnerLeft {
+        call: CallId,
+    },
+}
+
+/// Why a mailbox will not ring its maker.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Refusal {
+    /// The link expired, was withdrawn, or never was.
+    Closed,
+    /// The mailbox carries another call.
+    Busy,
+    /// The maker's app is not connected.
+    Away,
+}
+
+/// A message as the text a WebSocket carries.
+pub fn to_text<T: Serialize>(message: &T) -> String {
+    serde_json::to_string(message).expect("call messages always serialize")
+}
+
+/// A message from a WebSocket's text, or `None` if it is too long or not one.
+pub fn from_text<T: DeserializeOwned>(text: &str) -> Option<T> {
+    if text.len() > MESSAGE_MOST {
+        return None;
+    }
+    serde_json::from_str(text).ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn messages_read_as_json() {
+        assert_eq!(
+            to_text(&FromOwner::MakeLink {
+                lasts: Some(86_400)
+            }),
+            r#"{"type":"make-link","lasts":86400}"#
+        );
+        assert_eq!(
+            to_text(&FromCaller::Call {
+                call: CallId(0xff),
+                message: CallMessage::HangUp
+            }),
+            r#"{"type":"call","call":"00000000000000ff","message":"hang-up"}"#
+        );
+        assert_eq!(
+            to_text(&ToCaller::Refused { why: Refusal::Away }),
+            r#"{"type":"refused","why":"away"}"#
+        );
+    }
+
+    #[test]
+    fn messages_go_round() {
+        let rung = ToOwner::Rung {
+            call: CallId(1),
+            link: LinkId([4; 10]),
+            name: "Desk".into(),
+            proof: "proof".into(),
+        };
+        assert_eq!(from_text::<ToOwner>(&to_text(&rung)), Some(rung));
+        let links = ToOwner::Links {
+            links: vec![Link {
+                id: LinkId([5; 10]),
+                expires: None,
+            }],
+        };
+        assert_eq!(from_text::<ToOwner>(&to_text(&links)), Some(links));
+    }
+
+    #[test]
+    fn long_or_strange_text_is_dropped() {
+        let long = format!(
+            r#"{{"type":"ring","call":"0000000000000001","name":"{}","proof":""}}"#,
+            "x".repeat(MESSAGE_MOST)
+        );
+        assert_eq!(from_text::<FromCaller>(&long), None);
+        assert_eq!(from_text::<FromCaller>(r#"{"type":"shout"}"#), None);
+        assert_eq!(from_text::<FromCaller>("not json"), None);
+    }
+
+    #[test]
+    fn which_messages_end_a_call() {
+        assert!(CallMessage::HangUp.ends());
+        assert!(CallMessage::Decline.ends());
+        assert!(!CallMessage::Accept.ends());
+        assert!(!CallMessage::Alive.ends());
+    }
+}

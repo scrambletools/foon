@@ -22,6 +22,11 @@ which made them until now.
   crate in [Linux-AVB-Endpoint](https://github.com/scrambletools/Linux-AVB-Endpoint),
   which carries each computer's call streams: avb-endpointd's on Linux,
   and on a Mac an entity of avb-media's own.
+- `call-mailbox`: call links, which ring their maker over the internet,
+  and the mailbox on foon's service that passes a call's messages between
+  the two apps until the call ends. It holds the messages and the
+  mailbox's logic, which does no I/O, so the service and tests both run
+  it.
 
 ## Building
 
