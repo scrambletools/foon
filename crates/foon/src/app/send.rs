@@ -201,10 +201,7 @@ impl Foon {
     /// Where the pictures sent go for the call's window to show this side's own, which it shows from now on.
     fn call_previews(&mut self) -> SyncSender<LiveItem> {
         let (previews, taken) = sync_channel(2);
-        self.call_preview = Some(taken);
-        if let Some(media) = self.call_media_mut() {
-            media.own = None;
-        }
+        self.show_own(taken);
         previews
     }
 }

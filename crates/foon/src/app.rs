@@ -104,6 +104,11 @@ pub struct Foon {
     pub(crate) cameras: Vec<crate::camera::Local>,
     #[cfg(target_os = "linux")]
     pub(crate) camera: Option<crate::camera::Camera>,
+    /// This side's own picture in a call, from avb-endpointd, and when foon last looked for it.
+    #[cfg(target_os = "linux")]
+    pub(crate) self_view: Option<crate::self_view::SelfView>,
+    #[cfg(target_os = "linux")]
+    pub(crate) self_view_looked: Option<std::time::Instant>,
     #[cfg(target_os = "macos")]
     pub(crate) video_sending: Option<send::VideoSending>,
     /// A development build's test call, until it is over.
@@ -166,6 +171,10 @@ impl Foon {
             cameras: Vec::new(),
             #[cfg(target_os = "linux")]
             camera: None,
+            #[cfg(target_os = "linux")]
+            self_view: None,
+            #[cfg(target_os = "linux")]
+            self_view_looked: None,
             #[cfg(target_os = "macos")]
             video_sending: None,
             testing: test_call.map(|call| test_call::Testing::new(call, std::time::Instant::now())),
@@ -338,6 +347,7 @@ impl Foon {
             if let Some(camera) = &mut self.camera {
                 camera.set_unmuted(on);
             }
+            self.follow_self_view(on);
         }
         #[cfg(target_os = "macos")]
         self.follow_sending();

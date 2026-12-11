@@ -12,6 +12,10 @@ use super::{Content, Foon, Message};
 use crate::External;
 use crate::window::Activity;
 
+/// How often foon looks for avb-endpointd's self view in a call until it has it.
+#[cfg(target_os = "linux")]
+const SELF_VIEW_LOOK: Duration = Duration::from_secs(2);
+
 /// How long a call's window shows how the call ended before it closes.
 const ENDED_SHOWN: Duration = Duration::from_secs(4);
 
@@ -279,6 +283,47 @@ impl Foon {
     /// Shows the other side's camera and this side's own in the call's
     /// window while the call is under way, and lets them go as it ends,
     /// when this side's mute and camera come back for the next call.
+    /// The call's window shows this side's own picture from `taken` from now on.
+    pub(crate) fn show_own(&mut self, taken: std::sync::mpsc::Receiver<plaa_media::LiveItem>) {
+        self.call_preview = Some(taken);
+        if let Some(media) = self.call_media_mut() {
+            media.own = None;
+        }
+    }
+
+    /// While this side's camera goes out in a call on Linux, its own picture comes from avb-endpointd's self view, looked for now and then until there.
+    #[cfg(target_os = "linux")]
+    pub(crate) fn follow_self_view(&mut self, on: bool) {
+        if !on {
+            self.self_view_looked = None;
+            if self.self_view.take().is_some() {
+                self.call_preview = None;
+            }
+            return;
+        }
+        let now = Instant::now();
+        if self.self_view.is_some()
+            || self
+                .self_view_looked
+                .is_some_and(|looked| now.saturating_duration_since(looked) < SELF_VIEW_LOOK)
+        {
+            return;
+        }
+        self.self_view_looked = Some(now);
+        let Some(node) = self.offered_on.as_deref().and_then(crate::self_view::node) else {
+            return;
+        };
+        let (previews, taken) = std::sync::mpsc::sync_channel(2);
+        match crate::self_view::SelfView::open(&node, previews) {
+            Ok(view) => {
+                self.self_view = Some(view);
+                self.show_own(taken);
+                self.follow_call_media();
+            }
+            Err(error) => eprintln!("foon: could not show this side's own picture: {error}"),
+        }
+    }
+
     pub(crate) fn follow_call_media(&mut self) {
         if self.call_window().is_none() {
             return;

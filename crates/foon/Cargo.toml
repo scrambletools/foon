@@ -31,6 +31,8 @@ tslan-av-calling.workspace = true
 zbus = "5"
 # The camera calls send, which avb-endpointd sends from the entity that takes them.
 avb-endpointd.workspace = true
+# This side's own picture in a call, from avb-endpointd's self view camera.
+pipewire = "0.10"
 # The tray icon, through the StatusNotifierItem protocol on the session bus.
 ksni = { version = "0.3.8", default-features = false, features = ["async-io", "blocking"] }
 

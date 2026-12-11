@@ -14,6 +14,8 @@ mod login_macos;
 #[cfg(target_os = "macos")]
 mod open_macos;
 mod paths;
+#[cfg(target_os = "linux")]
+mod self_view;
 mod settings;
 mod settings_view;
 mod tray;
