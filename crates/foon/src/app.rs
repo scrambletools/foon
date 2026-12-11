@@ -21,7 +21,10 @@ mod network;
 #[cfg(target_os = "macos")]
 mod send;
 mod test_call;
+mod timing;
 
+#[cfg(target_os = "macos")]
+pub use send::camera_test;
 pub use test_call::{TestCall, seconds};
 
 /// foon's id, reversed domain style: its desktop entry and bus name on Linux.

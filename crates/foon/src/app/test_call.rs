@@ -1,4 +1,4 @@
-//! A development build's call for a test nobody attends: `--call NAME` rings the computer of that name once it takes calls, and `--hang-up-after SECONDS` ends the call that long after it is answered.
+//! A development build's call for a test nobody attends: `--call NAME` rings the computer of that name once it takes calls, `--answer NAME` answers that computer's call, and `--hang-up-after SECONDS` ends the call that long after it is answered.
 
 use std::time::{Duration, Instant};
 
@@ -13,6 +13,8 @@ const LOOK_FOR: Duration = Duration::from_secs(60);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TestCall {
     pub name: String,
+    /// Whether foon answers the call from `name`, however long it takes to come, in place of ringing it.
+    pub answer: bool,
     pub hang_up_after: Option<Duration>,
 }
 
@@ -26,6 +28,7 @@ pub fn seconds(text: &str) -> Option<Duration> {
 pub(crate) enum Step {
     Wait,
     Ring(EntityId),
+    Answer,
     Answered,
     HangUp,
     /// The test is over, and why.
@@ -36,7 +39,8 @@ pub(crate) enum Step {
 pub(crate) struct Testing {
     call: TestCall,
     since: Instant,
-    rung: bool,
+    /// Whether foon has rung the computer or answered its call.
+    started: bool,
     answered: Option<Instant>,
     hung_up: bool,
 }
@@ -46,7 +50,7 @@ impl Testing {
         Self {
             call,
             since: now,
-            rung: false,
+            started: false,
             answered: None,
             hung_up: false,
         }
@@ -54,18 +58,29 @@ impl Testing {
 
     /// Whether foon still looks for the computer, which it lists the computers that take calls for.
     pub(crate) fn looking(&self) -> bool {
-        !self.rung
+        !self.started && !self.call.answer
     }
 
     pub(crate) fn step(&mut self, calls: &Snapshot, now: Instant) -> Step {
         let waited = now.saturating_duration_since(self.since) > LOOK_FOR;
-        if !self.rung {
+        if !self.started && self.call.answer {
+            let ringing = calls.call.as_ref().is_some_and(|call| {
+                !call.outgoing && call.phase == Phase::Incoming && call.name == self.call.name
+            });
+            if ringing {
+                self.started = true;
+                self.since = now;
+                return Step::Answer;
+            }
+            return Step::Wait;
+        }
+        if !self.started {
             if let Some(callable) = calls
                 .callable
                 .iter()
                 .find(|callable| callable.name == self.call.name)
             {
-                self.rung = true;
+                self.started = true;
                 self.since = now;
                 return Step::Ring(callable.entity);
             }
@@ -124,7 +139,13 @@ impl Foon {
                 eprintln!("foon: test call: ringing {name}");
                 self.ring_computer(entity);
             }
-            Step::Answered => eprintln!("foon: test call: {name} answered"),
+            Step::Answer => {
+                eprintln!("foon: test call: answering {name}");
+                if let Some(calling) = &self.calling {
+                    calling.answer(true);
+                }
+            }
+            Step::Answered => eprintln!("foon: test call: in the call with {name}"),
             Step::HangUp => {
                 eprintln!("foon: test call: hanging up");
                 if let Some(calling) = &self.calling {
@@ -150,10 +171,17 @@ mod tests {
         Testing::new(
             TestCall {
                 name: "Desk".to_owned(),
+                answer: false,
                 hang_up_after: hang_up_after.map(Duration::from_secs),
             },
             Instant::now(),
         )
+    }
+
+    fn answering(hang_up_after: Option<u64>) -> Testing {
+        let mut testing = test(hang_up_after);
+        testing.call.answer = true;
+        testing
     }
 
     fn listing(names: &[&str]) -> Snapshot {
@@ -171,12 +199,16 @@ mod tests {
     }
 
     fn calls(phase: Phase) -> Snapshot {
+        call_with("Desk", true, phase)
+    }
+
+    fn call_with(name: &str, outgoing: bool, phase: Phase) -> Snapshot {
         Snapshot {
             callable: Vec::new(),
             call: Some(Call {
                 id: 1,
-                name: "Desk".to_owned(),
-                outgoing: true,
+                name: name.to_owned(),
+                outgoing,
                 phase,
                 peer: None,
                 quiet: false,
@@ -235,6 +267,26 @@ mod tests {
         testing.step(&calls(Phase::InCall), start);
         let much_later = start + Duration::from_secs(3600);
         assert_eq!(testing.step(&calls(Phase::InCall), much_later), Step::Wait);
+    }
+
+    #[test]
+    fn it_answers_only_the_computer_named() {
+        let mut testing = answering(Some(60));
+        assert!(!testing.looking());
+        let start = Instant::now();
+        let much_later = start + LOOK_FOR * 10;
+        assert_eq!(testing.step(&listing(&["Desk"]), much_later), Step::Wait);
+        let other = call_with("Other", false, Phase::Incoming);
+        assert_eq!(testing.step(&other, much_later), Step::Wait);
+        let ours = call_with("Desk", true, Phase::Calling);
+        assert_eq!(testing.step(&ours, much_later), Step::Wait);
+        let ringing = call_with("Desk", false, Phase::Incoming);
+        assert_eq!(testing.step(&ringing, much_later), Step::Answer);
+        assert_eq!(testing.step(&ringing, much_later), Step::Wait);
+        let in_call = call_with("Desk", false, Phase::InCall);
+        assert_eq!(testing.step(&in_call, much_later), Step::Answered);
+        let after = much_later + Duration::from_secs(60);
+        assert_eq!(testing.step(&in_call, after), Step::HangUp);
     }
 
     #[test]

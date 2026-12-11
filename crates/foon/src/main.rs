@@ -179,6 +179,7 @@ fn main() -> iced::Result {
     #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
     let mut background = false;
     let mut call = None;
+    let mut answer = None;
     let mut hang_up_after = None;
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
@@ -201,6 +202,21 @@ fn main() -> iced::Result {
             login_macos::BACKGROUND => background = true,
             // A development build's test call, with nobody there to press Call or hang up.
             "--call" if !paths::PRODUCTION => call = Some(value(&mut arguments, "--call")),
+            "--answer" if !paths::PRODUCTION => answer = Some(value(&mut arguments, "--answer")),
+            // A development build's timing of the camera calls send, coded with nothing sent.
+            #[cfg(target_os = "macos")]
+            "--camera-test" if !paths::PRODUCTION => {
+                let text = value(&mut arguments, "--camera-test");
+                let Some(seconds) = app::seconds(&text) else {
+                    eprintln!("foon: --camera-test takes whole seconds, not {text:?}");
+                    std::process::exit(2);
+                };
+                std::process::exit(if app::camera_test(seconds.as_secs()) {
+                    0
+                } else {
+                    1
+                });
+            }
             "--hang-up-after" if !paths::PRODUCTION => {
                 let text = value(&mut arguments, "--hang-up-after");
                 hang_up_after = Some(app::seconds(&text).unwrap_or_else(|| {
@@ -214,14 +230,22 @@ fn main() -> iced::Result {
             }
         }
     }
-    if hang_up_after.is_some() && call.is_none() {
-        eprintln!("foon: --hang-up-after goes with --call");
+    if call.is_some() && answer.is_some() {
+        eprintln!("foon: a test call takes --call or --answer, not both");
         std::process::exit(2);
     }
-    let test_call = call.map(|name| app::TestCall {
-        name,
-        hang_up_after,
-    });
+    if hang_up_after.is_some() && call.is_none() && answer.is_none() {
+        eprintln!("foon: --hang-up-after goes with --call or --answer");
+        std::process::exit(2);
+    }
+    let test_call = call
+        .map(|name| (name, false))
+        .or(answer.map(|name| (name, true)))
+        .map(|(name, answer)| app::TestCall {
+            name,
+            answer,
+            hang_up_after,
+        });
     // Before anything looks for a sound device, so cpal reaches the sound server.
     #[cfg(target_os = "linux")]
     plaa_media::pulse_cookie::ensure();

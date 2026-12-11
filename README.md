@@ -35,7 +35,8 @@ cargo test
 On a Mac, `packaging/macos/bundle.sh` builds foon-dev.app.
 
 A development build can make a test call nobody attends:
-`--call NAME` rings the computer of that name once it takes calls, and
+`--call NAME` rings the computer of that name once it takes calls,
+`--answer NAME` answers that computer's call, and
 `--hang-up-after SECONDS` ends the call that long after it's answered.
 Each step goes to foon's log. Release builds don't take these options.
 

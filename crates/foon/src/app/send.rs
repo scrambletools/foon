@@ -1,8 +1,9 @@
 //! A Mac's camera in a call: coded here, through AVFoundation and VideoToolbox, and sent from avb-media's own entity while the other side takes it.
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{SyncSender, sync_channel};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::{Duration, Instant};
 
 use avb_media::StreamFormat;
 use avb_media::video::send::{Picture, Sending};
@@ -11,6 +12,7 @@ use plaa_media::coded::{Coding, EncodedCamera};
 use plaa_media::{LiveCodec, LiveItem, LivePicture};
 
 use super::Foon;
+use super::timing::Timing;
 
 /// The most pictures a second sent.
 const MOST_RATE: u32 = 30;
@@ -26,6 +28,7 @@ pub(crate) struct VideoSending {
     format: StreamFormat,
     camera: EncodedCamera,
     sending: Sending,
+    timing: Arc<Mutex<Timing>>,
 }
 
 impl Drop for VideoSending {
@@ -40,19 +43,74 @@ impl Drop for VideoSending {
             "foon: sent {pictures} pictures in {frames} frames, \
              {dropped} dropped, {late} late, {failed} frames failed{why}"
         );
+        eprintln!("foon: {}", lock(&self.timing).told());
     }
+}
+
+fn lock(timing: &Mutex<Timing>) -> std::sync::MutexGuard<'_, Timing> {
+    timing.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// The camera named `wanted`, or the first there is.
+fn camera_named(wanted: Option<&str>) -> Option<plaa_media::capture::Camera> {
+    let cameras = plaa_media::capture::cameras();
+    let named = wanted.and_then(|id| cameras.iter().find(|camera| camera.id == id));
+    named.or(cameras.first()).cloned()
+}
+
+/// A development build's `--camera-test SECONDS`: the camera calls send, coded as a call codes it in each format for that long with nothing sent, and how long its pictures took; whether it opened.
+pub fn camera_test(seconds: u64) -> bool {
+    let wanted = crate::paths::config_file()
+        .and_then(|path| crate::settings::Settings::load(&path).ok())
+        .and_then(|settings| settings.camera);
+    let Some(camera) = camera_named(wanted.as_deref()) else {
+        eprintln!("foon: camera test: no camera");
+        return false;
+    };
+    let formats = [
+        avb_media::video::cvf::h264_format(),
+        avb_media::video::cvf::mjpeg_format(MJPEG_HERE_KIND, MJPEG_HERE.0.0, MJPEG_HERE.0.1),
+    ];
+    for format in formats {
+        let Some((coding, size, bits)) = coded_here(format) else {
+            continue;
+        };
+        let timing = Arc::new(Mutex::new(Timing::default()));
+        let picture = {
+            let timing = timing.clone();
+            move |_: Vec<u8>, at| lock(&timing).coded(at, Instant::now())
+        };
+        let shown = {
+            let timing = timing.clone();
+            move |_| lock(&timing).shown(Instant::now())
+        };
+        match EncodedCamera::open_showing(&camera, coding, size, MOST_RATE, bits, picture, shown) {
+            Ok(opened) => {
+                std::thread::sleep(Duration::from_secs(seconds));
+                let why = opened.ended_because();
+                drop(opened);
+                eprintln!(
+                    "foon: camera test, {} as {coding:?} at {}x{}: {}{}",
+                    camera.name,
+                    size.0,
+                    size.1,
+                    lock(&timing).told(),
+                    why.map(|why| format!("; {why}")).unwrap_or_default()
+                );
+            }
+            Err(error) => {
+                eprintln!("foon: camera test: could not open {}: {error}", camera.name);
+                return false;
+            }
+        }
+    }
+    true
 }
 
 impl Foon {
     /// The camera calls send: the one Settings names, or the first there is.
     fn sent_camera(&self) -> Option<plaa_media::capture::Camera> {
-        let cameras = plaa_media::capture::cameras();
-        let named = self
-            .settings
-            .camera
-            .as_ref()
-            .and_then(|id| cameras.iter().find(|camera| &camera.id == id));
-        named.or(cameras.first()).cloned()
+        camera_named(self.settings.camera.as_deref())
     }
 
     /// Sends the camera while a call is under way, its camera is on and the other side takes it, in the format it chose.
@@ -97,9 +155,11 @@ impl Foon {
         };
         // The camera shows its own pictures as it takes them, in place of those it sends, once it does.
         let shows = Arc::new(AtomicBool::new(false));
+        let timing = Arc::new(Mutex::new(Timing::default()));
         let picture = {
-            let (previews, shows) = (previews.clone(), shows.clone());
+            let (previews, shows, timing) = (previews.clone(), shows.clone(), timing.clone());
             move |data: Vec<u8>, at| {
+                lock(&timing).coded(at, Instant::now());
                 if !shows.load(Ordering::Relaxed) {
                     let key = codec == LiveCodec::Mjpeg || h264_key(&data);
                     let _ = previews.try_send(LiveItem::Coded(LivePicture {
@@ -112,9 +172,13 @@ impl Foon {
                 sink.send(Picture::new(data, at));
             }
         };
-        let shown = move |frame| {
-            shows.store(true, Ordering::Relaxed);
-            let _ = previews.try_send(LiveItem::Ready(frame));
+        let shown = {
+            let timing = timing.clone();
+            move |frame| {
+                lock(&timing).shown(Instant::now());
+                shows.store(true, Ordering::Relaxed);
+                let _ = previews.try_send(LiveItem::Ready(frame));
+            }
         };
         match EncodedCamera::open_showing(&camera, coding, size, MOST_RATE, bits, picture, shown) {
             Ok(opened) => {
@@ -126,6 +190,7 @@ impl Foon {
                     format,
                     camera: opened,
                     sending,
+                    timing,
                 });
                 self.follow_call_media();
             }
