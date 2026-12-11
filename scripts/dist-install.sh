@@ -24,4 +24,5 @@ printf '[D-BUS Service]\nName=%s\nExec=%s/bin/foon --gapplication-service\n' "$i
 chmod 644 "$share/dbus-1/services/$id.service"
 install -Dm644 "$root/LICENSE-MIT" "$share/licenses/foon/LICENSE-MIT"
 install -Dm644 "$root/LICENSE-APACHE" "$share/licenses/foon/LICENSE-APACHE"
+install -Dm644 "$root/docs/THIRD-PARTY.md" "$share/licenses/foon/THIRD-PARTY.md"
 install -Dm644 "$root/README.md" "$share/doc/foon/README.md"
