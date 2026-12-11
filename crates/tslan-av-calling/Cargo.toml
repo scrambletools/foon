@@ -1,0 +1,15 @@
+[package]
+name = "tslan-av-calling"
+description = "Calls between computers on an AVB network, as tsLAN's AV Calling Profile describes them, on avb-media's network thread"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+atdecc.workspace = true
+avb-media.workspace = true

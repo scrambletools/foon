@@ -1,0 +1,536 @@
+//! Calls between computers on an AVB network, as tsLAN's AV Calling
+//! Profile describes them: one to one, found, rung and answered with
+//! AECP vendor unique messages under Scramble Tools' protocol ID, and
+//! carried by each computer's own call streams, which avb-media runs:
+//! avb-endpointd's on Linux, and on a Mac the entity avb-media runs there.
+//!
+//! The calls run as an extension on avb-media's network thread
+//! ([`start`]). They find the computers that take calls and ring one, or
+//! are rung (`call`); once a call is answered they bind this computer's
+//! video and Call inputs to the other side's outputs, and tell this
+//! computer's call streams that a call is under way, muted or not; and
+//! they line the call's sound and pictures up at this end (`sync`). The
+//! app follows them through [`Calling`].
+
+mod call;
+mod sync;
+
+use std::any::Any;
+use std::io;
+use std::sync::atomic::AtomicU64;
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
+
+use atdecc::descriptor::DescriptorType;
+use atdecc::stream_format::StreamFormat;
+use atdecc::{EntityId, MacAddress};
+use avb_media::extension::{Context, End, Extension, LiveCall, Ringing};
+use avb_media::{CALL_STREAM, Config, Network, Watching};
+
+pub use call::{Call, Callable, Ended, Media, NAME_MOST, Phase, Rung, mac_of, name_shown};
+
+use call::Calls;
+use sync::Lining;
+
+/// How often the calls' timers and this computer's streams are looked at,
+/// at most, when no call message came.
+const CALL_TURN: Duration = Duration::from_millis(50);
+
+/// The calls as the app shows them.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Snapshot {
+    /// The computers that take calls, while a list of them shows.
+    pub callable: Vec<Callable>,
+    /// The call under way, or the last until it is let go.
+    pub call: Option<Call>,
+}
+
+/// What the app and the network's thread share.
+#[derive(Default)]
+struct Shared {
+    snapshot: Mutex<Snapshot>,
+    /// How much later than due a call's pictures show, in nanoseconds,
+    /// as the call lines up with its sound.
+    hold: Arc<AtomicU64>,
+}
+
+/// Starts avb-media's network on `config`'s interface with calls taken
+/// as its call name, calling `changed` from its thread whenever the
+/// network's snapshot or the calls' change.
+pub fn start(
+    config: Config,
+    changed: impl Fn() + Send + 'static,
+) -> io::Result<(Network, Calling)> {
+    let shared = Arc::new(Shared::default());
+    let extension = Running::new(config.call_name.clone(), shared.clone());
+    let network = Network::start_with(config, Some(Box::new(extension)), changed)?;
+    let calling = Calling {
+        sender: network.extension(),
+        interface: network.interface().to_owned(),
+        shared,
+    };
+    Ok((network, calling))
+}
+
+/// The calls, for the app: what it asks of them, and how they stand.
+pub struct Calling {
+    sender: avb_media::extension::Sender,
+    interface: String,
+    shared: Arc<Shared>,
+}
+
+impl Calling {
+    pub fn snapshot(&self) -> Snapshot {
+        self.shared
+            .snapshot
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// Asks which computers take calls while `listing`, for the snapshot
+    /// to list them.
+    pub fn list_callable(&self, listing: bool) {
+        self.sender.send(Input::List(listing));
+    }
+
+    /// Rings the computer of this entity, as the snapshot lists it.
+    pub fn ring(&self, entity: EntityId) {
+        self.sender.send(Input::Ring(entity));
+    }
+
+    /// avb-endpointd woke the app for a ring: it rings here, where it came
+    /// on this interface.
+    pub fn rung(&self, rung: Rung) {
+        if rung.interface == self.interface {
+            self.sender.send(Input::Rung(rung));
+        }
+    }
+
+    /// Accepts or declines the call ringing here.
+    pub fn answer(&self, accept: bool) {
+        self.sender.send(Input::Answer(accept));
+    }
+
+    /// Ends the call from this side.
+    pub fn leave(&self) {
+        self.sender.send(Input::Leave);
+    }
+
+    /// Lets the ended call go.
+    pub fn dismiss(&self) {
+        self.sender.send(Input::Dismiss);
+    }
+
+    /// Mutes this side of the call, or lets it be heard again: this
+    /// computer's Call output sends silence meanwhile, as it does outside
+    /// a call.
+    pub fn mute(&self, muted: bool) {
+        self.sender.send(Input::Mute(muted));
+    }
+
+    /// Watches the other side's video in a call, its pictures held back as
+    /// the call lines them up with its sound.
+    pub fn watch_video(&self, network: &Network, talker: End) -> Watching {
+        network.watch_video_held(talker, self.shared.hold.clone())
+    }
+}
+
+/// What the app asks.
+enum Input {
+    List(bool),
+    Ring(EntityId),
+    Rung(Rung),
+    Answer(bool),
+    Leave,
+    Dismiss,
+    Mute(bool),
+}
+
+/// The calls on the network's thread.
+struct Running {
+    /// The name it calls as, while calls are on.
+    name: Option<String>,
+    /// The calls, once the thread has started, on its controller's ID.
+    calls: Option<Calls>,
+    shared: Arc<Shared>,
+    /// What the app was last shown.
+    shown: Snapshot,
+    /// The call this computer's inputs were bound for, and those inputs,
+    /// to unbind as it ends.
+    bound: Option<(u64, Vec<End>)>,
+    /// Whether the Call input was looked at for a call that ended
+    /// without letting it go, as the app stopped in one: once, as its
+    /// binding is first read, or as a call is under way.
+    left_checked: bool,
+    /// When the calls were last looked at, and whether a call message
+    /// came since.
+    calls_at: Option<Duration>,
+    heard: bool,
+    /// Whether the person muted the call here.
+    muted: bool,
+    /// The call this computer's streams were last told is under way.
+    live: Option<LiveCall>,
+    /// How the call's sound and pictures line up at this end, and the lag
+    /// this side's pictures were last sent due with.
+    lining: Lining,
+    sent_lag: Option<Duration>,
+}
+
+impl Running {
+    fn new(name: Option<String>, shared: Arc<Shared>) -> Self {
+        let lining = Lining::new(shared.hold.clone());
+        Running {
+            name,
+            calls: None,
+            shared,
+            shown: Snapshot::default(),
+            bound: None,
+            left_checked: false,
+            calls_at: None,
+            heard: false,
+            muted: false,
+            live: None,
+            lining,
+            sent_lag: None,
+        }
+    }
+
+    /// The call under way, as the calls have it now.
+    fn in_call(&self) -> Option<Call> {
+        self.calls
+            .as_ref()?
+            .call()
+            .filter(|call| call.phase == Phase::InCall)
+    }
+
+    /// Tells this computer's call streams how the call stands, where that
+    /// changed.
+    fn follow_live(&mut self, cx: &mut Context<'_>) {
+        let live = self.in_call().map(|call| LiveCall {
+            id: call.id,
+            muted: self.muted,
+        });
+        if live != self.live {
+            self.live = live;
+            cx.set_call(live);
+        }
+    }
+
+    /// Binds this computer's Call and video inputs to the other side's
+    /// outputs once a call is answered, each in the format the other side
+    /// sends, and unbinds them as the call ends. The Call input goes
+    /// first, as it tells the video apart as the call's.
+    fn follow_call(&mut self, cx: &mut Context<'_>) {
+        let live = self.in_call().and_then(|call| Some((call.id, call.peer?)));
+        if let Some((bound_for, _)) = &self.bound
+            && live.is_none_or(|(id, _)| id != *bound_for)
+            && let Some((_, inputs)) = self.bound.take()
+        {
+            for input in inputs {
+                cx.disconnect(input);
+            }
+        }
+        let Some((id, peer)) = live else {
+            self.undo_left_call(cx);
+            return;
+        };
+        self.left_checked = true;
+        if self.bound.is_some() {
+            return;
+        }
+        let Some(own) = cx.call_entity() else {
+            return;
+        };
+        let video_input = own_video_input(cx);
+        let audio_input = own_stream(cx, true, |name, _, _| name == CALL_STREAM);
+        let mut inputs = Vec::new();
+        for (talker, input) in [(peer.audio, audio_input), (peer.video, video_input)] {
+            if let (Some((output, format)), Some((input, _))) = (talker, input) {
+                cx.connect((peer.entity, output), (own, input), Some(format));
+                inputs.push((own, input));
+            }
+        }
+        self.bound = Some((id, inputs));
+    }
+
+    /// Unbinds what a call left bound, as the app stopped in it before it
+    /// could: the video input where it is bound to the same side, then
+    /// the Call input, which tells the video apart as the call's until
+    /// both are let go. Looked at once, as the Call input's binding is
+    /// first read with no call under way, as only a call binds it.
+    fn undo_left_call(&mut self, cx: &mut Context<'_>) {
+        if self.left_checked {
+            return;
+        }
+        let (Some(own), Some((call_input, _))) = (
+            cx.call_entity(),
+            own_stream(cx, true, |name, _, _| name == CALL_STREAM),
+        ) else {
+            return;
+        };
+        let video_input = own_video_input(cx).map(|(index, _)| index);
+        let Some(model) = cx.controller().model(own) else {
+            return;
+        };
+        let binding = |input: u16| {
+            model
+                .binding(input)
+                .map(atdecc::model::Binding::talker_stream)
+        };
+        let Some(inputs) = left_by_call(
+            (call_input, binding(call_input)),
+            video_input.map(|input| (input, binding(input).flatten())),
+        ) else {
+            return;
+        };
+        self.left_checked = true;
+        for input in inputs {
+            cx.disconnect((own, input));
+        }
+    }
+
+    /// Lines the call's sound and pictures up at this end once its sound
+    /// settles, this side's pictures sent as late as its sound's stamps
+    /// leave it, and lets it go as the call ends.
+    fn line_up(&mut self, cx: &mut Context<'_>) {
+        let in_call = self.in_call().is_some();
+        let (unstamped, playout) = cx.call_sound_timing();
+        if let Some(least) = self.lining.turn(cx.since(), in_call, unstamped, playout) {
+            cx.set_call_least_delay(least);
+        }
+        let lag = self.lining.sent_lag();
+        if lag != self.sent_lag {
+            self.sent_lag = lag;
+            cx.set_sent_video_lag(lag);
+        }
+    }
+}
+
+impl Extension for Running {
+    fn start(&mut self, cx: &mut Context<'_>) {
+        self.calls = Some(Calls::new(cx.controller_id(), self.name.clone()));
+    }
+
+    fn heard(&mut self, cx: &mut Context<'_>, source: MacAddress, bytes: &[u8]) -> bool {
+        let Some(calls) = &mut self.calls else {
+            return false;
+        };
+        if !calls.heard(cx.since(), source, bytes) {
+            return false;
+        }
+        self.heard = true;
+        self.follow_live(cx);
+        true
+    }
+
+    fn input(&mut self, cx: &mut Context<'_>, input: Box<dyn Any + Send>) {
+        let (Ok(input), Some(calls)) = (input.downcast::<Input>(), &mut self.calls) else {
+            return;
+        };
+        self.heard = true;
+        let since = cx.since();
+        match *input {
+            Input::List(listing) => calls.list(listing),
+            Input::Ring(entity) => {
+                if let Some(mac) = cx.controller().entity(entity).map(|found| found.mac) {
+                    calls.ring(since, entity, mac);
+                }
+            }
+            Input::Rung(rung) => calls.rung(since, rung.caller, rung.mac, rung.call, &rung.name),
+            Input::Answer(accept) => calls.answer(since, accept),
+            Input::Leave => calls.leave(since),
+            Input::Dismiss => calls.dismiss(),
+            Input::Mute(muted) => self.muted = muted,
+        }
+        self.follow_live(cx);
+    }
+
+    fn rung(&mut self, cx: &mut Context<'_>, ringing: Ringing) {
+        let Some(calls) = &mut self.calls else {
+            return;
+        };
+        self.heard = true;
+        calls.rung(
+            cx.since(),
+            ringing.caller,
+            ringing.mac,
+            ringing.call,
+            &ringing.name,
+        );
+        self.follow_live(cx);
+    }
+
+    fn turn(&mut self, cx: &mut Context<'_>) -> bool {
+        // The call's sound and pictures line up once its sound settles.
+        self.line_up(cx);
+        let since = cx.since();
+        let due = self.heard || self.calls_at.is_none_or(|at| since >= at + CALL_TURN);
+        if !due || !self.calls.as_ref().is_some_and(Calls::on) {
+            return false;
+        }
+        self.calls_at = Some(since);
+        self.heard = false;
+        let candidates = call_candidates(cx);
+        let own = own_media(cx);
+        if let Some(calls) = &mut self.calls {
+            calls.set_own(own);
+            calls.turn(since, &candidates);
+        }
+        self.follow_call(cx);
+        self.follow_live(cx);
+        self.snapshot() != self.shown
+    }
+
+    fn drain(&mut self) -> Vec<(MacAddress, Vec<u8>)> {
+        self.calls.as_mut().map(Calls::drain).unwrap_or_default()
+    }
+
+    fn publish(&mut self) -> bool {
+        let snapshot = self.snapshot();
+        if snapshot == self.shown {
+            return false;
+        }
+        self.shown = snapshot.clone();
+        *self
+            .shared
+            .snapshot
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = snapshot;
+        true
+    }
+
+    fn stop(&mut self, cx: &mut Context<'_>) {
+        if let Some(calls) = &mut self.calls
+            && calls.on()
+        {
+            calls.leave(cx.since());
+        }
+    }
+}
+
+impl Running {
+    fn snapshot(&self) -> Snapshot {
+        self.calls
+            .as_ref()
+            .map(|calls| Snapshot {
+                callable: calls.callable(),
+                call: calls.call(),
+            })
+            .unwrap_or_default()
+    }
+}
+
+/// One of this computer's call entity's streams, by the controller's
+/// model of it: an input or an output, the first `pick` takes.
+fn own_stream(
+    cx: &Context<'_>,
+    input: bool,
+    pick: impl Fn(&str, StreamFormat, &[StreamFormat]) -> bool,
+) -> Option<(u16, StreamFormat)> {
+    let own = cx.call_entity()?;
+    let model = cx.controller().model(own)?;
+    let descriptor_type = if input {
+        DescriptorType::STREAM_INPUT
+    } else {
+        DescriptorType::STREAM_OUTPUT
+    };
+    model
+        .streams(input)
+        .filter(|stream| !stream.is_media_clock())
+        .find(|stream| {
+            let name = model
+                .name_of(descriptor_type, stream.index)
+                .unwrap_or_default();
+            let formats: Vec<StreamFormat> = stream.formats().collect();
+            pick(name, stream.current_format, &formats)
+        })
+        .map(|stream| (stream.index, stream.current_format))
+}
+
+/// This computer's streams for a call: its video output, where it has
+/// one, and its Call sound output, as avb-endpointd names it.
+fn own_media(cx: &Context<'_>) -> Option<Media> {
+    let entity = cx.call_entity()?;
+    let video = own_stream(cx, false, |_, format, _| {
+        avb_media::video_format(format).is_some()
+    });
+    let audio = own_stream(cx, false, |name, _, _| name == CALL_STREAM);
+    Some(Media {
+        entity,
+        video,
+        audio,
+    })
+}
+
+/// This computer's stream input of video, and its format.
+fn own_video_input(cx: &Context<'_>) -> Option<(u16, StreamFormat)> {
+    own_stream(cx, true, |_, format, formats| {
+        std::iter::once(format)
+            .chain(formats.iter().copied())
+            .any(|format| avb_media::video_format(format).is_some())
+    })
+}
+
+/// The entities that may take calls: Scramble Tools' on other
+/// computers, and where each is.
+fn call_candidates(cx: &Context<'_>) -> Vec<(EntityId, MacAddress)> {
+    cx.controller()
+        .entities()
+        .filter(|entity| {
+            entity.mac != cx.mac() && avb_media::may_take_calls(entity.adp.entity_model_id)
+        })
+        .map(|entity| (entity.entity_id(), entity.mac))
+        .collect()
+}
+
+/// The inputs a call left bound on this computer, in the order to let
+/// them go, by what its Call input is bound to, none until that is read:
+/// the video input where it is bound to the same side, then the Call
+/// input where it is bound.
+fn left_by_call(
+    call_input: (u16, Option<Option<End>>),
+    video_input: Option<(u16, Option<End>)>,
+) -> Option<Vec<u16>> {
+    let (call_index, call_bound) = call_input;
+    let Some((peer, _)) = call_bound? else {
+        return Some(Vec::new());
+    };
+    let video = video_input
+        .filter(|(_, bound)| bound.is_some_and(|(talker, _)| talker == peer))
+        .map(|(index, _)| index);
+    Some(video.into_iter().chain([call_index]).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A call's binding left on the Call input is undone, with the video
+    /// input's to the same side, once the Call input is read; nothing
+    /// else.
+    #[test]
+    fn a_call_left_bound_is_undone_once_read() {
+        let mac = EntityId(0xd011_e5ff_7097_f544);
+        let esp = EntityId(0x8c1f_6436_c170_0000);
+        let video = |bound| Some((4, bound));
+        // Not read yet: looked at again.
+        assert_eq!(left_by_call((2, None), video(Some((mac, 0)))), None);
+        // No call left: nothing to undo.
+        assert_eq!(
+            left_by_call((2, Some(None)), video(Some((mac, 0)))),
+            Some(vec![])
+        );
+        // A call's: both, the video bound to the same side first.
+        assert_eq!(
+            left_by_call((2, Some(Some((mac, 1)))), video(Some((mac, 0)))),
+            Some(vec![4, 2])
+        );
+        // The video bound elsewhere, by Connect, stays.
+        assert_eq!(
+            left_by_call((2, Some(Some((mac, 1)))), video(Some((esp, 0)))),
+            Some(vec![2])
+        );
+        assert_eq!(left_by_call((2, Some(Some((mac, 1)))), None), Some(vec![2]));
+    }
+}
