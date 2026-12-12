@@ -96,10 +96,23 @@ fn config(files: &TlsFiles) -> io::Result<Arc<ServerConfig>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
+    use std::path::Path;
+    use std::time::Duration;
+
+    /// Writes a file and sets when it changed, as a Mac's copy keeps the original's time and two quick writes can share one.
+    fn put(path: &Path, contents: &[u8], seconds: u64) {
+        let mut file = fs::File::create(path).unwrap();
+        file.write_all(contents).unwrap();
+        file.set_modified(SystemTime::UNIX_EPOCH + Duration::from_secs(seconds))
+            .unwrap();
+    }
 
     #[test]
     fn renewed_files_load_and_broken_ones_leave_the_certificate_in_use() {
         let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/localhost");
+        let cert = fs::read(fixtures.join("cert.pem")).unwrap();
+        let key = fs::read(fixtures.join("key.pem")).unwrap();
         let folder =
             std::env::temp_dir().join(format!("mailbox-server-tls-{}", std::process::id()));
         let _ = fs::remove_dir_all(&folder);
@@ -108,17 +121,17 @@ mod tests {
             cert: folder.join("cert.pem"),
             key: folder.join("key.pem"),
         };
-        fs::copy(fixtures.join("cert.pem"), &files.cert).unwrap();
-        fs::copy(fixtures.join("key.pem"), &files.key).unwrap();
+        put(&files.cert, &cert, 1);
+        put(&files.key, &key, 1);
         let mut certificates = Certificates::load(files.clone()).unwrap();
         let first = certificates.changed;
 
-        fs::write(&files.cert, "not a certificate").unwrap();
+        put(&files.cert, b"not a certificate", 2);
         assert!(Certificates::load(files.clone()).is_err());
         certificates.refresh();
         assert_eq!(certificates.changed, first);
 
-        fs::copy(fixtures.join("cert.pem"), &files.cert).unwrap();
+        put(&files.cert, &cert, 3);
         certificates.refresh();
         assert_ne!(certificates.changed, first);
         assert_eq!(certificates.changed, changed(&files));
