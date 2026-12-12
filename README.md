@@ -104,7 +104,7 @@ Running it takes worker-build (`cargo install worker-build --version
 0.9.0`) and wrangler, which npx fetches into npm's cache, so foon's
 repository holds no Node packages. `wrangler dev` builds the Worker and
 serves it on 127.0.0.1:8787, and `npx wrangler@4.173.1 deploy` sends it
-to Cloudflare:
+to Cloudflare, where it runs at `https://foon-mailbox.foon.workers.dev`:
 
 ```
 cd service

@@ -74,14 +74,12 @@ impl worker::DurableObject for MailboxObject {
         if text == PING {
             return socket.send_with_str(PONG);
         }
-        if !is_open(&socket) {
-            return Ok(());
-        }
+        // What a connection said before it closed still counts, as its close can arrive before this does.
         let tags = self.state.get_tags(&socket);
         let Some(mut mailbox) = self.mailbox(None).await? else {
             return Ok(());
         };
-        let effects = if tags.iter().any(|tag| tag == OWNER) {
+        let effects = if tags.iter().any(|tag| tag == OWNER) && owner_stays(&socket) {
             match from_text::<FromOwner>(&text) {
                 Some(message) => mailbox.from_owner(message, now(), new_link),
                 None => return Ok(()),
@@ -122,19 +120,17 @@ impl worker::DurableObject for MailboxObject {
 }
 
 impl MailboxObject {
-    /// The mailbox as stored, with the connections open now, but for `leaving`, or none if no owner has claimed it.
+    /// The mailbox as stored, with the connections it still has, but for `leaving`, or none if no owner has claimed it.
     async fn mailbox(&self, leaving: Option<&WebSocket>) -> Result<Option<Mailbox>> {
         let Some(stored) = self.state.storage().get::<Stored>(STORED).await? else {
             return Ok(None);
         };
-        let staying = |socket: &WebSocket| {
-            is_open(socket) && leaving.is_none_or(|leaving| !same(socket, leaving))
-        };
+        let staying = |socket: &WebSocket| leaving.is_none_or(|leaving| !same(socket, leaving));
         let owner = self
             .state
             .get_websockets_with_tag(OWNER)
             .iter()
-            .any(staying);
+            .any(|socket| owner_stays(socket) && staying(socket));
         let caller = self
             .state
             .get_websockets_with_tag(CALLER)
@@ -159,6 +155,7 @@ impl MailboxObject {
             }
         }
         for earlier in self.state.get_websockets_with_tag(OWNER) {
+            let _ = earlier.serialize_attachment(true);
             let _ = earlier.close(Some(1000), Some("another connection took over"));
         }
         let pair = WebSocketPair::new()?;
@@ -195,12 +192,13 @@ impl MailboxObject {
     async fn left(&self, socket: &WebSocket) -> Result<()> {
         if self.state.get_tags(socket).iter().any(|tag| tag == OWNER) {
             // Only the last of the owner's connections leaving takes the owner away, and only once.
-            if socket.deserialize_attachment::<bool>().ok().flatten() == Some(true)
-                || self.owner_is_here(socket)
-            {
+            if !owner_stays(socket) {
                 return Ok(());
             }
             let _ = socket.serialize_attachment(true);
+            if self.owner_is_here(socket) {
+                return Ok(());
+            }
             let Some(mut mailbox) = self.mailbox(Some(socket)).await? else {
                 return Ok(());
             };
@@ -224,7 +222,7 @@ impl MailboxObject {
         self.state
             .get_websockets_with_tag(OWNER)
             .iter()
-            .any(|socket| is_open(socket) && !same(socket, leaving))
+            .any(|socket| owner_stays(socket) && !same(socket, leaving))
     }
 
     /// Does what the mailbox answered, in order; `caller` is the caller's connection when the event came from it or for it.
@@ -238,7 +236,7 @@ impl MailboxObject {
             .state
             .get_websockets_with_tag(OWNER)
             .into_iter()
-            .filter(is_open)
+            .filter(|socket| owner_stays(socket) && is_open(socket))
             .collect();
         let callers: Vec<WebSocket> = match caller {
             Some(caller) => vec![caller.clone()],
@@ -246,7 +244,7 @@ impl MailboxObject {
                 .state
                 .get_websockets_with_tag(CALLER)
                 .into_iter()
-                .filter(|socket| is_open(socket) && caller_of(socket).is_some())
+                .filter(|socket| caller_of(socket).is_some())
                 .collect(),
         };
         for effect in effects {
@@ -305,6 +303,12 @@ fn forget_caller(socket: &WebSocket) {
     let _ = socket.serialize_attachment(None::<Caller>);
 }
 
+/// Whether an owner's connection is still the mailbox's: not replaced, and its leaving not yet heard.
+fn owner_stays(socket: &WebSocket) -> bool {
+    socket.deserialize_attachment::<bool>().ok().flatten() != Some(true)
+}
+
+/// Whether a connection can still be sent to; whether it is still the mailbox's is its attachment's to say.
 fn is_open(socket: &WebSocket) -> bool {
     let socket: &worker::web_sys::WebSocket = socket.as_ref();
     socket.ready_state() == OPEN

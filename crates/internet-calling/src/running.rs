@@ -531,18 +531,8 @@ impl Running {
     }
 
     fn close_lines(&mut self, now: Duration) {
-        self.closing.retain_mut(|(line, since)| {
-            if now.saturating_sub(*since) >= CLOSING_WAIT || !line::flush(line) {
-                return false;
-            }
-            loop {
-                match line::hear(line) {
-                    Heard::Nothing => return true,
-                    Heard::Closed => return false,
-                    Heard::Text(_) | Heard::Other => {}
-                }
-            }
-        });
+        self.closing
+            .retain_mut(|(line, since)| now.saturating_sub(*since) < CLOSING_WAIT && goodbye(line));
     }
 
     fn expire_links(&mut self, unix: u64) {
@@ -588,24 +578,36 @@ impl Running {
         }
     }
 
-    /// Leaves any call so the other side hears it end, and closes the lines.
+    /// Leaves any call so the other side hears it end, and closes the lines, each once its far end closes too or the wait is up.
     fn quit(&mut self) {
         self.calls.leave();
         self.carry_out();
         let mut lines: Vec<Line> = self.closing.drain(..).map(|(line, _)| line).collect();
         lines.extend(self.caller.take().map(|(_, line)| line));
         lines.extend(self.owner.take());
-        let until = Instant::now() + QUIT_WAIT;
         for line in &mut lines {
             let _ = line.close(None);
-            while let Err(tungstenite::Error::Io(error)) = line.flush() {
-                if error.kind() != io::ErrorKind::WouldBlock || Instant::now() >= until {
-                    break;
-                }
-                std::thread::sleep(Duration::from_millis(5));
-            }
+        }
+        let until = Instant::now() + QUIT_WAIT;
+        while !lines.is_empty() && Instant::now() < until {
+            lines.retain_mut(goodbye);
+            std::thread::sleep(Duration::from_millis(5));
         }
         self.publish();
+    }
+}
+
+/// Sends what a closing line has left and reads it until its far end closes too, so dropping it can't lose what was said; false once it has.
+fn goodbye(line: &mut Line) -> bool {
+    if !line::flush(line) {
+        return false;
+    }
+    loop {
+        match line::hear(line) {
+            Heard::Nothing => return true,
+            Heard::Closed => return false,
+            Heard::Text(_) | Heard::Other => {}
+        }
     }
 }
 
