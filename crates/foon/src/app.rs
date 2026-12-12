@@ -346,9 +346,9 @@ impl Foon {
             let in_call = self.in_call();
             let on = in_call && !self.call_camera_off;
             if let Some(camera) = &mut self.camera {
+                // In a call foon wins, so its camera off and mute hold sharing off too, held first so the camera never opens between.
+                camera.follow_call(in_call, self.call_camera_off, self.call_muted);
                 camera.set_unmuted(on);
-                // In a call foon wins, so its camera off and mute hold sharing off too.
-                camera.hold_off(in_call && self.call_camera_off, in_call && self.call_muted);
             }
             self.follow_self_view(on);
         }
