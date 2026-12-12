@@ -1,0 +1,30 @@
+[package]
+name = "mailbox-server"
+description = "foon's mailbox service as a server of its own: call-mailbox's mailboxes over WebSockets, with TLS and a folder of files"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "foon-mailbox"
+path = "src/main.rs"
+
+[features]
+# Lets tests cut an owner's line at a chosen moment.
+testing = []
+
+[dependencies]
+call-mailbox.workspace = true
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+getrandom = "0.4"
+rustls = "0.23"
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "net", "rt", "sync", "time"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs"] }
+tokio-tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }

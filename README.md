@@ -31,9 +31,11 @@ which made them until now.
   keeps this computer's mailbox and the links it made, rings a link's
   maker and proves it holds the link's secret, and runs each call from
   ringing to hanging up. It has no sound or pictures yet. Its tests run
-  two apps against a mailbox service on 127.0.0.1, which
-  `cargo run -p internet-calling --example mailbox_server` also starts
-  for trying calls by hand.
+  two apps against mailbox-server on 127.0.0.1.
+- `mailbox-server`: the mailbox service as a server of its own,
+  `foon-mailbox`. It runs call-mailbox's mailboxes over WebSockets on
+  tokio, keeps each mailbox as a small file, and speaks TLS from
+  certificate files.
 
 ## Building
 
@@ -54,6 +56,69 @@ Each step goes to foon's log. Release builds don't take these options.
 
 ```
 open target/macos/foon-dev.app --stderr /tmp/foon.log --args --call "Linux Desktop" --hang-up-after 120
+```
+
+## The mailbox service
+
+Internet calls ring through a mailbox service, which foon's settings name
+by its address. There are two ways to run it, and both speak the same
+protocol from call-mailbox: `foon-mailbox` on a machine of our own, or a
+Cloudflare Worker.
+
+### foon-mailbox
+
+`foon-mailbox` is one binary. It keeps the mailboxes in a folder, a file
+of about 100 bytes each, and lets expired links go every hour:
+
+```
+cargo run -p mailbox-server -- --data mailboxes
+```
+
+That serves plain WebSockets on 127.0.0.1:8787. On a server it speaks TLS
+from certbot's certificate, which it loads again within the hour once
+certbot renews it:
+
+```
+foon-mailbox --listen 0.0.0.0:443 --data /var/lib/foon-mailbox/mailboxes \
+  --cert /var/lib/foon-mailbox/tls/fullchain.pem --key /var/lib/foon-mailbox/tls/privkey.pem
+```
+
+`packaging/mailbox-server/` has a systemd unit for it, and a certbot
+deploy hook that copies the renewed certificate where the service can
+read it. certbot runs the hook on each renewal, so the first certificate
+needs it run by hand, with `RENEWED_LINEAGE` naming its folder in
+`/etc/letsencrypt/live/`.
+
+### The Cloudflare Worker
+
+`service/` holds the same service as a Cloudflare Worker, with a Durable
+Object for each mailbox whose WebSockets hibernate between messages. It
+has a Cargo workspace of its own, as it builds for wasm32 only:
+
+```
+cd service
+cargo clippy --target wasm32-unknown-unknown
+```
+
+Running it takes worker-build (`cargo install worker-build --version
+0.9.0`) and wrangler, which npx fetches into npm's cache, so foon's
+repository holds no Node packages. `wrangler dev` builds the Worker and
+serves it on 127.0.0.1:8787, and `npx wrangler@4.173.1 deploy` sends it
+to Cloudflare:
+
+```
+cd service
+npx wrangler@4.173.1 dev --ip 127.0.0.1 --port 8787
+```
+
+### Testing either
+
+internet-calling's end-to-end tests start a mailbox-server of their own.
+Given `INTERNET_CALLING_SERVICE`, they ring through that service instead,
+such as `foon-mailbox` or `wrangler dev` on 127.0.0.1:8787:
+
+```
+INTERNET_CALLING_SERVICE=http://127.0.0.1:8787 cargo test -p internet-calling --test calls
 ```
 
 ## License

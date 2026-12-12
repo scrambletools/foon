@@ -1,0 +1,6 @@
+#!/bin/sh
+# certbot's deploy hook for foon-mailbox, in /etc/letsencrypt/renewal-hooks/deploy/: copies the renewed certificate where the service reads it, which loads it within the hour.
+set -eu
+folder=/var/lib/foon-mailbox/tls
+install -d -o foon-mailbox -g foon-mailbox -m 700 "$folder"
+install -o foon-mailbox -g foon-mailbox -m 600 "$RENEWED_LINEAGE/fullchain.pem" "$RENEWED_LINEAGE/privkey.pem" "$folder/"

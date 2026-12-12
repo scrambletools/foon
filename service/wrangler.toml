@@ -1,0 +1,14 @@
+# The mailbox service as wrangler deploys it; `wrangler dev` runs it on 127.0.0.1:8787.
+name = "foon-mailbox"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+
+[build]
+command = "worker-build --release"
+
+[durable_objects]
+bindings = [{ name = "MAILBOXES", class_name = "MailboxObject" }]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MailboxObject"]

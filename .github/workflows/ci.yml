@@ -33,7 +33,7 @@ jobs:
       # The crates and their licenses, as the packages name them.
       - run: python3 scripts/third-party.py --check
       - run: desktop-file-validate data/*.desktop
-      - run: shellcheck packaging/macos/bundle.sh
+      - run: shellcheck packaging/macos/bundle.sh packaging/mailbox-server/certbot-deploy-hook
 
   macos:
     # Apple Silicon, with Homebrew's FFmpeg.
@@ -76,10 +76,34 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo check --workspace --all-targets
 
+  # The mailbox service: a Cloudflare Worker, in a workspace of its own that builds for wasm32.
+  service:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: service
+      - run: cargo fmt --check
+      - run: cargo clippy --target wasm32-unknown-unknown --all-targets -- -D warnings
+      - run: cargo test
+
   deny:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
+          command: check all
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          manifest-path: service/Cargo.toml
+          arguments: --config service/deny.toml
           command: check all

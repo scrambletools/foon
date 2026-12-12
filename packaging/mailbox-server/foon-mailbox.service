@@ -1,0 +1,39 @@
+# foon's mailbox service, run as the foon-mailbox user, made with: useradd --system --home-dir /var/lib/foon-mailbox foon-mailbox
+[Unit]
+Description=foon's mailbox service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=foon-mailbox
+StateDirectory=foon-mailbox
+StateDirectoryMode=0700
+ExecStart=/usr/local/bin/foon-mailbox --listen 0.0.0.0:443 --data /var/lib/foon-mailbox/mailboxes --cert /var/lib/foon-mailbox/tls/fullchain.pem --key /var/lib/foon-mailbox/tls/privkey.pem
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+# Port 443 without root, and nothing more.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

@@ -12,6 +12,7 @@ repository = "https://github.com/scrambletools/foon"
 [workspace.dependencies]
 tslan-av-calling = { path = "crates/tslan-av-calling", version = "0.1.0" }
 call-mailbox = { path = "crates/call-mailbox", version = "0.1.0" }
+mailbox-server = { path = "crates/mailbox-server", version = "0.1.0" }
 atdecc = "0.3.1"
 avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "7d099b9f1ebbbf40526aafbd83a089c859acdc1d", version = "0.7.1" }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
