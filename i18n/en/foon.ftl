@@ -109,3 +109,42 @@ settings-camera-note = The camera calls send. avb-endpointd sends it from this c
 settings-camera-none = avb-endpointd lists no camera on this port, so calls send no picture.
 settings-camera-note-mac = The camera calls send, which foon codes and sends from this Mac's own AVB entity.
 settings-camera-none-mac = No camera found, so calls send no picture.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = On this network
+home-internet-section = Over the internet
+home-link-field = Paste a call link
+home-link-unreadable = That isn’t a foon call link.
+home-links-note = Make a call link and send it to whoever you want to hear from. Anyone with it can call this computer until it ends or you withdraw it.
+home-link-make = Make a link
+home-link-lasting-hour = For an hour
+home-link-lasting-day = For a day
+home-link-lasting-week = For a week
+home-link-lasting-always = Until withdrawn
+home-link-copy = Copy link
+home-link-copied = Copied
+home-link-withdraw = Withdraw link
+home-link-ends-minutes = { $count ->
+    [one] Ends in a minute
+   *[other] Ends in { $count } minutes
+}
+home-link-ends-hours = { $count ->
+    [one] Ends in an hour
+   *[other] Ends in { $count } hours
+}
+home-link-ends-days = { $count ->
+    [one] Ends in a day
+   *[other] Ends in { $count } days
+}
+home-mailbox-connecting = Connecting to the call service…
+home-mailbox-down = Can’t reach the call service, so your links can’t ring here. Trying again…
+home-too-many-links = You have as many links as you can make. Withdraw one first.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internet calls couldn’t start: { $error }
+call-camera-none = No camera found, so the call sends no picture.
+call-camera-error = Your camera isn’t reaching the call: { $error }
+settings-internet-calls = Internet calls
+settings-internet-calls-note = Call and take calls with call links, over the internet, through foon’s call service.
+settings-internet-camera = Camera for internet calls
+settings-internet-camera-none = No camera found, so internet calls send no picture.
+settings-internet-microphone = Microphone for internet calls
+settings-microphone-default = The system’s default

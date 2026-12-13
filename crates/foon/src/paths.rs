@@ -52,6 +52,11 @@ pub fn plaa_config_file() -> Option<PathBuf> {
     settings_of(PLAA_DIR)
 }
 
+/// The file internet calls keep their mailbox's key and their links' secrets in, beside the settings.
+pub fn internet_store() -> Option<PathBuf> {
+    config_file().map(|file| file.with_file_name(format!("{APP_DIR}-links.json")))
+}
+
 /// `$XDG_RUNTIME_DIR/foon`, or under `$TMPDIR` on a Mac, which has no runtime folder.
 #[cfg(unix)]
 pub fn runtime_dir() -> Option<PathBuf> {

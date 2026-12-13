@@ -21,7 +21,23 @@ pub struct Settings {
     /// A tray icon, or a menu bar item on a Mac, keeps foon running with its windows closed.
     pub tray: bool,
     pub from_plaa: bool,
+    /// Calls over the internet, rung through call links.
+    pub internet_calls: bool,
+    /// The mailbox service internet calls ring through.
+    pub internet_service: String,
+    /// The STUN servers that tell an internet call this computer's address outside its network, as `host:port`.
+    pub stun: Vec<String>,
+    /// The camera internet calls send, by its capture id; none for the first listed.
+    pub internet_camera: Option<String>,
+    /// The microphone internet calls send, by its input device id; none for the system's default.
+    pub microphone: Option<String>,
 }
+
+/// The mailbox service foon's internet calls ring through, unless Settings name another.
+pub const INTERNET_SERVICE: &str = "https://foon-mailbox.foon.workers.dev";
+
+/// The STUN server internet calls ask, unless Settings name others.
+pub const STUN: &str = "stun.cloudflare.com:3478";
 
 impl Default for Settings {
     fn default() -> Self {
@@ -35,6 +51,11 @@ impl Default for Settings {
             hardware_decoding: true,
             tray: true,
             from_plaa: false,
+            internet_calls: true,
+            internet_service: INTERNET_SERVICE.to_owned(),
+            stun: vec![STUN.to_owned()],
+            internet_camera: None,
+            microphone: None,
         }
     }
 }

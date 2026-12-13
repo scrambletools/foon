@@ -1,4 +1,4 @@
-//! Calls with the other computers on the AVB network: a call's window, its pictures, and the ring.
+//! Calls with the other computers on the AVB network, and over the internet: a call's window, its pictures, and the ring.
 
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -158,7 +158,8 @@ impl Foon {
     /// avb-endpointd woke foon for a ring, saying who rings as the bus's
     /// parameter does.
     pub(crate) fn rung(&mut self, parameter: &str) {
-        if !self.settings.calls {
+        // One call at a time: an internet call under way keeps the AVB ring out.
+        if !self.settings.calls || self.internet_under_way() {
             return;
         }
         let Some(rung) = Rung::parse(parameter) else {
@@ -192,6 +193,16 @@ impl Foon {
                 media.corner = Corner::nearest(point, size);
             }
         }
+        if action == CallAction::Close {
+            return match self.call_window() {
+                Some(id) => window::close(id),
+                None => Task::none(),
+            };
+        }
+        if self.on_internet() {
+            self.internet_call_action(action);
+            return Task::none();
+        }
         let Some(calling) = &self.calling else {
             return Task::none();
         };
@@ -199,11 +210,6 @@ impl Foon {
             CallAction::Accept => calling.answer(true),
             CallAction::Decline => calling.answer(false),
             CallAction::Leave => calling.leave(),
-            CallAction::Close => {
-                if let Some(id) = self.call_window() {
-                    return window::close(id);
-                }
-            }
             CallAction::ToggleMute => {
                 self.call_muted = !self.call_muted;
                 calling.mute(self.call_muted);
@@ -215,7 +221,8 @@ impl Foon {
                 }
                 self.follow_call_media();
             }
-            CallAction::DragStart
+            CallAction::Close
+            | CallAction::DragStart
             | CallAction::DragMove(_)
             | CallAction::DragEnd
             | CallAction::Nothing => {}
@@ -234,11 +241,46 @@ impl Foon {
 
     /// What the call's window says of this computer's call sound.
     pub(crate) fn call_sound_notices(&self) -> Vec<String> {
-        sound_notices(&self.avb_snapshot)
+        if self.on_internet() {
+            self.internet_notices()
+        } else {
+            sound_notices(&self.avb_snapshot)
+        }
+    }
+
+    /// The call the call's window shows: the AVB call where there is one, else the internet call.
+    pub(crate) fn shown_call(&self) -> Option<tslan_av_calling::Call> {
+        self.calls
+            .call
+            .clone()
+            .or_else(|| self.internet_call().map(super::internet::as_shown))
+    }
+
+    /// Whether the call's window shows an internet call.
+    pub(crate) fn on_internet(&self) -> bool {
+        self.calls.call.is_none() && self.internet_call().is_some()
+    }
+
+    /// Whether an internet call rings or lasts.
+    pub(crate) fn internet_under_way(&self) -> bool {
+        self.internet_call()
+            .is_some_and(|call| !matches!(call.phase, internet_calling::Phase::Ended(_)))
+    }
+
+    /// Whether no call rings, lasts or shows how it ended, so another may start.
+    pub(crate) fn call_free(&self) -> bool {
+        self.calls.call.is_none() && self.internet_call().is_none()
     }
 
     /// Whether a call is answered and under way.
     pub(crate) fn in_call(&self) -> bool {
+        self.shown_call()
+            .is_some_and(|call| call.phase == Phase::InCall)
+    }
+
+    /// Whether an AVB call is answered and under way, as the camera's sending follows.
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) fn avb_in_call(&self) -> bool {
         self.calls
             .call
             .as_ref()
@@ -343,6 +385,49 @@ impl Foon {
             }
             return;
         }
+        if self.on_internet() {
+            self.follow_internet_window();
+        } else {
+            self.follow_avb_window();
+        }
+        let wants_own = !self.call_camera_off
+            && self
+                .call_media_mut()
+                .is_some_and(|media| media.own.is_none());
+        if wants_own && let Some(previews) = self.call_preview.take() {
+            let pictures =
+                LiveVideo::new(Box::new(move |timeout| previews.recv_timeout(timeout).ok()));
+            let own = self.call_player("call-own".into(), self.call_name(), pictures);
+            if let Some(media) = self.call_media_mut() {
+                media.own = Some(own);
+            }
+        }
+    }
+
+    /// Shows the internet call's pictures in its window, once they are there.
+    fn follow_internet_window(&mut self) {
+        if self
+            .call_media_mut()
+            .is_none_or(|media| media.remote.is_some())
+        {
+            return;
+        }
+        let Some((pictures, seen)) = self.take_internet_pictures() else {
+            return;
+        };
+        let (id, name) = self
+            .internet_call()
+            .map(|call| (format!("internet-call:{}", call.id), call.name.clone()))
+            .unwrap_or_default();
+        let mut shown = self.call_player(id, name, pictures);
+        shown.seen = Some(seen);
+        if let Some(media) = self.call_media_mut() {
+            media.remote = Some(shown);
+        }
+    }
+
+    /// Shows the other side's video output in the AVB call's window, as it changes.
+    fn follow_avb_window(&mut self) {
         let talker = self.call_peer_video();
         let shown = self
             .call_media_mut()
@@ -377,24 +462,18 @@ impl Foon {
                 media.remote = remote;
             }
         }
-        let wants_own = !self.call_camera_off
-            && self
-                .call_media_mut()
-                .is_some_and(|media| media.own.is_none());
-        if wants_own && let Some(previews) = self.call_preview.take() {
-            let pictures =
-                LiveVideo::new(Box::new(move |timeout| previews.recv_timeout(timeout).ok()));
-            let own = self.call_player("call-own".into(), self.call_name(), pictures);
-            if let Some(media) = self.call_media_mut() {
-                media.own = Some(own);
-            }
-        }
     }
 
     /// The call's window closed: a call under way ends, and an ended one
     /// is let go.
     pub(crate) fn call_window_closed(&mut self) {
         self.ringer = None;
+        if let Some(internet) = &self.internet
+            && internet.snapshot.call.is_some()
+        {
+            internet.calling.leave();
+            internet.calling.dismiss();
+        }
         if let Some(calling) = &self.calling {
             calling.leave();
             calling.dismiss();
@@ -410,9 +489,7 @@ impl Foon {
     /// still shows it.
     pub(crate) fn call_ended_shown(&mut self, id: u64) -> Task<Message> {
         let ended = self
-            .calls
-            .call
-            .as_ref()
+            .shown_call()
             .is_some_and(|call| call.id == id && matches!(call.phase, Phase::Ended(_)));
         match self.call_window() {
             Some(window) if ended => window::close(window),
@@ -420,11 +497,11 @@ impl Foon {
         }
     }
 
-    /// Follows the call as avb-media says it stands: its window opens as
+    /// Follows the call as avb-media or the internet calls say it stands: its window opens as
     /// a call starts and closes a while after it ends, and the ring
     /// sounds while it rings here.
     pub(crate) fn follow_call(&mut self) -> Task<Message> {
-        let call = self.calls.call.clone();
+        let call = self.shown_call();
         let ringing = call
             .as_ref()
             .is_some_and(|call| call.phase == Phase::Incoming);
@@ -447,7 +524,11 @@ impl Foon {
         match shown {
             None if ended => {
                 // Over before it showed, or after its window closed.
-                if let Some(calling) = &self.calling {
+                if self.on_internet() {
+                    if let Some(internet) = &self.internet {
+                        internet.calling.dismiss();
+                    }
+                } else if let Some(calling) = &self.calling {
                     calling.dismiss();
                 }
                 Task::none()

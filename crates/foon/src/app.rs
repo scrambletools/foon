@@ -1,4 +1,4 @@
-//! The iced app: the home window listing the computers to call, Settings, and a call's window.
+//! The iced app: the home window listing the computers to call and the call links, Settings, and a call's window.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -17,12 +17,15 @@ use crate::settings_view::SettingsMessage;
 use crate::tray::{Asked, Tray};
 
 pub(crate) mod call;
+pub(crate) mod internet;
+mod link_test;
 mod network;
 #[cfg(target_os = "macos")]
 mod send;
 mod test_call;
 mod timing;
 
+pub use link_test::LinkTest;
 #[cfg(target_os = "macos")]
 pub use send::camera_test;
 pub use test_call::{TestCall, seconds};
@@ -38,7 +41,7 @@ pub const APP_ID: &str = if PRODUCTION {
 /// foon's own color, where the desktop gives no accent.
 const FOON_SEED: Color = Color::from_rgb8(0x00, 0x87, 0x7a);
 
-const HOME_WINDOW: Size = Size::new(400.0, 480.0);
+const HOME_WINDOW: Size = Size::new(420.0, 560.0);
 const SETTINGS_WINDOW: Size = Size::new(520.0, 600.0);
 
 /// How often a call's window looks again at whether the other side's pictures still come.
@@ -69,6 +72,8 @@ pub enum Message {
     SystemAccent(Option<(u8, u8, u8)>),
     Interfaces(Vec<avb_media::Interface>),
     Cameras(Vec<crate::camera::Local>),
+    InternetCameras(Vec<scramble_media::capture::Camera>),
+    Microphones(Vec<scramble_media::record::InputDevice>),
 }
 
 pub struct Foon {
@@ -114,6 +119,15 @@ pub struct Foon {
     pub(crate) video_sending: Option<send::VideoSending>,
     /// A development build's test call, until it is over.
     pub(crate) testing: Option<test_call::Testing>,
+    /// Calls over the internet, while Settings have them on, or why they couldn't start.
+    pub(crate) internet: Option<internet::Internet>,
+    pub(crate) internet_error: Option<String>,
+    pub(crate) link_form: internet::LinkForm,
+    /// The cameras and microphones an internet call can send.
+    pub(crate) internet_cameras: Vec<scramble_media::capture::Camera>,
+    pub(crate) microphones: Vec<scramble_media::record::InputDevice>,
+    /// A development build's internet test call, until it is over.
+    pub(crate) link_testing: Option<link_test::LinkTesting>,
 }
 
 impl Foon {
@@ -122,6 +136,7 @@ impl Foon {
         omarchy_dir: Option<PathBuf>,
         background: bool,
         test_call: Option<TestCall>,
+        link_test: Option<(LinkTest, Option<Duration>)>,
     ) -> (Foon, Task<Message>) {
         crate::i18n::label_components();
         let settings_path = crate::paths::config_file();
@@ -179,9 +194,17 @@ impl Foon {
             #[cfg(target_os = "macos")]
             video_sending: None,
             testing: test_call.map(|call| test_call::Testing::new(call, std::time::Instant::now())),
+            internet: None,
+            internet_error: None,
+            link_form: internet::LinkForm::default(),
+            internet_cameras: Vec::new(),
+            microphones: Vec::new(),
+            link_testing: link_test
+                .map(|(test, hang_up_after)| link_test::LinkTesting::new(test, hang_up_after)),
         };
         foon.reload_omarchy();
         foon.apply_avb();
+        foon.apply_internet();
         let system = iced::system::theme().map(Message::SystemTheme);
         let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
         let mut tasks = vec![system, accent, crate::redraws(), refresh_interfaces()];
@@ -237,6 +260,8 @@ impl Foon {
             window::gain_focus(id),
             refresh_interfaces(),
             self.refresh_cameras(),
+            refresh_internet_cameras(),
+            refresh_microphones(),
         ])
     }
 
@@ -267,6 +292,8 @@ impl Foon {
         if let Some(calling) = &self.calling {
             calling.leave();
         }
+        // Leaves an internet call too, so the other side hears it end.
+        self.internet = None;
         self.ringer = None;
         #[cfg(target_os = "linux")]
         {
@@ -302,7 +329,7 @@ impl Foon {
                 .iter()
                 .map(|callable| (callable.entity, callable.name.clone()))
                 .collect(),
-            free: self.calls.call.is_none(),
+            free: self.call_free(),
         };
         match &mut self.tray {
             Some(tray) => tray.show(menu),
@@ -341,10 +368,11 @@ impl Foon {
         let task = self.handle(message);
         self.refresh_tray();
         self.follow_test_call();
+        self.follow_link_test();
         self.list_callable();
         #[cfg(target_os = "linux")]
         {
-            let in_call = self.in_call();
+            let in_call = self.avb_in_call();
             let on = in_call && !self.call_camera_off;
             if let Some(camera) = &mut self.camera {
                 // In a call foon wins, so its camera off and mute hold sharing off too, held first so the camera never opens between.
@@ -367,6 +395,15 @@ impl Foon {
             Message::External(External::Avb) => {
                 self.avb_changed();
                 self.follow_call()
+            }
+            Message::External(External::Internet) => self.internet_changed(),
+            Message::External(External::InternetRate(bits)) => {
+                self.internet_rate(bits);
+                Task::none()
+            }
+            Message::External(External::InternetKeyframe) => {
+                self.internet_keyframe();
+                Task::none()
             }
             Message::External(External::Call(parameter)) => {
                 self.rung(&parameter);
@@ -403,6 +440,7 @@ impl Foon {
                 Task::none()
             }
             Message::Home(HomeAction::OpenSettings) => self.show_settings(),
+            Message::Home(HomeAction::Link(action)) => self.link_action(action),
             Message::Settings(message) => self.settings_update(message),
             Message::CloseRequested(id) => window::close(id),
             Message::WindowClosed(id) => {
@@ -412,7 +450,10 @@ impl Foon {
                 match closed.content {
                     Content::Call(_) => self.call_window_closed(),
                     Content::Home => {}
-                    Content::Settings => self.apply_call_name(),
+                    Content::Settings => {
+                        self.apply_call_name();
+                        self.apply_internet_name();
+                    }
                 }
                 self.quit_if_unseen()
             }
@@ -442,6 +483,14 @@ impl Foon {
                 self.cameras = cameras;
                 Task::none()
             }
+            Message::InternetCameras(cameras) => {
+                self.internet_cameras = cameras;
+                Task::none()
+            }
+            Message::Microphones(microphones) => {
+                self.microphones = microphones;
+                Task::none()
+            }
         }
     }
 
@@ -453,7 +502,7 @@ impl Foon {
             Content::Home => crate::home_view::view(self).map(Message::Home),
             Content::Settings => self.settings_view().map(Message::Settings),
             Content::Call(media) => crate::call_view::view(
-                self.calls.call.as_ref(),
+                self.shown_call().as_ref(),
                 media,
                 (self.call_muted, self.call_camera_off),
                 self.call_sound_notices(),
@@ -468,10 +517,8 @@ impl Foon {
         let base = match self.windows.get(&id).map(|window| &window.content) {
             Some(Content::Settings) => crate::fl!("settings-title"),
             Some(Content::Call(_)) => self
-                .calls
-                .call
-                .as_ref()
-                .map_or_else(|| crate::fl!("action-call"), |call| call.name.clone()),
+                .shown_call()
+                .map_or_else(|| crate::fl!("action-call"), |call| call.name),
             _ => crate::fl!("app-name"),
         };
         if PRODUCTION {
@@ -509,12 +556,44 @@ impl Foon {
     }
 }
 
-/// The wired interfaces, found off the interface's thread.
 /// Brings an open window forward, restoring it first, as Windows focuses no minimized window.
 fn bring_forward(id: window::Id) -> Task<Message> {
     Task::batch([window::minimize(id, false), window::gain_focus(id)])
 }
 
+/// The cameras an internet call can send, found off the interface's thread.
+fn refresh_internet_cameras() -> Task<Message> {
+    Task::perform(
+        async {
+            let (sender, receiver) = iced::futures::channel::oneshot::channel();
+            std::thread::spawn(move || {
+                let _ = sender.send(scramble_media::capture::cameras());
+            });
+            receiver.await.unwrap_or_default()
+        },
+        Message::InternetCameras,
+    )
+}
+
+/// The microphones an internet call can send, found off the interface's thread: the system's inputs, not what its outputs play.
+fn refresh_microphones() -> Task<Message> {
+    Task::perform(
+        async {
+            let (sender, receiver) = iced::futures::channel::oneshot::channel();
+            std::thread::spawn(move || {
+                let inputs = scramble_media::record::input_devices()
+                    .into_iter()
+                    .filter(|input| !input.id.ends_with(".monitor"))
+                    .collect();
+                let _ = sender.send(inputs);
+            });
+            receiver.await.unwrap_or_default()
+        },
+        Message::Microphones,
+    )
+}
+
+/// The wired interfaces, found off the interface's thread.
 fn refresh_interfaces() -> Task<Message> {
     Task::perform(
         async {

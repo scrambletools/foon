@@ -1,4 +1,4 @@
-//! The Settings window: calls on or off, the name they show, the interface, and the tray icon.
+//! The Settings window: calls on or off, the name they show, the interface, internet calls and their camera, and the tray icon.
 
 use iced::widget::{scrollable, toggler};
 use iced::{Center, Element, Fill, Task};
@@ -16,6 +16,10 @@ pub enum SettingsMessage {
     Interface(Option<String>),
     Camera(String),
     Tray(bool),
+    InternetCalls(bool),
+    InternetCamera(String),
+    /// The microphone's id, empty for the system's default.
+    Microphone(String),
 }
 
 fn note<'a>(text: String) -> Element<'a, SettingsMessage> {
@@ -59,6 +63,7 @@ impl Foon {
         if !cfg!(windows) {
             content = self.avb_settings(content);
         }
+        content = self.internet_settings(content);
         if let Some(said) = &self.settings_error {
             content = content.push(error(said.clone()));
         }
@@ -136,6 +141,97 @@ impl Foon {
             self.settings.tray,
             SettingsMessage::Tray,
         ))
+    }
+
+    /// The internet calls switch, the name they show where the AVB calls don't already, and their camera.
+    fn internet_settings<'a>(
+        &'a self,
+        mut content: iced::widget::Column<'a, SettingsMessage>,
+    ) -> iced::widget::Column<'a, SettingsMessage> {
+        content = content.push(switch_row(
+            crate::fl!("settings-internet-calls"),
+            crate::fl!("settings-internet-calls-note"),
+            self.settings.internet_calls,
+            SettingsMessage::InternetCalls,
+        ));
+        if let Some(said) = &self.internet_error {
+            content = content.push(error(said.clone()));
+        }
+        if !self.settings.internet_calls {
+            return content;
+        }
+        if cfg!(windows) || !self.settings.calls {
+            content = content.push(self.call_name_row());
+        }
+        content
+            .push(self.internet_camera_row())
+            .push(self.microphone_row())
+    }
+
+    fn microphone_row(&self) -> Element<'_, SettingsMessage> {
+        let default = crate::fl!("settings-microphone-default");
+        let mut names = vec![default.clone()];
+        names.extend(self.microphones.iter().map(|input| input.name.clone()));
+        let selected = self.settings.microphone.as_ref().map_or(default, |id| {
+            self.microphones
+                .iter()
+                .find(|input| &input.id == id)
+                .map_or_else(|| id.clone(), |input| input.name.clone())
+        });
+        let microphones = self.microphones.clone();
+        let pick = dropdown::pick(names, Some(selected), move |picked| {
+            SettingsMessage::Microphone(
+                microphones
+                    .iter()
+                    .find(|input| input.name == picked)
+                    .map(|input| input.id.clone())
+                    .unwrap_or_default(),
+            )
+        })
+        .width(Fill);
+        column![
+            scramble_ui::styled(crate::fl!("settings-internet-microphone"), Type::BodyLarge),
+            pick,
+        ]
+        .spacing(8)
+        .into()
+    }
+
+    fn internet_camera_row(&self) -> Element<'_, SettingsMessage> {
+        let row = column![scramble_ui::styled(
+            crate::fl!("settings-internet-camera"),
+            Type::BodyLarge
+        )]
+        .spacing(8);
+        if self.internet_cameras.is_empty() {
+            return row
+                .push(note(crate::fl!("settings-internet-camera-none")))
+                .into();
+        }
+        let names: Vec<String> = self
+            .internet_cameras
+            .iter()
+            .map(|camera| camera.name.clone())
+            .collect();
+        let selected = self
+            .settings
+            .internet_camera
+            .as_ref()
+            .and_then(|id| self.internet_cameras.iter().find(|camera| &camera.id == id))
+            .or(self.internet_cameras.first())
+            .map(|camera| camera.name.clone());
+        let cameras = self.internet_cameras.clone();
+        let pick = dropdown::pick(names, selected, move |picked| {
+            SettingsMessage::InternetCamera(
+                cameras
+                    .iter()
+                    .find(|camera| camera.name == picked)
+                    .map(|camera| camera.id.clone())
+                    .unwrap_or_default(),
+            )
+        })
+        .width(Fill);
+        row.push(pick).into()
     }
 
     fn call_name_row(&self) -> Element<'_, SettingsMessage> {
@@ -261,6 +357,7 @@ impl Foon {
             SettingsMessage::CallNameDone => {
                 self.save_settings();
                 self.apply_call_name();
+                self.apply_internet_name();
             }
             SettingsMessage::Interface(interface) => {
                 self.settings.interface = interface;
@@ -283,6 +380,19 @@ impl Foon {
             }
             SettingsMessage::Tray(on) => {
                 self.settings.tray = on;
+                self.save_settings();
+            }
+            SettingsMessage::InternetCalls(on) => {
+                self.settings.internet_calls = on;
+                self.save_settings();
+                self.apply_internet();
+            }
+            SettingsMessage::InternetCamera(id) => {
+                self.settings.internet_camera = Some(id).filter(|id| !id.is_empty());
+                self.save_settings();
+            }
+            SettingsMessage::Microphone(id) => {
+                self.settings.microphone = Some(id).filter(|id| !id.is_empty());
                 self.save_settings();
             }
         }

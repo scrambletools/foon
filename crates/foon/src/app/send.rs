@@ -117,7 +117,7 @@ impl Foon {
 
     /// Sends the camera while a call is under way, its camera is on and the other side takes it, in the format it chose.
     pub(crate) fn follow_sending(&mut self) {
-        let wanted = (self.in_call() && !self.call_camera_off)
+        let wanted = (self.avb_in_call() && !self.call_camera_off)
             .then_some(self.avb_snapshot.video_output.as_ref())
             .flatten()
             .filter(|talker| talker.listeners > 0)

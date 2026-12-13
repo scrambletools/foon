@@ -2,18 +2,22 @@
 
 Video calls between computers, from Scramble Tools. foon calls the other
 computers on the same AVB network that take calls, and rings when one
-calls. Calls over the internet come later, through WebRTC.
+calls. It also calls over the internet through WebRTC: a call link it
+makes rings it from anywhere. On Windows it has no AVB calls, only
+internet ones.
 
 foon took calls over from [plaa](https://github.com/scrambletools/plaa),
 which made them until now.
 
 ## Crates
 
-- `foon`: the app. Its window lists the computers that take calls, each
-  with a Call button. Settings turns calls on and picks the wired port,
-  the name calls show, the camera on Linux, and the tray icon, which
-  keeps foon running with its window closed. A call opens a window of
-  its own.
+- `foon`: the app. Its window lists the computers on the AVB network
+  that take calls, each with a Call button, then the call links this
+  computer made and a field to call someone else's. Settings turns each
+  kind of call on and picks the wired port, the name calls show, the
+  camera on Linux, the camera and microphone internet calls send, and
+  the tray icon, which keeps foon running with its window closed. A
+  call opens a window of its own.
 - `tslan-av-calling`: calls between computers on an AVB network, as
   tsLAN's AV Calling Profile describes them. It finds the computers that
   take calls, rings one or is rung, binds the other side's streams once
@@ -129,6 +133,13 @@ INTERNET_CALLING_SERVICE=http://127.0.0.1:8787 cargo test -p internet-calling --
 Their calls ask no STUN server for their address outside the network
 unless `INTERNET_CALLING_STUN` names one, such as
 `stun.cloudflare.com:3478`.
+
+A development build of foon can make an internet call with nobody
+there. `--make-link FILE` makes a link, writes it to FILE and answers
+its call, `--call-link LINK` calls a link, and `--hang-up-after SECONDS`
+ends the call that long after it's answered. The test sends only the
+microphone its settings name, and doesn't start without it. As the call
+ends, foon's log says what it sent and brought.
 
 ## License
 

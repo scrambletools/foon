@@ -42,6 +42,12 @@ pub enum External {
     OmarchyThemeChanged,
     /// The AVB network or the calls changed.
     Avb,
+    /// The internet calls or their links changed.
+    Internet,
+    /// The network under an internet call bears this many bits a second.
+    InternetRate(u64),
+    /// The other side of an internet call lost a picture, and asks for a key one.
+    InternetKeyframe,
     /// avb-endpointd woke foon for a call ringing here, as its parameter says it.
     Call(String),
     /// The ended call of this number has shown long enough.
@@ -191,6 +197,7 @@ fn main() -> iced::Result {
     let mut call = None;
     let mut answer = None;
     let mut hang_up_after = None;
+    let mut link_test = None;
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
         match argument.as_str() {
@@ -213,6 +220,15 @@ fn main() -> iced::Result {
             // A development build's test call, with nobody there to press Call or hang up.
             "--call" if !paths::PRODUCTION => call = Some(value(&mut arguments, "--call")),
             "--answer" if !paths::PRODUCTION => answer = Some(value(&mut arguments, "--answer")),
+            // The same over the internet: make a link and answer its call, or call a link.
+            "--make-link" if !paths::PRODUCTION => {
+                link_test = Some(app::LinkTest::Make(
+                    value(&mut arguments, "--make-link").into(),
+                ));
+            }
+            "--call-link" if !paths::PRODUCTION => {
+                link_test = Some(app::LinkTest::Call(value(&mut arguments, "--call-link")));
+            }
             // A development build's timing of the camera calls send, coded with nothing sent.
             #[cfg(target_os = "macos")]
             "--camera-test" if !paths::PRODUCTION => {
@@ -240,14 +256,20 @@ fn main() -> iced::Result {
             }
         }
     }
-    if call.is_some() && answer.is_some() {
-        eprintln!("foon: a test call takes --call or --answer, not both");
+    if [call.is_some(), answer.is_some(), link_test.is_some()]
+        .into_iter()
+        .filter(|given| *given)
+        .count()
+        > 1
+    {
+        eprintln!("foon: a test call takes one of --call, --answer, --make-link or --call-link");
         std::process::exit(2);
     }
-    if hang_up_after.is_some() && call.is_none() && answer.is_none() {
-        eprintln!("foon: --hang-up-after goes with --call or --answer");
+    if hang_up_after.is_some() && call.is_none() && answer.is_none() && link_test.is_none() {
+        eprintln!("foon: --hang-up-after goes with --call, --answer, --make-link or --call-link");
         std::process::exit(2);
     }
+    let link_test = link_test.map(|test| (test, hang_up_after));
     let test_call = call
         .map(|name| (name, false))
         .or(answer.map(|name| (name, true)))
@@ -320,7 +342,14 @@ fn main() -> iced::Result {
     }
 
     iced::daemon(
-        move || app::Foon::boot(omarchy_dir.clone(), woken || background, test_call.clone()),
+        move || {
+            app::Foon::boot(
+                omarchy_dir.clone(),
+                woken || background,
+                test_call.clone(),
+                link_test.clone(),
+            )
+        },
         app::Foon::update,
         app::Foon::view,
     )
