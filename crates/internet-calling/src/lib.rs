@@ -8,21 +8,31 @@
 //! thread of their own ([`start`]), which keeps a connection to this
 //! computer's own mailbox once it has made a link, and the app follows
 //! them through [`InternetCalling`].
+//!
+//! Once the maker's app rings, the caller offers a WebRTC session for the
+//! call's sound and picture, and the maker answers it if the call is
+//! taken, each description vouched for with the link's secret so the
+//! service can't put its own keys in. The app gives the call coded frames
+//! through [`Sending`] and gets the other side's through
+//! [`InternetCalling::media`].
 
 mod calls;
 mod line;
+mod peer;
 mod proof;
 mod running;
 mod store;
+mod stun;
 
 use std::io;
 use std::path::PathBuf;
-use std::sync::mpsc::{self, Sender};
+use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
 pub use call_mailbox::{CallId, CallLink, LinkId, NAME_MOST};
+pub use peer::{Frame, Kind, Media, MediaState, Sending};
 
 use running::{Input, Running};
 
@@ -75,6 +85,8 @@ pub struct Call {
     pub phase: Phase,
     /// In the call, the other side has gone unheard a while; unheard for longer, the call is lost.
     pub quiet: bool,
+    /// How the call's sound and picture get through.
+    pub media: MediaState,
 }
 
 /// A link this computer made, and when it expires in seconds since 1970, if it does.
@@ -123,6 +135,8 @@ pub struct Settings {
     pub name: String,
     /// The file the mailbox's key and the links' secrets are kept in.
     pub store: PathBuf,
+    /// The STUN servers that tell this computer its address outside its network, as `host:port`.
+    pub stun: Vec<String>,
 }
 
 /// Starts the calls on a thread of their own, calling `changed` from it whenever the snapshot changes.
@@ -131,7 +145,14 @@ pub fn start(
     changed: impl Fn() + Send + 'static,
 ) -> io::Result<InternetCalling> {
     let shared = Arc::new(Mutex::new(Snapshot::default()));
-    let running = Running::new(settings, shared.clone(), Box::new(changed))?;
+    let (sending, media) = (Sending::default(), MediaSink::default());
+    let running = Running::new(
+        settings,
+        shared.clone(),
+        Box::new(changed),
+        sending.clone(),
+        media.clone(),
+    )?;
     let (sender, inputs) = mpsc::channel();
     let thread = std::thread::Builder::new()
         .name("internet calls".into())
@@ -139,6 +160,8 @@ pub fn start(
     Ok(InternetCalling {
         sender,
         shared,
+        sending,
+        media,
         thread: Some(thread),
     })
 }
@@ -147,8 +170,13 @@ pub fn start(
 pub struct InternetCalling {
     sender: Sender<Input>,
     shared: Arc<Mutex<Snapshot>>,
+    sending: Sending,
+    media: MediaSink,
     thread: Option<JoinHandle<()>>,
 }
+
+/// Where the next call's sound and picture go to the app.
+pub(crate) type MediaSink = Arc<Mutex<Option<Sender<Media>>>>;
 
 impl InternetCalling {
     pub fn snapshot(&self) -> Snapshot {
@@ -185,6 +213,18 @@ impl InternetCalling {
     /// Lets the last call go once it is over.
     pub fn dismiss(&self) {
         self.send(Input::Dismiss);
+    }
+
+    /// Where this side's coded sound and picture go to the call.
+    pub fn sending(&self) -> Sending {
+        self.sending.clone()
+    }
+
+    /// Where calls from now on bring the other side's coded sound and picture, in place of any earlier receiver.
+    pub fn media(&self) -> Receiver<Media> {
+        let (sink, media) = mpsc::channel();
+        *self.media.lock().unwrap_or_else(PoisonError::into_inner) = Some(sink);
+        media
     }
 
     fn send(&self, input: Input) {

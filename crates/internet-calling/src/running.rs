@@ -16,8 +16,9 @@ use rustls_platform_verifier::ConfigVerifierExt;
 
 use crate::calls::{Calls, Out};
 use crate::line::{self, Heard, Line, Service};
+use crate::peer::{Peer, PeerSaid, Sending, ToPeer};
 use crate::store::{Kept, KeptLink, Store};
-use crate::{MadeLink, MailboxState, Problem, Settings, Snapshot};
+use crate::{MadeLink, MailboxState, MediaSink, MediaState, Problem, Settings, Snapshot};
 
 /// How often the thread looks at its lines when the app asks nothing.
 const TURN: Duration = Duration::from_millis(20);
@@ -83,6 +84,13 @@ pub(crate) struct Running {
     opened_sender: Sender<Opened>,
     opened: Receiver<Opened>,
     problem: Option<Problem>,
+    stun: Vec<String>,
+    /// The call's sound and picture, where the app's frames go to them, and where they go to the app.
+    peer: Option<(CallId, Peer)>,
+    peer_said_sender: Sender<(CallId, PeerSaid)>,
+    peer_said: Receiver<(CallId, PeerSaid)>,
+    sending: Sending,
+    media: MediaSink,
 }
 
 impl Running {
@@ -90,6 +98,8 @@ impl Running {
         settings: Settings,
         shared: Arc<Mutex<Snapshot>>,
         changed: Box<dyn Fn() + Send>,
+        sending: Sending,
+        media: MediaSink,
     ) -> io::Result<Running> {
         let service = Service::parse(&settings.service).ok_or_else(|| {
             io::Error::new(
@@ -107,6 +117,7 @@ impl Running {
         };
         let store = Store::load(&settings.store)?;
         let (opened_sender, opened) = mpsc::channel();
+        let (peer_said_sender, peer_said) = mpsc::channel();
         Ok(Running {
             service,
             service_name: settings.service,
@@ -131,6 +142,12 @@ impl Running {
             opened_sender,
             opened,
             problem: None,
+            stun: settings.stun,
+            peer: None,
+            peer_said_sender,
+            peer_said,
+            sending,
+            media,
         })
     }
 
@@ -187,6 +204,12 @@ impl Running {
         }
         self.hear_owner(now, unix);
         self.hear_caller(now, unix);
+        while let Ok((call, said)) = self.peer_said.try_recv() {
+            match said {
+                PeerSaid::Description(sdp) => self.calls.described(call, sdp, unix),
+                PeerSaid::Media(state) => self.calls.media_is(call, state),
+            }
+        }
         self.calls.step(now);
         self.carry_out();
         self.keep_owner(now);
@@ -452,7 +475,9 @@ impl Running {
                 let secret = self.secret_of(link);
                 self.calls.rung(call, secret, &name, &proof, now, unix);
             }
-            ToOwner::Call { call, message } => self.calls.heard_from_caller(call, message, now),
+            ToOwner::Call { call, message } => {
+                self.calls.heard_from_caller(call, message, now, unix);
+            }
             ToOwner::CallerLeft { call } => self.calls.caller_left(call),
         }
     }
@@ -526,8 +551,56 @@ impl Running {
                         self.closing.push((line, now));
                     }
                 }
+                Out::StartPeer(call, offer) => self.start_peer(call, offer),
+                Out::PeerAnswer(sdp) => {
+                    if let Some((_, peer)) = &self.peer {
+                        let _ = peer.input.send(ToPeer::Answer(sdp));
+                    }
+                }
+                Out::StopPeer => self.stop_peer(),
             }
         }
+    }
+
+    fn start_peer(&mut self, call: CallId, offer: Option<String>) {
+        self.stop_peer();
+        let media = self
+            .media
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        let started = Peer::start(
+            call,
+            offer,
+            self.stun.clone(),
+            self.peer_said_sender.clone(),
+            media,
+        );
+        match started {
+            Ok(peer) => {
+                *self
+                    .sending
+                    .peer
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner) = Some(peer.input.clone());
+                self.peer = Some((call, peer));
+            }
+            Err(error) => {
+                eprintln!(
+                    "internet-calling: could not start the call's sound and picture: {error}"
+                );
+                self.calls.media_is(call, MediaState::Failed);
+            }
+        }
+    }
+
+    fn stop_peer(&mut self) {
+        *self
+            .sending
+            .peer
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = None;
+        self.peer = None;
     }
 
     fn close_lines(&mut self, now: Duration) {
@@ -585,6 +658,14 @@ impl Running {
         let mut lines: Vec<Line> = self.closing.drain(..).map(|(line, _)| line).collect();
         lines.extend(self.caller.take().map(|(_, line)| line));
         lines.extend(self.owner.take());
+        *self
+            .sending
+            .peer
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = None;
+        if let Some((_, peer)) = self.peer.take() {
+            peer.stop_and_wait();
+        }
         for line in &mut lines {
             let _ = line.close(None);
         }

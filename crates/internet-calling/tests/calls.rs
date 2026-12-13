@@ -1,12 +1,15 @@
 //! Two apps' calls through a mailbox service: mailbox-server on 127.0.0.1, or the one `INTERNET_CALLING_SERVICE` names, such as `wrangler dev`'s at http://127.0.0.1:8787.
+//! Their calls ask no STUN server for their address outside the network, unless `INTERNET_CALLING_STUN` names one as `host:port`.
 
 use std::fs;
 use std::path::PathBuf;
+use std::sync::mpsc::Receiver;
 use std::time::{Duration, Instant};
 
 use call_mailbox::Secret;
 use internet_calling::{
-    CallLink, Ended, InternetCalling, MailboxState, Phase, Settings, Snapshot, start,
+    CallLink, Ended, Frame, InternetCalling, Kind, MailboxState, Media, MediaState, Phase,
+    Settings, Snapshot, start,
 };
 use mailbox_server::Server;
 
@@ -73,6 +76,10 @@ fn app(server: &Mailboxes, folder: &Folder, name: &str) -> InternetCalling {
         service: server.service(),
         name: name.into(),
         store: folder.0.join(format!("{name}.json")),
+        stun: std::env::var("INTERNET_CALLING_STUN")
+            .into_iter()
+            .filter(|server| !server.is_empty())
+            .collect(),
     };
     start(settings, || {}).unwrap()
 }
@@ -170,6 +177,14 @@ fn a_declined_link_rings_again() {
         "a missed call",
         in_phase(Phase::Ended(Ended::Missed)),
     );
+}
+
+/// The maker's links, once its mailbox is connected and holds `count` of them.
+fn made_links(maker: &InternetCalling, count: usize) -> Vec<CallLink> {
+    let snapshot = wait_for(maker, "links", |snapshot| {
+        snapshot.mailbox == MailboxState::Connected && snapshot.links.len() == count
+    });
+    snapshot.links.iter().map(|made| made.link).collect()
 }
 
 #[test]
@@ -328,6 +343,125 @@ fn hanging_up_ends_both_sides_at_once() {
     );
 }
 
+/// What a side's media receiver brought.
+#[derive(Debug, Default)]
+struct Heard {
+    sounds: usize,
+    pictures: usize,
+    rates: usize,
+    keyframes_wanted: usize,
+}
+
+impl Heard {
+    /// Takes what has come, checking each frame against what was sent for its time.
+    fn take(&mut self, media: &Receiver<Media>) {
+        while let Ok(media) = media.try_recv() {
+            match media {
+                Media::Frame { frame, .. } => match frame.kind {
+                    Kind::Sound => {
+                        assert_eq!(frame, sound(frame.time));
+                        self.sounds += 1;
+                    }
+                    Kind::Picture => {
+                        assert_eq!(frame, picture(frame.time));
+                        self.pictures += 1;
+                    }
+                },
+                Media::Rate(rate) => {
+                    assert!(rate > 0);
+                    self.rates += 1;
+                }
+                Media::KeyframeWanted => self.keyframes_wanted += 1,
+            }
+        }
+    }
+}
+
+/// A 20 ms sound frame for `time`.
+fn sound(time: Duration) -> Frame {
+    Frame {
+        kind: Kind::Sound,
+        time,
+        data: format!("sound at {} ms", time.as_millis())
+            .into_bytes()
+            .into(),
+    }
+}
+
+/// A picture frame for `time`: a parameter set and a slice too big for one datagram, in Annex B form.
+fn picture(time: Duration) -> Frame {
+    let mut data = vec![0, 0, 0, 1, 0x67, 0x42, 0xe0, 0x1f, 0x8c, 0x8d];
+    data.extend([0, 0, 0, 1, 0x68, 0xce, 0x3c, 0x80]);
+    data.extend([0, 0, 0, 1, 0x65]);
+    let seed = time.as_millis() as usize;
+    data.extend((0..3_000).map(|at| ((seed + at) % 250 + 1) as u8));
+    Frame {
+        kind: Kind::Picture,
+        time,
+        data: data.into(),
+    }
+}
+
+/// Sends sound every 20 ms and picture every 40 ms from `from` until `to` has heard enough of both.
+fn carries(from: &InternetCalling, to: &Receiver<Media>, heard: &mut Heard) {
+    let sending = from.sending();
+    let until = Instant::now() + WAIT;
+    for step in 0u64.. {
+        let time = Duration::from_millis(20 * step);
+        assert!(sending.send(sound(time)));
+        if step % 2 == 0 {
+            assert!(sending.send(picture(time)));
+        }
+        std::thread::sleep(Duration::from_millis(20));
+        heard.take(to);
+        if heard.sounds >= 20 && heard.pictures >= 10 {
+            return;
+        }
+        assert!(Instant::now() < until, "waited for frames: {heard:?}");
+    }
+}
+
+fn media_state(snapshot: &Snapshot) -> Option<MediaState> {
+    snapshot.call.as_ref().map(|call| call.media)
+}
+
+#[test]
+fn a_call_carries_sound_and_picture_both_ways() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("media");
+    let maker = app(&server, &folder, "Mac mini");
+    let caller = app(&server, &folder, "Linux Desktop");
+    let (maker_media, caller_media) = (maker.media(), caller.media());
+    let link = made_link(&maker);
+    assert!(!caller.sending().send(sound(Duration::ZERO)));
+
+    in_call(&maker, &caller, link);
+    for side in [&maker, &caller] {
+        wait_for(side, "sound and picture", |snapshot| {
+            media_state(snapshot) == Some(MediaState::Connected)
+        });
+    }
+    let (mut at_maker, mut at_caller) = (Heard::default(), Heard::default());
+    carries(&caller, &maker_media, &mut at_maker);
+    carries(&maker, &caller_media, &mut at_caller);
+    assert!(caller.sending().want_keyframe());
+    let until = Instant::now() + WAIT;
+    while at_maker.keyframes_wanted == 0 || at_maker.rates == 0 || at_caller.rates == 0 {
+        assert!(
+            Instant::now() < until,
+            "waited for a keyframe request and rates: {at_maker:?} {at_caller:?}"
+        );
+        std::thread::sleep(Duration::from_millis(20));
+        at_maker.take(&maker_media);
+        at_caller.take(&caller_media);
+    }
+
+    caller.leave();
+    wait_for(&maker, "the hang up", in_phase(Phase::Ended(Ended::HungUp)));
+    assert!(!caller.sending().send(sound(Duration::ZERO)));
+    assert!(!maker.sending().send(sound(Duration::ZERO)));
+}
+
 #[test]
 fn quitting_during_a_call_ends_it_on_the_other_side_at_once() {
     let server = Mailboxes::start();
@@ -346,4 +480,40 @@ fn quitting_during_a_call_ends_it_on_the_other_side_at_once() {
     in_call(&maker, &caller, link);
     drop(maker);
     wait_within(&caller, "the maker quitting", HEARING_IT, in_phase(hung_up));
+}
+
+/// A short link expires while its maker's mailbox sits idle past two of its pings, and the mailbox still rings; slow, so run by name, as against a deployed service.
+#[test]
+#[ignore = "takes over a minute"]
+fn a_link_expires_and_an_idle_mailbox_still_rings() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("idle");
+    let maker = app(&server, &folder, "Mac mini");
+    let caller = app(&server, &folder, "Linux Desktop");
+    maker.make_link(Some(Duration::from_secs(15)));
+    let short = made_links(&maker, 1)[0];
+    maker.make_link(Some(DAY));
+    let long = made_links(&maker, 2)
+        .into_iter()
+        .find(|link| *link != short)
+        .unwrap();
+
+    std::thread::sleep(Duration::from_secs(75));
+    let snapshot = maker.snapshot();
+    assert_eq!(snapshot.mailbox, MailboxState::Connected);
+    assert_eq!(snapshot.links.len(), 1, "{snapshot:?}");
+
+    caller.open(short);
+    wait_for(
+        &caller,
+        "unavailable",
+        in_phase(Phase::Ended(Ended::Unavailable)),
+    );
+    caller.dismiss();
+    caller.open(long);
+    wait_for(&maker, "a ring", in_phase(Phase::Incoming));
+    caller.leave();
+    wait_for(&maker, "the ring over", |snapshot| {
+        matches!(phase(snapshot), Some(Phase::Ended(_)) | None)
+    });
 }

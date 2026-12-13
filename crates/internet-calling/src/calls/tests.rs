@@ -126,7 +126,11 @@ fn an_answered_call_says_it_is_there_and_hangs_up() {
     calls.leave();
     assert_eq!(
         calls.drain(),
-        vec![to_maker(CallMessage::HangUp), Out::HangUpLine]
+        vec![
+            to_maker(CallMessage::HangUp),
+            Out::HangUpLine,
+            Out::StopPeer
+        ]
     );
     assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Left)));
 }
@@ -144,7 +148,11 @@ fn an_unheard_call_goes_quiet_then_is_lost() {
     calls.step(secs(17));
     assert_eq!(
         calls.drain(),
-        vec![to_maker(CallMessage::HangUp), Out::HangUpLine]
+        vec![
+            to_maker(CallMessage::HangUp),
+            Out::HangUpLine,
+            Out::StopPeer
+        ]
     );
     assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Lost)));
 }
@@ -204,7 +212,11 @@ fn a_ring_nobody_answers_gives_up() {
     calls.step(secs(31));
     assert_eq!(
         calls.drain(),
-        vec![to_maker(CallMessage::Cancel), Out::HangUpLine]
+        vec![
+            to_maker(CallMessage::Cancel),
+            Out::HangUpLine,
+            Out::StopPeer
+        ]
     );
     assert_eq!(phase(&calls), Some(Phase::Ended(Ended::NoAnswer)));
 }
@@ -220,7 +232,7 @@ fn the_makers_answers_end_the_call() {
         let mut calls = calling_out();
         calls.their_mailbox_said(from_maker(message), secs(2), UNIX);
         assert_eq!(phase(&calls), Some(Phase::Ended(ended)));
-        assert_eq!(calls.drain(), vec![Out::HangUpLine]);
+        assert_eq!(calls.drain(), vec![Out::HangUpLine, Out::StopPeer]);
     }
 }
 
@@ -230,7 +242,7 @@ fn a_line_closing_ends_the_call() {
     calls.their_mailbox_said(from_maker(CallMessage::Accept), secs(1), UNIX);
     calls.line_closed(CALL);
     assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Lost)));
-    assert_eq!(calls.drain(), vec![]);
+    assert_eq!(calls.drain(), vec![Out::StopPeer]);
 }
 
 #[test]
@@ -326,7 +338,7 @@ fn answering_takes_the_call() {
     assert_eq!(phase(&calls), Some(Phase::InCall));
     calls.step(secs(2));
     assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Alive)]);
-    calls.heard_from_caller(CALL, CallMessage::HangUp, secs(3));
+    calls.heard_from_caller(CALL, CallMessage::HangUp, secs(3), UNIX);
     assert_eq!(phase(&calls), Some(Phase::Ended(Ended::HungUp)));
     assert_eq!(calls.drain(), vec![]);
 }
@@ -342,7 +354,7 @@ fn declining_says_so() {
 #[test]
 fn a_caller_giving_up_or_going_is_missed_or_lost() {
     let mut calls = rung_here();
-    calls.heard_from_caller(CALL, CallMessage::Cancel, secs(1));
+    calls.heard_from_caller(CALL, CallMessage::Cancel, secs(1), UNIX);
     assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Missed)));
 
     let mut calls = rung_here();
@@ -375,4 +387,133 @@ fn one_call_at_a_time_and_dismissed_once_over() {
     calls.leave();
     calls.dismiss();
     assert_eq!(calls.call(), None);
+}
+
+fn offer_with(secret: &Secret) -> CallMessage {
+    CallMessage::Offer {
+        sdp: "offer".into(),
+        proof: proof::make(secret, Purpose::Offer, CALL, "offer", UNIX),
+    }
+}
+
+fn answer_with(secret: &Secret, purpose: Purpose) -> CallMessage {
+    CallMessage::Answer {
+        sdp: "answer".into(),
+        proof: proof::make(secret, purpose, CALL, "answer", UNIX),
+    }
+}
+
+#[test]
+fn the_caller_offers_once_rung_and_takes_one_proven_answer() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.drain();
+    calls.their_mailbox_said(ringing_from("Mac mini", &SECRET), secs(1), UNIX);
+    assert_eq!(calls.drain(), vec![Out::StartPeer(CALL, None)]);
+    calls.described(CALL, "offer".into(), UNIX);
+    let out = calls.drain();
+    let [
+        Out::Caller(FromCaller::Call {
+            message: CallMessage::Offer { sdp, proof },
+            ..
+        }),
+    ] = out.as_slice()
+    else {
+        panic!("{out:?}");
+    };
+    assert_eq!(sdp, "offer");
+    assert!(proof::check(
+        &SECRET,
+        Purpose::Offer,
+        CALL,
+        "offer",
+        proof,
+        UNIX
+    ));
+    calls.described(CALL, "again".into(), UNIX);
+    assert_eq!(calls.drain(), vec![]);
+
+    calls.their_mailbox_said(from_maker(CallMessage::Accept), secs(2), UNIX);
+    for forged in [
+        answer_with(&Secret([6; 16]), Purpose::Answer),
+        answer_with(&SECRET, Purpose::Offer),
+    ] {
+        calls.their_mailbox_said(from_maker(forged), secs(2), UNIX);
+    }
+    assert_eq!(calls.drain(), vec![]);
+    let answer = answer_with(&SECRET, Purpose::Answer);
+    calls.their_mailbox_said(from_maker(answer.clone()), secs(2), UNIX);
+    assert_eq!(calls.drain(), vec![Out::PeerAnswer("answer".into())]);
+    calls.their_mailbox_said(from_maker(answer), secs(2), UNIX);
+    assert_eq!(calls.drain(), vec![]);
+
+    calls.media_is(CALL, MediaState::Connected);
+    assert_eq!(calls.call().unwrap().media, MediaState::Connected);
+    calls.leave();
+    assert_eq!(
+        calls.drain(),
+        vec![
+            to_maker(CallMessage::HangUp),
+            Out::HangUpLine,
+            Out::StopPeer
+        ]
+    );
+    calls.media_is(CALL, MediaState::Failed);
+    assert_eq!(calls.call().unwrap().media, MediaState::Connected);
+}
+
+#[test]
+fn the_maker_answers_a_proven_offer_once_it_takes_the_call() {
+    let mut calls = rung_here();
+    calls.heard_from_caller(CALL, offer_with(&Secret([6; 16])), secs(1), UNIX);
+    calls.heard_from_caller(CALL, offer_with(&SECRET), secs(1), UNIX);
+    assert_eq!(calls.drain(), vec![]);
+    calls.answer(true, secs(2));
+    assert_eq!(
+        calls.drain(),
+        vec![
+            to_caller(CALL, CallMessage::Accept),
+            Out::StartPeer(CALL, Some("offer".into()))
+        ]
+    );
+    calls.described(CALL, "answer".into(), UNIX);
+    let out = calls.drain();
+    let [
+        Out::Owner(FromOwner::Call {
+            message: CallMessage::Answer { sdp, proof },
+            ..
+        }),
+    ] = out.as_slice()
+    else {
+        panic!("{out:?}");
+    };
+    assert_eq!(sdp, "answer");
+    assert!(proof::check(
+        &SECRET,
+        Purpose::Answer,
+        CALL,
+        "answer",
+        proof,
+        UNIX
+    ));
+    calls.heard_from_caller(CALL, CallMessage::HangUp, secs(3), UNIX);
+    assert_eq!(calls.drain(), vec![Out::StopPeer]);
+}
+
+#[test]
+fn an_offer_after_the_call_is_taken_starts_at_once_and_a_declined_one_never() {
+    let mut calls = rung_here();
+    calls.answer(true, secs(1));
+    calls.drain();
+    calls.heard_from_caller(CALL, offer_with(&SECRET), secs(2), UNIX);
+    assert_eq!(
+        calls.drain(),
+        vec![Out::StartPeer(CALL, Some("offer".into()))]
+    );
+
+    let mut calls = rung_here();
+    calls.heard_from_caller(CALL, offer_with(&SECRET), secs(1), UNIX);
+    calls.answer(false, secs(2));
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Decline)]);
 }

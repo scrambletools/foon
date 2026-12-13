@@ -37,6 +37,16 @@ pub enum CallMessage {
     HangUp,
     /// Said every 2 seconds by each side while the call rings and lasts.
     Alive,
+    /// The caller's session description for the call's sound and picture, sent once the maker's app rings, with a proof made with the link's secret.
+    Offer {
+        sdp: String,
+        proof: String,
+    },
+    /// The maker's session description, answering the offer once the call is accepted, with its proof.
+    Answer {
+        sdp: String,
+        proof: String,
+    },
 }
 
 impl CallMessage {
@@ -206,6 +216,14 @@ mod tests {
             }],
         };
         assert_eq!(from_text::<ToOwner>(&to_text(&links)), Some(links));
+        let offer = FromCaller::Call {
+            call: CallId(2),
+            message: CallMessage::Offer {
+                sdp: "v=0\r\no=- 1 2 IN IP4 0.0.0.0\r\n".into(),
+                proof: "proof".into(),
+            },
+        };
+        assert_eq!(from_text::<FromCaller>(&to_text(&offer)), Some(offer));
     }
 
     #[test]
@@ -225,6 +243,13 @@ mod tests {
         assert!(CallMessage::Decline.ends());
         assert!(!CallMessage::Accept.ends());
         assert!(!CallMessage::Alive.ends());
+        assert!(
+            !CallMessage::Answer {
+                sdp: String::new(),
+                proof: String::new()
+            }
+            .ends()
+        );
         assert!(
             !CallMessage::Ringing {
                 name: String::new(),

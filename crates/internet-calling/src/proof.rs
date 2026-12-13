@@ -13,6 +13,10 @@ pub(crate) enum Purpose {
     Ring,
     /// The maker's answer that it rings.
     Ringing,
+    /// The caller's session description, whose keys a mailbox service could otherwise swap for its own.
+    Offer,
+    /// The maker's session description.
+    Answer,
 }
 
 impl Purpose {
@@ -20,6 +24,8 @@ impl Purpose {
         match self {
             Purpose::Ring => b"foon ring",
             Purpose::Ringing => b"foon ringing",
+            Purpose::Offer => b"foon offer",
+            Purpose::Answer => b"foon answer",
         }
     }
 }

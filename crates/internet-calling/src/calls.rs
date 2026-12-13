@@ -7,6 +7,7 @@ use call_mailbox::{
     CallId, CallLink, CallMessage, FromCaller, FromOwner, Refusal, Secret, ToCaller,
 };
 
+use crate::peer::MediaState;
 use crate::proof::{self, PROOF_AGE, Purpose};
 use crate::{Call, Ended, Phase, name_shown};
 
@@ -34,6 +35,12 @@ pub(crate) enum Out {
     Caller(FromCaller),
     /// Closes the line to the other side's mailbox once what was sent on it has gone.
     HangUpLine,
+    /// Starts the call's sound and picture: offering, or answering the caller's offer.
+    StartPeer(CallId, Option<String>),
+    /// Gives the call's sound and picture the maker's answer.
+    PeerAnswer(String),
+    /// Stops the call's sound and picture.
+    StopPeer,
 }
 
 /// The call under way, or the last, until the app lets it go.
@@ -48,6 +55,12 @@ struct Current {
     since: Duration,
     heard: Duration,
     alive: Option<Duration>,
+    /// For a call rung here, the caller's offer until the call is answered.
+    offer: Option<String>,
+    /// The call's sound and picture have started, this side said its description, and for a call made here, the maker answered it.
+    peer: bool,
+    described: bool,
+    answered: bool,
 }
 
 pub(crate) struct Calls {
@@ -106,12 +119,17 @@ impl Calls {
                 outgoing: true,
                 phase: Phase::Calling,
                 quiet: false,
+                media: MediaState::Waiting,
             },
             secret: link.secret,
             line: false,
             since: now,
             heard: now,
             alive: None,
+            offer: None,
+            peer: false,
+            described: false,
+            answered: false,
         });
         self.out.push(Out::Dial(call, link));
     }
@@ -182,6 +200,18 @@ impl Calls {
                 current.call.phase = Phase::Ringing;
                 current.since = now;
                 current.heard = now;
+                current.peer = true;
+                self.out.push(Out::StartPeer(call, None));
+            }
+            CallMessage::Answer { sdp, proof } => {
+                if !current.described
+                    || current.answered
+                    || !proof::check(&current.secret, Purpose::Answer, call, &sdp, &proof, unix)
+                {
+                    return;
+                }
+                current.answered = true;
+                self.out.push(Out::PeerAnswer(sdp));
             }
             CallMessage::Accept if phase == Phase::Ringing => {
                 current.call.phase = Phase::InCall;
@@ -194,7 +224,7 @@ impl Calls {
             CallMessage::HangUp => self.end(Ended::HungUp),
             CallMessage::Cancel if phase == Phase::InCall => self.end(Ended::Lost),
             CallMessage::Cancel => self.end(Ended::Unreachable),
-            CallMessage::Accept => {}
+            CallMessage::Accept | CallMessage::Offer { .. } => {}
         }
     }
 
@@ -249,12 +279,17 @@ impl Calls {
                 outgoing: false,
                 phase: Phase::Incoming,
                 quiet: false,
+                media: MediaState::Waiting,
             },
             secret,
             line: false,
             since: now,
             heard: now,
             alive: Some(now),
+            offer: None,
+            peer: false,
+            described: false,
+            answered: false,
         });
         let proof = proof::make(&secret, Purpose::Ringing, call, &self.name, unix);
         self.out.push(Out::Owner(FromOwner::Call {
@@ -267,13 +302,33 @@ impl Calls {
     }
 
     /// The caller said something, through this side's mailbox.
-    pub(crate) fn heard_from_caller(&mut self, call: CallId, message: CallMessage, now: Duration) {
+    pub(crate) fn heard_from_caller(
+        &mut self,
+        call: CallId,
+        message: CallMessage,
+        now: Duration,
+        unix: u64,
+    ) {
         let Some(current) = self.live(call, false) else {
             return;
         };
         let incoming = current.call.phase == Phase::Incoming;
         match message {
             CallMessage::Alive => current.heard = now,
+            CallMessage::Offer { sdp, proof } => {
+                if current.offer.is_some()
+                    || current.peer
+                    || !proof::check(&current.secret, Purpose::Offer, call, &sdp, &proof, unix)
+                {
+                    return;
+                }
+                if incoming {
+                    current.offer = Some(sdp);
+                } else {
+                    current.peer = true;
+                    self.out.push(Out::StartPeer(call, Some(sdp)));
+                }
+            }
             CallMessage::Cancel if incoming => self.end(Ended::Missed),
             CallMessage::Cancel => self.end(Ended::Lost),
             CallMessage::HangUp => self.end(Ended::HungUp),
@@ -302,7 +357,12 @@ impl Calls {
             current.call.phase = Phase::InCall;
             current.since = now;
             current.heard = now;
+            let (call, offer) = (current.call.id, current.offer.take());
+            current.peer |= offer.is_some();
             self.say(CallMessage::Accept);
+            if let Some(offer) = offer {
+                self.out.push(Out::StartPeer(call, Some(offer)));
+            }
         } else {
             self.say(CallMessage::Decline);
             self.end(Ended::Left);
@@ -322,6 +382,38 @@ impl Calls {
         };
         self.say(message);
         self.end(Ended::Left);
+    }
+
+    /// The call's sound and picture gave this side's description: the offer for the maker, or the answer for the caller.
+    pub(crate) fn described(&mut self, call: CallId, sdp: String, unix: u64) {
+        let Some(current) = self.current.as_mut().filter(|current| {
+            current.call.id == call
+                && current.peer
+                && !current.described
+                && !matches!(current.call.phase, Phase::Ended(_))
+        }) else {
+            return;
+        };
+        current.described = true;
+        let message = if current.call.outgoing {
+            let proof = proof::make(&current.secret, Purpose::Offer, call, &sdp, unix);
+            CallMessage::Offer { sdp, proof }
+        } else {
+            let proof = proof::make(&current.secret, Purpose::Answer, call, &sdp, unix);
+            CallMessage::Answer { sdp, proof }
+        };
+        self.say(message);
+    }
+
+    /// How the call's sound and picture get through now.
+    pub(crate) fn media_is(&mut self, call: CallId, state: MediaState) {
+        if let Some(current) = self.current.as_mut().filter(|current| {
+            current.call.id == call
+                && current.peer
+                && !matches!(current.call.phase, Phase::Ended(_))
+        }) {
+            current.call.media = state;
+        }
     }
 
     /// Lets the last call go once it is over.
@@ -389,9 +481,13 @@ impl Calls {
         };
         current.call.phase = Phase::Ended(ended);
         current.call.quiet = false;
+        let peer = std::mem::take(&mut current.peer);
         if current.call.outgoing && current.line {
             current.line = false;
             self.out.push(Out::HangUpLine);
+        }
+        if peer {
+            self.out.push(Out::StopPeer);
         }
     }
 }

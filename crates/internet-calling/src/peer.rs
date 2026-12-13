@@ -1,0 +1,798 @@
+//! The call's sound and picture: a WebRTC peer (str0m) on a thread of its own, with a UDP socket on each of this computer's addresses, reading each on a thread of its own.
+
+use std::io::{self, ErrorKind};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, ToSocketAddrs, UdpSocket};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
+
+use call_mailbox::CallId;
+use str0m::bwe::{Bitrate, BweKind};
+use str0m::change::{SdpAnswer, SdpOffer, SdpPendingOffer};
+use str0m::format::Codec;
+use str0m::media::{Direction, Frequency, KeyframeRequestKind, MediaKind, MediaTime, Mid, Pt};
+use str0m::net::{Protocol, Receive};
+use str0m::{Candidate, Event, IceConnectionState, Input, Output, Rtc};
+
+use crate::stun;
+
+/// What the network is first thought to bear, and what this side would like to send at most.
+const START_RATE: Bitrate = Bitrate::kbps(1_000);
+const MOST_RATE: Bitrate = Bitrate::kbps(2_500);
+
+/// How long the STUN servers have to say this computer's address outside its network, and when each is asked.
+const GATHER_WAIT: Duration = Duration::from_millis(1_000);
+const ASK_AT: [Duration; 3] = [
+    Duration::ZERO,
+    Duration::from_millis(250),
+    Duration::from_millis(600),
+];
+
+/// How much longer the other sockets have once one is answered, as an unanswered one, often IPv6 with no STUN server reaching it, would hold the call up for the whole wait.
+const GATHER_GRACE: Duration = Duration::from_millis(150);
+
+/// How long the two sides may take to find a way to each other once both descriptions are known.
+const CONNECT_WAIT: Duration = Duration::from_secs(15);
+
+/// The longest the peer waits before looking at the time again.
+const LOOK_EVERY: Duration = Duration::from_millis(100);
+
+/// How long a socket's reader waits before seeing whether the peer stopped.
+const READ_WAIT: Duration = Duration::from_millis(200);
+
+/// Larger than any datagram a peer sends.
+const DATAGRAM_MOST: usize = 2_048;
+
+/// Whether a frame is sound or picture.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    /// Opus.
+    Sound,
+    /// H.264 in Annex B form, with start codes.
+    Picture,
+}
+
+/// A coded frame of a call's sound or picture.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Frame {
+    pub kind: Kind,
+    /// When it was captured, on a clock the side's sound and picture share.
+    pub time: Duration,
+    pub data: Arc<[u8]>,
+}
+
+/// What the call's sound and picture bring the app.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Media {
+    /// A frame from the other side; not `whole` when something before it was lost, so a picture may need a keyframe.
+    Frame { frame: Frame, whole: bool },
+    /// What the network bears for this side's sound and picture now, in bits a second.
+    Rate(u64),
+    /// The other side lost the picture and wants a keyframe.
+    KeyframeWanted,
+}
+
+/// How the call's sound and picture get through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum MediaState {
+    /// The two sides have yet to say how to reach each other.
+    #[default]
+    Waiting,
+    /// Trying the ways between the two computers.
+    Connecting,
+    /// Sound and picture go both ways.
+    Connected,
+    /// The way between them broke, and is being tried again.
+    Interrupted,
+    /// No way between them was found.
+    Failed,
+}
+
+/// What the peer tells the running thread.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum PeerSaid {
+    /// This side's offer or answer, for the other side.
+    Description(String),
+    Media(MediaState),
+}
+
+/// What comes to the peer's thread.
+pub(crate) enum ToPeer {
+    Frame(Frame),
+    WantKeyframe,
+    /// The other side's answer to this side's offer.
+    Answer(String),
+    /// A datagram one of the sockets read.
+    Datagram {
+        local: SocketAddr,
+        from: SocketAddr,
+        data: Vec<u8>,
+    },
+    Stop,
+}
+
+/// Where the app's frames go: to the call's peer, while a call has one.
+#[derive(Clone, Default)]
+pub struct Sending {
+    pub(crate) peer: Arc<Mutex<Option<Sender<ToPeer>>>>,
+}
+
+impl Sending {
+    /// Sends a frame of this side's sound or picture; false when no call carries them.
+    pub fn send(&self, frame: Frame) -> bool {
+        self.tell(ToPeer::Frame(frame))
+    }
+
+    /// Asks the other side for a keyframe, as when the picture can't be decoded.
+    pub fn want_keyframe(&self) -> bool {
+        self.tell(ToPeer::WantKeyframe)
+    }
+
+    fn tell(&self, message: ToPeer) -> bool {
+        self.peer
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .as_ref()
+            .is_some_and(|peer| peer.send(message).is_ok())
+    }
+}
+
+/// A call's peer, which stops when dropped.
+pub(crate) struct Peer {
+    pub(crate) input: Sender<ToPeer>,
+    thread: Option<JoinHandle<()>>,
+}
+
+impl Peer {
+    /// Starts the peer for `call`, offering, or answering `offer`, and telling the running thread through `said` and the app through `media`.
+    pub(crate) fn start(
+        call: CallId,
+        offer: Option<String>,
+        stun_servers: Vec<String>,
+        said: Sender<(CallId, PeerSaid)>,
+        media: Option<Sender<Media>>,
+    ) -> io::Result<Peer> {
+        let (input, inputs) = mpsc::channel();
+        let own = input.clone();
+        let thread = std::thread::Builder::new()
+            .name("call media".into())
+            .spawn(move || {
+                let told = said.clone();
+                if let Err(error) = run(call, offer, &stun_servers, said, media, &own, &inputs) {
+                    eprintln!("internet-calling: the call's sound and picture stopped: {error}");
+                    let _ = told.send((call, PeerSaid::Media(MediaState::Failed)));
+                }
+            })?;
+        Ok(Peer {
+            input,
+            thread: Some(thread),
+        })
+    }
+
+    /// Stops the peer and waits for its thread to end.
+    pub(crate) fn stop_and_wait(mut self) {
+        let _ = self.input.send(ToPeer::Stop);
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+impl Drop for Peer {
+    fn drop(&mut self) {
+        let _ = self.input.send(ToPeer::Stop);
+    }
+}
+
+/// Runs the peer until it is told to stop.
+fn run(
+    call: CallId,
+    offer: Option<String>,
+    stun_servers: &[String],
+    said: Sender<(CallId, PeerSaid)>,
+    media: Option<Sender<Media>>,
+    own: &Sender<ToPeer>,
+    inputs: &Receiver<ToPeer>,
+) -> Result<(), String> {
+    let stop = Arc::new(AtomicBool::new(false));
+    let _stopping = Stopping(stop.clone());
+    let mut sockets = Vec::new();
+    for address in addresses() {
+        let socket =
+            UdpSocket::bind(SocketAddr::new(address, 0)).map_err(|error| error.to_string())?;
+        let local = socket.local_addr().map_err(|error| error.to_string())?;
+        let reading = socket.try_clone().map_err(|error| error.to_string())?;
+        let (input, stop) = (own.clone(), stop.clone());
+        std::thread::Builder::new()
+            .name("call socket".into())
+            .spawn(move || read(&reading, local, &input, &stop))
+            .map_err(|error| error.to_string())?;
+        sockets.push((local, socket));
+    }
+    let Some(reflexive) = gather(&sockets, stun_servers, inputs) else {
+        return Ok(());
+    };
+    let mut session = Session {
+        call,
+        rtc: Rtc::builder()
+            .clear_codecs()
+            .enable_opus(true, false)
+            .enable_h264(true)
+            .enable_bwe(Some(START_RATE))
+            .build(Instant::now()),
+        sockets,
+        said,
+        media,
+        sound: None,
+        picture: None,
+        sound_pt: None,
+        picture_pt: None,
+        zero: None,
+        state: MediaState::Waiting,
+        connecting_since: None,
+        timeout: Instant::now(),
+    };
+    let hosts: Vec<SocketAddr> = session.sockets.iter().map(|(local, _)| *local).collect();
+    for host in hosts {
+        let candidate = Candidate::host(host, "udp").map_err(|error| error.to_string())?;
+        session.rtc.add_local_candidate(candidate);
+        session.drain()?;
+    }
+    for (mapped, base) in reflexive {
+        let candidate =
+            Candidate::server_reflexive(mapped, base, "udp").map_err(|error| error.to_string())?;
+        session.rtc.add_local_candidate(candidate);
+        session.drain()?;
+    }
+    let mut pending = None;
+    let description = match offer {
+        None => {
+            let mut change = session.rtc.sdp_api();
+            let sound = change.add_media(MediaKind::Audio, Direction::SendRecv, None, None, None);
+            let picture = change.add_media(MediaKind::Video, Direction::SendRecv, None, None, None);
+            let (offer, waiting) = change.apply().ok_or("no offer to make")?;
+            session.drain()?;
+            session.sound = Some(sound);
+            session.picture = Some(picture);
+            pending = Some(waiting);
+            offer.to_sdp_string()
+        }
+        Some(offer) => {
+            let offer = SdpOffer::from_sdp_string(&offer).map_err(|error| error.to_string())?;
+            let answer = session
+                .rtc
+                .sdp_api()
+                .accept_offer(offer)
+                .map_err(|error| error.to_string())?;
+            session.drain()?;
+            session.connecting()?;
+            answer.to_sdp_string()
+        }
+    };
+    let _ = session
+        .said
+        .send((call, PeerSaid::Description(description)));
+    session.go(inputs, pending)
+}
+
+/// Sets the readers' flag when the peer ends, however it ends.
+struct Stopping(Arc<AtomicBool>);
+
+impl Drop for Stopping {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
+
+/// The addresses to listen on: the ones this computer reaches the internet from, or failing those, its loopback address, so calls between apps on it still work.
+fn addresses() -> Vec<IpAddr> {
+    // Connecting a UDP socket sends nothing: it only picks the address that would be sent from, here toward documentation addresses.
+    let probes = [
+        (
+            IpAddr::V4(Ipv4Addr::UNSPECIFIED),
+            SocketAddr::new(IpAddr::V4(Ipv4Addr::new(192, 0, 2, 1)), 9),
+        ),
+        (
+            IpAddr::V6(Ipv6Addr::UNSPECIFIED),
+            SocketAddr::new(
+                IpAddr::V6(Ipv6Addr::new(0x2001, 0xdb8, 0, 0, 0, 0, 0, 1)),
+                9,
+            ),
+        ),
+    ];
+    let mut found = Vec::new();
+    for (unspecified, probe) in probes {
+        let Ok(socket) = UdpSocket::bind(SocketAddr::new(unspecified, 0)) else {
+            continue;
+        };
+        if socket.connect(probe).is_err() {
+            continue;
+        }
+        let Ok(local) = socket.local_addr() else {
+            continue;
+        };
+        let usable = match local.ip() {
+            IpAddr::V4(ip) => !ip.is_unspecified() && !ip.is_loopback() && !ip.is_link_local(),
+            IpAddr::V6(ip) => {
+                !ip.is_unspecified() && !ip.is_loopback() && !ip.is_unicast_link_local()
+            }
+        };
+        if usable {
+            found.push(local.ip());
+        }
+    }
+    if found.is_empty() {
+        found.push(IpAddr::V4(Ipv4Addr::LOCALHOST));
+    }
+    found
+}
+
+/// Reads `socket` into the peer's inputs until the peer stops.
+fn read(socket: &UdpSocket, local: SocketAddr, input: &Sender<ToPeer>, stop: &AtomicBool) {
+    let _ = socket.set_read_timeout(Some(READ_WAIT));
+    let mut buffer = vec![0; DATAGRAM_MOST];
+    while !stop.load(Ordering::Relaxed) {
+        match socket.recv_from(&mut buffer) {
+            Ok((size, from)) => {
+                let data = buffer[..size].to_vec();
+                if input.send(ToPeer::Datagram { local, from, data }).is_err() {
+                    return;
+                }
+            }
+            // Windows reports a port that refused an earlier datagram on the next read.
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    ErrorKind::WouldBlock
+                        | ErrorKind::TimedOut
+                        | ErrorKind::Interrupted
+                        | ErrorKind::ConnectionReset
+                        | ErrorKind::ConnectionRefused
+                ) => {}
+            Err(error) => {
+                eprintln!("internet-calling: could not read the call's socket {local}: {error}");
+                return;
+            }
+        }
+    }
+}
+
+/// Asks the STUN servers for each socket's address outside this computer's network, giving each found with the socket's own; nothing if the peer was stopped meanwhile.
+fn gather(
+    sockets: &[(SocketAddr, UdpSocket)],
+    servers: &[String],
+    inputs: &Receiver<ToPeer>,
+) -> Option<Vec<(SocketAddr, SocketAddr)>> {
+    let servers: Vec<SocketAddr> = servers
+        .iter()
+        .filter_map(|server| server.to_socket_addrs().ok())
+        .flatten()
+        .collect();
+    let mut asks = Vec::new();
+    for (local, socket) in sockets {
+        for server in &servers {
+            if server.is_ipv4() == local.is_ipv4() {
+                let mut transaction = [0; 12];
+                getrandom::fill(&mut transaction).expect("the system gives random numbers");
+                asks.push((*local, socket, *server, transaction));
+            }
+        }
+    }
+    let mut found: Vec<(SocketAddr, SocketAddr)> = Vec::new();
+    if asks.is_empty() {
+        return Some(found);
+    }
+    let mut locals: Vec<SocketAddr> = asks.iter().map(|ask| ask.0).collect();
+    locals.dedup();
+    let mut answered: Vec<SocketAddr> = Vec::new();
+    let began = Instant::now();
+    let mut until = began + GATHER_WAIT;
+    let mut asked = 0;
+    while answered.len() < locals.len() && Instant::now() < until {
+        if asked < ASK_AT.len() && began.elapsed() >= ASK_AT[asked] {
+            for (local, socket, server, transaction) in &asks {
+                if !answered.contains(local) {
+                    let _ = socket.send_to(&stun::request(transaction), server);
+                }
+            }
+            asked += 1;
+        }
+        let next_ask = ASK_AT.get(asked).map_or(until, |at| began + *at).min(until);
+        let wait = next_ask.saturating_duration_since(Instant::now());
+        match inputs.recv_timeout(wait.max(Duration::from_millis(1))) {
+            Ok(ToPeer::Datagram { local, data, .. }) => {
+                let mapped = asks
+                    .iter()
+                    .filter(|ask| ask.0 == local)
+                    .find_map(|ask| stun::mapped_address(&data, &ask.3));
+                if let Some(mapped) = mapped
+                    && !answered.contains(&local)
+                {
+                    answered.push(local);
+                    until = until.min(Instant::now() + GATHER_GRACE);
+                    // An address with no NAT in front of it is already a host candidate.
+                    if mapped != local {
+                        found.push((mapped, local));
+                    }
+                }
+            }
+            Ok(ToPeer::Stop) | Err(RecvTimeoutError::Disconnected) => return None,
+            Ok(_) | Err(RecvTimeoutError::Timeout) => {}
+        }
+    }
+    Some(found)
+}
+
+/// The peer once its sockets are open.
+struct Session {
+    call: CallId,
+    rtc: Rtc,
+    sockets: Vec<(SocketAddr, UdpSocket)>,
+    said: Sender<(CallId, PeerSaid)>,
+    media: Option<Sender<Media>>,
+    sound: Option<Mid>,
+    picture: Option<Mid>,
+    sound_pt: Option<Pt>,
+    picture_pt: Option<Pt>,
+    /// When the app's frame time zero was, so both kinds of frames share one clock in the sender reports.
+    zero: Option<Instant>,
+    state: MediaState,
+    /// When both descriptions were known, until the two sides connect.
+    connecting_since: Option<Instant>,
+    timeout: Instant,
+}
+
+impl Session {
+    /// Takes what comes until told to stop, accepting the answer to `pending` when it comes.
+    fn go(
+        &mut self,
+        inputs: &Receiver<ToPeer>,
+        mut pending: Option<SdpPendingOffer>,
+    ) -> Result<(), String> {
+        loop {
+            let wait = self
+                .timeout
+                .saturating_duration_since(Instant::now())
+                .min(LOOK_EVERY);
+            match inputs.recv_timeout(wait) {
+                Ok(ToPeer::Stop) | Err(RecvTimeoutError::Disconnected) => break,
+                Ok(ToPeer::Datagram { local, from, data }) => self.receive(local, from, &data)?,
+                Ok(ToPeer::Frame(frame)) => self.write(frame)?,
+                Ok(ToPeer::WantKeyframe) => self.want_keyframe()?,
+                Ok(ToPeer::Answer(answer)) => {
+                    let Some(pending) = pending.take() else {
+                        continue;
+                    };
+                    let answer =
+                        SdpAnswer::from_sdp_string(&answer).map_err(|error| error.to_string())?;
+                    self.rtc
+                        .sdp_api()
+                        .accept_answer(pending, answer)
+                        .map_err(|error| error.to_string())?;
+                    self.drain()?;
+                    self.connecting()?;
+                }
+                Err(RecvTimeoutError::Timeout) => {}
+            }
+            if Instant::now() >= self.timeout {
+                self.rtc
+                    .handle_input(Input::Timeout(Instant::now()))
+                    .map_err(|error| error.to_string())?;
+                self.drain()?;
+            }
+            if self
+                .connecting_since
+                .is_some_and(|since| since.elapsed() >= CONNECT_WAIT)
+            {
+                self.connecting_since = None;
+                self.set_state(MediaState::Failed);
+            }
+        }
+        self.rtc.disconnect();
+        Ok(())
+    }
+
+    /// Both descriptions are known: the two sides start looking for each other.
+    fn connecting(&mut self) -> Result<(), String> {
+        self.rtc.bwe().set_bitrate(Bitrate::ZERO, MOST_RATE);
+        self.connecting_since = Some(Instant::now());
+        self.set_state(MediaState::Connecting);
+        self.drain()
+    }
+
+    fn set_state(&mut self, state: MediaState) {
+        if self.state != state {
+            self.state = state;
+            let _ = self.said.send((self.call, PeerSaid::Media(state)));
+        }
+    }
+
+    fn tell_app(&self, media: Media) {
+        if let Some(sink) = &self.media {
+            let _ = sink.send(media);
+        }
+    }
+
+    fn receive(&mut self, local: SocketAddr, from: SocketAddr, data: &[u8]) -> Result<(), String> {
+        let Ok(contents) = data.try_into() else {
+            return Ok(());
+        };
+        let input = Input::Receive(
+            Instant::now(),
+            Receive {
+                proto: Protocol::Udp,
+                source: from,
+                destination: local,
+                contents,
+            },
+        );
+        if !self.rtc.accepts(&input) {
+            return Ok(());
+        }
+        // A datagram the peer can't make sense of is dropped, as any stray one would be.
+        let _ = self.rtc.handle_input(input);
+        self.drain()
+    }
+
+    fn write(&mut self, frame: Frame) -> Result<(), String> {
+        if self.state != MediaState::Connected {
+            return Ok(());
+        }
+        let (mid, rate) = match frame.kind {
+            Kind::Sound => (self.sound, Frequency::FORTY_EIGHT_KHZ),
+            Kind::Picture => (self.picture, Frequency::NINETY_KHZ),
+        };
+        let Some(mid) = mid else {
+            return Ok(());
+        };
+        let now = Instant::now();
+        let zero = *self
+            .zero
+            .get_or_insert_with(|| now.checked_sub(frame.time).unwrap_or(now));
+        let micros = u64::try_from(frame.time.as_micros()).unwrap_or(u64::MAX);
+        let time = MediaTime::from_micros(micros).rebase(rate);
+        let known = match frame.kind {
+            Kind::Sound => &mut self.sound_pt,
+            Kind::Picture => &mut self.picture_pt,
+        };
+        let Some(writer) = self.rtc.writer(mid) else {
+            return Ok(());
+        };
+        if known.is_none() {
+            *known = payload_type(writer.payload_params(), frame.kind);
+        }
+        let Some(pt) = *known else {
+            return Ok(());
+        };
+        // A frame the peer can't take now, as when its queue is full, is dropped like a lost one.
+        let _ = writer.write(pt, zero + frame.time, time, frame.data);
+        self.drain()
+    }
+
+    fn want_keyframe(&mut self) -> Result<(), String> {
+        let Some(mut writer) = self.picture.and_then(|mid| self.rtc.writer(mid)) else {
+            return Ok(());
+        };
+        let _ = writer.request_keyframe(None, KeyframeRequestKind::Pli);
+        self.drain()
+    }
+
+    /// Sends what the peer has to send and hears what it says, until it next wants the time.
+    fn drain(&mut self) -> Result<(), String> {
+        loop {
+            match self.rtc.poll_output().map_err(|error| error.to_string())? {
+                Output::Timeout(at) => {
+                    self.timeout = at;
+                    return Ok(());
+                }
+                Output::Transmit(transmit) => {
+                    let socket = self
+                        .sockets
+                        .iter()
+                        .find(|(local, _)| *local == transmit.source);
+                    if let Some((_, socket)) = socket {
+                        let _ = socket.send_to(&transmit.contents, transmit.destination);
+                    }
+                }
+                Output::Event(event) => self.event(event),
+            }
+        }
+    }
+
+    fn event(&mut self, event: Event) {
+        match event {
+            Event::Connected => {
+                self.connecting_since = None;
+                self.set_state(MediaState::Connected);
+            }
+            Event::IceConnectionStateChange(IceConnectionState::Disconnected) => {
+                if self.state == MediaState::Connected {
+                    self.set_state(MediaState::Interrupted);
+                }
+            }
+            Event::IceConnectionStateChange(
+                IceConnectionState::Connected | IceConnectionState::Completed,
+            ) => {
+                if self.state == MediaState::Interrupted {
+                    self.set_state(MediaState::Connected);
+                }
+            }
+            Event::MediaAdded(added) => match added.kind {
+                MediaKind::Audio => self.sound = Some(added.mid),
+                MediaKind::Video => self.picture = Some(added.mid),
+            },
+            Event::MediaData(data) => {
+                let kind = if Some(data.mid) == self.sound {
+                    Kind::Sound
+                } else if Some(data.mid) == self.picture {
+                    Kind::Picture
+                } else {
+                    return;
+                };
+                self.tell_app(Media::Frame {
+                    frame: Frame {
+                        kind,
+                        time: Duration::from_micros(data.time.as_micros()),
+                        data: data.data,
+                    },
+                    whole: data.contiguous,
+                });
+            }
+            Event::EgressBitrateEstimate(
+                BweKind::Twcc { estimate, .. } | BweKind::Remb { estimate, .. },
+            ) => self.tell_app(Media::Rate(estimate.as_u64())),
+            Event::KeyframeRequest(_) => self.tell_app(Media::KeyframeWanted),
+            _ => {}
+        }
+    }
+}
+
+/// The payload type to send `kind` with: Opus, or H.264 in packetization mode 1, constrained baseline first.
+fn payload_type<'a>(
+    params: impl Iterator<Item = &'a str0m::format::PayloadParams>,
+    kind: Kind,
+) -> Option<Pt> {
+    let mut best: Option<(u8, Pt)> = None;
+    for params in params {
+        let spec = params.spec();
+        let rank = match (kind, spec.codec) {
+            (Kind::Sound, Codec::Opus) => 2,
+            (Kind::Picture, Codec::H264) if spec.format.packetization_mode == Some(1) => {
+                if spec.format.profile_level_id == Some(0x0042_e01f) {
+                    2
+                } else {
+                    1
+                }
+            }
+            _ => continue,
+        };
+        if best.is_none_or(|(best, _)| rank > best) {
+            best = Some((rank, params.pt()));
+        }
+    }
+    best.map(|(_, pt)| pt)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A STUN server on loopback that answers the sockets in `answers` with the address given for each, and ignores the rest.
+    fn server(answers: Vec<(SocketAddr, SocketAddr)>) -> (String, Arc<AtomicBool>) {
+        let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+        socket
+            .set_read_timeout(Some(Duration::from_millis(50)))
+            .unwrap();
+        let address = socket.local_addr().unwrap().to_string();
+        let stop = Arc::new(AtomicBool::new(false));
+        let stopping = stop.clone();
+        std::thread::spawn(move || {
+            let mut buffer = [0; 512];
+            while !stopping.load(Ordering::Relaxed) {
+                let Ok((size, from)) = socket.recv_from(&mut buffer) else {
+                    continue;
+                };
+                let Some((_, mapped)) = answers.iter().find(|(asker, _)| *asker == from) else {
+                    continue;
+                };
+                if size >= 20 {
+                    let transaction: [u8; 12] = buffer[8..20].try_into().unwrap();
+                    let _ = socket.send_to(&response(&transaction, *mapped), from);
+                }
+            }
+        });
+        (address, stop)
+    }
+
+    /// A Binding success response with an IPv4 XOR-MAPPED-ADDRESS.
+    fn response(transaction: &[u8; 12], mapped: SocketAddr) -> Vec<u8> {
+        let SocketAddr::V4(mapped) = mapped else {
+            panic!("IPv4 only");
+        };
+        let cookie: u32 = 0x2112_a442;
+        let mut packet = vec![0x01, 0x01, 0x00, 0x0c];
+        packet.extend(cookie.to_be_bytes());
+        packet.extend(transaction);
+        packet.extend([0x00, 0x20, 0x00, 0x08, 0x00, 0x01]);
+        packet.extend((mapped.port() ^ 0x2112).to_be_bytes());
+        packet.extend((u32::from(*mapped.ip()) ^ cookie).to_be_bytes());
+        packet
+    }
+
+    /// Loopback sockets read into one channel, as the peer reads its own.
+    fn sockets(count: usize) -> (Vec<(SocketAddr, UdpSocket)>, Receiver<ToPeer>, Stopping) {
+        let (input, inputs) = mpsc::channel();
+        let stop = Arc::new(AtomicBool::new(false));
+        let mut sockets = Vec::new();
+        for _ in 0..count {
+            let socket = UdpSocket::bind("127.0.0.1:0").unwrap();
+            let local = socket.local_addr().unwrap();
+            let (reading, input, stop) = (socket.try_clone().unwrap(), input.clone(), stop.clone());
+            std::thread::spawn(move || read(&reading, local, &input, &stop));
+            sockets.push((local, socket));
+        }
+        (sockets, inputs, Stopping(stop))
+    }
+
+    #[test]
+    fn gathering_ends_once_each_socket_is_answered() {
+        let (sockets, inputs, _stopping) = sockets(1);
+        let mapped: SocketAddr = "203.0.113.7:4000".parse().unwrap();
+        let (answering, stop_answering) = server(vec![(sockets[0].0, mapped)]);
+        let (silent, stop_silent) = server(Vec::new());
+        let began = Instant::now();
+        let found = gather(&sockets, &[silent, answering], &inputs).unwrap();
+        assert_eq!(found, vec![(mapped, sockets[0].0)]);
+        assert!(
+            began.elapsed() < Duration::from_millis(100),
+            "{:?}",
+            began.elapsed()
+        );
+        stop_answering.store(true, Ordering::Relaxed);
+        stop_silent.store(true, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn an_address_outside_any_nat_ends_gathering_without_a_candidate() {
+        let (sockets, inputs, _stopping) = sockets(1);
+        let (server, stop) = server(vec![(sockets[0].0, sockets[0].0)]);
+        let began = Instant::now();
+        let found = gather(&sockets, &[server], &inputs).unwrap();
+        assert!(found.is_empty());
+        assert!(
+            began.elapsed() < Duration::from_millis(100),
+            "{:?}",
+            began.elapsed()
+        );
+        stop.store(true, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn a_socket_never_answered_holds_gathering_only_briefly() {
+        let (sockets, inputs, _stopping) = sockets(2);
+        let mapped: SocketAddr = "203.0.113.7:4000".parse().unwrap();
+        let (server, stop) = server(vec![(sockets[0].0, mapped)]);
+        let began = Instant::now();
+        let found = gather(&sockets, &[server], &inputs).unwrap();
+        let took = began.elapsed();
+        assert_eq!(found, vec![(mapped, sockets[0].0)]);
+        assert!(took >= GATHER_GRACE && took < GATHER_GRACE * 2, "{took:?}");
+        stop.store(true, Ordering::Relaxed);
+    }
+
+    #[test]
+    fn with_no_answer_gathering_gives_up_after_its_wait() {
+        let (sockets, inputs, _stopping) = sockets(1);
+        let (server, stop) = server(Vec::new());
+        let began = Instant::now();
+        assert_eq!(gather(&sockets, &[server], &inputs), Some(Vec::new()));
+        let took = began.elapsed();
+        assert!(
+            took >= GATHER_WAIT && took < GATHER_WAIT + Duration::from_millis(200),
+            "{took:?}"
+        );
+        stop.store(true, Ordering::Relaxed);
+    }
+}

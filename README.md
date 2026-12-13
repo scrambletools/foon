@@ -30,8 +30,13 @@ which made them until now.
 - `internet-calling`: the app's side of calls over the internet. It
   keeps this computer's mailbox and the links it made, rings a link's
   maker and proves it holds the link's secret, and runs each call from
-  ringing to hanging up. It has no sound or pictures yet. Its tests run
-  two apps against mailbox-server on 127.0.0.1.
+  ringing to hanging up. Once the maker's app rings, the caller offers a
+  WebRTC session (str0m) for the call's sound and pictures, and the maker
+  answers it when it takes the call; the link's secret vouches for both
+  descriptions, so the service can't slip its own keys in. A call then
+  carries the Opus and H.264 frames the app codes, over UDP between the
+  two computers. Its tests run two apps against mailbox-server on
+  127.0.0.1.
 - `mailbox-server`: the mailbox service as a server of its own,
   `foon-mailbox`. It runs call-mailbox's mailboxes over WebSockets on
   tokio, keeps each mailbox as a small file, and speaks TLS from
@@ -120,6 +125,10 @@ such as `foon-mailbox` or `wrangler dev` on 127.0.0.1:8787:
 ```
 INTERNET_CALLING_SERVICE=http://127.0.0.1:8787 cargo test -p internet-calling --test calls
 ```
+
+Their calls ask no STUN server for their address outside the network
+unless `INTERNET_CALLING_STUN` names one, such as
+`stun.cloudflare.com:3478`.
 
 ## License
 
