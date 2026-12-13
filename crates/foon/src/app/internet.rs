@@ -30,8 +30,7 @@ const START_BITS: u64 = 1_000_000;
 const PICTURE_SHARE: u64 = 85;
 
 /// How many of the other side's pictures may wait for the window, a
-/// second's worth, as they can come in a burst or the window's reader
-/// pause a moment, as while its decoder opens. The reader takes each as
+/// second's worth, as they can come in a burst. The reader takes each as
 /// it comes, so the room adds no delay.
 const PICTURES_WAITING: usize = 30;
 
@@ -620,7 +619,8 @@ impl Foon {
         let (to, waiting) = mpsc::sync_channel(PICTURES_WAITING);
         let seen = Arc::new(Mutex::new(None));
         route.pictures = Some(PictureRoute::new(to, seen.clone(), start));
-        let pictures = LiveVideo::new(Box::new(move |timeout| waiting.recv_timeout(timeout).ok()));
+        let pictures = LiveVideo::new(Box::new(move |timeout| waiting.recv_timeout(timeout).ok()))
+            .coded_as(LiveCodec::H264);
         Some((pictures, seen))
     }
 
