@@ -59,6 +59,15 @@ impl CallMessage {
     }
 }
 
+/// A TURN server a call's two sides may relay through where they can't reach each other directly, as WebRTC's iceServers name one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Relay {
+    /// As `turn:host:port?transport=udp`.
+    pub urls: Vec<String>,
+    pub username: String,
+    pub credential: String,
+}
+
 /// A link, and when it expires in seconds since 1970, if it does.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Link {
@@ -115,6 +124,11 @@ pub enum ToOwner {
     CallerLeft {
         call: CallId,
     },
+    /// The relays this side may use for the call that rings, before it's told it rings; none where the service has none.
+    Relays {
+        call: CallId,
+        relays: Vec<Relay>,
+    },
 }
 
 /// From an app that opened a link to the mailbox.
@@ -147,6 +161,11 @@ pub enum ToCaller {
     /// The maker's connection closed during the call; it may come back.
     OwnerLeft {
         call: CallId,
+    },
+    /// The relays this side may use for its call, before the maker's app answers the ring.
+    Relays {
+        call: CallId,
+        relays: Vec<Relay>,
     },
 }
 
@@ -197,6 +216,17 @@ mod tests {
         assert_eq!(
             to_text(&ToCaller::Refused { why: Refusal::Away }),
             r#"{"type":"refused","why":"away"}"#
+        );
+        assert_eq!(
+            to_text(&ToCaller::Relays {
+                call: CallId(1),
+                relays: vec![Relay {
+                    urls: vec!["turn:turn.example:3478?transport=udp".into()],
+                    username: "u".into(),
+                    credential: "c".into(),
+                }]
+            }),
+            r#"{"type":"relays","call":"0000000000000001","relays":[{"urls":["turn:turn.example:3478?transport=udp"],"username":"u","credential":"c"}]}"#
         );
     }
 

@@ -16,7 +16,7 @@ use rustls_platform_verifier::ConfigVerifierExt;
 
 use crate::calls::{Calls, Out};
 use crate::line::{self, Heard, Line, Service};
-use crate::peer::{Peer, PeerSaid, Sending, ToPeer};
+use crate::peer::{Peer, PeerSaid, Routes, Sending, ToPeer};
 use crate::store::{Kept, KeptLink, Store};
 use crate::{MadeLink, MailboxState, MediaSink, MediaState, Problem, Settings, Snapshot};
 
@@ -85,6 +85,7 @@ pub(crate) struct Running {
     opened: Receiver<Opened>,
     problem: Option<Problem>,
     stun: Vec<String>,
+    relay_only: bool,
     /// The call's sound and picture, where the app's frames go to them, and where they go to the app.
     peer: Option<(CallId, Peer)>,
     peer_said_sender: Sender<(CallId, PeerSaid)>,
@@ -143,6 +144,7 @@ impl Running {
             opened,
             problem: None,
             stun: settings.stun,
+            relay_only: settings.relay_only,
             peer: None,
             peer_said_sender,
             peer_said,
@@ -479,6 +481,7 @@ impl Running {
                 self.calls.heard_from_caller(call, message, now, unix);
             }
             ToOwner::CallerLeft { call } => self.calls.caller_left(call),
+            ToOwner::Relays { call, relays } => self.calls.give_relays(call, relays),
         }
     }
 
@@ -572,7 +575,11 @@ impl Running {
         let started = Peer::start(
             call,
             offer,
-            self.stun.clone(),
+            Routes {
+                stun: self.stun.clone(),
+                relays: self.calls.relays_for(call),
+                relay_only: self.relay_only,
+            },
             self.peer_said_sender.clone(),
             media,
         );

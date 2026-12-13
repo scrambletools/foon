@@ -40,6 +40,10 @@ pub enum Effect {
     Alarm(Option<u64>),
     /// The caller's connection now stands so.
     CallerIs(Caller),
+    /// Gives both sides relays for the call that rings, as [`ToOwner::Relays`] and [`ToCaller::Relays`], before what follows.
+    Relays(CallId),
+    /// The call is over, so the relays given for it may go.
+    EndRelays(CallId),
 }
 
 /// One mailbox: its links, whether its owner's app is connected, and the caller's connection.
@@ -134,6 +138,7 @@ impl Mailbox {
                 self.caller = Some(caller);
                 vec![
                     Effect::CallerIs(caller),
+                    Effect::Relays(call),
                     Effect::ToOwner(ToOwner::Rung {
                         call,
                         link,
@@ -149,7 +154,7 @@ impl Mailbox {
                 let mut effects = vec![Effect::ToOwner(ToOwner::Call { call, message })];
                 if ends {
                     self.caller = None;
-                    effects.push(Effect::CloseCaller);
+                    effects.extend([Effect::CloseCaller, Effect::EndRelays(call)]);
                 }
                 effects
             }
@@ -160,7 +165,10 @@ impl Mailbox {
     /// The caller's connection closed.
     pub fn caller_left(&mut self) -> Vec<Effect> {
         match self.caller.take() {
-            Some(Caller::InCall(call)) => vec![Effect::ToOwner(ToOwner::CallerLeft { call })],
+            Some(Caller::InCall(call)) => vec![
+                Effect::ToOwner(ToOwner::CallerLeft { call }),
+                Effect::EndRelays(call),
+            ],
             _ => Vec::new(),
         }
     }
@@ -225,7 +233,7 @@ impl Mailbox {
                     let mut effects = vec![Effect::ToCaller(ToCaller::Call { call, message })];
                     if ends {
                         self.caller = None;
-                        effects.push(Effect::CloseCaller);
+                        effects.extend([Effect::CloseCaller, Effect::EndRelays(call)]);
                     }
                     effects
                 }

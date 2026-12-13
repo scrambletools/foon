@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use call_mailbox::{
-    CallId, CallLink, CallMessage, FromCaller, FromOwner, Refusal, Secret, ToCaller,
+    CallId, CallLink, CallMessage, FromCaller, FromOwner, Refusal, Relay, Secret, ToCaller,
 };
 
 use crate::peer::MediaState;
@@ -69,6 +69,8 @@ pub(crate) struct Calls {
     current: Option<Current>,
     /// The calls rung lately, by when in seconds since 1970, so a ring sent again rings nothing.
     seen: HashMap<CallId, u64>,
+    /// The relays a mailbox gave for a call, which come before the call rings here.
+    relays: Option<(CallId, Vec<Relay>)>,
     out: Vec<Out>,
 }
 
@@ -78,6 +80,7 @@ impl Calls {
             name,
             current: None,
             seen: HashMap::new(),
+            relays: None,
             out: Vec::new(),
         }
     }
@@ -85,6 +88,20 @@ impl Calls {
     /// What to send now.
     pub(crate) fn drain(&mut self) -> Vec<Out> {
         std::mem::take(&mut self.out)
+    }
+
+    /// Keeps the relays a mailbox gave for `call`, for its sound and picture.
+    pub(crate) fn give_relays(&mut self, call: CallId, relays: Vec<Relay>) {
+        self.relays = Some((call, relays));
+    }
+
+    /// The relays given for `call`, if any.
+    pub(crate) fn relays_for(&self, call: CallId) -> Vec<Relay> {
+        self.relays
+            .as_ref()
+            .filter(|(given, _)| *given == call)
+            .map(|(_, relays)| relays.clone())
+            .unwrap_or_default()
     }
 
     /// The call, as the app shows it.
@@ -181,6 +198,7 @@ impl Calls {
             }
             ToCaller::Call { call, message } => self.heard_from_maker(call, message, now, unix),
             ToCaller::OwnerLeft { .. } => {}
+            ToCaller::Relays { call, relays } => self.give_relays(call, relays),
         }
     }
 

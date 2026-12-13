@@ -1,5 +1,6 @@
-//! The call's sound and picture: a WebRTC peer (str0m) on a thread of its own, with a UDP socket on each of this computer's addresses, reading each on a thread of its own.
+//! The call's sound and picture: a WebRTC peer (str0m) on a thread of its own, with a UDP socket on each of this computer's addresses and one for the call's relay, reading each on a thread of its own.
 
+use std::borrow::Cow;
 use std::io::{self, ErrorKind};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, ToSocketAddrs, UdpSocket};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -8,7 +9,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use call_mailbox::CallId;
+use call_mailbox::{CallId, Relay};
 use str0m::bwe::{Bitrate, BweKind};
 use str0m::change::{SdpAnswer, SdpOffer, SdpPendingOffer};
 use str0m::format::Codec;
@@ -16,7 +17,7 @@ use str0m::media::{Direction, Frequency, KeyframeRequestKind, MediaKind, MediaTi
 use str0m::net::{Protocol, Receive};
 use str0m::{Candidate, Event, IceConnectionState, Input, Output, Rtc};
 
-use crate::stun;
+use crate::{stun, turn};
 
 /// What the network is first thought to bear, and what this side would like to send at most.
 const START_RATE: Bitrate = Bitrate::kbps(1_000);
@@ -32,6 +33,9 @@ const ASK_AT: [Duration; 3] = [
 
 /// How much longer the other sockets have once one is answered, as an unanswered one, often IPv6 with no STUN server reaching it, would hold the call up for the whole wait.
 const GATHER_GRACE: Duration = Duration::from_millis(150);
+
+/// The longest gathering waits before looking at the relay again.
+const RELAY_LOOK: Duration = Duration::from_millis(50);
 
 /// How long the two sides may take to find a way to each other once both descriptions are known.
 const CONNECT_WAIT: Duration = Duration::from_secs(15);
@@ -88,6 +92,33 @@ pub enum MediaState {
     Interrupted,
     /// No way between them was found.
     Failed,
+}
+
+/// The ways a call's peer may find to the other side besides this computer's own addresses.
+pub(crate) struct Routes {
+    /// STUN servers, as `host:port`.
+    pub(crate) stun: Vec<String>,
+    /// The relays the mailbox gave for the call.
+    pub(crate) relays: Vec<Relay>,
+    /// Whether to offer only the relay, to test it.
+    pub(crate) relay_only: bool,
+}
+
+/// The call's relay: an allocation on its TURN server, through a socket of its own.
+struct Relaying {
+    allocation: turn::Allocation,
+    local: SocketAddr,
+    socket: UdpSocket,
+}
+
+impl Relaying {
+    /// Sends the server what the allocation has for it.
+    fn flush(&mut self) {
+        let server = self.allocation.server();
+        for packet in self.allocation.outgoing() {
+            let _ = self.socket.send_to(&packet, server);
+        }
+    }
 }
 
 /// What the peer tells the running thread.
@@ -150,7 +181,7 @@ impl Peer {
     pub(crate) fn start(
         call: CallId,
         offer: Option<String>,
-        stun_servers: Vec<String>,
+        routes: Routes,
         said: Sender<(CallId, PeerSaid)>,
         media: Option<Sender<Media>>,
     ) -> io::Result<Peer> {
@@ -160,7 +191,7 @@ impl Peer {
             .name("call media".into())
             .spawn(move || {
                 let told = said.clone();
-                if let Err(error) = run(call, offer, &stun_servers, said, media, &own, &inputs) {
+                if let Err(error) = run(call, offer, &routes, said, media, &own, &inputs) {
                     eprintln!("internet-calling: the call's sound and picture stopped: {error}");
                     let _ = told.send((call, PeerSaid::Media(MediaState::Failed)));
                 }
@@ -190,7 +221,7 @@ impl Drop for Peer {
 fn run(
     call: CallId,
     offer: Option<String>,
-    stun_servers: &[String],
+    routes: &Routes,
     said: Sender<(CallId, PeerSaid)>,
     media: Option<Sender<Media>>,
     own: &Sender<ToPeer>,
@@ -198,20 +229,25 @@ fn run(
 ) -> Result<(), String> {
     let stop = Arc::new(AtomicBool::new(false));
     let _stopping = Stopping(stop.clone());
+    let found = addresses();
     let mut sockets = Vec::new();
-    for address in addresses() {
-        let socket =
-            UdpSocket::bind(SocketAddr::new(address, 0)).map_err(|error| error.to_string())?;
-        let local = socket.local_addr().map_err(|error| error.to_string())?;
-        let reading = socket.try_clone().map_err(|error| error.to_string())?;
-        let (input, stop) = (own.clone(), stop.clone());
-        std::thread::Builder::new()
-            .name("call socket".into())
-            .spawn(move || read(&reading, local, &input, &stop))
-            .map_err(|error| error.to_string())?;
-        sockets.push((local, socket));
+    for address in &found {
+        sockets.push(listen(*address, own, &stop)?);
     }
-    let Some(reflexive) = gather(&sockets, stun_servers, inputs) else {
+    // The relay, through the first address of its server's family that isn't this computer's own loopback.
+    let mut relaying = None;
+    for address in found.iter().filter(|address| !address.is_loopback()) {
+        if let Some(server) = turn::server(&routes.relays, address.is_ipv4()) {
+            let (local, socket) = listen(*address, own, &stop)?;
+            relaying = Some(Relaying {
+                allocation: turn::Allocation::new(server, Instant::now()),
+                local,
+                socket,
+            });
+            break;
+        }
+    }
+    let Some(reflexive) = gather(&sockets, &routes.stun, relaying.as_mut(), inputs) else {
         return Ok(());
     };
     let mut session = Session {
@@ -223,6 +259,7 @@ fn run(
             .enable_bwe(Some(START_RATE))
             .build(Instant::now()),
         sockets,
+        relay: relaying,
         said,
         media,
         sound: None,
@@ -234,17 +271,31 @@ fn run(
         connecting_since: None,
         timeout: Instant::now(),
     };
-    let hosts: Vec<SocketAddr> = session.sockets.iter().map(|(local, _)| *local).collect();
-    for host in hosts {
-        let candidate = Candidate::host(host, "udp").map_err(|error| error.to_string())?;
-        session.rtc.add_local_candidate(candidate);
-        session.drain()?;
+    if !routes.relay_only {
+        let hosts: Vec<SocketAddr> = session.sockets.iter().map(|(local, _)| *local).collect();
+        for host in hosts {
+            let candidate = Candidate::host(host, "udp").map_err(|error| error.to_string())?;
+            session.rtc.add_local_candidate(candidate);
+            session.drain()?;
+        }
+        for (mapped, base) in reflexive {
+            let candidate = Candidate::server_reflexive(mapped, base, "udp")
+                .map_err(|error| error.to_string())?;
+            session.rtc.add_local_candidate(candidate);
+            session.drain()?;
+        }
     }
-    for (mapped, base) in reflexive {
+    let relayed = session
+        .relay
+        .as_ref()
+        .and_then(|relay| Some((relay.allocation.relayed()?, relay.local)));
+    if let Some((relayed, local)) = relayed {
         let candidate =
-            Candidate::server_reflexive(mapped, base, "udp").map_err(|error| error.to_string())?;
+            Candidate::relayed(relayed, local, "udp").map_err(|error| error.to_string())?;
         session.rtc.add_local_candidate(candidate);
         session.drain()?;
+    } else if routes.relay_only {
+        return Err("no relay to reach the other side through".into());
     }
     let mut pending = None;
     let description = match offer {
@@ -329,6 +380,23 @@ fn addresses() -> Vec<IpAddr> {
     found
 }
 
+/// Opens a socket on `address`, reading it into the peer's inputs until the peer stops.
+fn listen(
+    address: IpAddr,
+    own: &Sender<ToPeer>,
+    stop: &Arc<AtomicBool>,
+) -> Result<(SocketAddr, UdpSocket), String> {
+    let socket = UdpSocket::bind(SocketAddr::new(address, 0)).map_err(|error| error.to_string())?;
+    let local = socket.local_addr().map_err(|error| error.to_string())?;
+    let reading = socket.try_clone().map_err(|error| error.to_string())?;
+    let (input, stop) = (own.clone(), stop.clone());
+    std::thread::Builder::new()
+        .name("call socket".into())
+        .spawn(move || read(&reading, local, &input, &stop))
+        .map_err(|error| error.to_string())?;
+    Ok((local, socket))
+}
+
 /// Reads `socket` into the peer's inputs until the peer stops.
 fn read(socket: &UdpSocket, local: SocketAddr, input: &Sender<ToPeer>, stop: &AtomicBool) {
     let _ = socket.set_read_timeout(Some(READ_WAIT));
@@ -359,10 +427,11 @@ fn read(socket: &UdpSocket, local: SocketAddr, input: &Sender<ToPeer>, stop: &At
     }
 }
 
-/// Asks the STUN servers for each socket's address outside this computer's network, giving each found with the socket's own; nothing if the peer was stopped meanwhile.
+/// Asks the STUN servers for each socket's address outside this computer's network, giving each found with the socket's own, while the relay is allocated; nothing if the peer was stopped meanwhile.
 fn gather(
     sockets: &[(SocketAddr, UdpSocket)],
     servers: &[String],
+    mut relaying: Option<&mut Relaying>,
     inputs: &Receiver<ToPeer>,
 ) -> Option<Vec<(SocketAddr, SocketAddr)>> {
     let servers: Vec<SocketAddr> = servers
@@ -381,17 +450,28 @@ fn gather(
         }
     }
     let mut found: Vec<(SocketAddr, SocketAddr)> = Vec::new();
-    if asks.is_empty() {
-        return Some(found);
-    }
     let mut locals: Vec<SocketAddr> = asks.iter().map(|ask| ask.0).collect();
     locals.dedup();
     let mut answered: Vec<SocketAddr> = Vec::new();
     let began = Instant::now();
     let mut until = began + GATHER_WAIT;
+    let relay_until = began + GATHER_WAIT;
     let mut asked = 0;
-    while answered.len() < locals.len() && Instant::now() < until {
-        if asked < ASK_AT.len() && began.elapsed() >= ASK_AT[asked] {
+    loop {
+        let now = Instant::now();
+        if let Some(relaying) = relaying.as_deref_mut() {
+            relaying.allocation.tick(now);
+            relaying.flush();
+        }
+        let asking = answered.len() < locals.len() && now < until;
+        let allocating = relaying
+            .as_deref()
+            .is_some_and(|relaying| !relaying.allocation.settled())
+            && now < relay_until;
+        if !asking && !allocating {
+            break;
+        }
+        if asking && asked < ASK_AT.len() && began.elapsed() >= ASK_AT[asked] {
             for (local, socket, server, transaction) in &asks {
                 if !answered.contains(local) {
                     let _ = socket.send_to(&stun::request(transaction), server);
@@ -400,9 +480,25 @@ fn gather(
             asked += 1;
         }
         let next_ask = ASK_AT.get(asked).map_or(until, |at| began + *at).min(until);
-        let wait = next_ask.saturating_duration_since(Instant::now());
-        match inputs.recv_timeout(wait.max(Duration::from_millis(1))) {
-            Ok(ToPeer::Datagram { local, data, .. }) => {
+        let wait = if asking {
+            next_ask
+                .saturating_duration_since(Instant::now())
+                .clamp(Duration::from_millis(1), RELAY_LOOK)
+        } else {
+            RELAY_LOOK
+        };
+        match inputs.recv_timeout(wait) {
+            Ok(ToPeer::Datagram { local, from, data }) => {
+                if let Some(relaying) = relaying
+                    .as_deref_mut()
+                    .filter(|relaying| relaying.local == local)
+                {
+                    if from == relaying.allocation.server() {
+                        relaying.allocation.take(&data, Instant::now());
+                        relaying.flush();
+                    }
+                    continue;
+                }
                 let mapped = asks
                     .iter()
                     .filter(|ask| ask.0 == local)
@@ -430,6 +526,7 @@ struct Session {
     call: CallId,
     rtc: Rtc,
     sockets: Vec<(SocketAddr, UdpSocket)>,
+    relay: Option<Relaying>,
     said: Sender<(CallId, PeerSaid)>,
     media: Option<Sender<Media>>,
     sound: Option<Mid>,
@@ -476,6 +573,10 @@ impl Session {
                 }
                 Err(RecvTimeoutError::Timeout) => {}
             }
+            if let Some(relay) = self.relay.as_mut() {
+                relay.allocation.tick(Instant::now());
+                relay.flush();
+            }
             if Instant::now() >= self.timeout {
                 self.rtc
                     .handle_input(Input::Timeout(Instant::now()))
@@ -491,6 +592,10 @@ impl Session {
             }
         }
         self.rtc.disconnect();
+        if let Some(relay) = self.relay.as_mut() {
+            relay.allocation.release(Instant::now());
+            relay.flush();
+        }
         Ok(())
     }
 
@@ -516,15 +621,34 @@ impl Session {
     }
 
     fn receive(&mut self, local: SocketAddr, from: SocketAddr, data: &[u8]) -> Result<(), String> {
-        let Ok(contents) = data.try_into() else {
+        let now = Instant::now();
+        // What the relay's server sends is unwrapped: the other side's datagrams come to the relayed address.
+        let (source, destination, data) =
+            match self.relay.as_mut().filter(|relay| relay.local == local) {
+                Some(relay) => {
+                    if from != relay.allocation.server() {
+                        return Ok(());
+                    }
+                    let relayed = relay.allocation.take(data, now);
+                    relay.flush();
+                    match (relayed, relay.allocation.relayed()) {
+                        (turn::Relayed::Data { from, data }, Some(relayed)) => {
+                            (from, relayed, Cow::Owned(data))
+                        }
+                        _ => return Ok(()),
+                    }
+                }
+                None => (from, local, Cow::Borrowed(data)),
+            };
+        let Ok(contents) = data.as_ref().try_into() else {
             return Ok(());
         };
         let input = Input::Receive(
-            Instant::now(),
+            now,
             Receive {
                 proto: Protocol::Udp,
-                source: from,
-                destination: local,
+                source,
+                destination,
                 contents,
             },
         );
@@ -588,6 +712,19 @@ impl Session {
                     return Ok(());
                 }
                 Output::Transmit(transmit) => {
+                    let relay = self
+                        .relay
+                        .as_mut()
+                        .filter(|relay| relay.allocation.relayed() == Some(transmit.source));
+                    if let Some(relay) = relay {
+                        relay.allocation.wrap(
+                            transmit.destination,
+                            &transmit.contents,
+                            Instant::now(),
+                        );
+                        relay.flush();
+                        continue;
+                    }
                     let socket = self
                         .sockets
                         .iter()
@@ -736,6 +873,63 @@ mod tests {
         (sockets, inputs, Stopping(stop))
     }
 
+    /// The next description a peer says, or the next media state.
+    fn heard(said: &Receiver<(CallId, PeerSaid)>, wanted: impl Fn(&PeerSaid) -> bool) -> PeerSaid {
+        let until = Instant::now() + Duration::from_secs(15);
+        loop {
+            let wait = until.saturating_duration_since(Instant::now());
+            let (_, heard) = said
+                .recv_timeout(wait)
+                .expect("the peer said nothing in time");
+            if wanted(&heard) {
+                return heard;
+            }
+        }
+    }
+
+    #[test]
+    fn a_call_connects_through_the_relay_alone() {
+        let Some(ip) = addresses()
+            .into_iter()
+            .find(|ip| ip.is_ipv4() && !ip.is_loopback())
+        else {
+            eprintln!("no address outside this computer to relay on");
+            return;
+        };
+        let stand_in = turn::stand_in::StandIn::start(ip);
+        let call = CallId(7);
+        let description = |said: &PeerSaid| matches!(said, PeerSaid::Description(_));
+        let connected = |said: &PeerSaid| *said == PeerSaid::Media(MediaState::Connected);
+        let (said, offering) = mpsc::channel();
+        let relayed_only = Routes {
+            stun: Vec::new(),
+            relays: vec![stand_in.relay.clone()],
+            relay_only: true,
+        };
+        let offerer = Peer::start(call, None, relayed_only, said, None).unwrap();
+        let PeerSaid::Description(offer) = heard(&offering, description) else {
+            unreachable!()
+        };
+        assert!(offer.contains(" typ relay"), "{offer}");
+        assert!(!offer.contains(" typ host"), "{offer}");
+        let (said, answering) = mpsc::channel();
+        let direct = Routes {
+            stun: Vec::new(),
+            relays: Vec::new(),
+            relay_only: false,
+        };
+        let answerer = Peer::start(call, Some(offer), direct, said, None).unwrap();
+        let PeerSaid::Description(answer) = heard(&answering, description) else {
+            unreachable!()
+        };
+        offerer.input.send(ToPeer::Answer(answer)).unwrap();
+        heard(&offering, connected);
+        heard(&answering, connected);
+        assert!(stand_in.relayed() > 0);
+        offerer.stop_and_wait();
+        answerer.stop_and_wait();
+    }
+
     #[test]
     fn gathering_ends_once_each_socket_is_answered() {
         let (sockets, inputs, _stopping) = sockets(1);
@@ -743,7 +937,7 @@ mod tests {
         let (answering, stop_answering) = server(vec![(sockets[0].0, mapped)]);
         let (silent, stop_silent) = server(Vec::new());
         let began = Instant::now();
-        let found = gather(&sockets, &[silent, answering], &inputs).unwrap();
+        let found = gather(&sockets, &[silent, answering], None, &inputs).unwrap();
         assert_eq!(found, vec![(mapped, sockets[0].0)]);
         assert!(
             began.elapsed() < Duration::from_millis(100),
@@ -759,7 +953,7 @@ mod tests {
         let (sockets, inputs, _stopping) = sockets(1);
         let (server, stop) = server(vec![(sockets[0].0, sockets[0].0)]);
         let began = Instant::now();
-        let found = gather(&sockets, &[server], &inputs).unwrap();
+        let found = gather(&sockets, &[server], None, &inputs).unwrap();
         assert!(found.is_empty());
         assert!(
             began.elapsed() < Duration::from_millis(100),
@@ -775,7 +969,7 @@ mod tests {
         let mapped: SocketAddr = "203.0.113.7:4000".parse().unwrap();
         let (server, stop) = server(vec![(sockets[0].0, mapped)]);
         let began = Instant::now();
-        let found = gather(&sockets, &[server], &inputs).unwrap();
+        let found = gather(&sockets, &[server], None, &inputs).unwrap();
         let took = began.elapsed();
         assert_eq!(found, vec![(mapped, sockets[0].0)]);
         assert!(took >= GATHER_GRACE && took < GATHER_GRACE * 2, "{took:?}");
@@ -787,7 +981,7 @@ mod tests {
         let (sockets, inputs, _stopping) = sockets(1);
         let (server, stop) = server(Vec::new());
         let began = Instant::now();
-        assert_eq!(gather(&sockets, &[server], &inputs), Some(Vec::new()));
+        assert_eq!(gather(&sockets, &[server], None, &inputs), Some(Vec::new()));
         let took = began.elapsed();
         assert!(
             took >= GATHER_WAIT && took < GATHER_WAIT + Duration::from_millis(200),

@@ -5,8 +5,8 @@ use std::collections::hash_map::Entry;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use call_mailbox::{
-    Effect, FromCaller, FromOwner, Key, LinkId, Mailbox, MailboxId, Refusal, Route, from_text,
-    to_text,
+    Effect, FromCaller, FromOwner, Key, LinkId, Mailbox, MailboxId, Refusal, Route, ToCaller,
+    ToOwner, from_text, to_text,
 };
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -54,16 +54,18 @@ struct Host {
 pub(crate) struct Hosts {
     hosted: Mutex<HashMap<MailboxId, Host>>,
     storage: Storage,
+    relays: Vec<call_mailbox::Relay>,
     /// Cuts the owner's line once its mailbox has made the next link, before the owner hears of it.
     #[cfg(feature = "testing")]
     pub(crate) cut_after_link: std::sync::atomic::AtomicBool,
 }
 
 impl Hosts {
-    pub(crate) fn new(storage: Storage) -> Hosts {
+    pub(crate) fn new(storage: Storage, relays: Vec<call_mailbox::Relay>) -> Hosts {
         Hosts {
             hosted: Mutex::default(),
             storage,
+            relays,
             #[cfg(feature = "testing")]
             cut_after_link: std::sync::atomic::AtomicBool::new(false),
         }
@@ -303,8 +305,22 @@ impl Hosts {
                         eprintln!("foon-mailbox: could not keep a mailbox: {error}");
                     }
                 }
-                // The sweep lets links go, and connections carry their own state here.
-                Effect::Alarm(_) | Effect::CallerIs(_) => {}
+                Effect::Relays(call) => {
+                    let relays = self.relays.clone();
+                    if let Some((_, owner)) = &host.owner {
+                        let message = ToOwner::Relays {
+                            call,
+                            relays: relays.clone(),
+                        };
+                        let _ = owner.send(Say::Text(to_text(&message)));
+                    }
+                    if let Some((_, caller)) = &host.caller {
+                        let message = ToCaller::Relays { call, relays };
+                        let _ = caller.send(Say::Text(to_text(&message)));
+                    }
+                }
+                // The sweep lets links go, connections carry their own state here, and the relays given are the same for every call.
+                Effect::Alarm(_) | Effect::CallerIs(_) | Effect::EndRelays(_) => {}
             }
         }
     }

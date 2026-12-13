@@ -7,7 +7,7 @@ const MAILBOX: MailboxId = MailboxId([1; 10]);
 const KEY: Key = Key([2; 32]);
 
 fn hosts() -> Hosts {
-    Hosts::new(Storage::open(None).unwrap())
+    Hosts::new(Storage::open(None).unwrap(), Vec::new())
 }
 
 fn new_line() -> (Line, UnboundedReceiver<Say>) {
@@ -120,13 +120,29 @@ fn a_ring_reaches_the_owner_and_a_hang_up_closes_the_caller() {
         proof: "p".into(),
     });
     assert_eq!(hosts.hear(MAILBOX, Role::Caller, 2, &ring), Heard::Kept);
+    // Both sides hear of the call's relays, none here, before the owner hears it rings.
+    let owner_told = told(&mut owner);
+    assert_eq!(
+        from_text::<ToOwner>(&owner_told[0]),
+        Some(ToOwner::Relays {
+            call,
+            relays: Vec::new()
+        })
+    );
     assert!(matches!(
-        from_text::<ToOwner>(&told(&mut owner)[0]),
+        from_text::<ToOwner>(&owner_told[1]),
         Some(ToOwner::Rung {
             call: CallId(7),
             ..
         })
     ));
+    assert_eq!(
+        from_text::<ToCaller>(&told(&mut caller)[0]),
+        Some(ToCaller::Relays {
+            call,
+            relays: Vec::new()
+        })
+    );
 
     let hang_up = to_text(&FromOwner::Call {
         call,

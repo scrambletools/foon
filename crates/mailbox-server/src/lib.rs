@@ -44,6 +44,8 @@ pub struct Settings {
     pub data: Option<PathBuf>,
     /// The certificate to speak TLS with, or none for plain WebSockets.
     pub tls: Option<TlsFiles>,
+    /// The relays each call's two sides are given, the same for every call; none by default.
+    pub relays: Vec<call_mailbox::Relay>,
 }
 
 impl Default for Settings {
@@ -53,6 +55,7 @@ impl Default for Settings {
             listen: "127.0.0.1:0".into(),
             data: None,
             tls: None,
+            relays: Vec::new(),
         }
     }
 }
@@ -83,7 +86,7 @@ impl Server {
         let certificates = settings.tls.map(Certificates::load).transpose()?;
         let tls = certificates.is_some();
         let shared = Arc::new(Shared {
-            hosts: Hosts::new(Storage::open(settings.data)?),
+            hosts: Hosts::new(Storage::open(settings.data)?, settings.relays),
             certificates: certificates.map(Mutex::new),
             connections: Arc::new(Semaphore::new(CONNECTIONS_MOST)),
             next: AtomicU64::new(1),

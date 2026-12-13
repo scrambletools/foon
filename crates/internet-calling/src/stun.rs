@@ -46,7 +46,7 @@ pub(crate) fn mapped_address(packet: &[u8], transaction: &[u8; 12]) -> Option<So
 }
 
 /// An address attribute's value, unmasked with the cookie and `transaction` when it is XOR-MAPPED-ADDRESS.
-fn address(value: &[u8], transaction: Option<&[u8; 12]>) -> Option<SocketAddr> {
+pub(crate) fn address(value: &[u8], transaction: Option<&[u8; 12]>) -> Option<SocketAddr> {
     let family = *value.get(1)?;
     let mut port = u16::from_be_bytes([*value.get(2)?, *value.get(3)?]);
     let mut mask = [0; 16];

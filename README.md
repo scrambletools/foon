@@ -39,8 +39,10 @@ which made them until now.
   answers it when it takes the call; the link's secret vouches for both
   descriptions, so the service can't slip its own keys in. A call then
   carries the Opus and H.264 frames the app codes, over UDP between the
-  two computers. Its tests run two apps against mailbox-server on
-  127.0.0.1.
+  two computers, or through the TURN relay the mailbox gives both sides
+  as the call rings, where neither can reach the other. Its tests run
+  two apps against mailbox-server on 127.0.0.1, and a call through a
+  stand-in TURN server.
 - `mailbox-server`: the mailbox service as a server of its own,
   `foon-mailbox`. It runs call-mailbox's mailboxes over WebSockets on
   tokio, keeps each mailbox as a small file, and speaks TLS from
@@ -120,6 +122,18 @@ cd service
 npx wrangler@4.173.1 dev --ip 127.0.0.1 --port 8787
 ```
 
+The relays come from Cloudflare's TURN service. As a call rings, the
+Worker makes credentials for it with the TURN key that the secrets
+`TURN_KEY_ID` and `TURN_KEY_API_TOKEN` name, gives them to both sides,
+and revokes them when the call ends; they last four hours at most. It
+gives them only while the account's TURN traffic over the last 31 days
+stays under 700 GB, 70% of the 1,000 GB a month that Cloudflare relays
+free, which it reads with the secrets `ACCOUNT_ID` and
+`ANALYTICS_API_TOKEN` (a token with Account Analytics read). Without
+any of the four, or when the traffic can't be read, calls ring with no
+relay. Each secret is set with `npx wrangler@4.173.1 secret put NAME`
+in service/, which asks for its value.
+
 ### Testing either
 
 internet-calling's end-to-end tests start a mailbox-server of their own.
@@ -139,7 +153,8 @@ there. `--make-link FILE` makes a link, writes it to FILE and answers
 its call, `--call-link LINK` calls a link, and `--hang-up-after SECONDS`
 ends the call that long after it's answered. The test sends only the
 microphone its settings name, and doesn't start without it. As the call
-ends, foon's log says what it sent and brought.
+ends, foon's log says what it sent and brought. With `--relay-only`, that
+side offers the call only through the relay its mailbox gives.
 
 ## License
 

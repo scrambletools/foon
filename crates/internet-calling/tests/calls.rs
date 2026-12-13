@@ -80,6 +80,7 @@ fn app(server: &Mailboxes, folder: &Folder, name: &str) -> InternetCalling {
             .into_iter()
             .filter(|server| !server.is_empty())
             .collect(),
+        relay_only: false,
     };
     start(settings, || {}).unwrap()
 }

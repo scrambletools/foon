@@ -393,6 +393,10 @@ impl Foon {
             name: name.clone(),
             store,
             stun: self.settings.stun.clone(),
+            relay_only: self
+                .link_testing
+                .as_ref()
+                .is_some_and(|testing| testing.relay_only),
         };
         match internet_calling::start(settings, || crate::post(External::Internet)) {
             Ok(calling) => {

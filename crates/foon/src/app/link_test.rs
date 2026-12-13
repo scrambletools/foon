@@ -22,6 +22,8 @@ pub enum LinkTest {
 pub(crate) struct LinkTesting {
     test: LinkTest,
     hang_up_after: Option<Duration>,
+    /// Whether the call goes only through the relay its mailbox gives, to test relays.
+    pub(crate) relay_only: bool,
     /// Whether the link was asked for, or called.
     started: bool,
     /// The link made, once written, which is withdrawn when the call ends.
@@ -32,10 +34,11 @@ pub(crate) struct LinkTesting {
 }
 
 impl LinkTesting {
-    pub(crate) fn new(test: LinkTest, hang_up_after: Option<Duration>) -> Self {
+    pub(crate) fn new(test: LinkTest, hang_up_after: Option<Duration>, relay_only: bool) -> Self {
         Self {
             test,
             hang_up_after,
+            relay_only,
             started: false,
             made: None,
             answering: false,

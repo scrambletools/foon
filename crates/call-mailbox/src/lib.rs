@@ -22,5 +22,5 @@ pub use link::{CallLink, LINK_START, Route, owner_path};
 pub use mailbox::{Caller, Effect, LINKS_MOST, Mailbox, Stored};
 pub use message::{
     CallMessage, FromCaller, FromOwner, Link, MESSAGE_MOST, NAME_MOST, PING, PONG, PROOF_MOST,
-    Refusal, ToCaller, ToOwner, from_text, to_text,
+    Refusal, Relay, ToCaller, ToOwner, from_text, to_text,
 };

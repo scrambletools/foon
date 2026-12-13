@@ -84,6 +84,7 @@ fn a_ring_reaches_the_owner_and_the_call_passes_both_ways() {
         mailbox.from_caller(ring()),
         vec![
             Effect::CallerIs(Caller::InCall(CALL)),
+            Effect::Relays(CALL),
             Effect::ToOwner(ToOwner::Rung {
                 call: CALL,
                 link: LINK,
@@ -114,6 +115,7 @@ fn a_ring_reaches_the_owner_and_the_call_passes_both_ways() {
                 message: CallMessage::HangUp
             }),
             Effect::CloseCaller,
+            Effect::EndRelays(CALL),
         ]
     );
     assert_eq!(mailbox.caller(), None);
@@ -131,6 +133,7 @@ fn the_caller_ending_the_call_frees_the_mailbox() {
                 message: CallMessage::Cancel
             }),
             Effect::CloseCaller,
+            Effect::EndRelays(CALL),
         ]
     );
     assert_eq!(mailbox.caller(), None);
@@ -238,7 +241,10 @@ fn either_side_leaving_mid_call_is_told_to_the_other() {
     mailbox.owner_came();
     assert_eq!(
         mailbox.caller_left(),
-        vec![Effect::ToOwner(ToOwner::CallerLeft { call: CALL })]
+        vec![
+            Effect::ToOwner(ToOwner::CallerLeft { call: CALL }),
+            Effect::EndRelays(CALL),
+        ]
     );
     assert_eq!(mailbox.caller(), None);
 }

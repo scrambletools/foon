@@ -23,6 +23,7 @@ mod proof;
 mod running;
 mod store;
 mod stun;
+mod turn;
 
 use std::io;
 use std::path::PathBuf;
@@ -137,6 +138,8 @@ pub struct Settings {
     pub store: PathBuf,
     /// The STUN servers that tell this computer its address outside its network, as `host:port`.
     pub stun: Vec<String>,
+    /// Whether calls reach the other side only through the relay their mailbox gives, to test relays; false in use.
+    pub relay_only: bool,
 }
 
 /// Starts the calls on a thread of their own, calling `changed` from it whenever the snapshot changes.
