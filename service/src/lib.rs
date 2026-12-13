@@ -435,10 +435,9 @@ impl MailboxObject {
         let from = js_sys::Date::new(&JsValue::from_f64(
             now.get_time() - BUDGET_DAYS * 86_400_000.0,
         ));
-        let (from, to) = (
-            String::from(from.to_iso_string()),
-            String::from(now.to_iso_string()),
-        );
+        // The analytics filter whole UTC days, so the window starts at the beginning of its first day.
+        let day = |date: &js_sys::Date| String::from(date.to_iso_string())[..10].to_owned();
+        let (from, to) = (day(&from), day(&now));
         let query = format!(
             r#"{{ viewer {{ accounts(filter: {{ accountTag: "{account}" }}) {{ callsTurnUsageAdaptiveGroups(limit: 1, filter: {{ date_geq: "{from}", date_leq: "{to}" }}) {{ sum {{ egressBytes }} }} }} }} }}"#
         );
