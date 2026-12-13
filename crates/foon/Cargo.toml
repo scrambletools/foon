@@ -13,6 +13,8 @@ workspace = true
 
 [dependencies]
 avb-media.workspace = true
+# Unpacks Cisco's OpenH264 as it's downloaded.
+bzip2 = "0.5"
 iced = { version = "0.14", features = ["advanced"] }
 # Redraws asked from other threads, which iced itself does not offer.
 iced_runtime = "0.14"
@@ -22,6 +24,10 @@ i18n-embed-fl = "0.10"
 # Calls over the internet, rung through foon's mailbox service.
 internet-calling.workspace = true
 rust-embed = { version = "8", features = ["debug-embed"] }
+# Downloads Cisco's OpenH264 over HTTPS and checks it against Cisco's hash, as internet-calling reaches the mailbox.
+rustls = "0.23"
+rustls-platform-verifier = "0.7"
+sha2 = "0.11"
 scramble-media.workspace = true
 scramble-ui.workspace = true
 serde = { version = "1", features = ["derive"] }

@@ -148,3 +148,9 @@ settings-internet-camera = Camera for internet calls
 settings-internet-camera-none = No camera found, so internet calls send no picture.
 settings-internet-microphone = Microphone for internet calls
 settings-microphone-default = The system’s default
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Codes your camera’s pictures when this computer has no hardware video encoder. foon downloads it from Cisco when you turn it on.
+settings-openh264-downloading = Downloading OpenH264 from Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Couldn’t download OpenH264: { $error }

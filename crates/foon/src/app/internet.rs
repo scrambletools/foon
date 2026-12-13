@@ -572,6 +572,35 @@ impl Foon {
             .unwrap_or_default()
     }
 
+    /// Has Cisco's OpenH264 ready while Settings turn it on: the one downloaded before, or downloaded now.
+    pub(crate) fn follow_openh264(&mut self) -> Task<Message> {
+        use crate::openh264::State;
+        if !self.settings.openh264 {
+            self.openh264 = State::Off;
+            return Task::none();
+        }
+        if matches!(self.openh264, State::Downloading | State::Ready(_)) {
+            return Task::none();
+        }
+        if let Some(path) = crate::openh264::downloaded() {
+            self.openh264 = State::Ready(path);
+            return Task::none();
+        }
+        self.openh264 = State::Downloading;
+        Task::perform(
+            async {
+                let (sender, receiver) = iced::futures::channel::oneshot::channel();
+                std::thread::spawn(move || {
+                    let _ = sender.send(crate::openh264::download());
+                });
+                receiver
+                    .await
+                    .unwrap_or_else(|_| Err("the download stopped".to_owned()))
+            },
+            Message::OpenH264,
+        )
+    }
+
     /// The other side's pictures for the call's window, once: the window
     /// shows them from then on.
     pub(crate) fn take_internet_pictures(
@@ -686,6 +715,10 @@ impl Foon {
     /// in the call under way, and shows it in the call's window.
     fn start_showing(&mut self) {
         let camera = internet_camera(self.settings.internet_camera.as_deref());
+        let openh264 = match &self.openh264 {
+            crate::openh264::State::Ready(path) => Some(path.clone()),
+            _ => None,
+        };
         let Some(internet) = &mut self.internet else {
             return;
         };
@@ -722,7 +755,8 @@ impl Foon {
                 data: picture.data.into(),
             });
         };
-        match Showing::start(&camera, sides.start, (PICTURE_RATE, sides.bits), None, send) {
+        let rate = (PICTURE_RATE, sides.bits);
+        match Showing::start(&camera, sides.start, rate, openh264, send) {
             Ok(showing) => {
                 sides.showing = Some(showing);
                 self.show_own(taken);

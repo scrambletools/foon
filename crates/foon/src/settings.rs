@@ -31,6 +31,8 @@ pub struct Settings {
     pub internet_camera: Option<String>,
     /// The microphone internet calls send, by its input device id; none for the system's default.
     pub microphone: Option<String>,
+    /// Whether internet calls may code pictures with Cisco's OpenH264, downloaded from Cisco, where no hardware encoder can.
+    pub openh264: bool,
 }
 
 /// The mailbox service foon's internet calls ring through, unless Settings name another.
@@ -56,6 +58,7 @@ impl Default for Settings {
             stun: vec![STUN.to_owned()],
             internet_camera: None,
             microphone: None,
+            openh264: false,
         }
     }
 }

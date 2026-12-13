@@ -19,6 +19,7 @@ mod instance;
 mod login_macos;
 #[cfg(target_os = "macos")]
 mod open_macos;
+mod openh264;
 mod paths;
 #[cfg(target_os = "linux")]
 mod self_view;

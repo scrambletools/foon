@@ -18,6 +18,7 @@ pub enum SettingsMessage {
     Tray(bool),
     InternetCalls(bool),
     InternetCamera(String),
+    OpenH264(bool),
     /// The microphone's id, empty for the system's default.
     Microphone(String),
 }
@@ -163,9 +164,30 @@ impl Foon {
         if cfg!(windows) || !self.settings.calls {
             content = content.push(self.call_name_row());
         }
-        content
+        content = content
             .push(self.internet_camera_row())
-            .push(self.microphone_row())
+            .push(self.microphone_row());
+        if crate::openh264::offered() {
+            content = content.push(switch_row(
+                crate::fl!("settings-openh264"),
+                crate::fl!("settings-openh264-note"),
+                self.settings.openh264,
+                SettingsMessage::OpenH264,
+            ));
+            match &self.openh264 {
+                crate::openh264::State::Downloading => {
+                    content = content.push(note(crate::fl!("settings-openh264-downloading")));
+                }
+                crate::openh264::State::Failed(why) => {
+                    content = content.push(error(crate::fl!(
+                        "settings-openh264-failed",
+                        error = why.clone()
+                    )));
+                }
+                crate::openh264::State::Off | crate::openh264::State::Ready(_) => {}
+            }
+        }
+        content
     }
 
     fn microphone_row(&self) -> Element<'_, SettingsMessage> {
@@ -386,6 +408,11 @@ impl Foon {
                 self.settings.internet_calls = on;
                 self.save_settings();
                 self.apply_internet();
+            }
+            SettingsMessage::OpenH264(on) => {
+                self.settings.openh264 = on;
+                self.save_settings();
+                return self.follow_openh264();
             }
             SettingsMessage::InternetCamera(id) => {
                 self.settings.internet_camera = Some(id).filter(|id| !id.is_empty());

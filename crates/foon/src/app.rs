@@ -74,6 +74,8 @@ pub enum Message {
     Cameras(Vec<crate::camera::Local>),
     InternetCameras(Vec<scramble_media::capture::Camera>),
     Microphones(Vec<scramble_media::record::InputDevice>),
+    /// Cisco's OpenH264 was downloaded, or why not.
+    OpenH264(Result<std::path::PathBuf, String>),
 }
 
 pub struct Foon {
@@ -126,6 +128,8 @@ pub struct Foon {
     /// The cameras and microphones an internet call can send.
     pub(crate) internet_cameras: Vec<scramble_media::capture::Camera>,
     pub(crate) microphones: Vec<scramble_media::record::InputDevice>,
+    /// Cisco's OpenH264, as Settings turn it on and foon downloads it.
+    pub(crate) openh264: crate::openh264::State,
     /// A development build's internet test call, until it is over.
     pub(crate) link_testing: Option<link_test::LinkTesting>,
 }
@@ -199,6 +203,7 @@ impl Foon {
             link_form: internet::LinkForm::default(),
             internet_cameras: Vec::new(),
             microphones: Vec::new(),
+            openh264: crate::openh264::State::Off,
             link_testing: link_test
                 .map(|(test, hang_up_after)| link_test::LinkTesting::new(test, hang_up_after)),
         };
@@ -207,7 +212,13 @@ impl Foon {
         foon.apply_internet();
         let system = iced::system::theme().map(Message::SystemTheme);
         let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
-        let mut tasks = vec![system, accent, crate::redraws(), refresh_interfaces()];
+        let mut tasks = vec![
+            system,
+            accent,
+            crate::redraws(),
+            refresh_interfaces(),
+            foon.follow_openh264(),
+        ];
         if !background {
             tasks.push(foon.show_home());
         } else if !foon.keeps_running() {
@@ -489,6 +500,15 @@ impl Foon {
             }
             Message::Microphones(microphones) => {
                 self.microphones = microphones;
+                Task::none()
+            }
+            Message::OpenH264(result) => {
+                if self.settings.openh264 {
+                    self.openh264 = match result {
+                        Ok(path) => crate::openh264::State::Ready(path),
+                        Err(error) => crate::openh264::State::Failed(error),
+                    };
+                }
                 Task::none()
             }
         }

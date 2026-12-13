@@ -52,6 +52,29 @@ pub fn plaa_config_file() -> Option<PathBuf> {
     settings_of(PLAA_DIR)
 }
 
+/// Where foon keeps what it downloads, as Cisco's OpenH264: under `$XDG_DATA_HOME`, Application Support on a Mac, or `%LOCALAPPDATA%` on Windows.
+pub fn data_dir() -> Option<PathBuf> {
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        env::var_os("XDG_DATA_HOME")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .or_else(|| home().map(|home| home.join(".local/share")))
+            .map(|dir| dir.join(APP_DIR))
+    }
+    #[cfg(target_os = "macos")]
+    {
+        home().map(|home| home.join("Library/Application Support").join(APP_DIR))
+    }
+    #[cfg(windows)]
+    {
+        env::var_os("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .map(|dir| dir.join(APP_DIR))
+    }
+}
+
 /// The file internet calls keep their mailbox's key and their links' secrets in, beside the settings.
 pub fn internet_store() -> Option<PathBuf> {
     config_file().map(|file| file.with_file_name(format!("{APP_DIR}-links.json")))

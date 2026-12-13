@@ -20,6 +20,7 @@ OUTPUT = ROOT / "docs" / "THIRD-PARTY.md"
 # What is built in or carried but not a Rust crate, or a crate patched.
 BUNDLED = [
     ("FFmpeg", "LGPL-2.1-or-later, or GPL as the system builds it", "opens the camera, codes and decodes call pictures, and plays the ring; the system's", "https://ffmpeg.org"),
+    ("OpenH264", "BSD-2-Clause, with Cisco's AVC/H.264 patent license for its builds", "codes call pictures where no hardware encoder can; never shipped, downloaded from Cisco when Settings turn it on", "https://www.openh264.org/BINARY_LICENSE.txt"),
     ("Roboto Flex", "OFL-1.1", "interface font, from scramble-ui", "https://github.com/googlefonts/roboto-flex"),
     ("Material Symbols Rounded", "Apache-2.0", "icons, from scramble-ui", "https://github.com/google/material-design-icons"),
     ("iced_graphics, iced_widget", "MIT", "with right to left text input patches, from scramble-ui's vendor/", "https://github.com/iced-rs/iced"),
