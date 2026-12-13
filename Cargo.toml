@@ -17,8 +17,8 @@ atdecc = "0.3.1"
 avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "7d099b9f1ebbbf40526aafbd83a089c859acdc1d", version = "0.7.1" }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
 avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "7d099b9f1ebbbf40526aafbd83a089c859acdc1d", version = "0.5.0" }
-# Decoding the other side's pictures and the ring, from plaa.
-plaa-media = { git = "https://github.com/scrambletools/plaa", rev = "192e67acb223d316ba04f7dff1bd5c4855757303", version = "0.7.1" }
+# Decoding the other side's pictures and the ring, shared with plaa.
+scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "d12a8e43a9980b2fd7e4f32ceb4e990ce32527ec", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
 scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "8882e28c7fc69e7e335969d1d8b239f1371936f0", version = "0.1.0" }
 

@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 
 use avb_media::EntityId;
 use iced::{Point, Size, Task, window};
-use plaa_media::{LiveVideo, Options, Player, Source};
+use scramble_media::{LiveVideo, Options, Player, Source};
 use tslan_av_calling::{Ended, Phase, Rung};
 
 use super::{Content, Foon, Message};
@@ -263,7 +263,7 @@ impl Foon {
             hardware: self.settings.hardware_decoding,
             live_video: Some(pictures),
             // Each picture is drawn as it is ready, not at the next look.
-            live_wake: Some(plaa_media::LiveWake(Arc::new(crate::redraw))),
+            live_wake: Some(scramble_media::LiveWake(Arc::new(crate::redraw))),
             ..Options::default()
         };
         let player = Player::open(Source::Live { id, name }, options, move |event| {
@@ -284,7 +284,7 @@ impl Foon {
     /// window while the call is under way, and lets them go as it ends,
     /// when this side's mute and camera come back for the next call.
     /// The call's window shows this side's own picture from `taken` from now on.
-    pub(crate) fn show_own(&mut self, taken: std::sync::mpsc::Receiver<plaa_media::LiveItem>) {
+    pub(crate) fn show_own(&mut self, taken: std::sync::mpsc::Receiver<scramble_media::LiveItem>) {
         self.call_preview = Some(taken);
         if let Some(media) = self.call_media_mut() {
             media.own = None;
@@ -430,7 +430,7 @@ impl Foon {
         if !ringing {
             self.ringer = None;
         } else if self.ringer.is_none() {
-            self.ringer = Some(plaa_media::ring::Ringer::start(
+            self.ringer = Some(scramble_media::ring::Ringer::start(
                 self.settings.audio_device.clone(),
                 self.settings.volume,
             ));

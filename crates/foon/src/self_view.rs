@@ -7,8 +7,8 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use pipewire as pw;
-use plaa_media::{LiveCodec, LiveItem, LivePicture};
 use pw::spa;
+use scramble_media::{LiveCodec, LiveItem, LivePicture};
 
 /// How long the stream gets to connect.
 const OPENING: Duration = Duration::from_secs(5);

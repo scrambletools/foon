@@ -52,6 +52,6 @@ unknown-git = "deny"
 # Scramble Tools' own crates, pinned by commit until their releases.
 allow-git = [
     "https://github.com/scrambletools/scramble-ui",
-    "https://github.com/scrambletools/plaa",
+    "https://github.com/scrambletools/scramble-media",
     "https://github.com/scrambletools/Linux-AVB-Endpoint",
 ]

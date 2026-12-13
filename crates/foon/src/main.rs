@@ -41,7 +41,7 @@ pub enum External {
     /// The ended call of this number has shown long enough.
     CallEndedShown(u64),
     /// What a player in the call's window says.
-    CallPlayer(plaa_media::Event),
+    CallPlayer(scramble_media::Event),
     /// Another launch of foon, or a launcher through the bus, asked it to show itself.
     Activate,
     /// The system asked foon to quit, as at logout or shutdown.
@@ -129,7 +129,7 @@ fn version() -> String {
     format!(
         "foon {}{build}, FFmpeg {}",
         env!("CARGO_PKG_VERSION"),
-        plaa_media::ffmpeg_version()
+        scramble_media::ffmpeg_version()
     )
 }
 
@@ -250,7 +250,7 @@ fn main() -> iced::Result {
         });
     // Before anything looks for a sound device, so cpal reaches the sound server.
     #[cfg(target_os = "linux")]
-    plaa_media::pulse_cookie::ensure();
+    scramble_media::pulse_cookie::ensure();
 
     let (sender, receiver) = mpsc::unbounded();
     let _ = EXTERNAL_SENDER.set(sender);

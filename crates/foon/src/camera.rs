@@ -18,7 +18,7 @@ pub fn cameras(interface: &str) -> Vec<Local> {
     #[cfg(not(target_os = "linux"))]
     {
         let _ = interface;
-        plaa_media::capture::cameras()
+        scramble_media::capture::cameras()
             .into_iter()
             .map(|camera| Local {
                 device: camera.id,

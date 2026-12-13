@@ -93,11 +93,11 @@ pub struct Foon {
     /// The interface avb-endpointd was last asked to take calls on for foon.
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     pub(crate) offered_on: Option<String>,
-    pub(crate) ringer: Option<plaa_media::ring::Ringer>,
+    pub(crate) ringer: Option<scramble_media::ring::Ringer>,
     pub(crate) call_muted: bool,
     pub(crate) call_camera_off: bool,
     pub(crate) call_ended: Option<u64>,
-    pub(crate) call_preview: Option<std::sync::mpsc::Receiver<plaa_media::LiveItem>>,
+    pub(crate) call_preview: Option<std::sync::mpsc::Receiver<scramble_media::LiveItem>>,
     pub(crate) next_surface: u64,
     pub(crate) tray: Option<Tray>,
     /// The cameras avb-endpointd lists on the interface calls are taken on.

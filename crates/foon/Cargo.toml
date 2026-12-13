@@ -19,8 +19,8 @@ iced_runtime = "0.14"
 # The interface's text, from i18n/<language>/foon.ftl (Project Fluent).
 i18n-embed = { version = "0.16", features = ["desktop-requester", "fluent-system"] }
 i18n-embed-fl = "0.10"
-plaa-media.workspace = true
 rust-embed = { version = "8", features = ["debug-embed"] }
+scramble-media.workspace = true
 scramble-ui.workspace = true
 serde = { version = "1", features = ["derive"] }
 toml = "1"

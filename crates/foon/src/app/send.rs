@@ -8,8 +8,8 @@ use std::time::{Duration, Instant};
 use avb_media::StreamFormat;
 use avb_media::video::send::{Picture, Sending};
 use avb_media::video::{Codec, video_format};
-use plaa_media::coded::{Coding, EncodedCamera};
-use plaa_media::{LiveCodec, LiveItem, LivePicture};
+use scramble_media::coded::{Coding, EncodedCamera};
+use scramble_media::{LiveCodec, LiveItem, LivePicture};
 
 use super::Foon;
 use super::timing::Timing;
@@ -54,8 +54,8 @@ fn lock(timing: &Mutex<Timing>) -> std::sync::MutexGuard<'_, Timing> {
 }
 
 /// The camera named `wanted`, or the first there is.
-fn camera_named(wanted: Option<&str>) -> Option<plaa_media::capture::Camera> {
-    let cameras = plaa_media::capture::cameras();
+fn camera_named(wanted: Option<&str>) -> Option<scramble_media::capture::Camera> {
+    let cameras = scramble_media::capture::cameras();
     let named = wanted.and_then(|id| cameras.iter().find(|camera| camera.id == id));
     named.or(cameras.first()).cloned()
 }
@@ -111,7 +111,7 @@ pub fn camera_test(seconds: u64) -> bool {
 
 impl Foon {
     /// The camera calls send: the one Settings names, or the first there is.
-    fn sent_camera(&self) -> Option<plaa_media::capture::Camera> {
+    fn sent_camera(&self) -> Option<scramble_media::capture::Camera> {
         camera_named(self.settings.camera.as_deref())
     }
 
