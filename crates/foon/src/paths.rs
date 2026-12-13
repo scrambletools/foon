@@ -9,9 +9,9 @@ pub const PRODUCTION: bool = option_env!("FOON_PRODUCTION").is_some();
 const APP_DIR: &str = if PRODUCTION { "foon" } else { "foon-dev" };
 const PLAA_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };
 
+#[cfg(not(windows))]
 fn home() -> Option<PathBuf> {
-    let variable = if cfg!(windows) { "USERPROFILE" } else { "HOME" };
-    env::var_os(variable).map(PathBuf::from)
+    env::var_os("HOME").map(PathBuf::from)
 }
 
 #[cfg(not(any(windows, target_os = "macos")))]
@@ -53,6 +53,7 @@ pub fn plaa_config_file() -> Option<PathBuf> {
 }
 
 /// `$XDG_RUNTIME_DIR/foon`, or under `$TMPDIR` on a Mac, which has no runtime folder.
+#[cfg(unix)]
 pub fn runtime_dir() -> Option<PathBuf> {
     env::var_os("XDG_RUNTIME_DIR")
         .or_else(|| {

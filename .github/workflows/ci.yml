@@ -60,6 +60,39 @@ jobs:
       - name: App bundle
         run: packaging/macos/bundle.sh
 
+  windows:
+    # Internet calls only: Windows has no AVB.
+    runs-on: windows-2025
+    env:
+      # bindgen reads FFmpeg's headers through the runner's LLVM.
+      LIBCLANG_PATH: C:\Program Files\LLVM\bin
+      # A shared FFmpeg build with its headers, import libraries and DLLs, the one plaa's CI pins.
+      FFMPEG_BUILDS_TAG: autobuild-2026-08-31-13-27
+      FFMPEG_BUILD: ffmpeg-n9.0.1-11-ge47273f4d9-win64-gpl-shared-9.0
+      FFMPEG_SHA256: 00d78694632f17a1de325c639d0acf04a6b3ab8f20ce0a2e5bedd2d5e21e3adb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: FFmpeg
+        shell: pwsh
+        run: |
+          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/$env:FFMPEG_BUILDS_TAG/$env:FFMPEG_BUILD.zip"
+          Invoke-WebRequest -Uri $url -OutFile ffmpeg.zip
+          $hash = (Get-FileHash -Algorithm SHA256 ffmpeg.zip).Hash.ToLower()
+          if ($hash -ne $env:FFMPEG_SHA256) { throw "$env:FFMPEG_BUILD.zip has SHA-256 $hash, not the one pinned" }
+          Expand-Archive ffmpeg.zip -DestinationPath $env:RUNNER_TEMP
+          $dir = Join-Path $env:RUNNER_TEMP $env:FFMPEG_BUILD
+          "FFMPEG_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Join-Path $dir bin | Out-File -FilePath $env:GITHUB_PATH -Append
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - run: cargo build --release -p foon
+      - name: Check that it runs
+        run: target\release\foon.exe --version
+
   msrv:
     runs-on: ubuntu-24.04
     steps:

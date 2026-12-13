@@ -50,24 +50,48 @@ fn switch_row<'a>(
 
 impl Foon {
     pub(crate) fn settings_view(&self) -> Element<'_, SettingsMessage> {
-        let mac = cfg!(target_os = "macos");
-        let mut content = column![
-            scramble_ui::aligned(scramble_ui::styled(
-                crate::fl!("settings-title"),
-                Type::HeadlineSmall
-            )),
-            switch_row(
-                crate::fl!("settings-avb-calls"),
-                if mac {
-                    crate::fl!("settings-avb-calls-note-mac")
-                } else {
-                    crate::fl!("settings-avb-calls-note")
-                },
-                self.settings.calls,
-                SettingsMessage::Calls,
-            ),
-        ]
+        let mut content = column![scramble_ui::aligned(scramble_ui::styled(
+            crate::fl!("settings-title"),
+            Type::HeadlineSmall
+        ))]
         .spacing(16);
+        // Windows has no AVB and no tray icon yet.
+        if !cfg!(windows) {
+            content = self.avb_settings(content);
+        }
+        if let Some(said) = &self.settings_error {
+            content = content.push(error(said.clone()));
+        }
+        let build = env!("FOON_COMMIT").to_owned();
+        let version = env!("CARGO_PKG_VERSION").to_owned();
+        content = content.push(note(if PRODUCTION {
+            crate::fl!("settings-version", version = version, build = build)
+        } else {
+            crate::fl!(
+                "settings-version-development",
+                version = version,
+                build = build
+            )
+        }));
+        scrollable(content.padding(24)).height(Fill).into()
+    }
+
+    /// The calls switch, their name, interface and camera, what keeps them from sound, and the tray icon.
+    fn avb_settings<'a>(
+        &'a self,
+        mut content: iced::widget::Column<'a, SettingsMessage>,
+    ) -> iced::widget::Column<'a, SettingsMessage> {
+        let mac = cfg!(target_os = "macos");
+        content = content.push(switch_row(
+            crate::fl!("settings-avb-calls"),
+            if mac {
+                crate::fl!("settings-avb-calls-note-mac")
+            } else {
+                crate::fl!("settings-avb-calls-note")
+            },
+            self.settings.calls,
+            SettingsMessage::Calls,
+        ));
         if self.settings.calls {
             content = content.push(self.call_name_row());
         }
@@ -98,7 +122,7 @@ impl Foon {
         if !snapshot.audio_errors.is_empty() && snapshot.pipewire_alsa_missing {
             content = content.push(note(crate::fl!("avb-pipewire-alsa")));
         }
-        content = content.push(switch_row(
+        content.push(switch_row(
             if mac {
                 crate::fl!("settings-tray-mac")
             } else {
@@ -111,22 +135,7 @@ impl Foon {
             },
             self.settings.tray,
             SettingsMessage::Tray,
-        ));
-        if let Some(said) = &self.settings_error {
-            content = content.push(error(said.clone()));
-        }
-        let build = env!("FOON_COMMIT").to_owned();
-        let version = env!("CARGO_PKG_VERSION").to_owned();
-        content = content.push(note(if PRODUCTION {
-            crate::fl!("settings-version", version = version, build = build)
-        } else {
-            crate::fl!(
-                "settings-version-development",
-                version = version,
-                build = build
-            )
-        }));
-        scrollable(content.padding(24)).height(Fill).into()
+        ))
     }
 
     fn call_name_row(&self) -> Element<'_, SettingsMessage> {

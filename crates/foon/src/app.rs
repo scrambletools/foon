@@ -27,7 +27,8 @@ mod timing;
 pub use send::camera_test;
 pub use test_call::{TestCall, seconds};
 
-/// foon's id, reversed domain style: its desktop entry and bus name on Linux.
+/// foon's id, reversed domain style: its desktop entry and bus name on Linux, and its bundle ID on a Mac.
+#[cfg_attr(windows, allow(dead_code))]
 pub const APP_ID: &str = if PRODUCTION {
     "run.foon"
 } else {
@@ -220,7 +221,7 @@ impl Foon {
     /// Opens the home window, or brings it forward.
     fn show_home(&mut self) -> Task<Message> {
         if let Some(id) = self.window_showing(|content| matches!(content, Content::Home)) {
-            return window::gain_focus(id);
+            return bring_forward(id);
         }
         let (id, opened) = self.new_window(HOME_WINDOW, Content::Home);
         Task::batch([opened, window::gain_focus(id)])
@@ -228,7 +229,7 @@ impl Foon {
 
     fn show_settings(&mut self) -> Task<Message> {
         if let Some(id) = self.window_showing(|content| matches!(content, Content::Settings)) {
-            return window::gain_focus(id);
+            return bring_forward(id);
         }
         let (id, opened) = self.new_window(SETTINGS_WINDOW, Content::Settings);
         Task::batch([
@@ -256,9 +257,9 @@ impl Foon {
         )
     }
 
-    /// Whether foon stays running with no window: in the tray, or on a Mac with calls on so calls ring.
+    /// Whether foon stays running with no window: in the tray, or on a Mac with calls on so calls ring, and never on Windows, which has no tray icon yet.
     fn keeps_running(&self) -> bool {
-        self.settings.tray || cfg!(target_os = "macos") && self.settings.calls
+        !cfg!(windows) && (self.settings.tray || cfg!(target_os = "macos") && self.settings.calls)
     }
 
     /// Ends a call under way, leaves the network and quits.
@@ -509,6 +510,11 @@ impl Foon {
 }
 
 /// The wired interfaces, found off the interface's thread.
+/// Brings an open window forward, restoring it first, as Windows focuses no minimized window.
+fn bring_forward(id: window::Id) -> Task<Message> {
+    Task::batch([window::minimize(id, false), window::gain_focus(id)])
+}
+
 fn refresh_interfaces() -> Task<Message> {
     Task::perform(
         async {

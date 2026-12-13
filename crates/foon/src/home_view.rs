@@ -27,13 +27,14 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
         ),
     ]
     .align_y(Center);
-    let body = if !foon.settings.calls {
+    // Windows has no AVB, so no settings to point at, and it finds no one.
+    let body = if !foon.settings.calls && !cfg!(windows) {
         component::empty_state(
             Icon::VideocamOff,
             crate::fl!("settings-avb-calls"),
             crate::fl!("home-calls-off"),
         )
-    } else if foon.settings.interface.is_none() {
+    } else if foon.settings.interface.is_none() && !cfg!(windows) {
         component::empty_state(
             Icon::Lan,
             crate::fl!("settings-avb-interface"),

@@ -41,6 +41,11 @@ ksni = { version = "0.3.8", default-features = false, features = ["async-io", "b
 [target.'cfg(unix)'.dependencies]
 signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
 
+# A single foon per user, through a named pipe, and a console for --help and --version.
+[target.'cfg(windows)'.dependencies]
+interprocess = "2"
+windows-sys = { version = "0.61", features = ["Win32_System_Console", "Win32_UI_WindowsAndMessaging"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 # Metal textures over the decoder's buffers, for wgpu's Metal backend:
 # the same metal as wgpu-hal's, so its textures are wgpu's.

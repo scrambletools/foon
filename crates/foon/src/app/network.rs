@@ -24,6 +24,11 @@ impl Foon {
         self.calls = tslan_av_calling::Snapshot::default();
         self.call_listing = false;
         self.ringer = None;
+        // Windows has no AVB, whatever the settings file says.
+        if cfg!(windows) {
+            self.call_name_applied = None;
+            return;
+        }
         #[cfg(target_os = "macos")]
         crate::login_macos::follow(self.settings.calls);
         self.offer_daemon();

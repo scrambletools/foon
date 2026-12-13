@@ -284,6 +284,7 @@ impl Foon {
     /// window while the call is under way, and lets them go as it ends,
     /// when this side's mute and camera come back for the next call.
     /// The call's window shows this side's own picture from `taken` from now on.
+    #[cfg_attr(windows, allow(dead_code))]
     pub(crate) fn show_own(&mut self, taken: std::sync::mpsc::Receiver<scramble_media::LiveItem>) {
         self.call_preview = Some(taken);
         if let Some(media) = self.call_media_mut() {

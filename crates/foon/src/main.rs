@@ -1,5 +1,8 @@
 //! foon: video calls with the other computers on an AVB network.
 
+// Release builds on Windows open no console window.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+
 #[cfg(target_os = "linux")]
 mod activation;
 mod app;
@@ -8,6 +11,9 @@ mod camera;
 mod home_view;
 mod i18n;
 #[cfg(unix)]
+mod instance;
+#[cfg(windows)]
+#[path = "instance_windows.rs"]
 mod instance;
 #[cfg(any(target_os = "macos", test))]
 mod login_macos;
@@ -175,6 +181,8 @@ fn print_interfaces() {
 }
 
 fn main() -> iced::Result {
+    #[cfg(windows)]
+    attach_console();
     scramble_ui::input::remember_interface_thread();
     // Started by the session bus for a ring, or at login on a Mac: no window until asked.
     let mut woken = false;
@@ -270,6 +278,19 @@ fn main() -> iced::Result {
             Err(error) => eprintln!("foon: running without single instance: {error}"),
         }
     }
+    #[cfg(windows)]
+    match instance::claim_or_forward(&instance::pipe_name()) {
+        Ok(instance::Role::Forwarded) => {
+            if test_call.is_some() {
+                eprintln!("foon: foon runs already, so it makes no test call");
+            }
+            return Ok(());
+        }
+        Ok(instance::Role::Primary(listener)) => {
+            listener.spawn(|| post(External::Activate));
+        }
+        Err(error) => eprintln!("foon: running without single instance: {error}"),
+    }
 
     #[cfg(target_os = "macos")]
     open_macos::install(|| post(External::Activate));
@@ -334,4 +355,15 @@ fn watch_signals() {
                 std::process::exit(128 + signal);
             }
         });
+}
+
+/// Writes --help and --version to the terminal foon was started from, as an app with no console window has nowhere else to print.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn attach_console() {
+    use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
+    // SAFETY: takes no pointers, and fails harmlessly with no parent console or one already attached.
+    unsafe {
+        AttachConsole(ATTACH_PARENT_PROCESS);
+    }
 }
