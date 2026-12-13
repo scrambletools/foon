@@ -198,7 +198,7 @@ fn main() -> iced::Result {
     let mut call = None;
     let mut answer = None;
     let mut hang_up_after = None;
-    let mut relay_only = false;
+    let mut routing = internet_calling::Routing::Every;
     let mut link_test = None;
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
@@ -245,7 +245,10 @@ fn main() -> iced::Result {
                     1
                 });
             }
-            "--relay-only" if !paths::PRODUCTION => relay_only = true,
+            "--relay-only" if !paths::PRODUCTION => routing = internet_calling::Routing::Relayed,
+            "--relay-only-tls" if !paths::PRODUCTION => {
+                routing = internet_calling::Routing::RelayedOverTls;
+            }
             "--hang-up-after" if !paths::PRODUCTION => {
                 let text = value(&mut arguments, "--hang-up-after");
                 hang_up_after = Some(app::seconds(&text).unwrap_or_else(|| {
@@ -272,11 +275,11 @@ fn main() -> iced::Result {
         eprintln!("foon: --hang-up-after goes with --call, --answer, --make-link or --call-link");
         std::process::exit(2);
     }
-    if relay_only && link_test.is_none() {
-        eprintln!("foon: --relay-only goes with --make-link or --call-link");
+    if routing != internet_calling::Routing::Every && link_test.is_none() {
+        eprintln!("foon: --relay-only and --relay-only-tls go with --make-link or --call-link");
         std::process::exit(2);
     }
-    let link_test = link_test.map(|test| (test, hang_up_after, relay_only));
+    let link_test = link_test.map(|test| (test, hang_up_after, routing));
     let test_call = call
         .map(|name| (name, false))
         .or(answer.map(|name| (name, true)))

@@ -20,6 +20,7 @@ mod calls;
 mod line;
 mod peer;
 mod proof;
+mod relay;
 mod running;
 mod store;
 mod stun;
@@ -138,8 +139,20 @@ pub struct Settings {
     pub store: PathBuf,
     /// The STUN servers that tell this computer its address outside its network, as `host:port`.
     pub stun: Vec<String>,
-    /// Whether calls reach the other side only through the relay their mailbox gives, to test relays; false in use.
-    pub relay_only: bool,
+    /// Which ways to the other side calls offer: every way in use, or only a relay, to test relays.
+    pub routing: Routing,
+}
+
+/// Which ways to the other side a call offers.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Routing {
+    /// This computer's own addresses, those the STUN servers saw, and the relays its mailbox gives.
+    #[default]
+    Every,
+    /// Only a relay, over any transport.
+    Relayed,
+    /// Only a relay reached over TLS, as on a network that lets little but HTTPS through.
+    RelayedOverTls,
 }
 
 /// Starts the calls on a thread of their own, calling `changed` from it whenever the snapshot changes.

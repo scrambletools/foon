@@ -18,6 +18,8 @@ fn hex(text: &str) -> Vec<u8> {
 fn sample_server() -> Server {
     Server {
         address: "192.0.2.1:3478".parse().unwrap(),
+        host: "192.0.2.1".into(),
+        transport: Transport::Udp,
         // マトリックス, and its password as SASLprep leaves it.
         username: "\u{30de}\u{30c8}\u{30ea}\u{30c3}\u{30af}\u{30b9}".into(),
         password: "TheMatrIX".into(),
@@ -53,38 +55,100 @@ fn a_signature_is_checked_as_rfc_5769_signs_it() {
 }
 
 #[test]
-fn only_plain_udp_turn_urls_are_used() {
+fn turn_urls_name_their_host_port_and_transport() {
+    let url = |host: &str, port, transport| {
+        Some(Url {
+            host: host.into(),
+            port,
+            transport,
+        })
+    };
     let cases = [
         (
             "turn:turn.cloudflare.com:3478?transport=udp",
-            Some("turn.cloudflare.com:3478"),
+            url("turn.cloudflare.com", 3478, Transport::Udp),
         ),
         (
-            "turn:turn.cloudflare.com:443?transport=udp",
-            Some("turn.cloudflare.com:443"),
+            "turn:turn.cloudflare.com:80?transport=tcp",
+            url("turn.cloudflare.com", 80, Transport::Tcp),
         ),
-        ("turn:turn.example", Some("turn.example:3478")),
-        ("turn:[2001:db8::1]:3478", Some("[2001:db8::1]:3478")),
-        ("turn:[2001:db8::1]", Some("[2001:db8::1]:3478")),
-        ("turn:turn.cloudflare.com:3478?transport=tcp", None),
-        ("turns:turn.cloudflare.com:5349?transport=tcp", None),
+        (
+            "turns:turn.cloudflare.com:443?transport=tcp",
+            url("turn.cloudflare.com", 443, Transport::Tls),
+        ),
+        (
+            "turns:turn.example",
+            url("turn.example", 5349, Transport::Tls),
+        ),
+        (
+            "turn:turn.example",
+            url("turn.example", 3478, Transport::Udp),
+        ),
+        (
+            "turn:[2001:db8::1]:3478",
+            url("2001:db8::1", 3478, Transport::Udp),
+        ),
+        (
+            "turn:[2001:db8::1]",
+            url("2001:db8::1", 3478, Transport::Udp),
+        ),
+        ("turns:turn.example?transport=udp", None),
+        ("turn:turn.example:port", None),
         ("stun:stun.cloudflare.com:3478", None),
         ("turn:", None),
     ];
-    for (url, address) in cases {
-        assert_eq!(udp_address(url).as_deref(), address, "{url}");
+    for (text, url) in cases {
+        assert_eq!(parse(text), url, "{text}");
     }
+}
+
+#[test]
+fn the_relays_are_one_over_udp_and_one_over_tls_on_port_443() {
     let relays = [Relay {
         urls: vec![
+            "turn:127.0.0.1:3478?transport=tcp".into(),
             "turns:127.0.0.1:5349?transport=tcp".into(),
             "turn:127.0.0.1:3478?transport=udp".into(),
+            "turns:127.0.0.1:443?transport=tcp".into(),
+            "turn:127.0.0.1:53?transport=udp".into(),
         ],
         username: "user".into(),
         credential: "pass".into(),
     }];
-    let found = server(&relays, true).unwrap();
-    assert_eq!(found.address, "127.0.0.1:3478".parse().unwrap());
-    assert_eq!(server(&relays, false), None);
+    let found: Vec<(SocketAddr, Transport)> = servers(&relays, true)
+        .into_iter()
+        .map(|server| (server.address, server.transport))
+        .collect();
+    assert_eq!(
+        found,
+        [
+            ("127.0.0.1:3478".parse().unwrap(), Transport::Udp),
+            ("127.0.0.1:443".parse().unwrap(), Transport::Tls),
+        ]
+    );
+    assert_eq!(servers(&relays, false), []);
+    let tcp_only = [Relay {
+        urls: vec!["turn:127.0.0.1:80?transport=tcp".into()],
+        ..relays[0].clone()
+    }];
+    assert_eq!(servers(&tcp_only, true)[0].transport, Transport::Tcp);
+}
+
+#[test]
+fn a_stream_is_cut_into_whole_messages() {
+    let message = Writer::new(ALLOCATE, &[7; 12]).finish(None);
+    let mut stream = message.clone();
+    assert_eq!(frame_length(&stream[..3]), Ok(None));
+    assert_eq!(frame_length(&stream[..HEADER - 1]), Ok(None));
+    assert_eq!(frame_length(&stream), Ok(Some(message.len())));
+    // ChannelData pads its five bytes to eight over a stream.
+    stream = vec![0x40, 0x00, 0x00, 0x05, 1, 2, 3, 4, 5, 0, 0];
+    assert_eq!(frame_length(&stream), Ok(None));
+    stream.push(0);
+    assert_eq!(frame_length(&stream), Ok(Some(12)));
+    // A TLS record left unopened, and a byte neither STUN nor ChannelData begins with.
+    assert!(frame_length(&[0x16, 0x03, 0x03, 0x00, 0x2a, 1, 2, 3]).is_err());
+    assert!(frame_length(&[0x80, 0, 0, 0]).is_err());
 }
 
 /// A stand-in for a TURN server, answering as RFC 8656 has it.
@@ -179,6 +243,8 @@ impl StandIn {
 fn test_server() -> Server {
     Server {
         address: "198.51.100.1:3478".parse().unwrap(),
+        host: "198.51.100.1".into(),
+        transport: Transport::Udp,
         username: "call-user".into(),
         password: "call-pass".into(),
     }
@@ -281,14 +347,35 @@ fn an_unanswered_allocation_is_sent_again_then_given_up() {
     let mut allocation = Allocation::new(test_server(), start);
     let mut sent = allocation.outgoing().len();
     let mut now = start;
-    for _ in 0..10 {
-        now += Duration::from_millis(500);
+    let mut waited = Duration::ZERO;
+    while !allocation.settled() {
+        now += Duration::from_millis(50);
+        waited += Duration::from_millis(50);
         allocation.tick(now);
         sent += allocation.outgoing().len();
     }
-    assert_eq!(sent, 1 + RESEND_AFTER.len());
-    assert!(allocation.settled());
+    assert_eq!(sent, DATAGRAM_WAITS.len());
+    assert_eq!(waited, DATAGRAM_WAITS.iter().sum::<Duration>());
     assert_eq!(allocation.relayed(), None);
+}
+
+#[test]
+fn an_unanswered_allocation_over_a_stream_is_sent_once_then_given_up() {
+    let start = Instant::now();
+    let server = Server {
+        transport: Transport::Tls,
+        ..test_server()
+    };
+    let mut allocation = Allocation::new(server, start);
+    let mut sent = allocation.outgoing().len();
+    let mut now = start;
+    while !allocation.settled() {
+        now += Duration::from_millis(50);
+        allocation.tick(now);
+        sent += allocation.outgoing().len();
+    }
+    assert_eq!(sent, 1);
+    assert_eq!(now - start, STREAM_WAITS[0]);
 }
 
 #[test]

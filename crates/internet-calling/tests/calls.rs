@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 
 use call_mailbox::Secret;
 use internet_calling::{
-    CallLink, Ended, Frame, InternetCalling, Kind, MailboxState, Media, MediaState, Phase,
+    CallLink, Ended, Frame, InternetCalling, Kind, MailboxState, Media, MediaState, Phase, Routing,
     Settings, Snapshot, start,
 };
 use mailbox_server::Server;
@@ -80,7 +80,7 @@ fn app(server: &Mailboxes, folder: &Folder, name: &str) -> InternetCalling {
             .into_iter()
             .filter(|server| !server.is_empty())
             .collect(),
-        relay_only: false,
+        routing: Routing::Every,
     };
     start(settings, || {}).unwrap()
 }

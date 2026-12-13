@@ -18,7 +18,7 @@ use crate::calls::{Calls, Out};
 use crate::line::{self, Heard, Line, Service};
 use crate::peer::{Peer, PeerSaid, Routes, Sending, ToPeer};
 use crate::store::{Kept, KeptLink, Store};
-use crate::{MadeLink, MailboxState, MediaSink, MediaState, Problem, Settings, Snapshot};
+use crate::{MadeLink, MailboxState, MediaSink, MediaState, Problem, Routing, Settings, Snapshot};
 
 /// How often the thread looks at its lines when the app asks nothing.
 const TURN: Duration = Duration::from_millis(20);
@@ -85,7 +85,7 @@ pub(crate) struct Running {
     opened: Receiver<Opened>,
     problem: Option<Problem>,
     stun: Vec<String>,
-    relay_only: bool,
+    routing: Routing,
     /// The call's sound and picture, where the app's frames go to them, and where they go to the app.
     peer: Option<(CallId, Peer)>,
     peer_said_sender: Sender<(CallId, PeerSaid)>,
@@ -144,7 +144,7 @@ impl Running {
             opened,
             problem: None,
             stun: settings.stun,
-            relay_only: settings.relay_only,
+            routing: settings.routing,
             peer: None,
             peer_said_sender,
             peer_said,
@@ -578,7 +578,8 @@ impl Running {
             Routes {
                 stun: self.stun.clone(),
                 relays: self.calls.relays_for(call),
-                relay_only: self.relay_only,
+                routing: self.routing,
+                tls: self.tls.clone(),
             },
             self.peer_said_sender.clone(),
             media,

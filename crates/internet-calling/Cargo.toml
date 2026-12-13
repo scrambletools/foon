@@ -26,4 +26,6 @@ str0m = { version = "0.26", default-features = false, features = ["aws-lc-rs"] }
 tungstenite = "0.30"
 
 [dev-dependencies]
+# Certificates for a stand-in TURN server over TLS, built as str0m's DTLS already builds it.
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
 mailbox-server = { workspace = true, features = ["testing"] }

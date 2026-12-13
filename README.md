@@ -39,10 +39,11 @@ which made them until now.
   answers it when it takes the call; the link's secret vouches for both
   descriptions, so the service can't slip its own keys in. A call then
   carries the Opus and H.264 frames the app codes, over UDP between the
-  two computers, or through the TURN relay the mailbox gives both sides
-  as the call rings, where neither can reach the other. Its tests run
-  two apps against mailbox-server on 127.0.0.1, and a call through a
-  stand-in TURN server.
+  two computers, or through the TURN relays the mailbox gives both sides
+  as the call rings, where neither can reach the other: one over UDP,
+  and one over TLS on port 443 for networks that block UDP. Its tests
+  run two apps against mailbox-server on 127.0.0.1, and calls through
+  stand-in TURN servers over UDP and TLS.
 - `mailbox-server`: the mailbox service as a server of its own,
   `foon-mailbox`. It runs call-mailbox's mailboxes over WebSockets on
   tokio, keeps each mailbox as a small file, and speaks TLS from
@@ -154,7 +155,8 @@ its call, `--call-link LINK` calls a link, and `--hang-up-after SECONDS`
 ends the call that long after it's answered. The test sends only the
 microphone its settings name, and doesn't start without it. As the call
 ends, foon's log says what it sent and brought. With `--relay-only`, that
-side offers the call only through the relay its mailbox gives.
+side offers the call only through the relays its mailbox gives, and with
+`--relay-only-tls` only through a relay reached over TLS.
 
 ## License
 

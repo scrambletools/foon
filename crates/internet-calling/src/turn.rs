@@ -1,4 +1,4 @@
-//! Just enough TURN (RFC 8656) over UDP to relay a call: an allocation on the call's TURN server, permissions for the other side's addresses, kept alive while the call lasts, and the call's datagrams wrapped in Send indications and unwrapped from Data indications. It does no I/O itself: it takes what the server sends and queues what to send it.
+//! Just enough TURN (RFC 8656) over UDP, TCP or TLS to relay a call: an allocation on the call's TURN server, permissions for the other side's addresses, kept alive while the call lasts, and the call's datagrams wrapped in Send indications and unwrapped from Data indications. It does no I/O itself: it takes what the server sends and queues what to send it.
 
 use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
 use std::time::{Duration, Instant};
@@ -47,13 +47,17 @@ const PERMISSION_LIFETIME: Duration = Duration::from_secs(300);
 /// How long before a permission ends it is asked for again.
 const PERMISSION_EARLY: Duration = Duration::from_secs(60);
 
-/// When an unanswered request is sent again, after the first: then it is given up.
-const RESEND_AFTER: [Duration; 4] = [
+/// How long a request over UDP waits for its answer after each time it is sent, before it is sent again; past the last wait it is given up.
+const DATAGRAM_WAITS: [Duration; 5] = [
     Duration::from_millis(250),
     Duration::from_millis(500),
     Duration::from_millis(1_000),
     Duration::from_millis(2_000),
+    Duration::from_millis(2_000),
 ];
+
+/// How long a request over TCP or TLS, which never needs sending again, waits for its answer before it is given up.
+const STREAM_WAITS: [Duration; 1] = [Duration::from_secs(5)];
 
 /// The most of the other side's addresses one request asks permission for.
 const PEERS_MOST: usize = 8;
@@ -64,52 +68,137 @@ const ASK_AGAIN: Duration = Duration::from_secs(5);
 /// The most times in a row the server may ask for credentials again before the allocation counts as failed.
 const RESTARTS_MOST: u8 = 4;
 
+/// How a TURN server is reached.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Transport {
+    Udp,
+    Tcp,
+    /// TLS over TCP, as `turns:` URLs name it.
+    Tls,
+}
+
 /// A TURN server to relay through, with the credentials the mailbox gave for it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Server {
     pub(crate) address: SocketAddr,
+    /// The name its URL gives it, which TLS checks the server's certificate against.
+    pub(crate) host: String,
+    pub(crate) transport: Transport,
     username: String,
     password: String,
 }
 
-/// The first TURN server among `relays` reached over plain UDP, at an address of the family `ipv4` says.
-pub(crate) fn server(relays: &[Relay], ipv4: bool) -> Option<Server> {
-    relays.iter().find_map(|relay| {
-        relay.urls.iter().find_map(|url| {
-            let address = udp_address(url)?
+/// The TURN servers among `relays` to relay through, at addresses of the family `ipv4` says: the first reached over UDP, then the first reached over TCP, with TLS on port 443 above all, as a network that blocks UDP most often still lets HTTPS through.
+pub(crate) fn servers(relays: &[Relay], ipv4: bool) -> Vec<Server> {
+    let mut datagram = None;
+    let mut stream: Option<(u8, &Relay, Url)> = None;
+    for relay in relays {
+        for url in relay.urls.iter().filter_map(|url| parse(url)) {
+            if url.transport == Transport::Udp {
+                if datagram.is_none() {
+                    datagram = Some((relay, url));
+                }
+                continue;
+            }
+            // TLS on 443 first, then TLS on another port, then plain TCP on 443, then plain TCP on another port.
+            let rank = 2 * u8::from(url.transport != Transport::Tls) + u8::from(url.port != 443);
+            if stream.as_ref().is_none_or(|(best, ..)| rank < *best) {
+                stream = Some((rank, relay, url));
+            }
+        }
+    }
+    let stream = stream.map(|(_, relay, url)| (relay, url));
+    [datagram, stream]
+        .into_iter()
+        .flatten()
+        .filter_map(|(relay, url)| {
+            let address = (url.host.as_str(), url.port)
                 .to_socket_addrs()
                 .ok()?
                 .find(|address| address.is_ipv4() == ipv4)?;
             Some(Server {
                 address,
+                host: url.host,
+                transport: url.transport,
                 username: relay.username.clone(),
                 password: relay.credential.clone(),
             })
         })
-    })
+        .collect()
 }
 
-/// The `host:port` of a `turn:` URL over UDP, which is TURN's own transport where the URL names none.
-fn udp_address(url: &str) -> Option<String> {
-    let rest = url.strip_prefix("turn:")?;
+/// What a TURN URL names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Url {
+    host: String,
+    port: u16,
+    transport: Transport,
+}
+
+/// Reads a `turn:` or `turns:` URL (RFC 7065): a `turn:` URL that names no transport means UDP, and `turns:` means TLS over TCP.
+fn parse(url: &str) -> Option<Url> {
+    let (secure, rest) = match url.strip_prefix("turns:") {
+        Some(rest) => (true, rest),
+        None => (false, url.strip_prefix("turn:")?),
+    };
     let (place, query) = rest.split_once('?').unwrap_or((rest, ""));
-    let udp = query
+    let named = query
         .split('&')
         .filter_map(|pair| pair.split_once('='))
         .find(|(name, _)| *name == "transport")
-        .is_none_or(|(_, transport)| transport.eq_ignore_ascii_case("udp"));
-    if !udp || place.is_empty() {
+        .map(|(_, transport)| transport.to_ascii_lowercase());
+    let transport = match (secure, named.as_deref()) {
+        (false, None | Some("udp")) => Transport::Udp,
+        (false, Some("tcp")) => Transport::Tcp,
+        (true, None | Some("tcp")) => Transport::Tls,
+        _ => return None,
+    };
+    // A port follows the last colon, outside any IPv6 address's brackets.
+    let (host, port) = match place.rsplit_once(':') {
+        Some((host, port))
+            if !port.contains(']') && (!host.contains(':') || host.ends_with(']')) =>
+        {
+            (host, Some(port.parse().ok()?))
+        }
+        _ => (place, None),
+    };
+    let host = host
+        .strip_prefix('[')
+        .and_then(|host| host.strip_suffix(']'))
+        .unwrap_or(host);
+    if host.is_empty() {
         return None;
     }
-    // A port follows the last colon, outside any IPv6 address's brackets.
-    let has_port = place.rsplit_once(':').is_some_and(|(host, port)| {
-        !port.contains(']') && (!host.contains(':') || host.ends_with(']'))
-    });
-    Some(if has_port {
-        place.to_owned()
-    } else {
-        format!("{place}:3478")
+    Some(Url {
+        host: host.to_owned(),
+        port: port.unwrap_or(if secure { 5349 } else { 3478 }),
+        transport,
     })
+}
+
+/// How long the first message read from a TCP or TLS connection to a TURN server is: a STUN message, or ChannelData padded to four bytes; nothing until all of it has come.
+pub(crate) fn frame_length(stream: &[u8]) -> Result<Option<usize>, &'static str> {
+    let not_turn = "the relay's server sent something other than STUN";
+    let Some(head) = stream.get(..4) else {
+        return Ok(None);
+    };
+    let length = usize::from(u16::from_be_bytes([head[2], head[3]]));
+    let whole = match head[0] {
+        // A STUN message, once its magic cookie has come.
+        0x00..=0x3F => {
+            let Some(cookie) = stream.get(4..8) else {
+                return Ok(None);
+            };
+            if cookie != MAGIC_COOKIE.to_be_bytes() || length % 4 != 0 {
+                return Err(not_turn);
+            }
+            HEADER + length
+        }
+        // ChannelData, whose channel numbers run from 0x4000 to 0x4FFF.
+        0x40..=0x4F => 4 + length.next_multiple_of(4),
+        _ => return Err(not_turn),
+    };
+    Ok((stream.len() >= whole).then_some(whole))
 }
 
 /// How an allocation stands.
@@ -364,17 +453,23 @@ impl Allocation {
 
     /// Sends again what went unanswered, and keeps the allocation and its permissions alive.
     pub(crate) fn tick(&mut self, now: Instant) {
+        let waits: &[Duration] = match self.server.transport {
+            Transport::Udp => &DATAGRAM_WAITS,
+            Transport::Tcp | Transport::Tls => &STREAM_WAITS,
+        };
         let mut given_up = Vec::new();
         for pending in &mut self.pending {
-            let Some(wait) = RESEND_AFTER.get(pending.resent) else {
+            let wait = waits[pending.resent.min(waits.len() - 1)];
+            if now.saturating_duration_since(pending.sent) < wait {
+                continue;
+            }
+            if pending.resent + 1 >= waits.len() {
                 given_up.push(pending.transaction);
                 continue;
-            };
-            if now.saturating_duration_since(pending.sent) >= *wait {
-                pending.sent = now;
-                pending.resent += 1;
-                self.outgoing.push(pending.packet.clone());
             }
+            pending.sent = now;
+            pending.resent += 1;
+            self.outgoing.push(pending.packet.clone());
         }
         for transaction in given_up {
             if let Some(at) = self

@@ -140,7 +140,7 @@ impl Foon {
         omarchy_dir: Option<PathBuf>,
         background: bool,
         test_call: Option<TestCall>,
-        link_test: Option<(LinkTest, Option<Duration>, bool)>,
+        link_test: Option<(LinkTest, Option<Duration>, internet_calling::Routing)>,
     ) -> (Foon, Task<Message>) {
         crate::i18n::label_components();
         let settings_path = crate::paths::config_file();
@@ -204,8 +204,8 @@ impl Foon {
             internet_cameras: Vec::new(),
             microphones: Vec::new(),
             openh264: crate::openh264::State::Off,
-            link_testing: link_test.map(|(test, hang_up_after, relay_only)| {
-                link_test::LinkTesting::new(test, hang_up_after, relay_only)
+            link_testing: link_test.map(|(test, hang_up_after, routing)| {
+                link_test::LinkTesting::new(test, hang_up_after, routing)
             }),
         };
         foon.reload_omarchy();
