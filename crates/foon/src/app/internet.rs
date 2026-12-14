@@ -113,11 +113,11 @@ pub(crate) struct Internet {
 struct Sides {
     call: CallId,
     start: Instant,
-    speaking: Option<Speaking>,
+    microphone: CallMicrophone,
     showing: Option<Showing>,
     /// What the pictures may take of the network, as it last said.
     bits: u64,
-    /// What keeps the microphone or the camera from the call.
+    /// What keeps the camera from the call.
     problems: Vec<String>,
     sent: Arc<Sent>,
     /// Whether the call's media was connected when last looked, as
@@ -156,6 +156,84 @@ impl Sides {
             self.sent.pictures.load(Ordering::Relaxed),
             self.sent.keys.load(Ordering::Relaxed),
         );
+    }
+}
+
+/// The call's microphone, opened on a thread of its own, as a Mac's takes seconds and the camera and window shouldn't wait for it.
+struct CallMicrophone {
+    held: Arc<Mutex<HeldMicrophone>>,
+}
+
+#[derive(Default)]
+struct HeldMicrophone {
+    speaking: Option<Speaking>,
+    /// Whether the microphone is muted, or is to be once it opens.
+    muted: bool,
+    /// Why it didn't open.
+    problem: Option<String>,
+    /// Whether the call ended, so a microphone that opens after it closes again.
+    ended: bool,
+}
+
+impl CallMicrophone {
+    /// Opens the microphone through `start`, which is handed whether it starts muted.
+    fn open(
+        muted: bool,
+        start: impl FnOnce(bool) -> Result<Speaking, String> + Send + 'static,
+    ) -> Self {
+        let held = Arc::new(Mutex::new(HeldMicrophone {
+            muted,
+            ..HeldMicrophone::default()
+        }));
+        let opening = held.clone();
+        let spawned = std::thread::Builder::new()
+            .name("foon-call-microphone".into())
+            .spawn(move || {
+                let opened = start(muted);
+                let mut held = opening.lock().unwrap_or_else(PoisonError::into_inner);
+                match opened {
+                    Ok(speaking) => {
+                        // Muted or unmuted while it opened.
+                        speaking.set_muted(held.muted);
+                        if !held.ended {
+                            held.speaking = Some(speaking);
+                        }
+                    }
+                    Err(error) => held.problem = Some(error),
+                }
+            });
+        if let Err(error) = spawned {
+            held.lock().unwrap_or_else(PoisonError::into_inner).problem = Some(error.to_string());
+        }
+        Self { held }
+    }
+
+    fn set_muted(&self, muted: bool) {
+        let mut held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
+        held.muted = muted;
+        if let Some(speaking) = &held.speaking {
+            speaking.set_muted(muted);
+        }
+    }
+
+    /// Why the microphone didn't open, once that's known.
+    fn problem(&self) -> Option<String> {
+        self.held
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .problem
+            .clone()
+    }
+}
+
+impl Drop for CallMicrophone {
+    fn drop(&mut self) {
+        let speaking = {
+            let mut held = self.held.lock().unwrap_or_else(PoisonError::into_inner);
+            held.ended = true;
+            held.speaking.take()
+        };
+        drop(speaking);
     }
 }
 
@@ -513,12 +591,8 @@ impl Foon {
             CallAction::Leave => internet.calling.leave(),
             CallAction::ToggleMute => {
                 self.call_muted = !self.call_muted;
-                if let Some(speaking) = internet
-                    .sides
-                    .as_ref()
-                    .and_then(|sides| sides.speaking.as_ref())
-                {
-                    speaking.set_muted(self.call_muted);
+                if let Some(sides) = &internet.sides {
+                    sides.microphone.set_muted(self.call_muted);
                 }
             }
             CallAction::ToggleCamera => {
@@ -571,7 +645,13 @@ impl Foon {
         self.internet
             .as_ref()
             .and_then(|internet| internet.sides.as_ref())
-            .map(|sides| sides.problems.clone())
+            .map(|sides| {
+                let mut notices = sides.problems.clone();
+                if let Some(error) = sides.microphone.problem() {
+                    notices.insert(0, crate::fl!("call-microphone-error", error = error));
+                }
+                notices
+            })
             .unwrap_or_default()
     }
 
@@ -668,30 +748,21 @@ impl Foon {
             self.settings.volume,
             false,
         ));
-        let mut problems = Vec::new();
         let sending = internet.calling.sending();
         let sent = Arc::new(Sent::default());
         let counted = sent.clone();
-        let speaking = Speaking::start(
-            self.settings.microphone.as_deref(),
-            start,
-            (self.call_muted, Some(hearing.far_end())),
-            move |sound| {
+        let device = self.settings.microphone.clone();
+        let far = hearing.far_end();
+        let microphone = CallMicrophone::open(self.call_muted, move |muted| {
+            Speaking::start(device.as_deref(), start, (muted, Some(far)), move |sound| {
                 counted.sounds.fetch_add(1, Ordering::Relaxed);
                 sending.send(Frame {
                     kind: Kind::Sound,
                     time: sound.time,
                     data: sound.data.into(),
                 });
-            },
-        );
-        let speaking = match speaking {
-            Ok(speaking) => Some(speaking),
-            Err(error) => {
-                problems.push(crate::fl!("call-microphone-error", error = error));
-                None
-            }
-        };
+            })
+        });
         *internet
             .route
             .lock()
@@ -703,10 +774,10 @@ impl Foon {
         internet.sides = Some(Sides {
             call,
             start,
-            speaking,
+            microphone,
             showing: None,
             bits: START_BITS,
-            problems,
+            problems: Vec::new(),
             sent,
             connected,
         });
@@ -854,5 +925,23 @@ mod tests {
         assert_eq!(picture_bits(1_032_000), 850_000);
         assert_eq!(picture_bits(100_000), LEAST_BITS);
         assert_eq!(picture_bits(0), LEAST_BITS);
+    }
+
+    #[test]
+    fn a_microphone_opens_without_holding_the_call_up() {
+        let (go, wait) = mpsc::channel::<()>();
+        let microphone = CallMicrophone::open(false, move |_| {
+            let _ = wait.recv();
+            Err("no microphone".to_owned())
+        });
+        microphone.set_muted(true);
+        assert_eq!(microphone.problem(), None, "it's still opening");
+        go.send(()).unwrap();
+        let waited = Instant::now();
+        while microphone.problem().is_none() && waited.elapsed() < Duration::from_secs(5) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(microphone.problem().as_deref(), Some("no microphone"));
+        assert!(microphone.held.lock().unwrap().muted);
     }
 }
