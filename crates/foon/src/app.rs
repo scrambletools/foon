@@ -42,7 +42,6 @@ pub const APP_ID: &str = if PRODUCTION {
 const FOON_SEED: Color = Color::from_rgb8(0x00, 0x87, 0x7a);
 
 const HOME_WINDOW: Size = Size::new(420.0, 560.0);
-const SETTINGS_WINDOW: Size = Size::new(520.0, 600.0);
 
 /// How often a call's window looks again at whether the other side's pictures still come.
 const TICK: Duration = Duration::from_millis(250);
@@ -54,7 +53,6 @@ pub(crate) struct Window {
 
 pub(crate) enum Content {
     Home,
-    Settings,
     Call(Box<call::CallMedia>),
 }
 
@@ -67,6 +65,8 @@ pub enum Message {
     WindowClosed(window::Id),
     CloseRequested(window::Id),
     Resized(window::Id, Size),
+    /// Escape, where nothing in the window took it: it closes Settings, as in plaa and prev.
+    Escape,
     Tick,
     SystemTheme(iced::theme::Mode),
     SystemAccent(Option<(u8, u8, u8)>),
@@ -90,6 +90,8 @@ pub struct Foon {
     system_accent: Option<Color>,
     /// Started for a ring or at login: foon goes once its windows close.
     background: bool,
+    /// Whether Settings shows over the home window.
+    pub(crate) settings_open: bool,
     pub(crate) avb: Option<avb_media::Network>,
     pub(crate) calling: Option<tslan_av_calling::Calling>,
     pub(crate) avb_error: Option<String>,
@@ -172,6 +174,7 @@ impl Foon {
             system_mode: iced::theme::Mode::Dark,
             system_accent: None,
             background,
+            settings_open: false,
             avb: None,
             calling: None,
             avb_error: None,
@@ -246,6 +249,12 @@ impl Foon {
         (id, opened.discard())
     }
 
+    /// Closes the window showing what `wanted` picks, as its own close button asks.
+    pub(crate) fn close_showing(&self, wanted: impl Fn(&Content) -> bool) -> Task<Message> {
+        self.window_showing(wanted)
+            .map_or_else(Task::none, window::close)
+    }
+
     fn window_showing(&self, wanted: impl Fn(&Content) -> bool) -> Option<window::Id> {
         self.windows
             .iter()
@@ -262,19 +271,25 @@ impl Foon {
         Task::batch([opened, window::gain_focus(id)])
     }
 
+    /// Opens Settings over the home window, which opens or comes forward for it, as plaa's Settings show over its window.
     fn show_settings(&mut self) -> Task<Message> {
-        if let Some(id) = self.window_showing(|content| matches!(content, Content::Settings)) {
-            return bring_forward(id);
-        }
-        let (id, opened) = self.new_window(SETTINGS_WINDOW, Content::Settings);
+        self.background = false;
+        self.settings_open = true;
         Task::batch([
-            opened,
-            window::gain_focus(id),
+            self.show_home(),
             refresh_interfaces(),
             self.refresh_cameras(),
             refresh_internet_cameras(),
             refresh_microphones(),
         ])
+    }
+
+    /// Closes Settings, and the names typed there take effect.
+    pub(crate) fn close_settings(&mut self) {
+        if std::mem::take(&mut self.settings_open) {
+            self.apply_call_name();
+            self.apply_internet_name();
+        }
     }
 
     /// Reads again the cameras avb-endpointd lists on the interface calls are taken on.
@@ -454,6 +469,9 @@ impl Foon {
                 Task::none()
             }
             Message::Home(HomeAction::OpenSettings) => self.show_settings(),
+            Message::Home(HomeAction::Close) => {
+                self.close_showing(|content| matches!(content, Content::Home))
+            }
             Message::Home(HomeAction::Link(action)) => self.link_action(action),
             Message::Settings(message) => self.settings_update(message),
             Message::CloseRequested(id) => window::close(id),
@@ -463,13 +481,13 @@ impl Foon {
                 };
                 match closed.content {
                     Content::Call(_) => self.call_window_closed(),
-                    Content::Home => {}
-                    Content::Settings => {
-                        self.apply_call_name();
-                        self.apply_internet_name();
-                    }
+                    Content::Home => self.close_settings(),
                 }
                 self.quit_if_unseen()
+            }
+            Message::Escape => {
+                self.close_settings();
+                Task::none()
             }
             Message::Resized(id, size) => {
                 if let Some(window) = self.windows.get_mut(&id) {
@@ -522,8 +540,18 @@ impl Foon {
             return iced::widget::space().into();
         };
         match &window.content {
-            Content::Home => crate::home_view::view(self).map(Message::Home),
-            Content::Settings => self.settings_view().map(Message::Settings),
+            Content::Home => {
+                let home = crate::home_view::view(self).map(Message::Home);
+                if self.settings_open {
+                    iced::widget::stack![
+                        home,
+                        self.settings_dialog(window.size).map(Message::Settings)
+                    ]
+                    .into()
+                } else {
+                    home
+                }
+            }
             Content::Call(media) => crate::call_view::view(
                 self.shown_call().as_ref(),
                 media,
@@ -538,7 +566,6 @@ impl Foon {
 
     pub fn title(&self, id: window::Id) -> String {
         let base = match self.windows.get(&id).map(|window| &window.content) {
-            Some(Content::Settings) => crate::fl!("settings-title"),
             Some(Content::Call(_)) => self
                 .shown_call()
                 .map_or_else(|| crate::fl!("action-call"), |call| call.name),
@@ -571,8 +598,12 @@ impl Foon {
             Subscription::run(crate::external_events).map(Message::External),
             window::close_events().map(Message::WindowClosed),
             window::close_requests().map(Message::CloseRequested),
-            event::listen_with(|event, _status, id| match event {
+            event::listen_with(|event, status, id| match event {
                 Event::Window(window::Event::Resized(size)) => Some(Message::Resized(id, size)),
+                Event::Keyboard(iced::keyboard::Event::KeyPressed {
+                    key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
+                    ..
+                }) if status == event::Status::Ignored => Some(Message::Escape),
                 _ => None,
             }),
         ])

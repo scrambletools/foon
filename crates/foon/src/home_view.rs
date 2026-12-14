@@ -16,6 +16,7 @@ use crate::app::internet::{self, Lasting, LinkAction};
 pub enum HomeAction {
     Ring(EntityId),
     OpenSettings,
+    Close,
     Link(LinkAction),
 }
 
@@ -42,7 +43,7 @@ fn card<'a>(content: impl Into<Element<'a, HomeAction>>) -> Element<'a, HomeActi
 }
 
 pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
-    let header = row![
+    let mut header = row![
         scramble_ui::aligned(scramble_ui::styled(
             crate::fl!("home-title"),
             Type::HeadlineSmall
@@ -54,6 +55,14 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
         ),
     ]
     .align_y(Center);
+    // Where the desktop draws no title bar, the window has a close button of its own.
+    if !scramble_ui::desktop::draws_title_bars() {
+        header = header.push(component::tool(
+            Icon::Close,
+            crate::fl!("common-close"),
+            Some(HomeAction::Close),
+        ));
+    }
     // With internet calls off, the computers here fill the window as they always did.
     if foon.internet.is_none() && foon.internet_error.is_none() {
         return column![header, avb_body(foon, true)]

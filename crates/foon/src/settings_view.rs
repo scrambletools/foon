@@ -1,12 +1,16 @@
 //! The Settings window: calls on or off, the name they show, the interface, internet calls and their camera, and the tray icon.
 
-use iced::widget::{scrollable, toggler};
-use iced::{Center, Element, Fill, Task};
+use iced::widget::{container, mouse_area, opaque, toggler};
+use iced::{Center, Element, Fill, Length, Padding, Size, Task};
 use scramble_ui::component::{self, Backdrop};
-use scramble_ui::{Type, column, dropdown, row, style};
+use scramble_ui::{Icon, Type, column, dropdown, row, style};
 
 use crate::app::{Foon, Message};
 use crate::paths::PRODUCTION;
+
+/// The largest Settings grows over the home window, the size its own window had.
+const DIALOG_WIDTH: f32 = 520.0;
+const DIALOG_HEIGHT: f32 = 600.0;
 
 #[derive(Debug, Clone)]
 pub enum SettingsMessage {
@@ -21,6 +25,7 @@ pub enum SettingsMessage {
     OpenH264(bool),
     /// The microphone's id, empty for the system's default.
     Microphone(String),
+    Close,
 }
 
 fn note<'a>(text: String) -> Element<'a, SettingsMessage> {
@@ -54,12 +59,20 @@ fn switch_row<'a>(
 }
 
 impl Foon {
-    pub(crate) fn settings_view(&self) -> Element<'_, SettingsMessage> {
-        let mut content = column![scramble_ui::aligned(scramble_ui::styled(
-            crate::fl!("settings-title"),
-            Type::HeadlineSmall
-        ))]
-        .spacing(16);
+    /// Settings, a card over the home window of `size` with its own title and close button, dimmed around it, where a click closes it too, as plaa's Settings are.
+    pub(crate) fn settings_dialog(&self, size: Size) -> Element<'_, SettingsMessage> {
+        let header = row![
+            scramble_ui::aligned(scramble_ui::styled(
+                crate::fl!("settings-title"),
+                Type::HeadlineSmall
+            )),
+            component::tip(
+                scramble_ui::icon_button(Icon::Close).on_press(SettingsMessage::Close),
+                crate::fl!("common-close")
+            ),
+        ]
+        .align_y(Center);
+        let mut content = column![].spacing(16);
         // Windows has no AVB and no tray icon yet.
         if !cfg!(windows) {
             content = self.avb_settings(content);
@@ -70,7 +83,7 @@ impl Foon {
         }
         let build = env!("FOON_COMMIT").to_owned();
         let version = env!("CARGO_PKG_VERSION").to_owned();
-        content = content.push(note(if PRODUCTION {
+        let version = if PRODUCTION {
             crate::fl!("settings-version", version = version, build = build)
         } else {
             crate::fl!(
@@ -78,8 +91,46 @@ impl Foon {
                 version = version,
                 build = build
             )
-        }));
-        scrollable(content.padding(24)).height(Fill).into()
+        };
+        let footer = container(
+            scramble_ui::styled(version, Type::BodySmall).style(style::on_surface_variant),
+        )
+        .padding(Padding {
+            top: 12.0,
+            right: 24.0,
+            bottom: 16.0,
+            left: 24.0,
+        })
+        .center_x(Fill);
+        let width = (size.width - 48.0).clamp(320.0, DIALOG_WIDTH);
+        let height = (size.height - 48.0).clamp(240.0, DIALOG_HEIGHT);
+        let card = container(column![
+            container(header).padding(Padding {
+                top: 24.0,
+                right: 24.0,
+                bottom: 0.0,
+                left: 24.0,
+            }),
+            container(component::scroll(container(content).padding(Padding {
+                top: 16.0,
+                right: 24.0,
+                bottom: 8.0,
+                left: 24.0,
+            })))
+            .height(Fill),
+            footer,
+        ])
+        .width(Length::Fixed(width))
+        .height(Length::Fixed(height))
+        .style(style::dialog);
+        mouse_area(
+            container(opaque(card))
+                .padding(24)
+                .center(Fill)
+                .style(style::scrim),
+        )
+        .on_press(SettingsMessage::Close)
+        .into()
     }
 
     /// The calls switch, their name, interface and camera, what keeps them from sound, and the tray icon.
@@ -369,6 +420,7 @@ impl Foon {
 
     pub(crate) fn settings_update(&mut self, message: SettingsMessage) -> Task<Message> {
         match message {
+            SettingsMessage::Close => self.close_settings(),
             SettingsMessage::Calls(on) => {
                 self.settings.calls = on;
                 self.save_settings();
