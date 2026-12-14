@@ -430,6 +430,8 @@ impl Foon {
             }
             #[cfg(unix)]
             Message::External(External::Terminate) => self.quit(),
+            #[cfg(target_os = "macos")]
+            Message::External(External::Settings) => self.show_settings(),
             Message::External(External::Tray(Asked::Open)) => {
                 self.background = false;
                 self.show_home()

@@ -18,6 +18,8 @@ mod instance;
 #[cfg(any(target_os = "macos", test))]
 mod login_macos;
 #[cfg(target_os = "macos")]
+mod menu_macos;
+#[cfg(target_os = "macos")]
 mod open_macos;
 mod openh264;
 mod paths;
@@ -57,9 +59,12 @@ pub enum External {
     CallPlayer(scramble_media::Event),
     /// Another launch of foon, or a launcher through the bus, asked it to show itself.
     Activate,
-    /// The system asked foon to quit, as at logout or shutdown.
+    /// The system asked foon to quit, as at logout or shutdown, or the Mac's app menu did.
     #[cfg(unix)]
     Terminate,
+    /// The Mac's app menu asked for Settings.
+    #[cfg(target_os = "macos")]
+    Settings,
     /// The tray icon's or menu bar item's menu asked this.
     Tray(tray::Asked),
     /// Started for a ring that never came, or at login with calls or the menu bar item off since: foon goes.
@@ -325,7 +330,10 @@ fn main() -> iced::Result {
     }
 
     #[cfg(target_os = "macos")]
-    open_macos::install(|| post(External::Activate));
+    {
+        open_macos::install(|| post(External::Activate));
+        menu_macos::install();
+    }
 
     let omarchy_dir = omarchy::current_theme_dir();
     if let Some(dir) = omarchy_dir.clone() {
