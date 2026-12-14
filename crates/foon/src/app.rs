@@ -223,7 +223,7 @@ impl Foon {
         if !background {
             tasks.push(foon.show_home());
         } else if !foon.keeps_running() {
-            // Started at login on a Mac with calls turned off since.
+            // Started at login on a Mac with calls or its menu bar item turned off since.
             #[cfg(target_os = "macos")]
             crate::post(External::WokenIdle);
         }
@@ -294,9 +294,9 @@ impl Foon {
         )
     }
 
-    /// Whether foon stays running with no window: in the tray, or on a Mac with calls on so calls ring, and never on Windows, which has no tray icon yet.
-    fn keeps_running(&self) -> bool {
-        !cfg!(windows) && (self.settings.tray || cfg!(target_os = "macos") && self.settings.calls)
+    /// Whether foon stays running with no window: in the tray or menu bar while Settings say so, and never on Windows, which has no tray icon yet.
+    pub(crate) fn keeps_running(&self) -> bool {
+        !cfg!(windows) && self.settings.tray
     }
 
     /// Ends a call under way, leaves the network and quits.

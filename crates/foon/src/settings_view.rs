@@ -403,6 +403,8 @@ impl Foon {
             SettingsMessage::Tray(on) => {
                 self.settings.tray = on;
                 self.save_settings();
+                #[cfg(target_os = "macos")]
+                crate::login_macos::follow(self.settings.calls && self.keeps_running());
             }
             SettingsMessage::InternetCalls(on) => {
                 self.settings.internet_calls = on;

@@ -29,8 +29,9 @@ impl Foon {
             self.call_name_applied = None;
             return;
         }
+        // Started at login, foon would only quit again with no menu bar item to stay in.
         #[cfg(target_os = "macos")]
-        crate::login_macos::follow(self.settings.calls);
+        crate::login_macos::follow(self.settings.calls && self.keeps_running());
         self.offer_daemon();
         let Some(interface) = self
             .settings

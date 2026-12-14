@@ -62,7 +62,7 @@ pub enum External {
     Terminate,
     /// The tray icon's or menu bar item's menu asked this.
     Tray(tray::Asked),
-    /// Started for a ring that never came, or at login with calls off since: foon goes.
+    /// Started for a ring that never came, or at login with calls or the menu bar item off since: foon goes.
     WokenIdle,
 }
 
