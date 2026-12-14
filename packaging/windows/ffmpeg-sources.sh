@@ -44,8 +44,12 @@ cd "$work/builds"
 # generate.sh picks them, the same commands once.
 commands() {
     (
+        # BtbN's scripts, from its tree at the commit fetched.
+        # shellcheck source=/dev/null
         source util/vars.sh "$1" "$variant" >/dev/null
+        # shellcheck source=/dev/null
         source util/dl_functions.sh
+        # shellcheck source=/dev/null
         source "$2"
         ffbuild_enabled || exit 0
         ffbuild_dockerdl
@@ -70,7 +74,9 @@ for script in scripts.d/**/*.sh; do
     name=$(basename "$script" .sh)
     for target in $targets; do
         lines=$(commands "$target" "$script")
-        [ -n "$lines" ] && [ -z "${fetched[$lines]:-}" ] || continue
+        if [ -z "$lines" ] || [ -n "${fetched[$lines]:-}" ]; then
+            continue
+        fi
         fetched[$lines]=1
         dir="$work/src/$name"
         [ -d "$dir" ] && dir="$work/src/$name-$target"

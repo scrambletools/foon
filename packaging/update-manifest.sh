@@ -18,6 +18,8 @@ fail() { echo "update-manifest.sh: $*" >&2; exit 1; }
 
 # The one file in DIR that matches a pattern.
 one() {
+    # The pattern is left unquoted, so it globs.
+    # shellcheck disable=SC2206
     local matches=("$dir"/$1)
     [ ${#matches[@]} -eq 1 ] || fail "${#matches[@]} files match $1"
     basename "${matches[0]}"
