@@ -28,6 +28,7 @@ mod self_view;
 mod settings;
 mod settings_view;
 mod tray;
+mod update;
 mod video;
 mod window;
 
@@ -193,6 +194,10 @@ fn print_interfaces() {
 }
 
 fn main() -> iced::Result {
+    // Started by an update's download, this installs it, starts foon again and goes.
+    if let Some(code) = scramble_ui::update::run_helper(&update::APP) {
+        std::process::exit(code);
+    }
     #[cfg(windows)]
     attach_console();
     scramble_ui::input::remember_interface_thread();

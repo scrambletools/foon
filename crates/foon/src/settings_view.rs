@@ -26,6 +26,8 @@ pub enum SettingsMessage {
     /// The microphone's id, empty for the system's default.
     Microphone(String),
     Close,
+    /// What the updater's row asks or hears.
+    Update(scramble_ui::update::Event),
 }
 
 fn note<'a>(text: String) -> Element<'a, SettingsMessage> {
@@ -78,6 +80,16 @@ impl Foon {
             content = self.avb_settings(content);
         }
         content = self.internet_settings(content);
+        // Production builds only: a dev build would install the release over itself.
+        if self.updater.shown() {
+            content = content.push(
+                column![
+                    component::section(self.updater.title()),
+                    self.updater.view(SettingsMessage::Update),
+                ]
+                .spacing(12),
+            );
+        }
         if let Some(said) = &self.settings_error {
             content = content.push(error(said.clone()));
         }
@@ -421,6 +433,14 @@ impl Foon {
     pub(crate) fn settings_update(&mut self, message: SettingsMessage) -> Task<Message> {
         match message {
             SettingsMessage::Close => self.close_settings(),
+            SettingsMessage::Update(event) => {
+                return match self.updater.update(event) {
+                    scramble_ui::update::Effect::Task(task) => {
+                        task.map(|event| Message::Settings(SettingsMessage::Update(event)))
+                    }
+                    scramble_ui::update::Effect::Quit => self.quit(),
+                };
+            }
             SettingsMessage::Calls(on) => {
                 self.settings.calls = on;
                 self.save_settings();

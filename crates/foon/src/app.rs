@@ -92,6 +92,10 @@ pub struct Foon {
     background: bool,
     /// Whether Settings shows over the home window.
     pub(crate) settings_open: bool,
+    /// Checks for, downloads and installs foon's releases, from Settings.
+    pub(crate) updater: scramble_ui::update::Updater,
+    /// Whether Update and Restart waits for a call, as last told to the updater.
+    updates_held: bool,
     pub(crate) avb: Option<avb_media::Network>,
     pub(crate) calling: Option<tslan_av_calling::Calling>,
     pub(crate) avb_error: Option<String>,
@@ -175,6 +179,8 @@ impl Foon {
             system_accent: None,
             background,
             settings_open: false,
+            updater: scramble_ui::update::Updater::new(crate::update::APP),
+            updates_held: false,
             avb: None,
             calling: None,
             avb_error: None,
@@ -314,8 +320,18 @@ impl Foon {
         !cfg!(windows) && self.settings.tray
     }
 
+    /// Keeps Update and Restart from quitting foon while a call rings or lasts.
+    fn hold_updates(&mut self) {
+        let held = !self.call_free();
+        if held != self.updates_held {
+            self.updates_held = held;
+            self.updater
+                .hold(held.then(|| crate::fl!("settings-update-held")));
+        }
+    }
+
     /// Ends a call under way, leaves the network and quits.
-    fn quit(&mut self) -> Task<Message> {
+    pub(crate) fn quit(&mut self) -> Task<Message> {
         if let Some(calling) = &self.calling {
             calling.leave();
         }
@@ -393,6 +409,7 @@ impl Foon {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
+        self.hold_updates();
         self.refresh_tray();
         self.follow_test_call();
         self.follow_link_test();

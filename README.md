@@ -158,6 +158,16 @@ ends, foon's log says what it sent and brought. With `--relay-only`, that
 side offers the call only through the relays its mailbox gives, and with
 `--relay-only-tls` only through a relay reached over TLS.
 
+## Updates
+
+A release build of foon can update itself from its GitHub releases,
+through scramble-ui's updater, as plaa does. foon goes online for it
+only when you click Check for Updates in Settings. The check asks
+GitHub for the latest release's `update.json` and its signature, with
+no token and nothing about the computer. foon installs only a release
+whose manifest is signed with foon's own update key, and Update and
+Restart waits while a call rings or lasts.
+
 ## License
 
 foon is licensed under either the [MIT License](LICENSE-MIT) or the

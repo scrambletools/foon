@@ -101,6 +101,7 @@ settings-tray = Tray icon
 settings-tray-note = foon stays in the tray when its window closes, so calls still ring. Its menu opens foon and calls the other computers.
 settings-tray-mac = Menu bar item
 settings-tray-note-mac = foon stays in the menu bar when its window closes, so calls still ring. Its menu opens foon and calls the other computers.
+settings-update-held = Updating waits until the call ends.
 tray-open = Open foon
 tray-call = Call { $name }
 tray-quit = Quit foon

@@ -1,0 +1,20 @@
+//! foon's updates from its GitHub releases, through scramble-ui's updater, as plaa's.
+
+use scramble_ui::update::{App, Kind, MacFormat};
+
+/// The public half of foon's update key, which signs each release's manifest.
+const KEY: &str = "993072a574df51c06ca7ee5f25d109eab5dcf6a37ba3d42115e68f1d6770ff01";
+
+/// The installs foon updates itself, as scramble-ui's docs/UPDATES.md plans; packages and the rest get a notice.
+const INSTALLS: &[Kind] = &[Kind::WindowsMsi, Kind::MacDiskImage, Kind::Tarball];
+
+pub const APP: App = App {
+    name: "foon",
+    repo: "scrambletools/foon",
+    version: env!("CARGO_PKG_VERSION"),
+    production: crate::paths::PRODUCTION,
+    key: KEY,
+    mac: MacFormat::DiskImage,
+    installs: INSTALLS,
+    arch: None,
+};
