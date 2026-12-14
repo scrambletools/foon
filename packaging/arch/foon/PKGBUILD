@@ -1,0 +1,47 @@
+# Maintainer: Scramble Tools <https://github.com/scrambletools>
+pkgname=foon
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Video calls between computers'
+arch=('x86_64' 'aarch64' 'riscv64')
+url='https://github.com/scrambletools/foon'
+license=('MIT OR Apache-2.0')
+depends=('alsa-lib' 'avb-endpointd>=0.5.0' 'bzip2' 'ffmpeg' 'gcc-libs' 'glibc'
+         'hicolor-icon-theme' 'libpipewire' 'libxkbcommon' 'vulkan-icd-loader' 'wayland')
+makedepends=('cargo' 'clang' 'git')
+optdepends=('vulkan-driver: drawing on the graphics card, or vulkan-swrast without one'
+            'libx11: running under X11'
+            'libxcursor: running under X11'
+            'libxi: running under X11')
+# makepkg's link-time optimization makes GCC's objects, such as libspa's
+# C wrapper, ones Rust's linker cannot read.
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    # The installed copy, with its own settings and bus name, not a dev build.
+    export FOON_PRODUCTION=1
+    cargo build --frozen --release -p foon --bin foon
+}
+
+check() {
+    cd "$pkgname-$pkgver"
+    export RUSTUP_TOOLCHAIN=stable
+    export CARGO_TARGET_DIR=target
+    cargo test --frozen --workspace
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    scripts/dist-install.sh target/release "$pkgdir" /usr
+}

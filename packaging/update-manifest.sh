@@ -30,6 +30,7 @@ rust_arch() {
     case $1 in
     amd64 | x64 | x86_64) echo x86_64 ;;
     arm64 | aarch64) echo aarch64 ;;
+    riscv64) echo riscv64 ;;
     *) fail "no processor for $1" ;;
     esac
 }
@@ -38,7 +39,9 @@ targets=()
 for arch in x64 arm64; do
     targets+=("windows-$(rust_arch "$arch")-msi=$(one "foon-$version-$arch.msi")")
 done
-targets+=("macos-aarch64-dmg=$(one "foon-$version-arm64.dmg")")
+for arch in arm64 x86_64; do
+    targets+=("macos-$(rust_arch "$arch")-dmg=$(one "foon-$version-$arch.dmg")")
+done
 debs=0
 for path in "$dir"/foon_"$version"-1.*_*.deb; do
     name=$(basename "$path")

@@ -7,10 +7,11 @@ release workflow, and drafts a GitHub release from a tag.
 
 | System | Package | Notes |
 |---|---|---|
-| Debian 13, Ubuntu 24.04 and 26.04 | `.deb` for x86_64 and aarch64 | Built in a container of each release, against its FFmpeg |
-| Fedora 44 | `.rpm` for x86_64 and aarch64 | The same, against Fedora's FFmpeg |
+| Debian 13, Ubuntu 24.04 and 26.04 | `.deb` for x86_64, aarch64 and riscv64 | Built in a container of each release, against its FFmpeg; riscv64 cross-built on x86_64 |
+| Fedora 44 | `.rpm` for x86_64, aarch64 and riscv64 | The same, against Fedora's FFmpeg |
+| Arch Linux | `PKGBUILD` for x86_64, aarch64 and riscv64 | Built from the tag's source with `makepkg -si`; CI builds and runs it from the tree |
 | Windows | MSI for x64 and arm64 | With BtbN's GPL FFmpeg DLLs; per-user, into `%LOCALAPPDATA%\Programs\foon` |
-| macOS | Disk image for Apple Silicon | `foon.app` with Homebrew's FFmpeg; AVB needs plaa's installer for the BPF devices |
+| macOS | Disk image for Apple Silicon and one for Intel | `foon.app` with Homebrew's FFmpeg; AVB needs plaa's installer for the BPF devices |
 
 The Linux packages depend on avb-endpointd, whose `avb-netraw` opens
 foon's raw sockets, and the release carries avb-endpointd's and gptpd's
@@ -21,7 +22,13 @@ either would hold one release's FFmpeg names.
 
 The Windows and Mac packages carry GPL builds of FFmpeg, so the release
 also carries their sources: `foon-VERSION-windows-ffmpeg-sources.tar`
-and `foon-VERSION-macos-arm64-library-sources.tar`.
+and `foon-VERSION-macos-ARCH-library-sources.tar` for each Mac.
+
+Homebrew makes no Intel bottles, so the Intel Mac's job builds FFmpeg
+from source, which takes hours the first time;
+`packaging/macos/homebrew-cache.sh` keeps the builds. A tag's run sees
+only its own cache and main's, so run the workflow by hand on main once
+before tagging whenever Homebrew's FFmpeg has moved on.
 
 Each release also has `SHA256SUMS`, and `update.json` with its signature
 `update.json.sig`, which foon's updater reads (scramble-ui's

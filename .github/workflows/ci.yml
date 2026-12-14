@@ -34,8 +34,9 @@ jobs:
       - run: python3 scripts/third-party.py --check
       - run: desktop-file-validate data/*.desktop
       - run: >-
-          shellcheck packaging/macos/bundle.sh packaging/mailbox-server/certbot-deploy-hook
-          packaging/linux/*.sh packaging/windows/ffmpeg-sources.sh packaging/update-manifest.sh
+          shellcheck packaging/macos/bundle.sh packaging/macos/homebrew-cache.sh
+          packaging/mailbox-server/certbot-deploy-hook packaging/linux/*.sh packaging/arch/build.sh
+          packaging/windows/ffmpeg-sources.sh packaging/update-manifest.sh
 
   macos:
     # Apple Silicon, with Homebrew's FFmpeg.

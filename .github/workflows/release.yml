@@ -54,6 +54,26 @@ jobs:
             runner: ubuntu-24.04
           - arch: aarch64
             runner: ubuntu-24.04-arm
+          # RISC-V packages, for the releases that have the architecture,
+          # Fedora's as an alternative architecture: built on x86_64 with
+          # its libraries beside, for want of RISC-V runners (FOON_CROSS),
+          # as plaa's are.
+          - arch: riscv64
+            image: 'debian:13'
+            runner: ubuntu-24.04
+            cross: riscv64
+          - arch: riscv64
+            image: 'ubuntu:24.04'
+            runner: ubuntu-24.04
+            cross: riscv64
+          - arch: riscv64
+            image: 'ubuntu:26.04'
+            runner: ubuntu-24.04
+            cross: riscv64
+          - arch: riscv64
+            image: 'fedora:44'
+            runner: ubuntu-24.04
+            cross: riscv64
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -74,10 +94,16 @@ jobs:
         run: echo "name=$(tr -c 'a-z0-9\n' - <<<"$IMAGE")" >>"$GITHUB_OUTPUT"
         env:
           IMAGE: ${{ matrix.image }}
+      # The cross build runs foon --version, through QEMU.
+      - if: matrix.cross
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: ${{ matrix.cross }}
       - name: Build and package
         run: packaging/linux/build.sh "$IMAGE" dist
         env:
           IMAGE: ${{ matrix.image }}
+          FOON_CROSS: ${{ matrix.cross }}
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ steps.name.outputs.name }}-${{ matrix.arch }}
@@ -250,34 +276,96 @@ jobs:
           path: dist/*
 
   macos:
-    # foon.app in a disk image for Apple Silicon, carrying Homebrew's
-    # FFmpeg. foon reaches the network for AVB through the BPF devices,
-    # which plaa's installer opens. The sources of the libraries it
-    # carries go with the release. Once the repository variable
-    # MACOS_APP_IDENTITY is set (see docs/RELEASING.md), the app and the
-    # disk image carry Scramble Tools' Developer ID signature and are
-    # notarized; until then the app is signed ad hoc, and foon's updater,
-    # which installs only a notarized app, won't take it. The certificate
-    # and the App Store Connect API key are secrets of the environment
-    # "release".
+    # foon.app in a disk image for Apple Silicon and one for Intel Macs,
+    # each carrying Homebrew's FFmpeg, built on the oldest macOS supported,
+    # as Homebrew builds it for the macOS it runs on. foon reaches the
+    # network for AVB through the BPF devices, which plaa's installer
+    # opens. The sources of the libraries each carries go with the
+    # release. Once the repository variable MACOS_APP_IDENTITY is set (see
+    # docs/RELEASING.md), the apps and the disk images carry Scramble
+    # Tools' Developer ID signature and are notarized; until then the apps
+    # are signed ad hoc, and foon's updater, which installs only a
+    # notarized app, won't take them. The certificate and the App Store
+    # Connect API key are secrets of the environment "release".
+    name: macos (${{ matrix.arch }})
     if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'macos' }}
     environment: release
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          # GitHub's last Intel runner. Homebrew makes no Intel bottles
+          # since 7.0, so it builds FFmpeg and the formulae it needs from
+          # source here, which takes hours; packaging/macos/
+          # homebrew-cache.sh keeps the builds of each set of versions, as
+          # plaa's release does. A tag's run sees only its own cache and
+          # main's, so running this workflow by hand on main fills it for
+          # the next tag.
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
     env:
       SIGNING: ${{ vars.MACOS_APP_IDENTITY != '' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Homebrew's formulae
+        id: formulae
+        run: |
+          brew update
+          echo "HOMEBREW_NO_AUTO_UPDATE=1" >>"$GITHUB_ENV"
+          echo "key=$(packaging/macos/homebrew-cache.sh key ffmpeg pkgconf)" >>"$GITHUB_OUTPUT"
+      - if: matrix.arch == 'x86_64'
+        id: kegs
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/homebrew-kegs
+          key: homebrew-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
+      - if: steps.kegs.outputs.cache-hit == 'true'
+        name: Homebrew's builds, from the cache
+        run: packaging/macos/homebrew-cache.sh restore ~/homebrew-kegs
+      # The runner's own Python, from python.org, has relative links in
+      # /usr/local/bin where Homebrew's Python puts its own, so on Intel,
+      # where brew builds Python, linking it fails before its pip is
+      # installed, and what needs pip to build fails.
+      - if: matrix.arch == 'x86_64'
+        name: The runner's Python out of Homebrew's way
+        run: find /usr/local/bin -maxdepth 1 -lname '*Library/Frameworks/Python.framework/*' -print -delete
       - name: FFmpeg
         id: brew
         run: |
-          brew install ffmpeg pkgconf
+          # On Intel the post-install steps of some formulae it builds, such
+          # as ca-certificates' and python's, fail, and brew exits 1 though
+          # every formula is installed; none of those steps matter here, so
+          # it is the formulae that are checked.
+          brew install ffmpeg pkgconf || echo "::warning::brew install exited $?"
+          for formula in ffmpeg pkgconf; do
+              [ -n "$(brew list --versions "$formula")" ] || {
+                  echo "::error::$formula is not installed"
+                  exit 1
+              }
+          done
           echo "version=$(brew list --versions ffmpeg | cut -d' ' -f2)" >>"$GITHUB_OUTPUT"
+      # Kept at once, so a later step that fails does not cost the build;
+      # a cache that cannot be kept only costs the next run time.
+      - if: matrix.arch == 'x86_64' && steps.kegs.outputs.cache-hit != 'true'
+        name: Keep Homebrew's builds
+        id: keep
+        continue-on-error: true
+        run: packaging/macos/homebrew-cache.sh save ~/homebrew-kegs ffmpeg pkgconf
+      - if: steps.keep.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ~/homebrew-kegs
+          key: homebrew-${{ matrix.arch }}-${{ steps.formulae.outputs.key }}
       - uses: dtolnay/rust-toolchain@stable
       # Build scripts keep Homebrew's Cellar paths, which name FFmpeg's
       # version, so a new FFmpeg needs a cache of its own.
       - uses: Swatinem/rust-cache@v2
         with:
-          key: macos-arm64-ffmpeg-${{ steps.brew.outputs.version }}
+          key: macos-${{ matrix.arch }}-ffmpeg-${{ steps.brew.outputs.version }}
       - name: libclang for bindgen
         run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
       # A keychain of its own holding the Developer ID identity, for this
@@ -319,12 +407,14 @@ jobs:
         env:
           FOON_PRODUCTION: '1'
       - name: Check that it runs
+        env:
+          ARCH: ${{ matrix.arch }}
         run: |
           version=$(dist/foon.app/Contents/MacOS/foon --version)
           echo "$version"
           [[ $version == foon\ [0-9]*FFmpeg\ [0-9]* ]]
           for file in dist/foon.app/Contents/MacOS/foon dist/foon.app/Contents/Frameworks/*.dylib; do
-            [ "$(lipo -archs "$file")" = arm64 ]
+            [ "$(lipo -archs "$file")" = "$ARCH" ]
           done
       # The signatures, checked against the identity named: an app signed
       # by anyone else, or not notarized, must not go out.
@@ -366,17 +456,55 @@ jobs:
               { [ "$path" != "$url" ] && curl -sSLf --retry 3 --retry-all-errors -o "$file" "https://ftp.gnu.org/gnu/${path#gnu/}"; }
           done
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          tar -cf "dist/foon-$version-macos-arm64-library-sources.tar" -C sources .
+          tar -cf "dist/foon-$version-macos-${{ matrix.arch }}-library-sources.tar" -C sources .
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-arm64
+          name: macos-${{ matrix.arch }}
           path: |
             dist/*.dmg
             dist/*-library-sources.tar
 
+  arch:
+    # The PKGBUILD, built from this tree in a fresh Arch container as
+    # someone building it would, then installed and run.
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, install and run the package
+        run: |
+          pkgver=$(sed -n 's/^pkgver=//p' packaging/arch/foon/PKGBUILD)
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$pkgver" != "$version" ]; then
+            echo "The PKGBUILD's pkgver $pkgver is not version $version in Cargo.toml" >&2
+            exit 1
+          fi
+          git archive --prefix="foon-$pkgver/" -o "foon-$pkgver.tar.gz" HEAD
+          docker run --rm -v "$PWD:/work" -w /work archlinux:latest \
+            packaging/arch/build.sh "foon-$pkgver.tar.gz" dist-arch
+
+  aur:
+    # The AUR package builds from GitHub's source archive of the tag; its
+    # checksum is only known once the tag exists.
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: PKGBUILD with the source checksum
+        run: |
+          curl -sSLf -o source.tar.gz \
+            "https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${GITHUB_REF_NAME}.tar.gz"
+          sum=$(sha256sum source.tar.gz | cut -d' ' -f1)
+          mkdir -p aur
+          sed "s/^sha256sums=('SKIP')/sha256sums=('$sum')/" packaging/arch/foon/PKGBUILD >aur/PKGBUILD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aur
+          path: aur/*
+
   release:
     if: github.ref_type == 'tag'
-    needs: [linux, windows, windows-ffmpeg-sources, macos]
+    needs: [linux, arch, aur, windows, windows-ffmpeg-sources, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -389,6 +517,8 @@ jobs:
         run: |
           mkdir -p upload
           cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* upload/
+          # The PKGBUILD, to build the Arch package.
+          cp artifacts/aur/* upload/
           # avb-endpointd's packages, which the Linux packages depend on,
           # and gptpd's, which avb-endpointd's depend on.
           gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D upload -p 'gptpd*.deb' -p 'gptpd*.rpm'
