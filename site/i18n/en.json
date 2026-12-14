@@ -1,0 +1,1015 @@
+{
+ "df31777d252e": {
+  "page": "index.html",
+  "text": "foon: video calls between computers, on your network and over the internet"
+ },
+ "5e848434e764": {
+  "page": "index.html",
+  "text": "<img1>foon"
+ },
+ "fc338f87a058": {
+  "page": "index.html",
+  "text": "Features"
+ },
+ "a479c9c34e87": {
+  "page": "index.html",
+  "text": "Download"
+ },
+ "cd9e8f38bcfe": {
+  "page": "index.html",
+  "text": "Tour"
+ },
+ "7b4379a60050": {
+  "page": "index.html",
+  "text": "Specs"
+ },
+ "c60f2f817f12": {
+  "page": "index.html",
+  "text": "Source on GitHub"
+ },
+ "076e273e7e21": {
+  "page": "index.html",
+  "text": "foon"
+ },
+ "ad168cf580f7": {
+  "page": "index.html",
+  "text": "<span1>Video calls between computers.</span1> <span2>Call the other computers on your AVB network with a click, or send a call link and take the call from anywhere on the internet, with each side's camera and&nbsp;sound.</span2>"
+ },
+ "7dccd2c7bff3": {
+  "page": "index.html",
+  "text": "<a1>Download foon {v}</a1> <a2>Build foon from source</a2> <a3>Source on GitHub</a3>"
+ },
+ "e9d2f55de385": {
+  "page": "index.html",
+  "text": "Free and open source under the MIT or Apache 2.0 license, on Linux, Windows and macOS. In 38 languages, including right-to-left."
+ },
+ "735da71bafde": {
+  "page": "index.html",
+  "text": "What foon does"
+ },
+ "511df61ff304": {
+  "page": "index.html",
+  "text": "Calls on your network"
+ },
+ "72305bee594c": {
+  "page": "index.html",
+  "text": "foon's window lists the computers on your AVB network that take calls, each with a Call button. A call rings the other computer and carries both cameras and both microphones on the network's own clock, with no server in between."
+ },
+ "fe211292fbb8": {
+  "page": "index.html",
+  "text": "Calls over the internet"
+ },
+ "696c1f172fc9": {
+  "page": "index.html",
+  "text": "Make a call link and send it to whoever you want to hear from. Anyone with it can call this computer from anywhere, until the link ends or you withdraw it."
+ },
+ "f8c1f3fe8178": {
+  "page": "index.html",
+  "text": "Straight to the other side"
+ },
+ "6f9abdd03437": {
+  "page": "index.html",
+  "text": "An internet call's sound and pictures go from one computer to the other over WebRTC, encrypted, or through a relay where neither can reach the other. The link's secret vouches for both sides' keys, so the call service can't listen in."
+ },
+ "f67c324a2ffb": {
+  "page": "index.html",
+  "text": "Camera and sound"
+ },
+ "c5c6faeccac4": {
+  "page": "index.html",
+  "text": "Each side's camera and microphone, with your own picture in a corner of the call, and Mute and Camera off a click away. Hanging up ends the call on both sides at once."
+ },
+ "8ac318761bb9": {
+  "page": "index.html",
+  "text": "Pictures coded on the graphics card"
+ },
+ "72b4c961580b": {
+  "page": "index.html",
+  "text": "Internet calls code your camera as H.264 on the graphics card where one can, and otherwise with Cisco's OpenH264, which foon downloads from Cisco once you turn it on. Sound goes as Opus, with echo and noise taken out."
+ },
+ "7828959ecf13": {
+  "page": "index.html",
+  "text": "Rings with its window closed"
+ },
+ "45f65f4919d1": {
+  "page": "index.html",
+  "text": "With its tray icon, or its menu bar item on a Mac, foon keeps running when its window closes, so calls still ring, and its menu calls the other computers. On Linux, avb-endpointd starts foon when a call comes."
+ },
+ "61e6dcca7656": {
+  "page": "index.html",
+  "text": "On each system"
+ },
+ "1b20d6e700a6": {
+  "page": "index.html",
+  "text": "Calls on the network and over the internet on Linux and macOS, through avb-endpointd on Linux and an AVB entity of foon's own on a Mac. On Windows, foon makes internet calls only."
+ },
+ "cf368c3574ba": {
+  "page": "index.html",
+  "text": "Updates when you ask"
+ },
+ "f67aa188a734": {
+  "page": "index.html",
+  "text": "Check for Updates in Settings looks on GitHub for a newer foon, and only when you click it. Update and Restart installs it over the copy you have, after checking every file against a list signed with foon's own key, and waits while a call rings or lasts."
+ },
+ "7506fe4c60df": {
+  "page": "index.html",
+  "text": "From plaa"
+ },
+ "edf043e23c91": {
+  "page": "index.html",
+  "text": "foon took calls over from plaa, the media player, and takes plaa's call settings the first time it starts."
+ },
+ "ad3edae34bf7": {
+  "page": "index.html",
+  "text": "<a1>Take the tour</a1>"
+ },
+ "4f6b09804f5d": {
+  "page": "index.html",
+  "text": "Calls on your AVB network"
+ },
+ "c58c1327aee7": {
+  "page": "index.html",
+  "text": "On Linux and macOS, foon calls through an AVB entity, avb-endpointd's on Linux and one of foon's own on a Mac, as tsLAN's AV Calling Profile describes. The two computers find each other and talk over the network itself, with nothing on the internet involved."
+ },
+ "70542fa0f737": {
+  "page": "index.html",
+  "text": "Who takes calls"
+ },
+ "fc266e99b718": {
+  "page": "index.html",
+  "text": "The computers on the network that have calls on in foon, each listed by the name it gives calls in Settings."
+ },
+ "81b62ad785bb": {
+  "page": "index.html",
+  "text": "Ringing"
+ },
+ "f65dbb6401e2": {
+  "page": "index.html",
+  "text": "A call rings until the other side accepts or declines it, and foon tells you when that side is busy, doesn't answer or can't be reached, or when you missed a call."
+ },
+ "0dd4ff44622f": {
+  "page": "index.html",
+  "text": "The camera"
+ },
+ "d607824e7ffe": {
+  "page": "index.html",
+  "text": "On Linux, avb-endpointd sends the camera you choose as MJPEG at 720p or as the camera's own H.264. On a Mac, foon codes the camera as H.264 itself."
+ },
+ "168d6a3d2cef": {
+  "page": "index.html",
+  "text": "In step"
+ },
+ "3a09ee58313b": {
+  "page": "index.html",
+  "text": "Each call's sound and pictures are lined up on gPTP time, so voices and lips match, and on a Mac foon allows for how long its camera takes to deliver a picture."
+ },
+ "6f36dded4267": {
+  "page": "index.html",
+  "text": "Beside plaa's sharing"
+ },
+ "e32d7e1ab2bb": {
+  "page": "index.html",
+  "text": "When plaa shares this computer's camera or microphone on the network, turning the camera off or muting in a call stops that sharing too, until you turn the camera back on, unmute or hang up."
+ },
+ "075ad7cca718": {
+  "page": "index.html",
+  "text": "On every system, foon calls over the internet with call links. A link rings the computer that made it through foon's call service, and the call itself goes between the two computers over WebRTC."
+ },
+ "2ba9a6e53899": {
+  "page": "index.html",
+  "text": "Call links"
+ },
+ "26a78a88c285": {
+  "page": "index.html",
+  "text": "Make a link that lasts an hour, a day, a week or until you withdraw it, and copy it to send. A computer can hold up to 100 links, and withdrawing one stops it ringing at once."
+ },
+ "4699c023dc01": {
+  "page": "index.html",
+  "text": "Calling a link"
+ },
+ "3029158b5db3": {
+  "page": "index.html",
+  "text": "Paste a link into foon's window to call it. The other side sees the name you give calls and can accept or decline."
+ },
+ "63bb6d62d894": {
+  "page": "index.html",
+  "text": "A secret only the link holds"
+ },
+ "56e82cde739e": {
+  "page": "index.html",
+  "text": "The part of a link after <code>#</code> never reaches the call service. The caller proves it holds that secret, and both sides check each other's keys against it before the call connects."
+ },
+ "e16273b90401": {
+  "page": "index.html",
+  "text": "Through any network"
+ },
+ "9d8a143a46ec": {
+  "page": "index.html",
+  "text": "Where the two computers can't reach each other directly, the call goes through Cloudflare's TURN relays, over UDP or over TLS on port 443 for networks that block UDP."
+ },
+ "8ee89830fe96": {
+  "page": "index.html",
+  "text": "foon {v} for Linux, Windows and macOS. Every file is on the <a1>release page</a1>, with <a2>checksums</a2>. On Linux each package uses its release's own FFmpeg; on Windows and macOS foon carries its own."
+ },
+ "bc0792d8dc81": {
+  "page": "index.html",
+  "text": "System"
+ },
+ "fd6c3ebf7bef": {
+  "page": "index.html",
+  "text": "Install"
+ },
+ "de89bebd80f9": {
+  "page": "index.html",
+  "text": "Windows 10 and 11"
+ },
+ "6c17be6fc87e": {
+  "page": "index.html",
+  "text": "Installer (.msi): <span1></span1>"
+ },
+ "266dca3640a2": {
+  "page": "index.html",
+  "text": "Open it: it installs for you alone, with no administrator prompt"
+ },
+ "3eb945fb74c5": {
+  "page": "index.html",
+  "text": "macOS 15 and later"
+ },
+ "83e56629d8e6": {
+  "page": "index.html",
+  "text": "Disk image (.dmg): <span1></span1>"
+ },
+ "6345669ce966": {
+  "page": "index.html",
+  "text": "Open it and drag foon to Applications"
+ },
+ "5c2ceb011c6e": {
+  "page": "index.html",
+  "text": ".deb: <span1></span1>"
+ },
+ "86a6723896b9": {
+  "page": "index.html",
+  "text": "<code>sudo apt install ./gptpd_*.deb ./avb-endpointd_*.deb ./foon_{v}-1.{distro}_*.deb</code>"
+ },
+ "cce5a375a053": {
+  "page": "index.html",
+  "text": ".rpm: <span1></span1>"
+ },
+ "9dd5d5152441": {
+  "page": "index.html",
+  "text": "<code>sudo dnf install ./gptpd-*.rpm ./avb-endpointd-*.rpm ./foon-{v}-1.{distro}.*.rpm</code>"
+ },
+ "f96ddf323d80": {
+  "page": "index.html",
+  "text": "Arch"
+ },
+ "8e22316ab7bd": {
+  "page": "index.html",
+  "text": "<a1>PKGBUILD</a1>: <span1></span1>"
+ },
+ "8dc159054b3e": {
+  "page": "index.html",
+  "text": "<code>makepkg -si</code> in a folder with it. It builds foon from source, as there is no prebuilt package"
+ },
+ "033fae6f14e6": {
+  "page": "index.html",
+  "text": "On Linux, foon needs avb-endpointd and gptpd, which no distribution carries yet: their packages are on the <a1>release page</a1> beside foon's, and the commands above install all three. On Arch, first build gptpd's <a2>PKGBUILD</a2>, then avb-endpointd's <a3>PKGBUILD</a3> with <a4>avb-endpointd.install</a4>, each with <code>makepkg -si</code>."
+ },
+ "90beae67117b": {
+  "page": "index.html",
+  "text": "On a Mac, internet calls need nothing more. Calls on the AVB network reach it through the Mac's BPF devices, which <a1>plaa's installer</a1> opens to the <code>access_bpf</code> group."
+ },
+ "733985f9dd62": {
+  "page": "index.html",
+  "text": "The Windows installer and <code>foon.exe</code> are signed by Scramble Tools LLC, and the Mac's <code>foon.app</code> and disk image with its Developer ID, notarized by Apple. See <a1>how foon is released</a1> for what each package holds, and the release for the sources of the libraries the Windows and macOS packages carry."
+ },
+ "20fb303c145f": {
+  "page": "index.html",
+  "text": "foon has no release yet. Until the first one, build it from source as its <a1>README</a1> describes, with stable Rust 1.95 or later and FFmpeg's development libraries."
+ },
+ "321062598d1b": {
+  "page": "index.html",
+  "text": "Code signing policy"
+ },
+ "24fdeb1d9384": {
+  "page": "index.html",
+  "text": "Windows releases of foon are signed by Scramble Tools LLC with <a1>Microsoft Azure Artifact Signing</a1>, and macOS releases with Scramble Tools' Developer ID, notarized by Apple."
+ },
+ "e7be8d36cd7d": {
+  "page": "index.html",
+  "text": "<strong>What is signed:</strong> <code>foon.exe</code>, <code>foon.app</code>, the Windows installer and the Mac disk image, built from this project's own <a1>source code</a1> by its GitHub Actions release workflow, and the libraries they carry: FFmpeg's DLLs from BtbN's builds, pinned by checksum, and on macOS the Homebrew libraries inside <code>foon.app</code>."
+ },
+ "adb4574276e8": {
+  "page": "index.html",
+  "text": "<strong>Committers and reviewers:</strong> the members of the <a1>scrambletools</a1> GitHub organization, who review every outside contribution before it is merged."
+ },
+ "2105694538c0": {
+  "page": "index.html",
+  "text": "<strong>Approvers:</strong> the owner of the <a1>scrambletools</a1> GitHub organization, who alone can run the release workflow, which signs, and publish a release."
+ },
+ "038f185e19f1": {
+  "page": "index.html",
+  "text": "Signing runs only in the release workflow, when a version is tagged or when the owner runs it by hand to try the packages. It signs in to Azure with GitHub's OpenID Connect token, so no Azure secret is stored; the macOS certificate and the notary key are secrets of the workflow's release environment. Everyone on the team signs in to GitHub and Azure with two-factor authentication."
+ },
+ "cf01481f626d": {
+  "page": "index.html",
+  "text": "Privacy"
+ },
+ "bbc9214e406e": {
+  "page": "index.html",
+  "text": "This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. foon goes online for internet calls, which Settings can turn off, to download OpenH264 from Cisco when you turn it on, and to update itself when you ask. Once you make a call link, foon keeps a connection to its call service, which runs on Cloudflare, so the link can ring this computer; calling someone else's link connects to it for that call. The service keeps a hash of your mailbox's key and when your links end, and passes a call's messages between the two computers until it ends. It never sees a link's secret or a call's sound and pictures. Those go from one computer to the other, encrypted, or through Cloudflare's TURN relay where the two can't reach each other, and foon asks Cloudflare's STUN server for this computer's address outside its network. Check for Updates asks GitHub for foon's latest release, sending nothing about you or your computer, and Update and Restart downloads it from there. On your local network, with calls on, foon takes part in the AVB network on the port you choose, and the other computers there see the name you give calls. foon has no accounts and sends no telemetry. This website sets no cookies and loads nothing from other sites."
+ },
+ "57e5f3ebe052": {
+  "page": "index.html",
+  "text": "foon is free software under the <a1>MIT License</a1> or the <a2>Apache License 2.0</a2>. Made by <a3>Scramble Tools</a3>. <a4>Code signing policy</a4> · <a5>Privacy</a5>"
+ },
+ "10f126f011ac": {
+  "page": "index.html",
+  "text": "foon is a free, open source app for video calls between computers on Linux, Windows and macOS. It calls the other computers on your AVB network with a click, and anyone you send a call link to over the internet.",
+  "attribute": true
+ },
+ "30ce9fb557d7": {
+  "page": "index.html",
+  "text": "The foon icon",
+  "attribute": true
+ },
+ "2223855864dc": {
+  "page": "tour.html",
+  "text": "A tour of foon"
+ },
+ "2806db455f88": {
+  "page": "tour.html",
+  "text": "<a1>The window</a1>"
+ },
+ "ef07441f8f99": {
+  "page": "tour.html",
+  "text": "<a1>Calls on the network</a1>"
+ },
+ "afe32893054d": {
+  "page": "tour.html",
+  "text": "<a1>Call links</a1>"
+ },
+ "3e618f46dc71": {
+  "page": "tour.html",
+  "text": "<a1>Calling a link</a1>"
+ },
+ "5a67fdb9525c": {
+  "page": "tour.html",
+  "text": "<a1>In a call</a1>"
+ },
+ "713e6461985a": {
+  "page": "tour.html",
+  "text": "<a1>Ringing with the window closed</a1>"
+ },
+ "0183b04870f6": {
+  "page": "tour.html",
+  "text": "<a1>Settings</a1>"
+ },
+ "c953c49d05dd": {
+  "page": "tour.html",
+  "text": "<a1>Coming from plaa</a1>"
+ },
+ "70153fb14dec": {
+  "page": "tour.html",
+  "text": "<a1>On each system</a1>"
+ },
+ "c104c0a0333c": {
+  "page": "tour.html",
+  "text": "<a1>Updates</a1>"
+ },
+ "2fd230342410": {
+  "page": "tour.html",
+  "text": "<a1>Command line</a1>"
+ },
+ "f9acb64acd55": {
+  "page": "tour.html",
+  "text": "This tour walks through what foon does, in the order you are likely to meet it. foon makes video calls between computers in two ways: with the other computers on the same AVB network, and over the internet with call links. Windows has the second only."
+ },
+ "e2263a59774e": {
+  "page": "tour.html",
+  "text": "The window"
+ },
+ "f909337bd42f": {
+  "page": "tour.html",
+  "text": "foon's window lists the calls you can make. On this network comes first, with the computers here that take calls, each with a Call button. Over the internet follows, with the call links this computer made and a field to paste someone else's. The Settings button sits at the top. There is one running foon: starting it again brings its window forward."
+ },
+ "4ee4c895de70": {
+  "page": "tour.html",
+  "text": "Until calls are on, the network part says so and points to Settings, and until a wired port is chosen there, it asks for one. Internet calls are on from the start."
+ },
+ "cccf61acb201": {
+  "page": "tour.html",
+  "text": "Calls on the network"
+ },
+ "bcd03342665d": {
+  "page": "tour.html",
+  "text": "Calls on an AVB network go between the computers' own AVB entities, as tsLAN's AV Calling Profile describes: avb-endpointd's on Linux, and on a Mac an entity foon runs itself. Turn on Video calls in Settings and choose the wired port the other computers are on. On Linux the port needs a PTP hardware clock, such as an Intel I210's. On a Mac, the port needs AVB turned on in Audio MIDI Setup's Network Device Browser."
+ },
+ "338fee537606": {
+  "page": "tour.html",
+  "text": "The computers on that network with calls on then show in the list, by the name each one gives calls. Call rings one; its foon shows who is calling, with Accept and Decline. Once it is accepted, each side's camera and microphone go to the other, lined up on the network's gPTP time so voices and lips match. Nothing on the internet takes part."
+ },
+ "15e69bf94c9e": {
+  "page": "tour.html",
+  "text": "On Linux, avb-endpointd sends the camera you choose in Settings, as MJPEG at 720p or as the camera's own H.264, and shows foon what it sends, for your own picture in the call. On a Mac, foon codes the camera as H.264 itself, allowing for how long the camera takes to deliver each picture, so it arrives in step with the sound."
+ },
+ "70dadfad726e": {
+  "page": "tour.html",
+  "text": "Calls on the network have no echo canceling. Without headphones, the other side may hear itself."
+ },
+ "9106baa92975": {
+  "page": "tour.html",
+  "text": "A call link rings this computer from anywhere on the internet. Make a link offers four lengths: an hour, a day, a week, or until withdrawn. Each link shows when it ends, Copy link to copy it, and Withdraw link, which stops it ringing at once. A computer can hold up to 100 links."
+ },
+ "a64bf6a32541": {
+  "page": "tour.html",
+  "text": "A link starts with <code>https://call.foon.run/</code> and ends with its secret, after <code>#</code>, which stays between the two computers and never reaches foon's call service. Anyone with the link can call this computer until it ends or you withdraw it, so send it only to whoever you want to hear from."
+ },
+ "a9b289eadba2": {
+  "page": "tour.html",
+  "text": "The links ring through foon's call service, which passes a call's messages between the two computers until it ends. While foon can't reach the service, the window says so and keeps trying, and your links can't ring until it gets through."
+ },
+ "06b73490e39b": {
+  "page": "tour.html",
+  "text": "Paste a link someone sent you into the field under Over the internet, and Call rings the computer that made it. The other side sees the name you give calls and can accept or decline. If the text isn't a foon call link, foon says so."
+ },
+ "973d8471e265": {
+  "page": "tour.html",
+  "text": "The caller proves it holds the link's secret, and each side checks the other's keys against it before the call connects, so the call service can't put itself in the middle. The call's sound and pictures then go from one computer to the other over WebRTC, encrypted. Where neither can reach the other, they go through Cloudflare's TURN relays, over UDP, or over TLS on port 443 on networks that block UDP."
+ },
+ "f8528d6624b5": {
+  "page": "tour.html",
+  "text": "Internet calls code your camera as H.264 on the graphics card where one can: NVENC, VA-API, AMF, Quick Sync, Media Foundation or VideoToolbox. Where none can, they use Cisco's OpenH264, once you turn it on in Settings. The microphone goes as Opus, with echo and noise taken out, and the picture's quality follows what the network carries."
+ },
+ "a629a43e4190": {
+  "page": "tour.html",
+  "text": "In a call"
+ },
+ "8621454e855b": {
+  "page": "tour.html",
+  "text": "A call opens a window of its own, with the other side's picture and yours in a corner. Its buttons mute your microphone, turn your camera off and on, and hang up, which ends the call on both sides at once. If the other side goes unheard for a few seconds, the window says the connection is interrupted, and if it stays unheard, the call is lost."
+ },
+ "f187fff9f81f": {
+  "page": "tour.html",
+  "text": "The window also says when your microphone sends only silence, when it or your speakers can't reach the call, and when no camera is found. When a call ends, it says how: declined, busy, no answer, couldn't be reached, doesn't take calls, missed, or hung up."
+ },
+ "5a6bd0fc419d": {
+  "page": "tour.html",
+  "text": "Ringing with the window closed"
+ },
+ "75c22d34e639": {
+  "page": "tour.html",
+  "text": "With Tray icon on in Settings, or Menu bar item on a Mac, foon keeps running when its window closes, so calls still ring. Its menu opens foon, calls the other computers on the network, and quits. With it off, closing the window quits foon."
+ },
+ "ae3e6ba7c282": {
+  "page": "tour.html",
+  "text": "On Linux, avb-endpointd starts foon when a call on the network rings and foon isn't running. On a Mac, with calls and the menu bar item on, foon starts at login. A link rings only a running foon."
+ },
+ "c7f73bb54d92": {
+  "page": "tour.html",
+  "text": "Settings"
+ },
+ "e5e41c2f1a34": {
+  "page": "tour.html",
+  "text": "Settings opens over the window and closes with its close button or Escape. It has:"
+ },
+ "2fb42847f16b": {
+  "page": "tour.html",
+  "text": "Video calls, for calls on the network, with Name in calls, the name the other computers list this one as, the wired port, and on Linux and macOS the camera those calls send."
+ },
+ "d2bde8116922": {
+  "page": "tour.html",
+  "text": "Tray icon, or Menu bar item on a Mac."
+ },
+ "8e199faa6789": {
+  "page": "tour.html",
+  "text": "Internet calls, with the camera and microphone they send."
+ },
+ "67e307fbe544": {
+  "page": "tour.html",
+  "text": "OpenH264 Video Codec provided by Cisco Systems, Inc., which foon downloads from Cisco when you turn it on, for computers with no hardware video encoder. Turning it off stops foon using it."
+ },
+ "368fff5c479d": {
+  "page": "tour.html",
+  "text": "foon's version, and Check for Updates."
+ },
+ "600a01fbbc2e": {
+  "page": "tour.html",
+  "text": "foon keeps its settings in <code>~/.config/foon.toml</code> on Linux, <code>%APPDATA%\\foon\\foon.toml</code> on Windows and <code>~/Library/Application Support/foon/foon.toml</code> on macOS, and your call links beside them in <code>foon-links.json</code>."
+ },
+ "068dbb1945cb": {
+  "page": "tour.html",
+  "text": "Coming from plaa"
+ },
+ "e551348f5e8f": {
+  "page": "tour.html",
+  "text": "plaa made calls before foon took them over. The first time foon starts, it takes plaa's call settings: whether calls are on, the name in calls, the wired port, and the sound device and volume. plaa's own settings stay as they are."
+ },
+ "e44b67529574": {
+  "page": "tour.html",
+  "text": "On Linux, foon calls on the network through avb-endpointd, and its packages depend on it. Its tray icon works in any desktop with a status notifier tray, and on desktops that draw no title bars, such as Hyprland, foon's windows have a close button of their own."
+ },
+ "2a3b2b0c23be": {
+  "page": "tour.html",
+  "text": "On a Mac, foon has the Mac's menu bar, with Settings (⌘,), Hide and Quit (⌘Q), Edit, and Window. Calls on the network go through an AVB entity foon runs itself, which reaches the network through the Mac's BPF devices; plaa's installer opens them."
+ },
+ "7b2ccf530d23": {
+  "page": "tour.html",
+  "text": "On Windows, foon makes internet calls only, and has no tray icon, so closing the window quits it."
+ },
+ "c76d18079a07": {
+  "page": "tour.html",
+  "text": "Updates"
+ },
+ "c775fcd35b0c": {
+  "page": "tour.html",
+  "text": "foon looks for a new release only when you ask. Check for Updates, in Settings, asks GitHub for foon's latest release and sends nothing about you or your computer. If there is a newer one, Update and Restart downloads it, installs it and starts foon again."
+ },
+ "0ca56beafdb3": {
+  "page": "tour.html",
+  "text": "foon installs the update the same way it was installed: from the Windows installer, the Mac disk image, or the Linux .deb or .rpm, with the avb-endpointd and gptpd packages it needs, for which Linux asks for your password. Each release carries a list of its files signed with foon's own key, and foon installs nothing that doesn't match it. While a call rings or lasts, Update and Restart waits for it to end."
+ },
+ "f6fe35e20917": {
+  "page": "tour.html",
+  "text": "Command line"
+ },
+ "e31d972229de": {
+  "page": "tour.html",
+  "text": "Option"
+ },
+ "ca032b5844df": {
+  "page": "tour.html",
+  "text": "What it does"
+ },
+ "f558c7843bdc": {
+  "page": "tour.html",
+  "text": "<code>foon</code>"
+ },
+ "1e6b9d9cf2a3": {
+  "page": "tour.html",
+  "text": "Opens foon's window, or brings the running foon's forward"
+ },
+ "259175005064": {
+  "page": "tour.html",
+  "text": "<code>foon --interfaces</code>"
+ },
+ "6b730f42b37c": {
+  "page": "tour.html",
+  "text": "Lists the wired ports, and whether foon can take calls on each"
+ },
+ "542f7d97561f": {
+  "page": "tour.html",
+  "text": "<code>foon --version</code>"
+ },
+ "af2ff7a09a55": {
+  "page": "tour.html",
+  "text": "Shows the version"
+ },
+ "3be23bfef86c": {
+  "page": "tour.html",
+  "text": "<code>foon --help</code>"
+ },
+ "4b705a1f8516": {
+  "page": "tour.html",
+  "text": "Shows the options"
+ },
+ "2d63f318509b": {
+  "page": "tour.html",
+  "text": "A tour of foon: calls on your AVB network, call links and calls over the internet, what a call shows, ringing with the window closed, Settings, coming from plaa, each system, updates and the command line.",
+  "attribute": true
+ },
+ "f5cbdf6bfb51": {
+  "page": "tour.html",
+  "text": "Contents",
+  "attribute": true
+ },
+ "68c05e1bea19": {
+  "page": "specs.html",
+  "text": "foon specifications"
+ },
+ "0c709f9886c3": {
+  "page": "specs.html",
+  "text": "Specifications"
+ },
+ "c538205c7382": {
+  "page": "specs.html",
+  "text": "foon {v}, video calls between computers. For what each feature does, see the <a1>tour</a1>."
+ },
+ "77df58244ee6": {
+  "page": "specs.html",
+  "text": "<a1>Systems</a1>"
+ },
+ "062e5ea1dbfb": {
+  "page": "specs.html",
+  "text": "<a1>Calls over the internet</a1>"
+ },
+ "4a8e4a99ccc3": {
+  "page": "specs.html",
+  "text": "<a1>Languages</a1>"
+ },
+ "0e3d994d9865": {
+  "page": "specs.html",
+  "text": "<a1>Technology</a1>"
+ },
+ "47da9a90205a": {
+  "page": "specs.html",
+  "text": "<a1>Settings and data</a1>"
+ },
+ "ca9f059b4152": {
+  "page": "specs.html",
+  "text": "<a1>License and privacy</a1>"
+ },
+ "1413f8bb4824": {
+  "page": "specs.html",
+  "text": "Systems and processors"
+ },
+ "a239107ef28f": {
+  "page": "specs.html",
+  "text": "Versions"
+ },
+ "2aee1b9d4885": {
+  "page": "specs.html",
+  "text": "Processors"
+ },
+ "0a999012ffb8": {
+  "page": "specs.html",
+  "text": "Packages"
+ },
+ "83ad8510bbd3": {
+  "page": "specs.html",
+  "text": "Linux"
+ },
+ "6456b5b05b07": {
+  "page": "specs.html",
+  "text": "Debian 13, Ubuntu 24.04 and 26.04, Fedora 44, Arch; Wayland and X11"
+ },
+ "ae5ba4af13a1": {
+  "page": "specs.html",
+  "text": "x86_64, ARM64, RISC-V"
+ },
+ "d270cea31435": {
+  "page": "specs.html",
+  "text": ".deb and .rpm for each release, PKGBUILD for Arch"
+ },
+ "26d9c28d789c": {
+  "page": "specs.html",
+  "text": "Windows"
+ },
+ "0346c8a43cf8": {
+  "page": "specs.html",
+  "text": "x64, ARM64"
+ },
+ "f0604cd0679e": {
+  "page": "specs.html",
+  "text": "Per-user installer (.msi)"
+ },
+ "cd6fdcbf5a86": {
+  "page": "specs.html",
+  "text": "macOS"
+ },
+ "5e72604844d4": {
+  "page": "specs.html",
+  "text": "macOS 15 or later"
+ },
+ "0e5a98cf3a70": {
+  "page": "specs.html",
+  "text": "Apple Silicon, Intel"
+ },
+ "e6268f54a076": {
+  "page": "specs.html",
+  "text": "Disk image (.dmg)"
+ },
+ "0a19b7e26b2b": {
+  "page": "specs.html",
+  "text": "Calls"
+ },
+ "4f2124ac23e4": {
+  "page": "specs.html",
+  "text": "On an AVB network and over the internet on Linux and macOS; over the internet only on Windows"
+ },
+ "ab255c27aec8": {
+  "page": "specs.html",
+  "text": "Graphics"
+ },
+ "e3e3c2593378": {
+  "page": "specs.html",
+  "text": "The graphics card through Vulkan on Linux, Direct3D 12 or Vulkan on Windows, and Metal on macOS"
+ },
+ "493adfa792db": {
+  "page": "specs.html",
+  "text": "FFmpeg"
+ },
+ "e5bb5fe792d4": {
+  "page": "specs.html",
+  "text": "The system's on Linux, each package built for its release's; FFmpeg inside the Windows and macOS packages"
+ },
+ "86d67413e7f1": {
+  "page": "specs.html",
+  "text": "Instances"
+ },
+ "a33daa5a4787": {
+  "page": "specs.html",
+  "text": "One running foon per user; starting it again brings its window forward"
+ },
+ "b8db515e7ae6": {
+  "page": "specs.html",
+  "text": "Look"
+ },
+ "19b94d043d74": {
+  "page": "specs.html",
+  "text": "Material Design 3, light or dark, in the system's accent color"
+ },
+ "a04336ebffe0": {
+  "page": "specs.html",
+  "text": "Only when you ask, from GitHub: the Windows installer, the Mac disk image and the Linux .deb and .rpm update in place, each file checked against a list the release signs with Ed25519"
+ },
+ "1ed77c3f7ffc": {
+  "page": "specs.html",
+  "text": "Protocol"
+ },
+ "5a9dec593e07": {
+  "page": "specs.html",
+  "text": "tsLAN's AV Calling Profile over ATDECC, between the computers' AVB entities: avb-endpointd's on Linux, one of foon's own on a Mac"
+ },
+ "57e8becd7a43": {
+  "page": "specs.html",
+  "text": "Finding"
+ },
+ "93c9ffc9c907": {
+  "page": "specs.html",
+  "text": "The computers on the network with calls on, by the name each gives calls"
+ },
+ "bc17c1f0179a": {
+  "page": "specs.html",
+  "text": "Video"
+ },
+ "4bebff019c80": {
+  "page": "specs.html",
+  "text": "On Linux, the camera avb-endpointd sends, as MJPEG at 720p or the camera's own H.264; on a Mac, foon's H.264 at 720p; the other side's decoded on the graphics card where it can be"
+ },
+ "b4e3efeba10e": {
+  "page": "specs.html",
+  "text": "Sound"
+ },
+ "acf38c163f74": {
+  "page": "specs.html",
+  "text": "Each side's microphone and speakers, which avb-endpointd opens on Linux"
+ },
+ "6c82e6dd8680": {
+  "page": "specs.html",
+  "text": "Time"
+ },
+ "32a779ede53e": {
+  "page": "specs.html",
+  "text": "Sound and pictures lined up on gPTP time: from gptpd on Linux, on an interface with a PTP hardware clock such as Intel's I210; the Mac's own on macOS"
+ },
+ "90ce1a222e46": {
+  "page": "specs.html",
+  "text": "On Linux, avb-endpointd starts foon over D-Bus when a call rings, and mutes the call as soon as foon goes away; on a Mac, foon starts at login with calls and the menu bar item on"
+ },
+ "89c8a48b7fcb": {
+  "page": "specs.html",
+  "text": "Beside plaa"
+ },
+ "01d316a653e0": {
+  "page": "specs.html",
+  "text": "Camera off and Mute in a call hold off plaa's Camera Sharing and Mic Sharing until the camera is back on, the microphone unmuted or the call over"
+ },
+ "014bcd654c60": {
+  "page": "specs.html",
+  "text": "Links"
+ },
+ "e9dbdd999c14": {
+  "page": "specs.html",
+  "text": "Addresses on <code>call.foon.run</code> with a secret after <code>#</code>, lasting an hour, a day, a week or until withdrawn; up to 100 per computer"
+ },
+ "1ca8477fc768": {
+  "page": "specs.html",
+  "text": "Through foon's call service over WebSockets and TLS, which passes a call's messages between the two computers; the caller proves it holds the link's secret with an HMAC"
+ },
+ "0c77aeece8c2": {
+  "page": "specs.html",
+  "text": "Media"
+ },
+ "a9c368a2dfd3": {
+  "page": "specs.html",
+  "text": "WebRTC through str0m, encrypted with DTLS-SRTP; the link's secret vouches for both sides' session descriptions"
+ },
+ "b1def830c350": {
+  "page": "specs.html",
+  "text": "H.264, starting at 1 Mbit/s and up to 2.5 Mbit/s as the network allows, coded on the graphics card through FFmpeg (NVENC, VA-API, AMF, Quick Sync, Media Foundation or VideoToolbox), or with Cisco's OpenH264 2.7, which foon downloads from Cisco and checks against Cisco's checksum, once you turn it on"
+ },
+ "d62e573e3170": {
+  "page": "specs.html",
+  "text": "Opus at 32 kbit/s, with echo canceling and noise suppression, and a jitter buffer for what arrives"
+ },
+ "c1f3b71fdf88": {
+  "page": "specs.html",
+  "text": "Connecting"
+ },
+ "50a917709690": {
+  "page": "specs.html",
+  "text": "Directly where the computers can reach each other, through STUN at <code>stun.cloudflare.com</code>; otherwise through Cloudflare's TURN relays, over UDP or over TLS on port 443"
+ },
+ "de0c97c9a5d8": {
+  "page": "specs.html",
+  "text": "Call service"
+ },
+ "3bc08c375552": {
+  "page": "specs.html",
+  "text": "A Cloudflare Worker with a Durable Object for each mailbox, or <code>foon-mailbox</code> on a server of your own; Settings name the one foon uses"
+ },
+ "db07be184479": {
+  "page": "specs.html",
+  "text": "Languages"
+ },
+ "7b4db7ef1fa2": {
+  "page": "specs.html",
+  "text": "Interface"
+ },
+ "bac8259c4599": {
+  "page": "specs.html",
+  "text": "38 languages: Arabic, Bengali, Catalan, Chinese (Simplified and Traditional), Czech, Danish, Dutch, English (US and UK), Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Malay, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil and Portugal), Romanian, Russian, Spanish, Swahili, Swedish, Tamil, Thai, Turkish, Ukrainian, Urdu, Vietnamese"
+ },
+ "da502a644e54": {
+  "page": "specs.html",
+  "text": "Right to left"
+ },
+ "e5f381927082": {
+  "page": "specs.html",
+  "text": "Arabic, Hebrew, Persian and Urdu lay out right to left"
+ },
+ "27d0b935919a": {
+  "page": "specs.html",
+  "text": "Choosing"
+ },
+ "deb97d17f926": {
+  "page": "specs.html",
+  "text": "Follows the system's language"
+ },
+ "8ad8302d110b": {
+  "page": "specs.html",
+  "text": "Translations"
+ },
+ "cb07bf8d6578": {
+  "page": "specs.html",
+  "text": "One Fluent file per language; the translations other than English are first drafts open to further review"
+ },
+ "d018b082e8a3": {
+  "page": "specs.html",
+  "text": "Technology"
+ },
+ "89b86ab0e66f": {
+  "page": "specs.html",
+  "text": "Language"
+ },
+ "fc9b6ba994bf": {
+  "page": "specs.html",
+  "text": "Rust, edition 2024, Rust 1.95 or newer to build"
+ },
+ "7e177eb166ec": {
+  "page": "specs.html",
+  "text": "iced 0.14 with wgpu, and scramble-ui, shared with plaa, prev and triib"
+ },
+ "1bb1129f52eb": {
+  "page": "specs.html",
+  "text": "scramble-media, shared with plaa: FFmpeg through ffmpeg-next, cpal for sound, and sonora for echo canceling and noise suppression"
+ },
+ "50c768f5aff9": {
+  "page": "specs.html",
+  "text": "Network calls"
+ },
+ "5d9c83467003": {
+  "page": "specs.html",
+  "text": "The tslan-av-calling crate, on avb-media's network thread, with the atdecc crate"
+ },
+ "e943056fbd67": {
+  "page": "specs.html",
+  "text": "Internet calls"
+ },
+ "575ea77fa602": {
+  "page": "specs.html",
+  "text": "The call-mailbox and internet-calling crates, str0m for WebRTC, tungstenite for WebSockets, and rustls with the system's certificate store"
+ },
+ "d140929f1dbf": {
+  "page": "specs.html",
+  "text": "call-mailbox on Cloudflare Workers, or the <code>foon-mailbox</code> server on tokio"
+ },
+ "4bd9be830185": {
+  "page": "specs.html",
+  "text": "Project Fluent"
+ },
+ "ffe688a50143": {
+  "page": "specs.html",
+  "text": "Fonts"
+ },
+ "ec25bfb74f0a": {
+  "page": "specs.html",
+  "text": "Roboto Flex and Material Symbols Rounded, bundled"
+ },
+ "2aa3f35f0aaf": {
+  "page": "specs.html",
+  "text": "System integration"
+ },
+ "8ea36a780239": {
+  "page": "specs.html",
+  "text": "D-Bus activation and a StatusNotifierItem tray on Linux; AppKit's menu bar and status item, and a login agent, on macOS"
+ },
+ "0562f32dc56f": {
+  "page": "specs.html",
+  "text": "Dependencies"
+ },
+ "81d65c84a48a": {
+  "page": "specs.html",
+  "text": "All open source, with licenses checked by cargo-deny in CI"
+ },
+ "8906c977181f": {
+  "page": "specs.html",
+  "text": "Settings and data"
+ },
+ "e09393bc1f5d": {
+  "page": "specs.html",
+  "text": "Settings and call links"
+ },
+ "6bc2e446bcff": {
+  "page": "specs.html",
+  "text": "OpenH264, once downloaded"
+ },
+ "48991fa15afb": {
+  "page": "specs.html",
+  "text": "<code>~/.config/foon.toml</code>, <code>~/.config/foon-links.json</code>"
+ },
+ "a391d21c13aa": {
+  "page": "specs.html",
+  "text": "<code>~/.local/share/foon</code>"
+ },
+ "810183f08767": {
+  "page": "specs.html",
+  "text": "<code>%APPDATA%\\foon\\foon.toml</code>, <code>foon-links.json</code> beside it"
+ },
+ "84764e25bb8e": {
+  "page": "specs.html",
+  "text": "<code>%LOCALAPPDATA%\\foon</code>"
+ },
+ "706991829280": {
+  "page": "specs.html",
+  "text": "<code>~/Library/Application Support/foon/foon.toml</code>, <code>foon-links.json</code> beside it"
+ },
+ "f31cf251c3ce": {
+  "page": "specs.html",
+  "text": "<code>~/Library/Application Support/foon</code>"
+ },
+ "bef020fa479b": {
+  "page": "specs.html",
+  "text": "License and privacy"
+ },
+ "3229609e1543": {
+  "page": "specs.html",
+  "text": "License"
+ },
+ "fb5cfa490d1d": {
+  "page": "specs.html",
+  "text": "MIT or Apache 2.0, at your choice; the bundled fonts keep their own licenses (SIL Open Font License 1.1, Apache 2.0), and so do FFmpeg and the libraries the Windows and macOS packages carry"
+ },
+ "6da13addb000": {
+  "page": "specs.html",
+  "text": "Source"
+ },
+ "f13733b30887": {
+  "page": "specs.html",
+  "text": "<a1>github.com/scrambletools/foon</a1>, with the sources of the libraries the Windows and macOS packages carry on each release"
+ },
+ "53ebc572b4a4": {
+  "page": "specs.html",
+  "text": "Network"
+ },
+ "35ce87b0ed85": {
+  "page": "specs.html",
+  "text": "Internet calls through foon's call service once you make or call a link, OpenH264 from Cisco when you turn it on, and GitHub for updates when you ask; on your local network, the AVB network on the port you choose. No accounts, no telemetry"
+ },
+ "0381cd6ef134": {
+  "page": "specs.html",
+  "text": "Keeps a hash of each mailbox's key and when its links end; never sees a link's secret or a call's sound and pictures"
+ },
+ "445973854213": {
+  "page": "specs.html",
+  "text": "Code signing"
+ },
+ "5da22d0f1ae0": {
+  "page": "specs.html",
+  "text": "Windows releases are signed by Scramble Tools LLC, and macOS releases with Scramble Tools' Developer ID and notarized by Apple; see the <a1>code signing policy</a1>"
+ },
+ "fc25448f9c46": {
+  "page": "specs.html",
+  "text": "foon's specifications: the systems and processors it runs on, calls on an AVB network, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its license and privacy.",
+  "attribute": true
+ },
+ "extra:policy-note": {
+  "page": "index.html",
+  "text": "This translation is given for convenience; the English version of this policy is the one that applies."
+ },
+ "extra:language-menu": {
+  "page": "index.html",
+  "text": "Language"
+ }
+}

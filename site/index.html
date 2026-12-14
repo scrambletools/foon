@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foon: video calls between computers, on your network and over the internet</title>
+<meta name="description" content="foon is a free, open source app for video calls between computers on Linux, Windows and macOS. It calls the other computers on your AVB network with a click, and anyone you send a call link to over the internet.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="32" height="32">foon</a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#download">Download</a>
+    <a href="tour.html">Tour</a>
+    <a href="specs.html">Specs</a>
+    <a href="https://github.com/scrambletools/foon">Source on GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <img class="hero-icon" src="icon.svg" alt="The foon icon" width="128" height="128">
+    <h1>foon</h1>
+    <p class="lede"><span class="lede-first">Video calls between computers.</span>
+      <span class="lede-rest">Call the other computers on your AVB network with a click, or send a call
+      link and take the call from anywhere on the internet, with each side's camera and&nbsp;sound.</span></p>
+    <p class="actions">
+      <a class="button filled" href="#download" data-when="released">Download foon 0.1.0</a>
+      <a class="button filled" href="https://github.com/scrambletools/foon#building" data-when="unreleased">Build foon from source</a>
+      <a class="button tonal" href="https://github.com/scrambletools/foon">Source on GitHub</a>
+    </p>
+    <p class="small">Free and open source under the MIT or Apache 2.0 license, on Linux, Windows and macOS. In 38 languages, including right-to-left.</p>
+  </section>
+
+  <section id="features" class="features">
+    <h2>What foon does</h2>
+    <div class="grid">
+      <article>
+        <h3>Calls on your network</h3>
+        <p>foon's window lists the computers on your AVB network that take calls, each with a Call button. A call rings the other computer and carries both cameras and both microphones on the network's own clock, with no server in between.</p>
+      </article>
+      <article>
+        <h3>Calls over the internet</h3>
+        <p>Make a call link and send it to whoever you want to hear from. Anyone with it can call this computer from anywhere, until the link ends or you withdraw it.</p>
+      </article>
+      <article>
+        <h3>Straight to the other side</h3>
+        <p>An internet call's sound and pictures go from one computer to the other over WebRTC, encrypted, or through a relay where neither can reach the other. The link's secret vouches for both sides' keys, so the call service can't listen in.</p>
+      </article>
+      <article>
+        <h3>Camera and sound</h3>
+        <p>Each side's camera and microphone, with your own picture in a corner of the call, and Mute and Camera off a click away. Hanging up ends the call on both sides at once.</p>
+      </article>
+      <article>
+        <h3>Pictures coded on the graphics card</h3>
+        <p>Internet calls code your camera as H.264 on the graphics card where one can, and otherwise with Cisco's OpenH264, which foon downloads from Cisco once you turn it on. Sound goes as Opus, with echo and noise taken out.</p>
+      </article>
+      <article>
+        <h3>Rings with its window closed</h3>
+        <p>With its tray icon, or its menu bar item on a Mac, foon keeps running when its window closes, so calls still ring, and its menu calls the other computers. On Linux, avb-endpointd starts foon when a call comes.</p>
+      </article>
+      <article>
+        <h3>On each system</h3>
+        <p>Calls on the network and over the internet on Linux and macOS, through avb-endpointd on Linux and an AVB entity of foon's own on a Mac. On Windows, foon makes internet calls only.</p>
+      </article>
+      <article>
+        <h3>Updates when you ask</h3>
+        <p>Check for Updates in Settings looks on GitHub for a newer foon, and only when you click it. Update and Restart installs it over the copy you have, after checking every file against a list signed with foon's own key, and waits while a call rings or lasts.</p>
+      </article>
+      <article>
+        <h3>From plaa</h3>
+        <p>foon took calls over from plaa, the media player, and takes plaa's call settings the first time it starts.</p>
+      </article>
+    </div>
+    <p class="more"><a class="button tonal" href="tour.html">Take the tour</a></p>
+  </section>
+
+  <section id="network" class="features">
+    <h2>Calls on your AVB network</h2>
+    <p class="section-lede">On Linux and macOS, foon calls through an AVB entity, avb-endpointd's on Linux and one of foon's own on a Mac, as tsLAN's AV Calling Profile describes. The two computers find each other and talk over the network itself, with nothing on the internet involved.</p>
+    <div class="grid">
+      <article>
+        <h3>Who takes calls</h3>
+        <p>The computers on the network that have calls on in foon, each listed by the name it gives calls in Settings.</p>
+      </article>
+      <article>
+        <h3>Ringing</h3>
+        <p>A call rings until the other side accepts or declines it, and foon tells you when that side is busy, doesn't answer or can't be reached, or when you missed a call.</p>
+      </article>
+      <article>
+        <h3>The camera</h3>
+        <p>On Linux, avb-endpointd sends the camera you choose as MJPEG at 720p or as the camera's own H.264. On a Mac, foon codes the camera as H.264 itself.</p>
+      </article>
+      <article>
+        <h3>In step</h3>
+        <p>Each call's sound and pictures are lined up on gPTP time, so voices and lips match, and on a Mac foon allows for how long its camera takes to deliver a picture.</p>
+      </article>
+      <article>
+        <h3>Beside plaa's sharing</h3>
+        <p>When plaa shares this computer's camera or microphone on the network, turning the camera off or muting in a call stops that sharing too, until you turn the camera back on, unmute or hang up.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="internet" class="features">
+    <h2>Calls over the internet</h2>
+    <p class="section-lede">On every system, foon calls over the internet with call links. A link rings the computer that made it through foon's call service, and the call itself goes between the two computers over WebRTC.</p>
+    <div class="grid">
+      <article>
+        <h3>Call links</h3>
+        <p>Make a link that lasts an hour, a day, a week or until you withdraw it, and copy it to send. A computer can hold up to 100 links, and withdrawing one stops it ringing at once.</p>
+      </article>
+      <article>
+        <h3>Calling a link</h3>
+        <p>Paste a link into foon's window to call it. The other side sees the name you give calls and can accept or decline.</p>
+      </article>
+      <article>
+        <h3>A secret only the link holds</h3>
+        <p>The part of a link after <code>#</code> never reaches the call service. The caller proves it holds that secret, and both sides check each other's keys against it before the call connects.</p>
+      </article>
+      <article>
+        <h3>Through any network</h3>
+        <p>Where the two computers can't reach each other directly, the call goes through Cloudflare's TURN relays, over UDP or over TLS on port 443 for networks that block UDP.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <h2>Download</h2>
+    <div data-when="released">
+      <p>foon 0.1.0 for Linux, Windows and macOS. Every file is on the <a href="https://github.com/scrambletools/foon/releases/latest">release page</a>, with <a href="https://github.com/scrambletools/foon/releases/download/v0.1.0/SHA256SUMS" data-asset="SHA256SUMS">checksums</a>. On Linux each package uses its release's own FFmpeg; on Windows and macOS foon carries its own.</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>System</th><th>Download</th><th>Install</th></tr></thead>
+          <tbody>
+            <!-- Filled in from the latest release as the site is built: each row's links from the files it has, a .deb or .rpm row once for each distribution, the Arch row's processors from its PKGBUILD, and a row with none left out. -->
+            <tr data-release="msi"><td>Windows 10 and 11</td><td>Installer (.msi): <span data-release-links></span></td><td>Open it: it installs for you alone, with no administrator prompt</td></tr>
+            <tr data-release="dmg"><td>macOS 15 and later</td><td>Disk image (.dmg): <span data-release-links></span></td><td>Open it and drag foon to Applications</td></tr>
+            <tr data-release="deb"><td data-release-label></td><td>.deb: <span data-release-links></span></td><td><code>sudo apt install ./gptpd_*.deb ./avb-endpointd_*.deb ./foon_0.1.0-1.{distro}_*.deb</code></td></tr>
+            <tr data-release="rpm"><td data-release-label></td><td>.rpm: <span data-release-links></span></td><td><code>sudo dnf install ./gptpd-*.rpm ./avb-endpointd-*.rpm ./foon-0.1.0-1.{distro}.*.rpm</code></td></tr>
+            <tr data-release="arch"><td>Arch</td><td><a href="https://github.com/scrambletools/foon/releases/download/v0.1.0/PKGBUILD" data-asset="PKGBUILD">PKGBUILD</a>: <span data-release-links></span></td><td><code>makepkg -si</code> in a folder with it. It builds foon from source, as there is no prebuilt package</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>On Linux, foon needs avb-endpointd and gptpd, which no distribution carries yet: their packages are on the <a href="https://github.com/scrambletools/foon/releases/latest">release page</a> beside foon's, and the commands above install all three. On Arch, first build gptpd's <a href="https://github.com/scrambletools/gptp/releases/download/v0.2.4/PKGBUILD" data-companion="gptpd PKGBUILD">PKGBUILD</a>, then avb-endpointd's <a href="https://github.com/scrambletools/Linux-AVB-Endpoint/releases/download/avb-endpointd-v0.6.0/PKGBUILD" data-companion="avb-endpointd PKGBUILD">PKGBUILD</a> with <a href="https://github.com/scrambletools/Linux-AVB-Endpoint/releases/download/avb-endpointd-v0.6.0/avb-endpointd.install" data-companion="avb-endpointd avb-endpointd.install">avb-endpointd.install</a>, each with <code>makepkg -si</code>.</p>
+      <p>On a Mac, internet calls need nothing more. Calls on the AVB network reach it through the Mac's BPF devices, which <a href="https://plaa.run/#download">plaa's installer</a> opens to the <code>access_bpf</code> group.</p>
+      <p class="small">The Windows installer and <code>foon.exe</code> are signed by Scramble Tools LLC, and the Mac's <code>foon.app</code> and disk image with its Developer ID, notarized by Apple. See <a href="https://github.com/scrambletools/foon/blob/main/docs/RELEASING.md">how foon is released</a> for what each package holds, and the release for the sources of the libraries the Windows and macOS packages carry.</p>
+    </div>
+    <div data-when="unreleased">
+      <p>foon has no release yet. Until the first one, build it from source as its <a href="https://github.com/scrambletools/foon#building">README</a> describes, with stable Rust 1.95 or later and FFmpeg's development libraries.</p>
+    </div>
+  </section>
+
+  <section id="code-signing" class="policy">
+    <h2>Code signing policy</h2>
+    <p>Windows releases of foon are signed by Scramble Tools LLC with
+      <a href="https://learn.microsoft.com/azure/artifact-signing/">Microsoft Azure Artifact Signing</a>,
+      and macOS releases with Scramble Tools' Developer ID, notarized by Apple.</p>
+    <ul>
+      <li><strong>What is signed:</strong> <code>foon.exe</code>, <code>foon.app</code>, the Windows
+        installer and the Mac disk image, built from this project's own
+        <a href="https://github.com/scrambletools/foon">source code</a> by its GitHub Actions release
+        workflow, and the libraries they carry: FFmpeg's DLLs from BtbN's builds, pinned by checksum,
+        and on macOS the Homebrew libraries inside <code>foon.app</code>.</li>
+      <li><strong>Committers and reviewers:</strong> the members of the
+        <a href="https://github.com/scrambletools">scrambletools</a> GitHub organization, who review
+        every outside contribution before it is merged.</li>
+      <li><strong>Approvers:</strong> the owner of the
+        <a href="https://github.com/scrambletools">scrambletools</a> GitHub organization, who alone can
+        run the release workflow, which signs, and publish a release.</li>
+      <li>Signing runs only in the release workflow, when a version is tagged or when the owner runs
+        it by hand to try the packages. It signs in to Azure with GitHub's OpenID Connect token, so no
+        Azure secret is stored; the macOS certificate and the notary key are secrets of the workflow's
+        release environment. Everyone on the team signs in to GitHub and Azure with two-factor
+        authentication.</li>
+    </ul>
+    <h3 id="privacy">Privacy</h3>
+    <p>This program will not transfer any information to other networked systems unless specifically
+      requested by the user or the person installing or operating it. foon goes online for internet
+      calls, which Settings can turn off, to download OpenH264 from Cisco when you turn it on, and to
+      update itself when you ask.
+      Once you make a call link, foon keeps a connection to its call service, which runs on
+      Cloudflare, so the link can ring this computer; calling someone else's link connects to it for
+      that call. The service keeps a hash of your mailbox's key and when your links end, and passes a
+      call's messages between the two computers until it ends. It never sees a link's secret or a
+      call's sound and pictures. Those go from one computer to the other, encrypted, or through
+      Cloudflare's TURN relay where the two can't reach each other, and foon asks Cloudflare's STUN
+      server for this computer's address outside its network. Check for Updates asks GitHub for
+      foon's latest release, sending nothing about you or your computer, and Update and Restart
+      downloads it from there.
+      On your local network, with calls on, foon takes part in the AVB network on the port you choose,
+      and the other computers there see the name you give calls. foon has no accounts and sends no
+      telemetry. This website sets no cookies and loads nothing from other sites.</p>
+  </section>
+</main>
+<footer>
+  <p>foon is free software under the <a href="https://github.com/scrambletools/foon/blob/main/LICENSE-MIT">MIT License</a>
+    or the <a href="https://github.com/scrambletools/foon/blob/main/LICENSE-APACHE">Apache License 2.0</a>.
+    Made by <a href="https://github.com/scrambletools">Scramble Tools</a>.
+    <a href="#code-signing">Code signing policy</a> · <a href="#privacy">Privacy</a></p>
+</footer>
+</body>
+</html>

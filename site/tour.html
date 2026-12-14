@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tour of foon</title>
+<meta name="description" content="A tour of foon: calls on your AVB network, call links and calls over the internet, what a call shows, ringing with the window closed, Settings, coming from plaa, each system, updates and the command line.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="32" height="32">foon</a>
+  <nav>
+    <a href="./#features">Features</a>
+    <a href="./#download">Download</a>
+    <a href="tour.html" aria-current="page">Tour</a>
+    <a href="specs.html">Specs</a>
+    <a href="https://github.com/scrambletools/foon">Source on GitHub</a>
+  </nav>
+</header>
+
+<main class="guide">
+  <h1>A tour of foon</h1>
+  <nav class="contents" aria-label="Contents">
+<ul>
+<li><a href="#window">The window</a></li>
+<li><a href="#network-calls">Calls on the network</a></li>
+<li><a href="#links">Call links</a></li>
+<li><a href="#calling-a-link">Calling a link</a></li>
+<li><a href="#in-a-call">In a call</a></li>
+<li><a href="#ringing">Ringing with the window closed</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#plaa">Coming from plaa</a></li>
+<li><a href="#system">On each system</a></li>
+<li><a href="#updates">Updates</a></li>
+<li><a href="#command-line">Command line</a></li>
+</ul>
+  </nav>
+<p>This tour walks through what foon does, in the order you are likely to
+meet it. foon makes video calls between computers in two ways: with the
+other computers on the same AVB network, and over the internet with
+call links. Windows has the second only.</p>
+
+<h2 id="window">The window</h2>
+<p>foon's window lists the calls you can make. On this network comes
+first, with the computers here that take calls, each with a Call button.
+Over the internet follows, with the call links this computer made and a
+field to paste someone else's. The Settings button sits at the top. There
+is one running foon: starting it again brings its window forward.</p>
+<p>Until calls are on, the network part says so and points to Settings,
+and until a wired port is chosen there, it asks for one. Internet calls
+are on from the start.</p>
+
+<h2 id="network-calls">Calls on the network</h2>
+<p>Calls on an AVB network go between the computers' own AVB entities,
+as tsLAN's AV Calling Profile describes: avb-endpointd's on Linux, and on
+a Mac an entity foon runs itself. Turn on Video calls in Settings and
+choose the wired port the other computers are on. On Linux the port needs
+a PTP hardware clock, such as an Intel I210's. On a Mac, the port needs
+AVB turned on in Audio MIDI Setup's Network Device Browser.</p>
+<p>The computers on that network with calls on then show in the list,
+by the name each one gives calls. Call rings one; its foon shows who is
+calling, with Accept and Decline. Once it is accepted, each side's camera
+and microphone go to the other, lined up on the network's gPTP time so
+voices and lips match. Nothing on the internet takes part.</p>
+<p>On Linux, avb-endpointd sends the camera you choose in Settings, as
+MJPEG at 720p or as the camera's own H.264, and shows foon what it sends,
+for your own picture in the call. On a Mac, foon codes the camera as
+H.264 itself, allowing for how long the camera takes to deliver each
+picture, so it arrives in step with the sound.</p>
+<p>Calls on the network have no echo canceling. Without headphones, the
+other side may hear itself.</p>
+
+<h2 id="links">Call links</h2>
+<p>A call link rings this computer from anywhere on the internet. Make a
+link offers four lengths: an hour, a day, a week, or until withdrawn.
+Each link shows when it ends, Copy link to copy it, and Withdraw link,
+which stops it ringing at once. A computer can hold up to 100 links.</p>
+<p>A link starts with <code>https://call.foon.run/</code> and ends with
+its secret, after <code>#</code>, which stays between the two computers
+and never reaches foon's call service. Anyone with the link can call
+this computer until it ends or you withdraw it, so send it only to
+whoever you want to hear from.</p>
+<p>The links ring through foon's call service, which passes a call's
+messages between the two computers until it ends. While foon can't reach
+the service, the window says so and keeps trying, and your links can't
+ring until it gets through.</p>
+
+<h2 id="calling-a-link">Calling a link</h2>
+<p>Paste a link someone sent you into the field under Over the internet,
+and Call rings the computer that made it. The other side sees the name
+you give calls and can accept or decline. If the text isn't a foon call
+link, foon says so.</p>
+<p>The caller proves it holds the link's secret, and each side checks the
+other's keys against it before the call connects, so the call service
+can't put itself in the middle. The call's sound and pictures then go
+from one computer to the other over WebRTC, encrypted. Where neither can
+reach the other, they go through Cloudflare's TURN relays, over UDP, or
+over TLS on port 443 on networks that block UDP.</p>
+<p>Internet calls code your camera as H.264 on the graphics card where
+one can: NVENC, VA-API, AMF, Quick Sync, Media Foundation or
+VideoToolbox. Where none can, they use Cisco's OpenH264, once you turn it
+on in Settings. The microphone goes as Opus, with echo and noise taken
+out, and the picture's quality follows what the network carries.</p>
+
+<h2 id="in-a-call">In a call</h2>
+<p>A call opens a window of its own, with the other side's picture and
+yours in a corner. Its buttons mute your microphone, turn your camera off
+and on, and hang up, which ends the call on both sides at once. If the
+other side goes unheard for a few seconds, the window says the
+connection is interrupted, and if it stays unheard, the call is lost.</p>
+<p>The window also says when your microphone sends only silence, when it
+or your speakers can't reach the call, and when no camera is found. When
+a call ends, it says how: declined, busy, no answer, couldn't be reached,
+doesn't take calls, missed, or hung up.</p>
+<p>When plaa shares this computer's camera or microphone on the network,
+turning the camera off or muting in a call stops that sharing too, until
+you turn the camera back on, unmute or hang up.</p>
+
+<h2 id="ringing">Ringing with the window closed</h2>
+<p>With Tray icon on in Settings, or Menu bar item on a Mac, foon keeps
+running when its window closes, so calls still ring. Its menu opens foon,
+calls the other computers on the network, and quits. With it off,
+closing the window quits foon.</p>
+<p>On Linux, avb-endpointd starts foon when a call on the network rings
+and foon isn't running. On a Mac, with calls and the menu bar item on,
+foon starts at login. A link rings only a running foon.</p>
+
+<h2 id="settings">Settings</h2>
+<p>Settings opens over the window and closes with its close button or
+Escape. It has:</p>
+<ul>
+<li>Video calls, for calls on the network, with Name in calls, the name
+the other computers list this one as, the wired port, and on Linux and
+macOS the camera those calls send.</li>
+<li>Tray icon, or Menu bar item on a Mac.</li>
+<li>Internet calls, with the camera and microphone they send.</li>
+<li>OpenH264 Video Codec provided by Cisco Systems, Inc., which foon
+downloads from Cisco when you turn it on, for computers with no hardware
+video encoder. Turning it off stops foon using it.</li>
+<li>foon's version, and Check for Updates.</li>
+</ul>
+<p>foon keeps its settings in <code>~/.config/foon.toml</code> on Linux,
+<code>%APPDATA%\foon\foon.toml</code> on Windows and
+<code>~/Library/Application Support/foon/foon.toml</code> on macOS, and
+your call links beside them in <code>foon-links.json</code>.</p>
+
+<h2 id="plaa">Coming from plaa</h2>
+<p>plaa made calls before foon took them over. The first time foon
+starts, it takes plaa's call settings: whether calls are on, the name in
+calls, the wired port, and the sound device and volume. plaa's own
+settings stay as they are.</p>
+
+<h2 id="system">On each system</h2>
+<p>On Linux, foon calls on the network through avb-endpointd, and its
+packages depend on it. Its tray icon works in any desktop with a status
+notifier tray, and on desktops that draw no title bars, such as Hyprland,
+foon's windows have a close button of their own.</p>
+<p>On a Mac, foon has the Mac's menu bar, with Settings (⌘,), Hide and
+Quit (⌘Q), Edit, and Window. Calls on the network go through an AVB
+entity foon runs itself, which reaches the network through the Mac's BPF
+devices; plaa's installer opens them.</p>
+<p>On Windows, foon makes internet calls only, and has no tray icon, so
+closing the window quits it.</p>
+
+<h2 id="updates">Updates</h2>
+<p>foon looks for a new release only when you ask. Check for Updates, in
+Settings, asks GitHub for foon's latest release and sends nothing about
+you or your computer. If there is a newer one, Update and Restart
+downloads it, installs it and starts foon again.</p>
+<p>foon installs the update the same way it was installed: from the
+Windows installer, the Mac disk image, or the Linux .deb or .rpm, with
+the avb-endpointd and gptpd packages it needs, for which Linux asks for
+your password. Each release carries a list of its files signed
+with foon's own key, and foon installs nothing that doesn't match it.
+While a call rings or lasts, Update and Restart waits for it to end.</p>
+
+<h2 id="command-line">Command line</h2>
+<div class="table"><table>
+<thead><tr><th>Option</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>foon</code></td><td>Opens foon's window, or brings the running foon's forward</td></tr>
+<tr><td><code>foon --interfaces</code></td><td>Lists the wired ports, and whether foon can take calls on each</td></tr>
+<tr><td><code>foon --version</code></td><td>Shows the version</td></tr>
+<tr><td><code>foon --help</code></td><td>Shows the options</td></tr>
+</tbody>
+</table></div>
+</main>
+
+<footer>
+  <p>foon is free software under the <a href="https://github.com/scrambletools/foon/blob/main/LICENSE-MIT">MIT License</a>
+    or the <a href="https://github.com/scrambletools/foon/blob/main/LICENSE-APACHE">Apache License 2.0</a>.
+    Made by <a href="https://github.com/scrambletools">Scramble Tools</a>.
+    <a href="./#code-signing">Code signing policy</a> · <a href="./#privacy">Privacy</a></p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>foon specifications</title>
+<meta name="description" content="foon's specifications: the systems and processors it runs on, calls on an AVB network, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its license and privacy.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="32" height="32">foon</a>
+  <nav>
+    <a href="./#features">Features</a>
+    <a href="./#download">Download</a>
+    <a href="tour.html">Tour</a>
+    <a href="specs.html" aria-current="page">Specs</a>
+    <a href="https://github.com/scrambletools/foon">Source on GitHub</a>
+  </nav>
+</header>
+
+<main class="guide specs">
+  <h1>Specifications</h1>
+  <p class="lede-left">foon 0.1.0, video calls between computers. For what each feature does, see the <a href="tour.html">tour</a>.</p>
+  <nav class="contents" aria-label="Contents">
+<ul>
+<li><a href="#systems">Systems</a></li>
+<li><a href="#network-calls">Calls on the network</a></li>
+<li><a href="#internet-calls">Calls over the internet</a></li>
+<li><a href="#languages">Languages</a></li>
+<li><a href="#technology">Technology</a></li>
+<li><a href="#files">Settings and data</a></li>
+<li><a href="#license">License and privacy</a></li>
+</ul>
+  </nav>
+
+<h2 id="systems">Systems and processors</h2>
+<div class="table"><table>
+<thead><tr><th>System</th><th>Versions</th><th>Processors</th><th>Packages</th></tr></thead>
+<tbody>
+<tr><td>Linux</td><td>Debian 13, Ubuntu 24.04 and 26.04, Fedora 44, Arch; Wayland and X11</td><td>x86_64, ARM64, RISC-V</td><td>.deb and .rpm for each release, PKGBUILD for Arch</td></tr>
+<tr><td>Windows</td><td>Windows 10 and 11</td><td>x64, ARM64</td><td>Per-user installer (.msi)</td></tr>
+<tr><td>macOS</td><td>macOS 15 or later</td><td>Apple Silicon, Intel</td><td>Disk image (.dmg)</td></tr>
+</tbody>
+</table></div>
+<table class="spec"><tbody>
+<tr><th>Calls</th><td>On an AVB network and over the internet on Linux and macOS; over the internet only on Windows</td></tr>
+<tr><th>Graphics</th><td>The graphics card through Vulkan on Linux, Direct3D 12 or Vulkan on Windows, and Metal on macOS</td></tr>
+<tr><th>FFmpeg</th><td>The system's on Linux, each package built for its release's; FFmpeg inside the Windows and macOS packages</td></tr>
+<tr><th>Instances</th><td>One running foon per user; starting it again brings its window forward</td></tr>
+<tr><th>Look</th><td>Material Design 3, light or dark, in the system's accent color</td></tr>
+<tr><th>Updates</th><td>Only when you ask, from GitHub: the Windows installer, the Mac disk image and the Linux .deb and .rpm update in place, each file checked against a list the release signs with Ed25519</td></tr>
+</tbody></table>
+
+<h2 id="network-calls">Calls on the network</h2>
+<table class="spec"><tbody>
+<tr><th>Protocol</th><td>tsLAN's AV Calling Profile over ATDECC, between the computers' AVB entities: avb-endpointd's on Linux, one of foon's own on a Mac</td></tr>
+<tr><th>Finding</th><td>The computers on the network with calls on, by the name each gives calls</td></tr>
+<tr><th>Video</th><td>On Linux, the camera avb-endpointd sends, as MJPEG at 720p or the camera's own H.264; on a Mac, foon's H.264 at 720p; the other side's decoded on the graphics card where it can be</td></tr>
+<tr><th>Sound</th><td>Each side's microphone and speakers, which avb-endpointd opens on Linux</td></tr>
+<tr><th>Time</th><td>Sound and pictures lined up on gPTP time: from gptpd on Linux, on an interface with a PTP hardware clock such as Intel's I210; the Mac's own on macOS</td></tr>
+<tr><th>Ringing</th><td>On Linux, avb-endpointd starts foon over D-Bus when a call rings, and mutes the call as soon as foon goes away; on a Mac, foon starts at login with calls and the menu bar item on</td></tr>
+<tr><th>Beside plaa</th><td>Camera off and Mute in a call hold off plaa's Camera Sharing and Mic Sharing until the camera is back on, the microphone unmuted or the call over</td></tr>
+</tbody></table>
+
+<h2 id="internet-calls">Calls over the internet</h2>
+<table class="spec"><tbody>
+<tr><th>Links</th><td>Addresses on <code>call.foon.run</code> with a secret after <code>#</code>, lasting an hour, a day, a week or until withdrawn; up to 100 per computer</td></tr>
+<tr><th>Ringing</th><td>Through foon's call service over WebSockets and TLS, which passes a call's messages between the two computers; the caller proves it holds the link's secret with an HMAC</td></tr>
+<tr><th>Media</th><td>WebRTC through str0m, encrypted with DTLS-SRTP; the link's secret vouches for both sides' session descriptions</td></tr>
+<tr><th>Video</th><td>H.264, starting at 1 Mbit/s and up to 2.5 Mbit/s as the network allows, coded on the graphics card through FFmpeg (NVENC, VA-API, AMF, Quick Sync, Media Foundation or VideoToolbox), or with Cisco's OpenH264 2.7, which foon downloads from Cisco and checks against Cisco's checksum, once you turn it on</td></tr>
+<tr><th>Sound</th><td>Opus at 32 kbit/s, with echo canceling and noise suppression, and a jitter buffer for what arrives</td></tr>
+<tr><th>Connecting</th><td>Directly where the computers can reach each other, through STUN at <code>stun.cloudflare.com</code>; otherwise through Cloudflare's TURN relays, over UDP or over TLS on port 443</td></tr>
+<tr><th>Call service</th><td>A Cloudflare Worker with a Durable Object for each mailbox, or <code>foon-mailbox</code> on a server of your own; Settings name the one foon uses</td></tr>
+</tbody></table>
+
+<h2 id="languages">Languages</h2>
+<table class="spec"><tbody>
+<tr><th>Interface</th><td>38 languages: Arabic, Bengali, Catalan, Chinese (Simplified and Traditional), Czech, Danish, Dutch, English (US and UK), Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Malay, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil and Portugal), Romanian, Russian, Spanish, Swahili, Swedish, Tamil, Thai, Turkish, Ukrainian, Urdu, Vietnamese</td></tr>
+<tr><th>Right to left</th><td>Arabic, Hebrew, Persian and Urdu lay out right to left</td></tr>
+<tr><th>Choosing</th><td>Follows the system's language</td></tr>
+<tr><th>Translations</th><td>One Fluent file per language; the translations other than English are first drafts open to further review</td></tr>
+</tbody></table>
+
+<h2 id="technology">Technology</h2>
+<table class="spec"><tbody>
+<tr><th>Language</th><td>Rust, edition 2024, Rust 1.95 or newer to build</td></tr>
+<tr><th>Interface</th><td>iced 0.14 with wgpu, and scramble-ui, shared with plaa, prev and triib</td></tr>
+<tr><th>Media</th><td>scramble-media, shared with plaa: FFmpeg through ffmpeg-next, cpal for sound, and sonora for echo canceling and noise suppression</td></tr>
+<tr><th>Network calls</th><td>The tslan-av-calling crate, on avb-media's network thread, with the atdecc crate</td></tr>
+<tr><th>Internet calls</th><td>The call-mailbox and internet-calling crates, str0m for WebRTC, tungstenite for WebSockets, and rustls with the system's certificate store</td></tr>
+<tr><th>Call service</th><td>call-mailbox on Cloudflare Workers, or the <code>foon-mailbox</code> server on tokio</td></tr>
+<tr><th>Translations</th><td>Project Fluent</td></tr>
+<tr><th>Fonts</th><td>Roboto Flex and Material Symbols Rounded, bundled</td></tr>
+<tr><th>System integration</th><td>D-Bus activation and a StatusNotifierItem tray on Linux; AppKit's menu bar and status item, and a login agent, on macOS</td></tr>
+<tr><th>Dependencies</th><td>All open source, with licenses checked by cargo-deny in CI</td></tr>
+</tbody></table>
+
+<h2 id="files">Settings and data</h2>
+<div class="table"><table>
+<thead><tr><th>System</th><th>Settings and call links</th><th>OpenH264, once downloaded</th></tr></thead>
+<tbody>
+<tr><td>Linux</td><td><code>~/.config/foon.toml</code>, <code>~/.config/foon-links.json</code></td><td><code>~/.local/share/foon</code></td></tr>
+<tr><td>Windows</td><td><code>%APPDATA%\foon\foon.toml</code>, <code>foon-links.json</code> beside it</td><td><code>%LOCALAPPDATA%\foon</code></td></tr>
+<tr><td>macOS</td><td><code>~/Library/Application Support/foon/foon.toml</code>, <code>foon-links.json</code> beside it</td><td><code>~/Library/Application Support/foon</code></td></tr>
+</tbody>
+</table></div>
+
+<h2 id="license">License and privacy</h2>
+<table class="spec"><tbody>
+<tr><th>License</th><td>MIT or Apache 2.0, at your choice; the bundled fonts keep their own licenses (SIL Open Font License 1.1, Apache 2.0), and so do FFmpeg and the libraries the Windows and macOS packages carry</td></tr>
+<tr><th>Source</th><td><a href="https://github.com/scrambletools/foon">github.com/scrambletools/foon</a>, with the sources of the libraries the Windows and macOS packages carry on each release</td></tr>
+<tr><th>Network</th><td>Internet calls through foon's call service once you make or call a link, OpenH264 from Cisco when you turn it on, and GitHub for updates when you ask; on your local network, the AVB network on the port you choose. No accounts, no telemetry</td></tr>
+<tr><th>Call service</th><td>Keeps a hash of each mailbox's key and when its links end; never sees a link's secret or a call's sound and pictures</td></tr>
+<tr><th>Code signing</th><td>Windows releases are signed by Scramble Tools LLC, and macOS releases with Scramble Tools' Developer ID and notarized by Apple; see the <a href="./#code-signing">code signing policy</a></td></tr>
+</tbody></table>
+</main>
+
+<footer>
+  <p>foon is free software under the <a href="https://github.com/scrambletools/foon/blob/main/LICENSE-MIT">MIT License</a>
+    or the <a href="https://github.com/scrambletools/foon/blob/main/LICENSE-APACHE">Apache License 2.0</a>.
+    Made by <a href="https://github.com/scrambletools">Scramble Tools</a>.
+    <a href="./#code-signing">Code signing policy</a> · <a href="./#privacy">Privacy</a></p>
+</footer>
+
+</body>
+</html>
