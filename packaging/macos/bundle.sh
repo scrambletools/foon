@@ -3,7 +3,7 @@
 # Homebrew (brew install ffmpeg), signed ad hoc unless an identity is
 # given. Apple Silicon runs nothing unsigned.
 #
-#   packaging/macos/bundle.sh [--out DIR]
+#   packaging/macos/bundle.sh [--dmg] [--out DIR]
 #
 # FOON_PRODUCTION=1 makes the release build, foon.app with the ID
 # run.foon; without it the app is foon-dev.app, run.foon.dev, with its
@@ -15,6 +15,12 @@
 # build, so macOS asks for the camera and the microphone again; a lasting
 # one, such as a local certificate's, keeps what was allowed.
 #
+# --dmg puts the app in a disk image beside it, foon-VERSION-ARCH.dmg,
+# signed with the identity when there is one. FOON_NOTARY_KEY, an App
+# Store Connect API key's .p8 file, with FOON_NOTARY_KEY_ID and
+# FOON_NOTARY_ISSUER, has the app and the disk image notarized and their
+# tickets stapled to them, as prev's bundle.sh does.
+#
 # foon reaches the network through the BPF devices, which plaa's
 # installer opens to the access_bpf group.
 set -euo pipefail
@@ -22,8 +28,10 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/../.." && pwd)
 here="$root/packaging/macos"
 out="$root/target/macos"
+dmg=false
 while [ $# -gt 0 ]; do
     case "$1" in
+        --dmg) dmg=true ;;
         --out) out=$2; shift ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
@@ -215,3 +223,61 @@ codesign "${sign[@]}" --entitlements "$entitlements" "$app"
 codesign --verify --strict --deep "$app"
 "$app/Contents/MacOS/foon" --version
 echo "$app, for macOS $minimum and later, with $(find "$frameworks" -name '*.dylib' | wc -l | tr -d ' ') libraries"
+
+# Submits $1 for notarization and staples the ticket to $2.
+notarize() {
+    local result status submission attempt staple
+    result=$(xcrun notarytool submit "$1" "${notary[@]}" --wait --output-format json) || true
+    status=$(plutil -extract status raw -o - - <<<"$result" 2>/dev/null || echo none)
+    if [ "$status" != Accepted ]; then
+        echo "notarization of $1: $status" >&2
+        echo "$result" >&2
+        submission=$(plutil -extract id raw -o - - <<<"$result" 2>/dev/null || true)
+        if [ -n "$submission" ]; then
+            xcrun notarytool log "$submission" "${notary[@]}" >&2 || true
+        fi
+        exit 1
+    fi
+    # The ticket can take a moment to reach Apple's servers after the
+    # submission is accepted, so stapling is tried again before failing.
+    for attempt in 1 2 3 4 5; do
+        if staple=$(xcrun stapler staple "$2" 2>&1); then
+            return
+        fi
+        if [ "$attempt" = 5 ]; then
+            echo "$staple" >&2
+            exit 1
+        fi
+        sleep 30
+    done
+}
+
+if [ -n "${FOON_NOTARY_KEY:-}" ]; then
+    notary=(--key "$FOON_NOTARY_KEY" --key-id "${FOON_NOTARY_KEY_ID:?}"
+        --issuer "${FOON_NOTARY_ISSUER:?}")
+    # The app on its own first, so its ticket goes with it out of the
+    # disk image and it opens without asking Apple's servers.
+    archive=$(mktemp -d)/foon.zip
+    ditto -c -k --keepParent "$app" "$archive"
+    notarize "$archive" "$app"
+fi
+
+if $dmg; then
+    stage=$(mktemp -d)
+    cp -R "$app" "$stage/"
+    ln -s /Applications "$stage/Applications"
+    image="$out/$name-$version-$(uname -m).dmg"
+    rm -f "$image"
+    hdiutil create -volname "$name" -srcfolder "$stage" -ov -format UDZO "$image" >/dev/null
+    if [ -n "${FOON_SIGN_IDENTITY:-}" ] && [ "$FOON_SIGN_IDENTITY" != - ]; then
+        image_sign=(--force --sign "$FOON_SIGN_IDENTITY" --timestamp)
+        if [ -n "${FOON_SIGN_KEYCHAIN:-}" ]; then
+            image_sign+=(--keychain "$FOON_SIGN_KEYCHAIN")
+        fi
+        codesign "${image_sign[@]}" "$image"
+    fi
+    if [ -n "${FOON_NOTARY_KEY:-}" ]; then
+        notarize "$image" "$image"
+    fi
+    echo "$image"
+fi

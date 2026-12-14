@@ -1,0 +1,433 @@
+name: Release
+
+# A tag such as v0.1.0 builds every package and drafts a GitHub release
+# with them and the signed update manifest foon's updater reads. Running
+# the workflow by hand builds the same packages, or only those of one
+# system, without a release, to try the packaging. It follows plaa's
+# release workflow, which shares foon's FFmpeg and AVB needs.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Packages to build
+        type: choice
+        options: [all, linux, windows, macos]
+        default: all
+
+env:
+  CARGO_TERM_COLOR: always
+  NFPM_VERSION: 2.43.0
+  # The shared FFmpeg build for Windows that CI and plaa's release build
+  # with: BtbN's last build of August 2026, which BtbN keeps for two
+  # years; FFmpeg's commit and that of BtbN's build scripts give the
+  # sources the release carries.
+  FFMPEG_BUILDS_TAG: autobuild-2026-08-31-13-27
+  FFMPEG_BUILDS_COMMIT: 8267213e26c1031621e6e1210fe3aa4867214f6a
+  FFMPEG_VERSION: n9.0.1-11-ge47273f4d9
+  FFMPEG_COMMIT: e47273f4d9227152dcbf543cebaf9e2430ddbcc4
+  FFMPEG_SERIES: '9.0'
+  # gptpd's release and avb-endpointd's, whose Debian and RPM packages
+  # this release carries too, as no distribution has them: the Linux
+  # packages depend on avb-endpointd, which depends on gptpd.
+  GPTPD_VERSION: 0.2.4
+  AVB_ENDPOINTD_VERSION: 0.6.0
+
+jobs:
+  linux:
+    # Each package is built in a container of the release it is for, as
+    # FFmpeg's libraries change names from release to release: a .deb for
+    # each Debian and Ubuntu, an .rpm for Fedora, each depending on what
+    # foon links (packaging/linux/build-package.sh) and on avb-endpointd,
+    # whose avb-netraw opens foon's raw sockets. No plain archive: it
+    # could depend on neither, and would hold one release's FFmpeg names.
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' }}
+    name: linux (${{ matrix.image }}, ${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+        image: ['debian:13', 'ubuntu:24.04', 'ubuntu:26.04', 'fedora:44']
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "${GITHUB_REF_TYPE}" = tag ] && [ "v$version" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match version $version in Cargo.toml" >&2
+            exit 1
+          fi
+      - name: Check the desktop entry
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends desktop-file-utils
+          desktop-file-validate data/*.desktop
+      - name: Package name
+        id: name
+        run: echo "name=$(tr -c 'a-z0-9\n' - <<<"$IMAGE")" >>"$GITHUB_OUTPUT"
+        env:
+          IMAGE: ${{ matrix.image }}
+      - name: Build and package
+        run: packaging/linux/build.sh "$IMAGE" dist
+        env:
+          IMAGE: ${{ matrix.image }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-${{ steps.name.outputs.name }}-${{ matrix.arch }}
+          path: dist/*
+
+  windows:
+    # foon.exe with the FFmpeg DLLs it loads, in the MSI installer.
+    # Microsoft's Azure Artifact Signing signs the program, the DLLs and
+    # the MSI once the repository variable AZURE_SIGNING_ACCOUNT is set
+    # (see docs/RELEASING.md); until then the files are unsigned, and
+    # foon's updater, which installs only an MSI signed by Scramble Tools,
+    # won't take them. The job signs in to Azure with GitHub's OpenID
+    # Connect token, so no secret is kept, as the environment "release"
+    # that Azure trusts.
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'windows' }}
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2025
+            ffmpeg: win64
+            ffmpeg_sha256: 00d78694632f17a1de325c639d0acf04a6b3ab8f20ce0a2e5bedd2d5e21e3adb
+          - arch: arm64
+            runner: windows-11-arm
+            ffmpeg: winarm64
+            ffmpeg_sha256: 4419887ac2c5585d909d532944843756f67e430d4f3822e9062bff1455498abc
+    runs-on: ${{ matrix.runner }}
+    env:
+      SIGNING: ${{ vars.AZURE_SIGNING_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.arch }}
+      # bindgen reads FFmpeg's headers through LLVM's libclang.
+      - name: LLVM
+        shell: pwsh
+        run: |
+          if (-not (Test-Path 'C:\Program Files\LLVM\bin\libclang.dll')) { winget install --id LLVM.LLVM --silent --accept-source-agreements --accept-package-agreements }
+          'LIBCLANG_PATH=C:\Program Files\LLVM\bin' | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: FFmpeg
+        shell: pwsh
+        run: |
+          $build = "ffmpeg-$env:FFMPEG_VERSION-${{ matrix.ffmpeg }}-gpl-shared-$env:FFMPEG_SERIES"
+          Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/$env:FFMPEG_BUILDS_TAG/$build.zip" -OutFile ffmpeg.zip
+          $hash = (Get-FileHash -Algorithm SHA256 ffmpeg.zip).Hash.ToLower()
+          if ($hash -ne '${{ matrix.ffmpeg_sha256 }}') { throw "$build.zip has SHA-256 $hash, not the one pinned" }
+          Expand-Archive ffmpeg.zip -DestinationPath $env:RUNNER_TEMP
+          $dir = Join-Path $env:RUNNER_TEMP $build
+          "FFMPEG_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Join-Path $dir bin | Out-File -FilePath $env:GITHUB_PATH -Append
+      # The Visual C++ runtime goes into foon.exe, so it starts on a
+      # Windows without the Redistributable.
+      - name: Build
+        run: cargo build --release --locked -p foon
+        env:
+          FOON_PRODUCTION: '1'
+          RUSTFLAGS: -C target-feature=+crt-static
+      # foon.exe is a Windows GUI program, which PowerShell would not wait
+      # for.
+      - name: Check that it runs
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $run = Start-Process target\release\foon.exe -ArgumentList --version -Wait -PassThru -NoNewWindow -RedirectStandardOutput version.txt -RedirectStandardError errors.txt
+          $version = Get-Content -Raw version.txt
+          Write-Host $version
+          Get-Content errors.txt | Write-Host
+          if ($run.ExitCode -ne 0 -or $version -notmatch '^foon \d.*FFmpeg \d') {
+            throw ('foon.exe --version failed, exit code 0x{0:X8}' -f $run.ExitCode)
+          }
+      - name: Collect the program and FFmpeg
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target\release\foon.exe dist\
+          Copy-Item (Join-Path $env:FFMPEG_DIR 'bin\*.dll') dist\
+          Copy-Item (Join-Path $env:FFMPEG_DIR 'LICENSE.txt') dist\
+          python -m pip install --quiet pefile
+          python packaging\windows\check-imports.py dist
+          if ($LASTEXITCODE -ne 0) { throw "check-imports.py failed" }
+          Get-ChildItem dist
+      - if: env.SIGNING == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      # Signs the program and the DLLs themselves, before the installer
+      # takes them.
+      - if: env.SIGNING == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
+          files-folder: ${{ github.workspace }}\dist
+          files-folder-filter: exe,dll
+          description: foon
+          description-url: https://github.com/scrambletools/foon
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          cache-dependencies: false
+      - name: Installer
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          packaging\windows\build.ps1 -Version $version -Source dist -Out packages -Arch ${{ matrix.arch }}
+      - if: env.SIGNING == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_CERTIFICATE_PROFILE }}
+          files-folder: ${{ github.workspace }}\packages
+          files-folder-filter: msi
+          description: foon
+          description-url: https://github.com/scrambletools/foon
+          exclude-environment-credential: true
+          exclude-workload-identity-credential: true
+          exclude-managed-identity-credential: true
+          cache-dependencies: false
+      # The signatures, checked: an unsigned file must not go out as a
+      # signed release.
+      - if: env.SIGNING == 'true'
+        name: Check the signatures
+        shell: pwsh
+        run: |
+          foreach ($file in @(Get-ChildItem dist\*.exe) + @(Get-ChildItem dist\*.dll) + @(Get-ChildItem packages\*.msi)) {
+            $signature = Get-AuthenticodeSignature $file.FullName
+            Write-Host "$($file.Name): $($signature.Status) $($signature.SignerCertificate.Subject)"
+            if ($signature.Status -ne 'Valid') { throw "$($file.Name) is not signed" }
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-${{ matrix.arch }}
+          path: packages/*
+
+  windows-ffmpeg-sources:
+    # The sources of the FFmpeg build the Windows packages carry, as its
+    # GPL asks: FFmpeg's at its commit, BtbN's build scripts at theirs, and
+    # each library those scripts build for x64 and arm64, fetched as the
+    # scripts fetch them.
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'windows' }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools the scripts fetch with
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q subversion autoconf automake libtool meson
+      - name: Sources
+        run: |
+          packaging/windows/ffmpeg-sources.sh sources
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          mkdir -p dist
+          tar -cf "dist/foon-$version-windows-ffmpeg-sources.tar" -C sources .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-ffmpeg-sources
+          path: dist/*
+
+  macos:
+    # foon.app in a disk image for Apple Silicon, carrying Homebrew's
+    # FFmpeg. foon reaches the network for AVB through the BPF devices,
+    # which plaa's installer opens. The sources of the libraries it
+    # carries go with the release. Once the repository variable
+    # MACOS_APP_IDENTITY is set (see docs/RELEASING.md), the app and the
+    # disk image carry Scramble Tools' Developer ID signature and are
+    # notarized; until then the app is signed ad hoc, and foon's updater,
+    # which installs only a notarized app, won't take it. The certificate
+    # and the App Store Connect API key are secrets of the environment
+    # "release".
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'macos' }}
+    environment: release
+    runs-on: macos-15
+    env:
+      SIGNING: ${{ vars.MACOS_APP_IDENTITY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: FFmpeg
+        id: brew
+        run: |
+          brew install ffmpeg pkgconf
+          echo "version=$(brew list --versions ffmpeg | cut -d' ' -f2)" >>"$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@stable
+      # Build scripts keep Homebrew's Cellar paths, which name FFmpeg's
+      # version, so a new FFmpeg needs a cache of its own.
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macos-arm64-ffmpeg-${{ steps.brew.outputs.version }}
+      - name: libclang for bindgen
+        run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      # A keychain of its own holding the Developer ID identity, for this
+      # run only, and the notary key beside it.
+      - if: env.SIGNING == 'true'
+        name: Signing keychain
+        env:
+          APP_P12: ${{ secrets.MACOS_APP_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_P12_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.APPLE_API_KEY }}
+          APP_IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
+          NOTARY_KEY_ID: ${{ vars.APPLE_API_KEY_ID }}
+          NOTARY_ISSUER: ${{ vars.APPLE_API_ISSUER }}
+        run: |
+          keychain=$RUNNER_TEMP/signing.keychain-db
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$APP_P12" | base64 --decode >"$RUNNER_TEMP/identity.p12"
+          security import "$RUNNER_TEMP/identity.p12" -k "$keychain" -f pkcs12 -P "$P12_PASSWORD" \
+            -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/identity.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v "$keychain"
+          printf '%s' "$NOTARY_KEY" | base64 --decode >"$RUNNER_TEMP/notary.p8"
+          {
+            echo "FOON_SIGN_KEYCHAIN=$keychain"
+            echo "FOON_SIGN_KEYCHAIN_PASSWORD=$password"
+            echo "FOON_SIGN_IDENTITY=$APP_IDENTITY"
+            echo "FOON_NOTARY_KEY=$RUNNER_TEMP/notary.p8"
+            echo "FOON_NOTARY_KEY_ID=$NOTARY_KEY_ID"
+            echo "FOON_NOTARY_ISSUER=$NOTARY_ISSUER"
+          } >>"$GITHUB_ENV"
+      - name: App and disk image
+        run: packaging/macos/bundle.sh --dmg --out dist
+        env:
+          FOON_PRODUCTION: '1'
+      - name: Check that it runs
+        run: |
+          version=$(dist/foon.app/Contents/MacOS/foon --version)
+          echo "$version"
+          [[ $version == foon\ [0-9]*FFmpeg\ [0-9]* ]]
+          for file in dist/foon.app/Contents/MacOS/foon dist/foon.app/Contents/Frameworks/*.dylib; do
+            [ "$(lipo -archs "$file")" = arm64 ]
+          done
+      # The signatures, checked against the identity named: an app signed
+      # by anyone else, or not notarized, must not go out.
+      - if: env.SIGNING == 'true'
+        name: Check the signatures
+        run: |
+          codesign --verify --strict --deep --verbose=2 dist/foon.app
+          codesign -dvv dist/foon.app 2>&1 | grep -Fx "Authority=$FOON_SIGN_IDENTITY"
+          for library in dist/foon.app/Contents/Frameworks/*.dylib; do
+            codesign -dvv "$library" 2>&1 | grep -Fqx "Authority=$FOON_SIGN_IDENTITY"
+          done
+          codesign -dvv dist/*.dmg 2>&1 | grep -Fx "Authority=$FOON_SIGN_IDENTITY"
+          # Apple's ticket servers sometimes drop the connection, so a
+          # ticket is checked again before failing.
+          for target in dist/foon.app dist/*.dmg; do
+            for attempt in 1 2 3 4 5; do
+              xcrun stapler validate "$target" && break
+              [ "$attempt" = 5 ] && exit 1
+              sleep 30
+            done
+          done
+          spctl --assess --type execute --verbose=2 dist/foon.app
+          spctl --assess --type open --context context:primary-signature --verbose=2 dist/*.dmg
+      - if: always() && env.SIGNING == 'true'
+        name: Remove the signing keychain
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -f "$RUNNER_TEMP/notary.p8"
+      # The source of each library the app carries, as its licenses ask.
+      - name: The libraries' sources
+        run: |
+          mkdir -p sources
+          cp dist/foon.app/Contents/Resources/licenses/libraries.txt sources/
+          # GNU's addresses lead to a mirror picked at random, so if one fails, take GNU's own copy.
+          awk '$1 ~ /^https?:/ {print $1}' sources/libraries.txt | sort -u | while read -r url; do
+            file="sources/$(basename "$url")"
+            path=${url#*://ftpmirror.gnu.org/}
+            curl -sSLf --retry 3 --retry-all-errors -o "$file" "$url" ||
+              { [ "$path" != "$url" ] && curl -sSLf --retry 3 --retry-all-errors -o "$file" "https://ftp.gnu.org/gnu/${path#gnu/}"; }
+          done
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          tar -cf "dist/foon-$version-macos-arm64-library-sources.tar" -C sources .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: |
+            dist/*.dmg
+            dist/*-library-sources.tar
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [linux, windows, windows-ffmpeg-sources, macos]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect files and notes
+        run: |
+          mkdir -p upload
+          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* upload/
+          # avb-endpointd's packages, which the Linux packages depend on,
+          # and gptpd's, which avb-endpointd's depend on.
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D upload -p 'gptpd*.deb' -p 'gptpd*.rpm'
+          gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" -R scrambletools/Linux-AVB-Endpoint \
+            -D upload -p 'avb-endpointd*.deb' -p 'avb-endpointd*.rpm'
+          # GitHub names uploads with a dot for a tilde, so the .debs take
+          # those names before their checksums and the manifest are written.
+          for file in upload/*~*; do
+            [ -e "$file" ] || continue
+            mv "$file" "${file//'~'/.}"
+          done
+          (cd upload && sha256sum * >SHA256SUMS)
+          version=${GITHUB_REF_NAME#v}
+          # This version's section of the changelog, without its heading.
+          touch notes.md
+          if [ -f CHANGELOG.md ]; then
+            awk -v version="$version" '
+              /^## / { found = index($0, "[" version "]") > 0; next }
+              found' CHANGELOG.md >notes.md
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Sign the update manifest
+        run: |
+          [ -n "$UPDATE_SIGNING_KEY" ] || { echo "UPDATE_SIGNING_KEY is not set" >&2; exit 1; }
+          # The manifest script from scramble-ui at the commit foon is built with.
+          rev=$(sed -n 's/^scramble-ui = .*rev = "\([0-9a-f]*\)".*/\1/p' Cargo.toml)
+          curl -fsSL "https://raw.githubusercontent.com/scrambletools/scramble-ui/$rev/scripts/update-manifest.py" \
+            -o "$RUNNER_TEMP/update-manifest.py"
+          key="$RUNNER_TEMP/update-key.pem"
+          trap 'rm -f "$key"' EXIT
+          (umask 077 && printf '%s\n' "$UPDATE_SIGNING_KEY" >"$key")
+          packaging/update-manifest.sh "$RUNNER_TEMP/update-manifest.py" upload "${GITHUB_REF_NAME#v}" "$key"
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+      - name: Draft the release
+        run: |
+          if [ -s notes.md ]; then notes=(--notes-file notes.md); else notes=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" upload/* \
+            --draft --title "foon ${GITHUB_REF_NAME#v}" "${notes[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}

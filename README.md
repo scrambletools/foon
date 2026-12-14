@@ -166,7 +166,8 @@ only when you click Check for Updates in Settings. The check asks
 GitHub for the latest release's `update.json` and its signature, with
 no token and nothing about the computer. foon installs only a release
 whose manifest is signed with foon's own update key, and Update and
-Restart waits while a call rings or lasts.
+Restart waits while a call rings or lasts. docs/RELEASING.md says how
+releases are built and signed.
 
 ## License
 

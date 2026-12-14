@@ -1,0 +1,34 @@
+# Debian and RPM packages, made with nfpm (https://nfpm.goreleaser.com)
+# from a tree staged by scripts/dist-install.sh. Each is built in a
+# container of the release it is for, by packaging/linux/build.sh, as
+# FFmpeg's libraries change names from release to release:
+# build-package.sh there appends the dependencies it reads from foon,
+# overrides.deb or overrides.rpm, and runs nfpm.
+#
+# AVB calls go through avb-endpointd, a package of its own that foon
+# depends on: its avb-netraw holds CAP_NET_RAW, and foon none.
+name: foon
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: ${RELEASE}
+section: net
+priority: optional
+maintainer: Scramble Tools <https://github.com/scrambletools>
+vendor: Scramble Tools
+homepage: https://github.com/scrambletools/foon
+license: MIT OR Apache-2.0
+description: |-
+  Video calls between computers
+  foon makes video calls between the computers on an AVB network, and
+  over the internet through a link, with the camera and microphone each
+  computer chooses.
+
+contents:
+  - src: ./stage/usr/
+    dst: /usr
+    type: tree
+
+rpm:
+  group: Applications/Communications
+  summary: Video calls between computers
