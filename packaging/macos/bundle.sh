@@ -173,6 +173,23 @@ done
     done
 } >"$app/Contents/Resources/licenses/libraries.txt"
 
+# The icon: each size an .iconset asks for, from the PNGs the Linux
+# packages use and the 1024 one they are made from, as plaa's bundle.sh
+# does.
+icons="$root/data/icons/hicolor"
+png() { echo "$icons/$1x$1/apps/run.foon.png"; }
+iconset=$(mktemp -d)/foon.iconset
+mkdir -p "$iconset"
+for size in 16 32 128 256 512; do
+    cp "$(png $size)" "$iconset/icon_${size}x${size}.png"
+done
+cp "$(png 32)" "$iconset/icon_16x16@2x.png"
+cp "$(png 64)" "$iconset/icon_32x32@2x.png"
+cp "$(png 256)" "$iconset/icon_128x128@2x.png"
+cp "$(png 512)" "$iconset/icon_256x256@2x.png"
+cp "$root/data/icons/foon-1024.png" "$iconset/icon_512x512@2x.png"
+iconutil -c icns "$iconset" -o "$app/Contents/Resources/foon.icns"
+
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -182,6 +199,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>CFBundleDisplayName</key><string>$name</string>
     <key>CFBundleIdentifier</key><string>$id</string>
     <key>CFBundleExecutable</key><string>foon</string>
+    <key>CFBundleIconFile</key><string>foon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>
     <key>CFBundleVersion</key><string>$version</string>

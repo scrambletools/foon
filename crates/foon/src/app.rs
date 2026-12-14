@@ -247,6 +247,7 @@ impl Foon {
         let (id, opened) = window::open(window::Settings {
             size,
             min_size: Some(Size::new(320.0, 240.0)),
+            icon: window_icon(),
             platform_specific: platform_settings(),
             exit_on_close_request: false,
             ..window::Settings::default()
@@ -689,6 +690,12 @@ fn platform_settings() -> PlatformSpecific {
 #[cfg(not(target_os = "linux"))]
 fn platform_settings() -> PlatformSpecific {
     PlatformSpecific::default()
+}
+
+/// foon's icon for its windows, the raw 64-pixel RGBA scripts/make-icons.sh writes.
+fn window_icon() -> Option<window::Icon> {
+    let pixels = include_bytes!("../../../data/icons/window-64.rgba");
+    window::icon::from_rgba(pixels.to_vec(), 64, 64).ok()
 }
 
 /// A tick every `TICK` from a thread of its own, as iced's executor has no timers.

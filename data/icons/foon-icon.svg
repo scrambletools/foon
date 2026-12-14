@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="dusk" gradientUnits="userSpaceOnUse" x1="20" y1="108" x2="108" y2="20">
+      <stop offset="0" stop-color="#4b32b8"/>
+      <stop offset="0.3" stop-color="#9b4fd8"/>
+      <stop offset="0.55" stop-color="#ff79b0"/>
+      <stop offset="0.8" stop-color="#ff9d7e"/>
+      <stop offset="1" stop-color="#ffc77a"/>
+    </linearGradient>
+    <path id="handset" d="M72 112C66 88 78 68 102 64L124 62C134 61 141 66 143 75L150 113C151 121 147 127 139 129L130 131A110 110 0 0 0 200 210L204 205C208 200 214 199 220 201L258 216C266 219 270 227 267 236L258 254C252 266 238 272 222 268A182 182 0 0 1 72 112Z"/>
+  </defs>
+  <!-- the disc, white between its rings -->
+  <circle cx="64" cy="64" r="56" fill="#ffffff"/>
+  <!-- the centre, and rings spreading out from it, thicker toward the rim -->
+  <circle cx="64" cy="64" r="38.2" fill="url(#dusk)"/>
+  <path fill="url(#dusk)" fill-rule="evenodd" d="M110.94 64A46.94 46.94 0 1 0 17.06 64A46.94 46.94 0 1 0 110.94 64ZM106.3 64A42.3 42.3 0 1 1 21.7 64A42.3 42.3 0 1 1 106.3 64Z
+    M121.03 64A57.03 57.03 0 1 0 6.97 64A57.03 57.03 0 1 0 121.03 64ZM114.3 64A50.3 50.3 0 1 1 13.7 64A50.3 50.3 0 1 1 114.3 64Z"/>
+  <circle cx="64" cy="64" r="56" fill="none" stroke="#ffffff" stroke-width="4"/>
+  <!-- the handset, edged in white as plaa's play sign is -->
+  <g transform="translate(65 64) scale(0.29) translate(-170 -167)">
+    <use href="#handset" fill="#ffffff" stroke="#ffffff" stroke-width="20.7" stroke-linejoin="round"/>
+    <use href="#handset" fill="#3a3d44"/>
+  </g>
+</svg>

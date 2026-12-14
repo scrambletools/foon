@@ -1,1 +1,3 @@
 i18n/** linguist-detectable=false
+# The window icon is raw RGBA bytes, never text.
+*.rgba binary

@@ -20,6 +20,9 @@
     <MajorUpgrade DowngradeErrorMessage="A newer version of foon is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
+    <!-- foon's icon, from scripts/make-icons.sh, for Installed apps and the Start menu. -->
+    <Icon Id="foon.ico" SourceFile="$(sys.SOURCEFILEDIR)foon.ico" />
+    <Property Id="ARPPRODUCTICON" Value="foon.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/scrambletools/foon" />
     <Property Id="ARPHELPLINK" Value="https://github.com/scrambletools/foon" />
 
@@ -45,7 +48,7 @@
 
     <Component Id="StartMenu" Directory="ProgramMenuFolder" Guid="a8175ad0-12ad-40e4-8aba-73711ca9962e">
       <Shortcut Id="StartMenuShortcut" Name="foon" Description="Video calls between computers"
-                Target="[INSTALLFOLDER]foon.exe" WorkingDirectory="INSTALLFOLDER" />
+                Target="[INSTALLFOLDER]foon.exe" WorkingDirectory="INSTALLFOLDER" Icon="foon.ico" />
       <RegistryValue Root="HKCU" Key="$(var.AppKey)" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 

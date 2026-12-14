@@ -17,6 +17,9 @@ share="$destdir$prefix/share"
 
 install -Dm755 "$binaries/foon" "$destdir$prefix/bin/foon"
 install -Dm644 "$root/data/$id.desktop" "$share/applications/$id.desktop"
+(cd "$root/data/icons" && find hicolor -type f) | while read -r icon; do
+    install -Dm644 "$root/data/icons/$icon" "$share/icons/$icon"
+done
 # D-Bus starts foon by its name from this file when avb-endpointd wakes it for a ring.
 install -d "$share/dbus-1/services"
 printf '[D-BUS Service]\nName=%s\nExec=%s/bin/foon --gapplication-service\n' "$id" "$prefix" \
