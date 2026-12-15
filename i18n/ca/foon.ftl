@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Mostra les interfícies amb cable, i si el foon hi
                         pot acceptar trucades
 settings-call-interface-note = El port amb cable on el foon troba els altres ordinadors. Les trucades necessiten un port amb un rellotge PTP de maquinari, com el d’una Intel I210.
-settings-call-interface-note-mac = El port amb cable on el foon troba els altres ordinadors. Les trucades passen per l’entitat AVB pròpia d’aquest Mac, que necessita l’AVB activat per al port al navegador de dispositius de xarxa de la Configuració d’Àudio MIDI.
+settings-call-interface-note-mac = El port amb cable on el foon troba els altres ordinadors. Les trucades passen per l’entitat AVB pròpia d’aquest Mac, que necessita l’AVB activat per al port a l’explorador de dispositius de xarxa de la Configuració d’Àudio MIDI.
 home-title = Trucades
 home-calls-off = Les trucades estan desactivades. Activa-les a Configuració per trucar als altres ordinadors d’aquí i respondre les seves trucades.
 home-no-interface = Tria a Configuració el port amb cable on són els altres ordinadors.

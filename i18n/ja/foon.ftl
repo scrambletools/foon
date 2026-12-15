@@ -85,7 +85,7 @@ usage-help =
           --interfaces  有線インターフェイスと、それぞれで foon が通話を
                         受けられるかどうかを表示
 settings-call-interface-note = foon がほかのコンピュータを見つける有線ポートです。通話には、Intel I210 などの PTP ハードウェアクロックがあるポートが必要です。
-settings-call-interface-note-mac = foon がほかのコンピュータを見つける有線ポートです。通話はこの Mac 自身の AVB エンティティを通じて行われるため、「Audio MIDI設定」の「ネットワークデバイスブラウザ」で、このポートの AVB をオンにする必要があります。
+settings-call-interface-note-mac = foon がほかのコンピュータを見つける有線ポートです。通話はこの Mac 自身の AVB エンティティを通じて行われるため、「Audio MIDI設定」の「ネットワーク装置ブラウザ」で、このポートの AVB をオンにする必要があります。
 home-title = 通話
 home-calls-off = 通話はオフです。ここにあるほかのコンピュータに発信し、その着信を受けるには、設定でオンにしてください。
 home-no-interface = 設定で、ほかのコンピュータがつながっている有線ポートを選んでください。

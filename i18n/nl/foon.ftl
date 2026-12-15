@@ -85,7 +85,7 @@ usage-help =
           --interfaces  De bekabelde interfaces tonen, en of foon er
                         gesprekken op kan aannemen
 settings-call-interface-note = De bekabelde poort waarop foon de andere computers vindt. Gesprekken hebben een poort met een PTP-hardwareklok nodig, zoals die van een Intel I210.
-settings-call-interface-note-mac = De bekabelde poort waarop foon de andere computers vindt. Gesprekken lopen via de eigen AVB-entiteit van deze Mac, en daarvoor moet AVB voor de poort aanstaan in de netwerkapparaatbrowser van Audio/MIDI-configuratie.
+settings-call-interface-note-mac = De bekabelde poort waarop foon de andere computers vindt. Gesprekken lopen via de eigen AVB-entiteit van deze Mac, en daarvoor moet AVB voor de poort aanstaan in de netwerkapparaatkiezer van Audio/MIDI-configuratie.
 home-title = Gesprekken
 home-calls-off = Gesprekken staan uit. Zet ze aan in Instellingen om de andere computers hier te bellen en hun gesprekken aan te nemen.
 home-no-interface = Kies in Instellingen de bekabelde poort waarop de andere computers zitten.

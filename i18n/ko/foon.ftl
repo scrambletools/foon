@@ -85,7 +85,7 @@ usage-help =
           --interfaces  유선 인터페이스와, 각 인터페이스에서 foon이 통화를
                         받을 수 있는지 보기
 settings-call-interface-note = foon이 다른 컴퓨터를 찾는 유선 포트입니다. 통화하려면 Intel I210 같은 PTP 하드웨어 클록이 있는 포트가 필요합니다.
-settings-call-interface-note-mac = foon이 다른 컴퓨터를 찾는 유선 포트입니다. 통화는 이 Mac 자체의 AVB 엔티티를 거치므로, Audio MIDI 설정의 네트워크 기기 브라우저에서 이 포트의 AVB를 켜야 합니다.
+settings-call-interface-note-mac = foon이 다른 컴퓨터를 찾는 유선 포트입니다. 통화는 이 Mac 자체의 AVB 엔티티를 거치므로, 오디오 MIDI 설정의 네트워크 기기 브라우저에서 이 포트의 AVB를 켜야 합니다.
 home-title = 통화
 home-calls-off = 통화가 꺼져 있습니다. 여기 있는 다른 컴퓨터에 전화를 걸고 그 컴퓨터의 전화를 받으려면 설정에서 통화를 켜세요.
 home-no-interface = 설정에서 다른 컴퓨터가 연결된 유선 포트를 고르세요.

@@ -85,7 +85,7 @@ usage-help =
           --interfaces  A vezetékes csatolók megjelenítése, és hogy a foon
                         fogadhat-e rajtuk hívásokat
 settings-call-interface-note = A vezetékes port, amelyen a foon megtalálja a többi számítógépet. A hívásokhoz a portnak PTP-hardverórára van szüksége, például egy Intel I210-esére.
-settings-call-interface-note-mac = A vezetékes port, amelyen a foon megtalálja a többi számítógépet. A hívások e Mac saját AVB-entitásán keresztül zajlanak, ezért a porton be kell kapcsolni az AVB-t az Audio-MIDI beállítás Hálózati eszközök böngészőjében.
+settings-call-interface-note-mac = A vezetékes port, amelyen a foon megtalálja a többi számítógépet. A hívások e Mac saját AVB-entitásán keresztül zajlanak, ezért a porton be kell kapcsolni az AVB-t az Audio MIDI beállító alkalmazás Hálózatieszközök-böngészőjében.
 home-title = Hívások
 home-calls-off = A hívások ki vannak kapcsolva. Kapcsold be őket a Beállításokban, hogy hívhasd az itteni többi számítógépet, és fogadhasd a hívásaikat.
 home-no-interface = A Beállításokban válaszd ki azt a vezetékes portot, amelyen a többi számítógép van.

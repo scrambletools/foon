@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Tampilkan antarmuka kabel, dan apakah foon dapat
                         menerima panggilan melaluinya
 settings-call-interface-note = Port kabel tempat foon menemukan komputer lain. Panggilan memerlukan port dengan clock perangkat keras PTP, seperti milik Intel I210.
-settings-call-interface-note-mac = Port kabel tempat foon menemukan komputer lain. Panggilan berjalan melalui entitas AVB milik Mac ini sendiri, yang memerlukan AVB diaktifkan untuk port itu di Network Device Browser pada Audio MIDI Setup.
+settings-call-interface-note-mac = Port kabel tempat foon menemukan komputer lain. Panggilan berjalan melalui entitas AVB milik Mac ini sendiri, yang memerlukan AVB diaktifkan untuk port itu di Browser Perangkat Jaringan pada Pengaturan MIDI Audio.
 home-title = Panggilan
 home-calls-off = Panggilan nonaktif. Aktifkan di Pengaturan untuk memanggil komputer lain di sini dan menerima panggilan mereka.
 home-no-interface = Di Pengaturan, pilih port kabel tempat komputer lain berada.

@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Afficher les interfaces filaires, et si foon peut y
                         prendre des appels
 settings-call-interface-note = Le port filaire sur lequel foon trouve les autres ordinateurs. Les appels ont besoin d’un port doté d’une horloge matérielle PTP, comme celui d’une Intel I210.
-settings-call-interface-note-mac = Le port filaire sur lequel foon trouve les autres ordinateurs. Les appels passent par l’entité AVB propre à ce Mac, qui nécessite qu’AVB soit activé pour le port dans le navigateur d’appareils réseau de Configuration audio et MIDI.
+settings-call-interface-note-mac = Le port filaire sur lequel foon trouve les autres ordinateurs. Les appels passent par l’entité AVB propre à ce Mac, qui nécessite qu’AVB soit activé pour le port dans le navigateur de périphériques réseau de Configuration audio et MIDI.
 home-title = Appels
 home-calls-off = Les appels sont désactivés. Activez-les dans les Réglages pour appeler les autres ordinateurs d’ici et prendre leurs appels.
 home-no-interface = Choisissez dans les Réglages le port filaire sur lequel se trouvent les autres ordinateurs.

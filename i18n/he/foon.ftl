@@ -85,7 +85,7 @@ usage-help =
           --interfaces  הצגת הממשקים הקוויים, והאם foon יכול לקבל
                         בהם שיחות
 settings-call-interface-note = היציאה הקווית שבה foon מוצא את המחשבים האחרים. שיחות צריכות יציאה עם שעון חומרה של PTP, כמו של Intel I210.
-settings-call-interface-note-mac = היציאה הקווית שבה foon מוצא את המחשבים האחרים. השיחות עוברות דרך ישות ה־AVB של ה־Mac הזה, ולשם כך צריך להפעיל AVB ליציאה הזו ב־Network Device Browser של Audio MIDI Setup.
+settings-call-interface-note-mac = היציאה הקווית שבה foon מוצא את המחשבים האחרים. השיחות עוברות דרך ישות ה־AVB של ה־Mac הזה, ולשם כך צריך להפעיל AVB ליציאה הזו ב"דפדפן התקן רשת" של "הגדרת שמע MIDI".
 home-title = שיחות
 home-calls-off = השיחות לא מופעלות. אפשר להפעיל אותן בהגדרות כדי להתקשר למחשבים האחרים כאן ולקבל את השיחות שלהם.
 home-no-interface = יש לבחור בהגדרות את היציאה הקווית שהמחשבים האחרים מחוברים אליה.

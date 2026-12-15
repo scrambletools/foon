@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Afișează interfețele cu fir și dacă foon poate
                         primi apeluri pe ele
 settings-call-interface-note = Portul cu fir pe care foon găsește celelalte computere. Apelurile au nevoie de un port cu ceas hardware PTP, cum este cel al unui Intel I210.
-settings-call-interface-note-mac = Portul cu fir pe care foon găsește celelalte computere. Apelurile trec prin entitatea AVB proprie a acestui Mac, care are nevoie de AVB activat pentru port în browserul de dispozitive de rețea din Configurare audio-MIDI.
+settings-call-interface-note-mac = Portul cu fir pe care foon găsește celelalte computere. Apelurile trec prin entitatea AVB proprie a acestui Mac, care are nevoie de AVB activat pentru port în browserul dispozitivelor de rețea din Configurare audio MIDI.
 home-title = Apeluri
 home-calls-off = Apelurile sunt oprite. Pornește-le în Configurări ca să apelezi celelalte computere de aici și să răspunzi la apelurile lor.
 home-no-interface = Alege în Configurări portul cu fir pe care sunt celelalte computere.

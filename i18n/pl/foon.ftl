@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Pokaż interfejsy przewodowe i to, czy foon może
                         odbierać na nich połączenia
 settings-call-interface-note = Port przewodowy, przez który foon znajduje inne komputery. Połączenia wymagają portu ze sprzętowym zegarem PTP, takim jak w Intel I210.
-settings-call-interface-note-mac = Port przewodowy, przez który foon znajduje inne komputery. Połączenia idą przez własną jednostkę AVB tego Maca, więc port musi mieć włączone AVB w przeglądarce urządzeń sieciowych w Konfiguracji audio-MIDI.
+settings-call-interface-note-mac = Port przewodowy, przez który foon znajduje inne komputery. Połączenia idą przez własną jednostkę AVB tego Maca, więc port musi mieć włączone AVB w przeglądarce urządzeń sieciowych w aplikacji Konfigurator MIDI Audio.
 home-title = Rozmowy
 home-calls-off = Połączenia są wyłączone. Włącz je w ustawieniach, aby dzwonić do innych komputerów tutaj i odbierać ich połączenia.
 home-no-interface = Wybierz w ustawieniach port przewodowy, do którego podłączone są inne komputery.

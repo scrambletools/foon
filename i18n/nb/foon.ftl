@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Vis de kablede grensesnittene, og om foon kan ta
                         imot anrop på dem
 settings-call-interface-note = Den kablede porten foon finner de andre datamaskinene på. Samtaler trenger en port med en PTP-maskinvareklokke, som den i en Intel I210.
-settings-call-interface-note-mac = Den kablede porten foon finner de andre datamaskinene på. Samtaler går gjennom denne Macens egen AVB-entitet, som krever at AVB er slått på for porten i Nettverksenhetsleser i Lyd/MIDI-oppsett.
+settings-call-interface-note-mac = Den kablede porten foon finner de andre datamaskinene på. Samtaler går gjennom denne Macens egen AVB-entitet, som krever at AVB er slått på for porten i vinduet Nettverksenheter i Lyd- og MIDI-oppsett.
 home-title = Samtaler
 home-calls-off = Anrop er slått av. Slå dem på i Innstillinger for å ringe de andre datamaskinene her og ta imot anropene deres.
 home-no-interface = Velg i Innstillinger den kablede porten de andre datamaskinene er på.

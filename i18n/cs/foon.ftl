@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Zobrazí kabelová síťová rozhraní a to, zda na nich
                         foon může přijímat hovory
 settings-call-interface-note = Kabelový port, na kterém foon hledá ostatní počítače. Hovory potřebují port s hardwarovými hodinami PTP, například port karty Intel I210.
-settings-call-interface-note-mac = Kabelový port, na kterém foon hledá ostatní počítače. Hovory jdou přes vlastní entitu AVB tohoto Macu, a proto musí mít port zapnuté AVB v Prohlížeči síťových zařízení v aplikaci Nastavení Audio MIDI.
+settings-call-interface-note-mac = Kabelový port, na kterém foon hledá ostatní počítače. Hovory jdou přes vlastní entitu AVB tohoto Macu, a proto musí mít port zapnuté AVB v prohlížeči síťových zařízení v aplikaci Nastavení audio MIDI.
 home-title = Hovory
 home-calls-off = Hovory jsou vypnuté. Zapněte je v Nastavení, abyste mohli volat ostatním počítačům tady a přijímat jejich hovory.
 home-no-interface = V Nastavení zvolte kabelový port, na kterém jsou ostatní počítače.

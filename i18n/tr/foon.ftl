@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Kablolu arabirimleri ve foon’un bunlar üzerinden
                         arama kabul edip edemeyeceğini göster
 settings-call-interface-note = foon’un diğer bilgisayarları bulduğu kablolu bağlantı noktası. Aramalar, Intel I210’daki gibi PTP donanım saati olan bir bağlantı noktası gerektirir.
-settings-call-interface-note-mac = foon’un diğer bilgisayarları bulduğu kablolu bağlantı noktası. Aramalar bu Mac’in kendi AVB varlığı üzerinden gider; bunun için Audio MIDI Ayarları’nın Ağ Aygıtı Tarayıcısı’nda bu bağlantı noktası için AVB’nin açık olması gerekir.
+settings-call-interface-note-mac = foon’un diğer bilgisayarları bulduğu kablolu bağlantı noktası. Aramalar bu Mac’in kendi AVB varlığı üzerinden gider; bunun için Ses/MIDI Ayarları’ndaki Ağ Aygıtı Tarayıcı’da bu bağlantı noktası için AVB’nin açık olması gerekir.
 home-title = Aramalar
 home-calls-off = Aramalar kapalı. Buradaki diğer bilgisayarları aramak ve onların aramalarını kabul etmek için aramaları Ayarlar’da açın.
 home-no-interface = Diğer bilgisayarların bağlı olduğu kablolu bağlantı noktasını Ayarlar’da seçin.

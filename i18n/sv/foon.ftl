@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Visa de trådbundna gränssnitten och om foon kan ta
                         emot samtal på dem
 settings-call-interface-note = Den trådbundna port som foon hittar de andra datorerna på. Samtal behöver en port med en PTP-hårdvaruklocka, som den i en Intel I210.
-settings-call-interface-note-mac = Den trådbundna port som foon hittar de andra datorerna på. Samtal går via den här Macens egen AVB-entitet, som kräver att AVB är påslaget för porten i nätverksenhetsläsaren i Ljud-MIDI-inställning.
+settings-call-interface-note-mac = Den trådbundna port som foon hittar de andra datorerna på. Samtal går via den här Macens egen AVB-entitet, som kräver att AVB är påslaget för porten i nätverksenhetbläddraren i Ljud-/MIDI-inställningar.
 home-title = Samtal
 home-calls-off = Samtal är avstängda. Slå på dem i Inställningar för att ringa de andra datorerna här och ta emot deras samtal.
 home-no-interface = Välj i Inställningar den trådbundna port som de andra datorerna finns på.

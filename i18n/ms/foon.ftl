@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Tunjukkan antara muka berwayar, dan sama ada foon
                         boleh menerima panggilan padanya
 settings-call-interface-note = Port berwayar tempat foon menemui komputer lain. Panggilan memerlukan port dengan jam perkakasan PTP, seperti jam Intel I210.
-settings-call-interface-note-mac = Port berwayar tempat foon menemui komputer lain. Panggilan melalui entiti AVB milik Mac ini sendiri, yang memerlukan AVB dihidupkan untuk port itu dalam Network Device Browser pada Audio MIDI Setup.
+settings-call-interface-note-mac = Port berwayar tempat foon menemui komputer lain. Panggilan melalui entiti AVB milik Mac ini sendiri, yang memerlukan AVB dihidupkan untuk port itu dalam Pelayar Peranti Rangkaian pada Persediaan MIDI Audio.
 home-title = Panggilan
 home-calls-off = Panggilan dimatikan. Hidupkannya dalam Tetapan untuk memanggil komputer lain di sini dan menerima panggilan mereka.
 home-no-interface = Dalam Tetapan, pilih port berwayar tempat komputer lain berada.

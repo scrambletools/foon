@@ -86,7 +86,7 @@ usage-help =
           --interfaces  Die kabelgebundenen Schnittstellen anzeigen und ob foon
                         darauf Anrufe annehmen kann
 settings-call-interface-note = Der kabelgebundene Port, an dem foon die anderen Computer findet. Anrufe brauchen einen Port mit einer PTP-Hardwareuhr, etwa der eines Intel I210.
-settings-call-interface-note-mac = Der kabelgebundene Port, an dem foon die anderen Computer findet. Anrufe laufen über die eigene AVB-Entität dieses Mac. Dafür muss AVB für den Port im Netzwerkgerätebrowser von Audio-MIDI-Setup eingeschaltet sein.
+settings-call-interface-note-mac = Der kabelgebundene Port, an dem foon die anderen Computer findet. Anrufe laufen über die eigene AVB-Entität dieses Mac. Dafür muss AVB für den Port in der Netzwerkgeräteübersicht von Audio-MIDI-Setup eingeschaltet sein.
 home-title = Anrufe
 home-calls-off = Anrufe sind ausgeschaltet. Schalte sie in den Einstellungen ein, um die anderen Computer hier anzurufen und ihre Anrufe anzunehmen.
 home-no-interface = Wähle in den Einstellungen den kabelgebundenen Port, an dem die anderen Computer angeschlossen sind.

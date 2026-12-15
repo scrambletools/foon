@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Vis de kablede grænseflader, og om foon kan tage
                         imod opkald på dem
 settings-call-interface-note = Den kablede port, foon finder de andre computere på. Opkald kræver en port med et PTP-hardwareur, som det i en Intel I210.
-settings-call-interface-note-mac = Den kablede port, foon finder de andre computere på. Opkald går gennem denne Macs egen AVB-entitet, som kræver, at AVB er slået til for porten i netværksenhedsbrowseren i Lyd-MIDI-opsætning.
+settings-call-interface-note-mac = Den kablede port, foon finder de andre computere på. Opkald går gennem denne Macs egen AVB-entitet, som kræver, at AVB er slået til for porten i netværksenhedsbrowseren i appen Indstil lyd og MIDI.
 home-title = Opkald
 home-calls-off = Opkald er slået fra. Slå dem til i Indstillinger for at ringe til de andre computere her og tage imod deres opkald.
 home-no-interface = Vælg den kablede port, de andre computere er på, i Indstillinger.

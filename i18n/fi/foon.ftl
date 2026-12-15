@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Näytä langalliset liitännät ja se, voiko foon
                         ottaa niissä puheluita vastaan
 settings-call-interface-note = Langallinen portti, jonka kautta foon löytää muut tietokoneet. Puhelut tarvitsevat portin, jossa on PTP-laitteistokello, kuten Intel I210:ssä.
-settings-call-interface-note-mac = Langallinen portti, jonka kautta foon löytää muut tietokoneet. Puhelut kulkevat tämän Macin oman AVB-entiteetin kautta, ja sitä varten portille on otettava AVB käyttöön Audio-MIDI-asetusten verkkolaiteselaimessa.
+settings-call-interface-note-mac = Langallinen portti, jonka kautta foon löytää muut tietokoneet. Puhelut kulkevat tämän Macin oman AVB-entiteetin kautta, ja sitä varten portille on otettava AVB käyttöön Ääni- ja MIDI-asetusten verkkolaiteselaimessa.
 home-title = Puhelut
 home-calls-off = Puhelut ovat pois päältä. Ota ne käyttöön Asetuksissa, niin voit soittaa täällä oleville muille tietokoneille ja vastata niiden puheluihin.
 home-no-interface = Valitse Asetuksissa langallinen portti, jossa muut tietokoneet ovat.

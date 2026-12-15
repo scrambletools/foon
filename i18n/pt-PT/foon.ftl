@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Mostra as interfaces com fios e se o foon pode
                         receber chamadas nelas
 settings-call-interface-note = A porta com fios em que o foon encontra os outros computadores. As chamadas precisam de uma porta com um relógio de hardware PTP, como o de uma Intel I210.
-settings-call-interface-note-mac = A porta com fios em que o foon encontra os outros computadores. As chamadas passam pela própria entidade AVB deste Mac, que precisa de ter o AVB ativado para a porta no Navegador de dispositivos de rede da aplicação Configuração de áudio e MIDI.
+settings-call-interface-note-mac = A porta com fios em que o foon encontra os outros computadores. As chamadas passam pela própria entidade AVB deste Mac, que precisa de ter o AVB ativado para a porta no Navegador de dispositivos em rede da aplicação Configuração de Áudio MIDI.
 home-title = Chamadas
 home-calls-off = As chamadas estão desativadas. Ative-as nas Definições para ligar para os outros computadores daqui e atender as chamadas deles.
 home-no-interface = Escolha nas Definições a porta com fios em que estão os outros computadores.

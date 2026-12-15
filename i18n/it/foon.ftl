@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Mostra le interfacce cablate e se foon può
                         accettare chiamate su ciascuna
 settings-call-interface-note = La porta cablata su cui foon trova gli altri computer. Le chiamate richiedono una porta con un clock hardware PTP, come quella di una Intel I210.
-settings-call-interface-note-mac = La porta cablata su cui foon trova gli altri computer. Le chiamate passano per l’entità AVB propria di questo Mac, che richiede AVB attivato per la porta nel browser dei dispositivi di rete di Configurazione MIDI Audio.
+settings-call-interface-note-mac = La porta cablata su cui foon trova gli altri computer. Le chiamate passano per l’entità AVB propria di questo Mac, che richiede AVB attivato per la porta nel browser dispositivi di rete di Configurazione MIDI Audio.
 home-title = Chiamate
 home-calls-off = Le chiamate sono disattivate. Attivale nelle Impostazioni per chiamare gli altri computer di qui e rispondere alle loro chiamate.
 home-no-interface = Scegli nelle Impostazioni la porta cablata su cui si trovano gli altri computer.

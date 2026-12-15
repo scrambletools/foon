@@ -85,7 +85,7 @@ usage-help =
           --interfaces  Hiển thị các giao diện mạng có dây, và foon có thể
                         nhận cuộc gọi trên đó hay không
 settings-call-interface-note = Cổng có dây mà foon dùng để tìm các máy tính khác. Cuộc gọi cần một cổng có đồng hồ phần cứng PTP, chẳng hạn của Intel I210.
-settings-call-interface-note-mac = Cổng có dây mà foon dùng để tìm các máy tính khác. Cuộc gọi đi qua thực thể AVB riêng của máy Mac này, và cần bật AVB cho cổng này trong Network Device Browser của Audio MIDI Setup.
+settings-call-interface-note-mac = Cổng có dây mà foon dùng để tìm các máy tính khác. Cuộc gọi đi qua thực thể AVB riêng của máy Mac này, và cần bật AVB cho cổng này trong Trình duyệt Thiết bị Mạng của Thiết lập MIDI âm thanh.
 home-title = Cuộc gọi
 home-calls-off = Cuộc gọi đang tắt. Hãy bật trong Cài đặt để gọi các máy tính khác ở đây và nhận cuộc gọi của chúng.
 home-no-interface = Hãy chọn trong Cài đặt cổng có dây mà các máy tính khác đang dùng.

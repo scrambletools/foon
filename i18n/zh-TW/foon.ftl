@@ -85,7 +85,7 @@ usage-help =
           --interfaces  顯示有線介面，以及 foon 能否在這些介面上接聽
                         通話
 settings-call-interface-note = foon 用來尋找其他電腦的有線連接埠。通話需要具備 PTP 硬體時鐘的連接埠，例如 Intel I210 的連接埠。
-settings-call-interface-note-mac = foon 用來尋找其他電腦的有線連接埠。通話會經過這部 Mac 本身的 AVB 實體，因此需要在「音訊 MIDI 設定」的「網路裝置瀏覽器」中為該連接埠開啟 AVB。
+settings-call-interface-note-mac = foon 用來尋找其他電腦的有線連接埠。通話會經過這部 Mac 本身的 AVB 實體，因此需要在「音訊MIDI設定」的「網路裝置瀏覽器」中為該連接埠開啟 AVB。
 home-title = 通話
 home-calls-off = 通話已關閉。在「設定」中開啟通話，即可撥打給這裡的其他電腦並接聽它們的來電。
 home-no-interface = 請在「設定」中選擇其他電腦所連接的有線連接埠。
