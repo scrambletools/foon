@@ -36,7 +36,7 @@ pub struct Settings {
 }
 
 /// The mailbox service foon's internet calls ring through, unless Settings name another.
-pub const INTERNET_SERVICE: &str = "https://foon-mailbox.foon.workers.dev";
+pub const INTERNET_SERVICE: &str = "https://call.foon.run";
 
 /// The STUN server internet calls ask, unless Settings name others.
 pub const STUN: &str = "stun.cloudflare.com:3478";

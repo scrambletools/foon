@@ -117,7 +117,8 @@ Running it takes worker-build (`cargo install worker-build --version
 repository holds no Node packages. `wrangler dev` builds the Worker and
 serves it on 127.0.0.1:8787, and `npx wrangler@4.173.1 deploy` sends it
 to Cloudflare, where it runs at `https://call.foon.run`, a custom domain
-in foon.run's zone, and at `https://foon-mailbox.foon.workers.dev`:
+in foon.run's zone that foon uses, and at
+`https://foon-mailbox.foon.workers.dev`, which earlier builds used:
 
 ```
 cd service
