@@ -32,7 +32,7 @@ env:
   # this release carries too, as no distribution has them: the Linux
   # packages depend on avb-endpointd, which depends on gptpd.
   GPTPD_VERSION: 0.2.4
-  AVB_ENDPOINTD_VERSION: 0.6.0
+  AVB_ENDPOINTD_VERSION: 0.7.0
 
 jobs:
   linux:
