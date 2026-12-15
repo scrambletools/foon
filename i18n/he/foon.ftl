@@ -73,3 +73,96 @@ avb-could-not-start = לא ניתן להשתמש ב-{ $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    שימוש: foon [OPTION]
+
+    שיחות וידאו עם המחשבים האחרים ברשת ה־AVB הזו. שיחות מצלצלות ב־foon
+    שכבר פועל, והוא מופעל אם צריך.
+
+    אפשרויות:
+      -h, --help        הצגת העזרה הזו
+      -V, --version     הצגת הגרסה
+          --interfaces  הצגת הממשקים הקוויים, והאם foon יכול לקבל
+                        בהם שיחות
+settings-call-interface-note = היציאה הקווית שבה foon מוצא את המחשבים האחרים. שיחות צריכות יציאה עם שעון חומרה של PTP, כמו של Intel I210.
+settings-call-interface-note-mac = היציאה הקווית שבה foon מוצא את המחשבים האחרים. השיחות עוברות דרך ישות ה־AVB של ה־Mac הזה, ולשם כך צריך להפעיל AVB ליציאה הזו ב־Network Device Browser של Audio MIDI Setup.
+home-title = שיחות
+home-calls-off = השיחות לא מופעלות. אפשר להפעיל אותן בהגדרות כדי להתקשר למחשבים האחרים כאן ולקבל את השיחות שלהם.
+home-no-interface = יש לבחור בהגדרות את היציאה הקווית שהמחשבים האחרים מחוברים אליה.
+settings-tray = סמל במגש המערכת
+settings-tray-note = foon נשאר במגש המערכת כשהחלון שלו נסגר, כך ששיחות עדיין מצלצלות. התפריט שלו פותח את foon ומתקשר למחשבים האחרים.
+settings-tray-mac = פריט בשורת התפריטים
+settings-tray-note-mac = foon נשאר בשורת התפריטים כשהחלון שלו נסגר, כך ששיחות עדיין מצלצלות. התפריט שלו פותח את foon ומתקשר למחשבים האחרים.
+settings-update-held = העדכון ימתין עד שהשיחה תסתיים.
+tray-open = פתיחת foon
+tray-call = התקשרות אל { $name }
+tray-quit = יציאה מ־foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = אודות foon
+menu-settings = הגדרות…
+menu-services = שירותים
+menu-hide = הסתרת foon
+menu-hide-others = הסתרת האחרים
+menu-show-all = הצגת הכול
+menu-edit = עריכה
+menu-cut = גזירה
+menu-copy = העתקה
+menu-paste = הדבקה
+menu-select-all = בחירת הכול
+menu-window = חלון
+menu-minimize = מזעור
+menu-zoom = הגדלת החלון
+menu-front = הבאת הכול לחזית
+settings-camera = מצלמה
+settings-camera-note = המצלמה שהשיחות שולחות. avb-endpointd שולח אותה מישות ה־AVB של המחשב הזה.
+settings-camera-none = avb-endpointd לא מציג אף מצלמה ביציאה הזו, כך שהשיחות לא שולחות תמונה.
+settings-camera-note-mac = המצלמה שהשיחות שולחות, ש־foon מקודד ושולח מישות ה־AVB של ה־Mac הזה.
+settings-camera-none-mac = לא נמצאה מצלמה, כך שהשיחות לא שולחות תמונה.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = ברשת הזו
+home-internet-section = דרך האינטרנט
+home-link-field = הדבקת קישור לשיחה
+home-link-unreadable = זה לא קישור לשיחת foon.
+home-links-note = יוצרים קישור לשיחה ושולחים אותו למי שרוצים לשמוע ממנו. כל מי שהקישור בידיו יכול להתקשר למחשב הזה עד שתוקפו מסתיים או שמבטלים אותו.
+home-link-make = יצירת קישור
+home-link-lasting-hour = לשעה
+home-link-lasting-day = ליום
+home-link-lasting-week = לשבוע
+home-link-lasting-always = עד לביטול
+home-link-copy = העתקת קישור
+home-link-copied = הועתק
+home-link-withdraw = ביטול קישור
+home-link-ends-minutes = { $count ->
+    [one] מסתיים בעוד דקה
+    [two] מסתיים בעוד שתי דקות
+   *[other] מסתיים בעוד { $count } דקות
+}
+home-link-ends-hours = { $count ->
+    [one] מסתיים בעוד שעה
+    [two] מסתיים בעוד שעתיים
+   *[other] מסתיים בעוד { $count } שעות
+}
+home-link-ends-days = { $count ->
+    [one] מסתיים בעוד יום
+    [two] מסתיים בעוד יומיים
+   *[other] מסתיים בעוד { $count } ימים
+}
+home-mailbox-connecting = מתחבר לשירות השיחות…
+home-mailbox-down = לא ניתן להגיע לשירות השיחות, ולכן הקישורים שלך לא יכולים לצלצל כאן. מנסה שוב…
+home-too-many-links = הגעת למספר הקישורים המרבי. יש לבטל קודם אחד מהם.
+# $error is the system's own words, often in English.
+internet-could-not-start = לא ניתן היה להפעיל את שיחות האינטרנט: { $error }
+call-camera-none = לא נמצאה מצלמה, כך שהשיחה לא שולחת תמונה.
+call-camera-error = התמונה מהמצלמה לא מגיעה לשיחה: { $error }
+settings-internet-calls = שיחות אינטרנט
+settings-internet-calls-note = אפשר להתקשר ולקבל שיחות עם קישורים לשיחה, דרך האינטרנט, באמצעות שירות השיחות של foon.
+settings-internet-camera = מצלמה לשיחות אינטרנט
+settings-internet-camera-none = לא נמצאה מצלמה, כך ששיחות אינטרנט לא שולחות תמונה.
+settings-internet-microphone = מיקרופון לשיחות אינטרנט
+settings-microphone-default = ברירת המחדל של המערכת
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = מקודד את התמונות מהמצלמה שלך כשאין במחשב הזה מקודד וידאו בחומרה. foon מוריד אותו מ־Cisco כשמפעילים אותו.
+settings-openh264-downloading = מוריד את OpenH264 מ־Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = לא ניתן היה להוריד את OpenH264: { $error }

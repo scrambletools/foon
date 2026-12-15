@@ -22,7 +22,7 @@ action-unmute = Activează sunetul
 # Calls with the other foon computers on the AVB network: the
 # list's note, and a call's window, under the other side's
 # name.
-call-none = Niciun calculator de aici nu primește apeluri
+call-none = Niciun computer de aici nu primește apeluri
 call-calling = Se apelează…
 call-ringing = Sună…
 call-incoming = Te sună
@@ -67,9 +67,102 @@ settings-avb-calls-note-mac = Apelează celelalte calculatoare din această reț
 settings-avb-audio-error-output = { $stream } trimite liniște: { $error }
 settings-avb-audio-error-input = { $stream } nu se redă nicăieri: { $error }
 settings-avb-call-name = Nume în apeluri
-settings-avb-call-name-note = Numele sub care celelalte calculatoare îl văd pe acesta. Gol, este numele acestui calculator, { $name }.
+settings-avb-call-name-note = Numele sub care celelalte computere îl văd pe acesta. Gol, este numele acestui computer, { $name }.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 
 ## foon's own
 
 app-name = foon
+usage-help =
+    Utilizare: foon [OPȚIUNE]
+
+    Apeluri video cu celelalte computere din această rețea AVB. Apelurile
+    sună la instanța foon care rulează, pornită la nevoie.
+
+    Opțiuni:
+      -h, --help        Afișează acest ajutor
+      -V, --version     Afișează versiunea
+          --interfaces  Afișează interfețele cu fir și dacă foon poate
+                        primi apeluri pe ele
+settings-call-interface-note = Portul cu fir pe care foon găsește celelalte computere. Apelurile au nevoie de un port cu ceas hardware PTP, cum este cel al unui Intel I210.
+settings-call-interface-note-mac = Portul cu fir pe care foon găsește celelalte computere. Apelurile trec prin entitatea AVB proprie a acestui Mac, care are nevoie de AVB activat pentru port în browserul de dispozitive de rețea din Configurare audio-MIDI.
+home-title = Apeluri
+home-calls-off = Apelurile sunt oprite. Pornește-le în Configurări ca să apelezi celelalte computere de aici și să răspunzi la apelurile lor.
+home-no-interface = Alege în Configurări portul cu fir pe care sunt celelalte computere.
+settings-tray = Pictogramă în zona de notificare
+settings-tray-note = foon rămâne în zona de notificare când i se închide fereastra, așa că apelurile tot sună. Meniul lui deschide foon și apelează celelalte computere.
+settings-tray-mac = Element în bara de meniu
+settings-tray-note-mac = foon rămâne în bara de meniu când i se închide fereastra, așa că apelurile tot sună. Meniul lui deschide foon și apelează celelalte computere.
+settings-update-held = Actualizarea așteaptă până se termină apelul.
+tray-open = Deschide foon
+tray-call = Apelează { $name }
+tray-quit = Ieși din foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Despre foon
+menu-settings = Configurări…
+menu-services = Servicii
+menu-hide = Ascunde foon
+menu-hide-others = Ascunde-le pe celelalte
+menu-show-all = Afișează-le pe toate
+menu-edit = Editare
+menu-cut = Taie
+menu-copy = Copiază
+menu-paste = Lipește
+menu-select-all = Selectează tot
+menu-window = Fereastră
+menu-minimize = Minimizează
+menu-zoom = Redimensionează
+menu-front = Adu-le pe toate în față
+settings-camera = Cameră
+settings-camera-note = Camera pe care o trimit apelurile. avb-endpointd o trimite din entitatea AVB a acestui computer.
+settings-camera-none = avb-endpointd nu listează nicio cameră pe acest port, așa că apelurile nu trimit imagine.
+settings-camera-note-mac = Camera pe care o trimit apelurile, pe care foon o codifică și o trimite din entitatea AVB proprie a acestui Mac.
+settings-camera-none-mac = Nu s-a găsit nicio cameră, așa că apelurile nu trimit imagine.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = În această rețea
+home-internet-section = Prin internet
+home-link-field = Lipește un link de apel
+home-link-unreadable = Acesta nu este un link de apel foon.
+home-links-note = Creează un link de apel și trimite-l cui vrei să te sune. Oricine îl are poate suna acest computer până când expiră sau îl revoci.
+home-link-make = Creează un link
+home-link-lasting-hour = Pentru o oră
+home-link-lasting-day = Pentru o zi
+home-link-lasting-week = Pentru o săptămână
+home-link-lasting-always = Până la revocare
+home-link-copy = Copiază linkul
+home-link-copied = Copiat
+home-link-withdraw = Revocă linkul
+home-link-ends-minutes = { $count ->
+    [one] Expiră într-un minut
+    [few] Expiră în { $count } minute
+   *[other] Expiră în { $count } de minute
+}
+home-link-ends-hours = { $count ->
+    [one] Expiră într-o oră
+    [few] Expiră în { $count } ore
+   *[other] Expiră în { $count } de ore
+}
+home-link-ends-days = { $count ->
+    [one] Expiră într-o zi
+    [few] Expiră în { $count } zile
+   *[other] Expiră în { $count } de zile
+}
+home-mailbox-connecting = Se conectează la serviciul de apeluri…
+home-mailbox-down = Serviciul de apeluri nu poate fi contactat, așa că linkurile tale nu pot suna aici. Se reîncearcă…
+home-too-many-links = Ai deja toate linkurile pe care le poți crea. Revocă mai întâi unul.
+# $error is the system's own words, often in English.
+internet-could-not-start = Apelurile prin internet nu au putut porni: { $error }
+call-camera-none = Nu s-a găsit nicio cameră, așa că apelul nu trimite imagine.
+call-camera-error = Camera ta nu ajunge în apel: { $error }
+settings-internet-calls = Apeluri prin internet
+settings-internet-calls-note = Apelează și primește apeluri cu linkuri de apel, pe internet, prin serviciul de apeluri al foon.
+settings-internet-camera = Cameră pentru apelurile prin internet
+settings-internet-camera-none = Nu s-a găsit nicio cameră, așa că apelurile prin internet nu trimit imagine.
+settings-internet-microphone = Microfon pentru apelurile prin internet
+settings-microphone-default = Microfonul implicit al sistemului
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Codifică imaginile camerei tale când acest computer nu are encoder video hardware. foon îl descarcă de la Cisco când îl activezi.
+settings-openh264-downloading = Se descarcă OpenH264 de la Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Nu s-a putut descărca OpenH264: { $error }

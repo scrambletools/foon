@@ -73,3 +73,90 @@ avb-could-not-start = { $interface }を使用できませんでした：{ $error
 ## foon's own
 
 app-name = foon
+usage-help =
+    使い方：foon [OPTION]
+
+    この AVB ネットワーク上のほかのコンピュータとビデオ通話をします。
+    着信は動作中の foon で鳴り、foon が起動していなければ起動します。
+
+    オプション：
+      -h, --help        このヘルプを表示
+      -V, --version     バージョンを表示
+          --interfaces  有線インターフェイスと、それぞれで foon が通話を
+                        受けられるかどうかを表示
+settings-call-interface-note = foon がほかのコンピュータを見つける有線ポートです。通話には、Intel I210 などの PTP ハードウェアクロックがあるポートが必要です。
+settings-call-interface-note-mac = foon がほかのコンピュータを見つける有線ポートです。通話はこの Mac 自身の AVB エンティティを通じて行われるため、「Audio MIDI設定」の「ネットワークデバイスブラウザ」で、このポートの AVB をオンにする必要があります。
+home-title = 通話
+home-calls-off = 通話はオフです。ここにあるほかのコンピュータに発信し、その着信を受けるには、設定でオンにしてください。
+home-no-interface = 設定で、ほかのコンピュータがつながっている有線ポートを選んでください。
+settings-tray = トレイアイコン
+settings-tray-note = ウインドウを閉じても foon はトレイに残るので、着信は引き続き鳴ります。そのメニューから foon を開いたり、ほかのコンピュータに発信したりできます。
+settings-tray-mac = メニューバー項目
+settings-tray-note-mac = ウインドウを閉じても foon はメニューバーに残るので、着信は引き続き鳴ります。そのメニューから foon を開いたり、ほかのコンピュータに発信したりできます。
+settings-update-held = 通話が終わるまで、アップデートは待機します。
+tray-open = foon を開く
+tray-call = { $name } に発信
+tray-quit = foon を終了
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = foon について
+menu-settings = 設定…
+menu-services = サービス
+menu-hide = foon を非表示
+menu-hide-others = ほかを非表示
+menu-show-all = すべてを表示
+menu-edit = 編集
+menu-cut = カット
+menu-copy = コピー
+menu-paste = ペースト
+menu-select-all = すべてを選択
+menu-window = ウインドウ
+menu-minimize = しまう
+menu-zoom = 拡大／縮小
+menu-front = すべてを手前に移動
+settings-camera = カメラ
+settings-camera-note = 通話で送るカメラです。avb-endpointd がこのコンピュータの AVB エンティティから送ります。
+settings-camera-none = このポートには avb-endpointd が示すカメラがないため、通話では映像を送りません。
+settings-camera-note-mac = 通話で送るカメラです。foon がエンコードし、この Mac 自身の AVB エンティティから送ります。
+settings-camera-none-mac = カメラが見つからないため、通話では映像を送りません。
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = このネットワーク上
+home-internet-section = インターネット経由
+home-link-field = 通話リンクを貼り付け
+home-link-unreadable = foon の通話リンクではありません。
+home-links-note = 通話リンクを作成して、連絡を受けたい相手に送ります。リンクを持っている人は、リンクの期限が切れるか、こちらで取り消すまで、このコンピュータに発信できます。
+home-link-make = リンクを作成
+home-link-lasting-hour = 1 時間
+home-link-lasting-day = 1 日
+home-link-lasting-week = 1 週間
+home-link-lasting-always = 取り消すまで
+home-link-copy = リンクをコピー
+home-link-copied = コピーしました
+home-link-withdraw = リンクを取り消す
+home-link-ends-minutes = { $count ->
+   *[other] { $count } 分後に終了
+}
+home-link-ends-hours = { $count ->
+   *[other] { $count } 時間後に終了
+}
+home-link-ends-days = { $count ->
+   *[other] { $count } 日後に終了
+}
+home-mailbox-connecting = 通話サービスに接続しています…
+home-mailbox-down = 通話サービスに接続できないため、リンクでここを呼び出せません。再試行しています…
+home-too-many-links = 作成できるリンクの上限に達しています。先にどれかを取り消してください。
+# $error is the system's own words, often in English.
+internet-could-not-start = インターネット通話を開始できませんでした：{ $error }
+call-camera-none = カメラが見つからないため、この通話では映像を送りません。
+call-camera-error = カメラの映像が通話に届いていません：{ $error }
+settings-internet-calls = インターネット通話
+settings-internet-calls-note = foon の通話サービスを通じて、通話リンクでインターネット経由の発信と着信ができます。
+settings-internet-camera = インターネット通話のカメラ
+settings-internet-camera-none = カメラが見つからないため、インターネット通話では映像を送りません。
+settings-internet-microphone = インターネット通話のマイク
+settings-microphone-default = システムのデフォルト
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = このコンピュータにハードウェアのビデオエンコーダがないときに、カメラの映像をエンコードします。オンにすると foon が Cisco からダウンロードします。
+settings-openh264-downloading = Cisco から OpenH264 をダウンロードしています…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264 をダウンロードできませんでした：{ $error }

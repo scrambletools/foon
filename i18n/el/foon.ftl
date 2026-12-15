@@ -73,3 +73,93 @@ avb-could-not-start = Δεν ήταν δυνατή η χρήση της διεπ
 ## foon's own
 
 app-name = foon
+usage-help =
+    Χρήση: foon [ΕΠΙΛΟΓΗ]
+
+    Βιντεοκλήσεις με τους άλλους υπολογιστές αυτού του δικτύου AVB. Οι κλήσεις
+    χτυπούν στο foon που εκτελείται, το οποίο ξεκινά αν χρειάζεται.
+
+    Επιλογές:
+      -h, --help        Εμφάνιση αυτής της βοήθειας
+      -V, --version     Εμφάνιση της έκδοσης
+          --interfaces  Εμφάνιση των ενσύρματων διεπαφών και του αν μπορεί
+                        το foon να δέχεται κλήσεις μέσω αυτών
+settings-call-interface-note = Η ενσύρματη θύρα στην οποία το foon βρίσκει τους άλλους υπολογιστές. Οι κλήσεις χρειάζονται θύρα με ρολόι υλικού PTP, όπως αυτό της Intel I210.
+settings-call-interface-note-mac = Η ενσύρματη θύρα στην οποία το foon βρίσκει τους άλλους υπολογιστές. Οι κλήσεις περνούν από την οντότητα AVB αυτού του Mac, η οποία χρειάζεται ενεργό AVB για τη θύρα στο πρόγραμμα περιήγησης συσκευών δικτύου της Ρύθμισης Audio MIDI.
+home-title = Κλήσεις
+home-calls-off = Οι κλήσεις είναι απενεργοποιημένες. Ενεργοποιήστε τις στις Ρυθμίσεις για να καλείτε τους άλλους υπολογιστές εδώ και να δέχεστε τις κλήσεις τους.
+home-no-interface = Επιλέξτε στις Ρυθμίσεις την ενσύρματη θύρα στην οποία βρίσκονται οι άλλοι υπολογιστές.
+settings-tray = Εικονίδιο στην περιοχή ειδοποιήσεων
+settings-tray-note = Το foon μένει στην περιοχή ειδοποιήσεων όταν κλείνει το παράθυρό του, ώστε οι κλήσεις να χτυπούν ακόμη. Το μενού του ανοίγει το foon και καλεί τους άλλους υπολογιστές.
+settings-tray-mac = Εικονίδιο στη γραμμή μενού
+settings-tray-note-mac = Το foon μένει στη γραμμή μενού όταν κλείνει το παράθυρό του, ώστε οι κλήσεις να χτυπούν ακόμη. Το μενού του ανοίγει το foon και καλεί τους άλλους υπολογιστές.
+settings-update-held = Η ενημέρωση περιμένει να τελειώσει η κλήση.
+tray-open = Άνοιγμα foon
+tray-call = Κλήση προς { $name }
+tray-quit = Τερματισμός foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Πληροφορίες για το foon
+menu-settings = Ρυθμίσεις…
+menu-services = Υπηρεσίες
+menu-hide = Απόκρυψη foon
+menu-hide-others = Απόκρυψη άλλων
+menu-show-all = Εμφάνιση όλων
+menu-edit = Επεξεργασία
+menu-cut = Αποκοπή
+menu-copy = Αντιγραφή
+menu-paste = Επικόλληση
+menu-select-all = Επιλογή όλων
+menu-window = Παράθυρο
+menu-minimize = Ελαχιστοποίηση
+menu-zoom = Ζουμ
+menu-front = Μεταφορά όλων μπροστά
+settings-camera = Κάμερα
+settings-camera-note = Η κάμερα που στέλνουν οι κλήσεις. Το avb-endpointd τη στέλνει από την οντότητα AVB αυτού του υπολογιστή.
+settings-camera-none = Το avb-endpointd δεν εμφανίζει καμία κάμερα σε αυτή τη θύρα, οπότε οι κλήσεις δεν στέλνουν εικόνα.
+settings-camera-note-mac = Η κάμερα που στέλνουν οι κλήσεις, την οποία το foon κωδικοποιεί και στέλνει από την οντότητα AVB αυτού του Mac.
+settings-camera-none-mac = Δεν βρέθηκε κάμερα, οπότε οι κλήσεις δεν στέλνουν εικόνα.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Σε αυτό το δίκτυο
+home-internet-section = Μέσω διαδικτύου
+home-link-field = Επικολλήστε έναν σύνδεσμο κλήσης
+home-link-unreadable = Αυτό δεν είναι σύνδεσμος κλήσης του foon.
+home-links-note = Δημιουργήστε έναν σύνδεσμο κλήσης και στείλτε τον σε όποιον θέλετε να σας καλέσει. Όποιος τον έχει μπορεί να καλέσει αυτόν τον υπολογιστή μέχρι να λήξει ή να τον ανακαλέσετε.
+home-link-make = Δημιουργία συνδέσμου
+home-link-lasting-hour = Για μία ώρα
+home-link-lasting-day = Για μία ημέρα
+home-link-lasting-week = Για μία εβδομάδα
+home-link-lasting-always = Μέχρι ανάκλησης
+home-link-copy = Αντιγραφή συνδέσμου
+home-link-copied = Αντιγράφηκε
+home-link-withdraw = Ανάκληση συνδέσμου
+home-link-ends-minutes = { $count ->
+    [one] Λήγει σε ένα λεπτό
+   *[other] Λήγει σε { $count } λεπτά
+}
+home-link-ends-hours = { $count ->
+    [one] Λήγει σε μία ώρα
+   *[other] Λήγει σε { $count } ώρες
+}
+home-link-ends-days = { $count ->
+    [one] Λήγει σε μία ημέρα
+   *[other] Λήγει σε { $count } ημέρες
+}
+home-mailbox-connecting = Σύνδεση με την υπηρεσία κλήσεων…
+home-mailbox-down = Δεν είναι δυνατή η σύνδεση με την υπηρεσία κλήσεων, οπότε οι σύνδεσμοί σας δεν μπορούν να καλέσουν εδώ. Γίνεται νέα προσπάθεια…
+home-too-many-links = Έχετε όσους συνδέσμους μπορείτε να δημιουργήσετε. Ανακαλέστε πρώτα έναν.
+# $error is the system's own words, often in English.
+internet-could-not-start = Δεν ήταν δυνατή η έναρξη των κλήσεων μέσω διαδικτύου: { $error }
+call-camera-none = Δεν βρέθηκε κάμερα, οπότε η κλήση δεν στέλνει εικόνα.
+call-camera-error = Η κάμερά σας δεν φτάνει στην κλήση: { $error }
+settings-internet-calls = Κλήσεις μέσω διαδικτύου
+settings-internet-calls-note = Καλέστε και δεχτείτε κλήσεις μέσω διαδικτύου με συνδέσμους κλήσης, που περνούν από την υπηρεσία κλήσεων του foon.
+settings-internet-camera = Κάμερα για κλήσεις μέσω διαδικτύου
+settings-internet-camera-none = Δεν βρέθηκε κάμερα, οπότε οι κλήσεις μέσω διαδικτύου δεν στέλνουν εικόνα.
+settings-internet-microphone = Μικρόφωνο για κλήσεις μέσω διαδικτύου
+settings-microphone-default = Η προεπιλογή του συστήματος
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Κωδικοποιεί τις εικόνες της κάμεράς σας όταν αυτός ο υπολογιστής δεν έχει κωδικοποιητή βίντεο υλικού. Το foon το κατεβάζει από τη Cisco όταν το ενεργοποιήσετε.
+settings-openh264-downloading = Λήψη του OpenH264 από τη Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Δεν ήταν δυνατή η λήψη του OpenH264: { $error }

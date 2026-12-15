@@ -73,3 +73,93 @@ avb-could-not-start = استفاده از { $interface } ممکن نشد: { $err
 ## foon's own
 
 app-name = foon
+usage-help =
+    کاربرد: foon [گزینه]
+
+    تماس تصویری با رایانه‌های دیگر این شبکهٔ AVB. تماس‌ها foon در حال اجرا را
+    به زنگ درمی‌آورند و اگر foon در حال اجرا نباشد، اجرا می‌شود.
+
+    گزینه‌ها:
+      -h, --help        نمایش این راهنما
+      -V, --version     نمایش نسخه
+          --interfaces  نمایش رابط‌های سیمی و اینکه foon می‌تواند
+                        روی آن‌ها تماس بپذیرد یا نه
+settings-call-interface-note = درگاه سیمی‌ای که foon رایانه‌های دیگر را روی آن پیدا می‌کند. تماس‌ها به درگاهی با ساعت سخت‌افزاری PTP نیاز دارند، مانند ساعت Intel I210.
+settings-call-interface-note-mac = درگاه سیمی‌ای که foon رایانه‌های دیگر را روی آن پیدا می‌کند. تماس‌ها از راه موجودیت AVB خود این Mac برقرار می‌شوند و برای آن باید AVB برای این درگاه در Network Device Browser برنامهٔ Audio MIDI Setup روشن باشد.
+home-title = تماس‌ها
+home-calls-off = تماس‌ها خاموش‌اند. آن‌ها را در تنظیمات روشن کنید تا با رایانه‌های دیگر اینجا تماس بگیرید و تماس‌هایشان را بپذیرید.
+home-no-interface = درگاه سیمی‌ای را که رایانه‌های دیگر روی آن هستند در تنظیمات انتخاب کنید.
+settings-tray = نماد سینی سیستم
+settings-tray-note = foon پس از بسته شدن پنجره‌اش در سینی سیستم می‌ماند، پس تماس‌ها همچنان زنگ می‌خورند. منوی آن foon را باز می‌کند و با رایانه‌های دیگر تماس می‌گیرد.
+settings-tray-mac = مورد نوار منو
+settings-tray-note-mac = foon پس از بسته شدن پنجره‌اش در نوار منو می‌ماند، پس تماس‌ها همچنان زنگ می‌خورند. منوی آن foon را باز می‌کند و با رایانه‌های دیگر تماس می‌گیرد.
+settings-update-held = به‌روزرسانی تا پایان تماس صبر می‌کند.
+tray-open = باز کردن foon
+tray-call = تماس با { $name }
+tray-quit = خروج از foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = دربارهٔ foon
+menu-settings = تنظیمات…
+menu-services = خدمات
+menu-hide = پنهان کردن foon
+menu-hide-others = پنهان کردن بقیه
+menu-show-all = نمایش همه
+menu-edit = ویرایش
+menu-cut = بریدن
+menu-copy = کپی
+menu-paste = چسباندن
+menu-select-all = انتخاب همه
+menu-window = پنجره
+menu-minimize = کمینه کردن
+menu-zoom = بزرگ/کوچک کردن
+menu-front = آوردن همه به جلو
+settings-camera = دوربین
+settings-camera-note = دوربینی که تماس‌ها می‌فرستند. avb-endpointd آن را از موجودیت AVB این رایانه می‌فرستد.
+settings-camera-none = avb-endpointd هیچ دوربینی روی این درگاه فهرست نمی‌کند، پس تماس‌ها تصویری نمی‌فرستند.
+settings-camera-note-mac = دوربینی که تماس‌ها می‌فرستند، و foon تصویرش را کدگذاری می‌کند و از موجودیت AVB خود این Mac می‌فرستد.
+settings-camera-none-mac = هیچ دوربینی پیدا نشد، پس تماس‌ها تصویری نمی‌فرستند.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = در این شبکه
+home-internet-section = از راه اینترنت
+home-link-field = یک پیوند تماس جای‌گذاری کنید
+home-link-unreadable = این یک پیوند تماس foon نیست.
+home-links-note = یک پیوند تماس بسازید و آن را برای هر کسی که می‌خواهید با شما تماس بگیرد بفرستید. هر کسی که آن را داشته باشد می‌تواند تا وقتی پیوند به پایان برسد یا آن را پس بگیرید با این رایانه تماس بگیرد.
+home-link-make = ساختن پیوند
+home-link-lasting-hour = برای یک ساعت
+home-link-lasting-day = برای یک روز
+home-link-lasting-week = برای یک هفته
+home-link-lasting-always = تا پس گرفتن
+home-link-copy = کپی پیوند
+home-link-copied = کپی شد
+home-link-withdraw = پس گرفتن پیوند
+home-link-ends-minutes = { $count ->
+    [1] یک دقیقهٔ دیگر پایان می‌یابد
+   *[other] { $count } دقیقهٔ دیگر پایان می‌یابد
+}
+home-link-ends-hours = { $count ->
+    [1] یک ساعت دیگر پایان می‌یابد
+   *[other] { $count } ساعت دیگر پایان می‌یابد
+}
+home-link-ends-days = { $count ->
+    [1] یک روز دیگر پایان می‌یابد
+   *[other] { $count } روز دیگر پایان می‌یابد
+}
+home-mailbox-connecting = در حال اتصال به سرویس تماس…
+home-mailbox-down = دسترسی به سرویس تماس ممکن نیست، پس پیوندهای شما نمی‌توانند اینجا زنگ بزنند. در حال تلاش دوباره…
+home-too-many-links = به بیشترین تعداد پیوندی که می‌توانید بسازید رسیده‌اید. اول یکی را پس بگیرید.
+# $error is the system's own words, often in English.
+internet-could-not-start = شروع تماس‌های اینترنتی ممکن نشد: { $error }
+call-camera-none = هیچ دوربینی پیدا نشد، پس این تماس تصویری نمی‌فرستد.
+call-camera-error = تصویر دوربین شما به تماس نمی‌رسد: { $error }
+settings-internet-calls = تماس‌های اینترنتی
+settings-internet-calls-note = با پیوندهای تماس، از راه اینترنت و با سرویس تماس foon، تماس بگیرید و تماس بپذیرید.
+settings-internet-camera = دوربین تماس‌های اینترنتی
+settings-internet-camera-none = هیچ دوربینی پیدا نشد، پس تماس‌های اینترنتی تصویری نمی‌فرستند.
+settings-internet-microphone = میکروفون تماس‌های اینترنتی
+settings-microphone-default = پیش‌فرض سیستم
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = وقتی این رایانه کدگذار سخت‌افزاری ویدیو ندارد، تصویر دوربین شما را کدگذاری می‌کند. foon وقتی آن را روشن کنید، آن را از Cisco بارگیری می‌کند.
+settings-openh264-downloading = در حال بارگیری OpenH264 از Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = بارگیری OpenH264 ممکن نشد: { $error }

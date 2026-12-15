@@ -73,3 +73,99 @@ avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error
 ## foon's own
 
 app-name = foon
+usage-help =
+    Použití: foon [MOŽNOST]
+
+    Videohovory s ostatními počítači v této síti AVB. Hovory zvoní na
+    spuštěném foon, který se v případě potřeby spustí.
+
+    Možnosti:
+      -h, --help        Zobrazí tuto nápovědu
+      -V, --version     Zobrazí verzi
+          --interfaces  Zobrazí kabelová síťová rozhraní a to, zda na nich
+                        foon může přijímat hovory
+settings-call-interface-note = Kabelový port, na kterém foon hledá ostatní počítače. Hovory potřebují port s hardwarovými hodinami PTP, například port karty Intel I210.
+settings-call-interface-note-mac = Kabelový port, na kterém foon hledá ostatní počítače. Hovory jdou přes vlastní entitu AVB tohoto Macu, a proto musí mít port zapnuté AVB v Prohlížeči síťových zařízení v aplikaci Nastavení Audio MIDI.
+home-title = Hovory
+home-calls-off = Hovory jsou vypnuté. Zapněte je v Nastavení, abyste mohli volat ostatním počítačům tady a přijímat jejich hovory.
+home-no-interface = V Nastavení zvolte kabelový port, na kterém jsou ostatní počítače.
+settings-tray = Ikona v oznamovací oblasti
+settings-tray-note = foon po zavření okna zůstane v oznamovací oblasti, takže hovory stále zvoní. Z jeho nabídky lze otevřít foon a volat ostatním počítačům.
+settings-tray-mac = Položka v řádku nabídek
+settings-tray-note-mac = foon po zavření okna zůstane v řádku nabídek, takže hovory stále zvoní. Z jeho nabídky lze otevřít foon a volat ostatním počítačům.
+settings-update-held = Aktualizace počká, až hovor skončí.
+tray-open = Otevřít foon
+tray-call = Zavolat { $name }
+tray-quit = Ukončit foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = O aplikaci foon
+menu-settings = Nastavení…
+menu-services = Služby
+menu-hide = Skrýt foon
+menu-hide-others = Skrýt ostatní
+menu-show-all = Zobrazit vše
+menu-edit = Úpravy
+menu-cut = Vyjmout
+menu-copy = Kopírovat
+menu-paste = Vložit
+menu-select-all = Vybrat vše
+menu-window = Okno
+menu-minimize = Minimalizovat
+menu-zoom = Zvětšit/zmenšit
+menu-front = Přenést vše do popředí
+settings-camera = Kamera
+settings-camera-note = Kamera, kterou hovory posílají. avb-endpointd ji posílá z entity AVB tohoto počítače.
+settings-camera-none = avb-endpointd na tomto portu neuvádí žádnou kameru, takže hovory neposílají obraz.
+settings-camera-note-mac = Kamera, kterou hovory posílají; foon ji kóduje a posílá z vlastní entity AVB tohoto Macu.
+settings-camera-none-mac = Nebyla nalezena žádná kamera, takže hovory neposílají obraz.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = V této síti
+home-internet-section = Přes internet
+home-link-field = Vložte odkaz na hovor
+home-link-unreadable = Toto není odkaz na hovor foon.
+home-links-note = Vytvořte odkaz na hovor a pošlete ho tomu, kdo se vám má ozvat. Kdokoli, kdo ho má, může tomuto počítači volat, dokud platnost odkazu neskončí nebo ho neodvoláte.
+home-link-make = Vytvořit odkaz
+home-link-lasting-hour = Na hodinu
+home-link-lasting-day = Na den
+home-link-lasting-week = Na týden
+home-link-lasting-always = Do odvolání
+home-link-copy = Kopírovat odkaz
+home-link-copied = Zkopírováno
+home-link-withdraw = Odvolat odkaz
+home-link-ends-minutes = { $count ->
+    [one] Končí za minutu
+    [few] Končí za { $count } minuty
+    [many] Končí za { $count } minuty
+   *[other] Končí za { $count } minut
+}
+home-link-ends-hours = { $count ->
+    [one] Končí za hodinu
+    [few] Končí za { $count } hodiny
+    [many] Končí za { $count } hodiny
+   *[other] Končí za { $count } hodin
+}
+home-link-ends-days = { $count ->
+    [one] Končí za den
+    [few] Končí za { $count } dny
+    [many] Končí za { $count } dne
+   *[other] Končí za { $count } dní
+}
+home-mailbox-connecting = Navazuje se spojení se službou hovorů…
+home-mailbox-down = Ke službě hovorů se nelze připojit, takže vaše odkazy tady nemohou zvonit. Zkouší se to znovu…
+home-too-many-links = Máte už tolik odkazů, kolik lze vytvořit. Nejdřív jeden odvolejte.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internetové hovory se nepodařilo spustit: { $error }
+call-camera-none = Nebyla nalezena žádná kamera, takže hovor neposílá obraz.
+call-camera-error = Vaše kamera se do hovoru nedostane: { $error }
+settings-internet-calls = Internetové hovory
+settings-internet-calls-note = Volejte a přijímejte hovory přes internet pomocí odkazů na hovor, prostřednictvím služby hovorů foon.
+settings-internet-camera = Kamera pro internetové hovory
+settings-internet-camera-none = Nebyla nalezena žádná kamera, takže internetové hovory neposílají obraz.
+settings-internet-microphone = Mikrofon pro internetové hovory
+settings-microphone-default = Výchozí mikrofon systému
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Kóduje obraz z vaší kamery, když tento počítač nemá hardwarový kodér videa. foon ho stáhne od Cisco, když ho zapnete.
+settings-openh264-downloading = Stahuje se OpenH264 od Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264 se nepodařilo stáhnout: { $error }

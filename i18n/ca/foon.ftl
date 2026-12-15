@@ -73,3 +73,93 @@ avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Ús: foon [OPCIÓ]
+
+    Videotrucades amb els altres ordinadors d’aquesta xarxa AVB. Les
+    trucades fan sonar el foon en execució, que s’inicia si cal.
+
+    Opcions:
+      -h, --help        Mostra aquesta ajuda
+      -V, --version     Mostra la versió
+          --interfaces  Mostra les interfícies amb cable, i si el foon hi
+                        pot acceptar trucades
+settings-call-interface-note = El port amb cable on el foon troba els altres ordinadors. Les trucades necessiten un port amb un rellotge PTP de maquinari, com el d’una Intel I210.
+settings-call-interface-note-mac = El port amb cable on el foon troba els altres ordinadors. Les trucades passen per l’entitat AVB pròpia d’aquest Mac, que necessita l’AVB activat per al port al navegador de dispositius de xarxa de la Configuració d’Àudio MIDI.
+home-title = Trucades
+home-calls-off = Les trucades estan desactivades. Activa-les a Configuració per trucar als altres ordinadors d’aquí i respondre les seves trucades.
+home-no-interface = Tria a Configuració el port amb cable on són els altres ordinadors.
+settings-tray = Icona a la safata del sistema
+settings-tray-note = El foon queda a la safata del sistema quan se’n tanca la finestra, de manera que les trucades continuen sonant. El seu menú obre el foon i truca als altres ordinadors.
+settings-tray-mac = Element de la barra de menús
+settings-tray-note-mac = El foon queda a la barra de menús quan se’n tanca la finestra, de manera que les trucades continuen sonant. El seu menú obre el foon i truca als altres ordinadors.
+settings-update-held = L’actualització espera que acabi la trucada.
+tray-open = Obre el foon
+tray-call = Truca a { $name }
+tray-quit = Surt del foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Quant al foon
+menu-settings = Configuració…
+menu-services = Serveis
+menu-hide = Amaga el foon
+menu-hide-others = Amaga els altres
+menu-show-all = Mostra-ho tot
+menu-edit = Edició
+menu-cut = Retalla
+menu-copy = Copia
+menu-paste = Enganxa
+menu-select-all = Selecciona-ho tot
+menu-window = Finestra
+menu-minimize = Minimitza
+menu-zoom = Redimensiona
+menu-front = Porta-ho tot al davant
+settings-camera = Càmera
+settings-camera-note = La càmera que envien les trucades. L’avb-endpointd l’envia des de l’entitat AVB d’aquest ordinador.
+settings-camera-none = L’avb-endpointd no llista cap càmera en aquest port, de manera que les trucades no envien imatge.
+settings-camera-note-mac = La càmera que envien les trucades, que el foon codifica i envia des de l’entitat AVB pròpia d’aquest Mac.
+settings-camera-none-mac = No s’ha trobat cap càmera, de manera que les trucades no envien imatge.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = En aquesta xarxa
+home-internet-section = Per internet
+home-link-field = Enganxa un enllaç de trucada
+home-link-unreadable = Això no és un enllaç de trucada del foon.
+home-links-note = Crea un enllaç de trucada i envia’l a qui vulguis que et truqui. Qualsevol que el tingui pot trucar a aquest ordinador fins que caduqui o el retiris.
+home-link-make = Crea un enllaç
+home-link-lasting-hour = Durant una hora
+home-link-lasting-day = Durant un dia
+home-link-lasting-week = Durant una setmana
+home-link-lasting-always = Fins que es retiri
+home-link-copy = Copia l’enllaç
+home-link-copied = Copiat
+home-link-withdraw = Retira l’enllaç
+home-link-ends-minutes = { $count ->
+    [one] Caduca d’aquí a un minut
+   *[other] Caduca d’aquí a { $count } minuts
+}
+home-link-ends-hours = { $count ->
+    [one] Caduca d’aquí a una hora
+   *[other] Caduca d’aquí a { $count } hores
+}
+home-link-ends-days = { $count ->
+    [one] Caduca d’aquí a un dia
+   *[other] Caduca d’aquí a { $count } dies
+}
+home-mailbox-connecting = Connectant amb el servei de trucades…
+home-mailbox-down = No es pot connectar amb el servei de trucades, de manera que els teus enllaços no poden sonar aquí. Tornant-ho a provar…
+home-too-many-links = Ja tens tots els enllaços que pots crear. Primer retira’n un.
+# $error is the system's own words, often in English.
+internet-could-not-start = No s’han pogut iniciar les trucades per internet: { $error }
+call-camera-none = No s’ha trobat cap càmera, de manera que la trucada no envia imatge.
+call-camera-error = La teva càmera no arriba a la trucada: { $error }
+settings-internet-calls = Trucades per internet
+settings-internet-calls-note = Truca i respon trucades amb enllaços de trucada, per internet, a través del servei de trucades del foon.
+settings-internet-camera = Càmera de les trucades per internet
+settings-internet-camera-none = No s’ha trobat cap càmera, de manera que les trucades per internet no envien imatge.
+settings-internet-microphone = Micròfon de les trucades per internet
+settings-microphone-default = El predeterminat del sistema
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Codifica les imatges de la càmera quan aquest ordinador no té codificador de vídeo de maquinari. El foon el baixa de Cisco quan l’actives.
+settings-openh264-downloading = Baixant l’OpenH264 de Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = No s’ha pogut baixar l’OpenH264: { $error }

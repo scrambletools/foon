@@ -73,3 +73,93 @@ avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Matumizi: foon [OPTION]
+
+    Simu za video na kompyuta nyingine kwenye mtandao huu wa AVB. Simu huita
+    foon inayofanya kazi, ambayo huanza ikihitajika.
+
+    Chaguo:
+      -h, --help        Onyesha msaada huu
+      -V, --version     Onyesha toleo
+          --interfaces  Onyesha violesura vya waya, na kama foon inaweza
+                        kupokea simu kupitia hivyo
+settings-call-interface-note = Mlango wa waya ambao foon hutumia kupata kompyuta nyingine. Simu zinahitaji mlango wenye saa ya maunzi ya PTP, kama ule wa Intel I210.
+settings-call-interface-note-mac = Mlango wa waya ambao foon hutumia kupata kompyuta nyingine. Simu hupitia huluki ya AVB ya Mac hii yenyewe, ambayo inahitaji AVB iwashwe kwa mlango huo katika Network Device Browser ya Audio MIDI Setup.
+home-title = Simu
+home-calls-off = Simu zimezimwa. Ziwashe katika Mipangilio ili upige simu kwa kompyuta nyingine zilizo hapa na upokee simu zao.
+home-no-interface = Katika Mipangilio, chagua mlango wa waya ambao kompyuta nyingine ziko.
+settings-tray = Aikoni ya trei
+settings-tray-note = foon hubaki kwenye trei dirisha lake linapofungwa, kwa hivyo simu bado huita. Menyu yake hufungua foon na hupiga simu kwa kompyuta nyingine.
+settings-tray-mac = Kipengee cha upau wa menyu
+settings-tray-note-mac = foon hubaki kwenye upau wa menyu dirisha lake linapofungwa, kwa hivyo simu bado huita. Menyu yake hufungua foon na hupiga simu kwa kompyuta nyingine.
+settings-update-held = Sasisho litasubiri hadi simu iishe.
+tray-open = Fungua foon
+tray-call = Piga simu kwa { $name }
+tray-quit = Ondoka kwenye foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Kuhusu foon
+menu-settings = Mipangilio…
+menu-services = Huduma
+menu-hide = Ficha foon
+menu-hide-others = Ficha Nyingine
+menu-show-all = Onyesha Zote
+menu-edit = Hariri
+menu-cut = Kata
+menu-copy = Nakili
+menu-paste = Bandika
+menu-select-all = Chagua Zote
+menu-window = Dirisha
+menu-minimize = Punguza Dirisha
+menu-zoom = Kuza
+menu-front = Leta Zote Mbele
+settings-camera = Kamera
+settings-camera-note = Kamera ambayo simu hutuma. avb-endpointd huituma kutoka kwa huluki ya AVB ya kompyuta hii.
+settings-camera-none = avb-endpointd haiorodheshi kamera yoyote kwenye mlango huu, kwa hivyo simu hazitumi picha.
+settings-camera-note-mac = Kamera ambayo simu hutuma. foon huisimba na kuituma kutoka kwa huluki ya AVB ya Mac hii yenyewe.
+settings-camera-none-mac = Hakuna kamera iliyopatikana, kwa hivyo simu hazitumi picha.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Kwenye mtandao huu
+home-internet-section = Kupitia intaneti
+home-link-field = Bandika kiungo cha simu
+home-link-unreadable = Hiki si kiungo cha simu cha foon.
+home-links-note = Tengeneza kiungo cha simu na umtumie yeyote ambaye ungependa akupigie. Yeyote aliye nacho anaweza kupiga simu kwa kompyuta hii hadi muda wa kiungo uishe au ukiondoe.
+home-link-make = Tengeneza kiungo
+home-link-lasting-hour = Kwa saa moja
+home-link-lasting-day = Kwa siku moja
+home-link-lasting-week = Kwa wiki moja
+home-link-lasting-always = Hadi kiondolewe
+home-link-copy = Nakili kiungo
+home-link-copied = Kimenakiliwa
+home-link-withdraw = Ondoa kiungo
+home-link-ends-minutes = { $count ->
+    [one] Kinaisha baada ya dakika moja
+   *[other] Kinaisha baada ya dakika { $count }
+}
+home-link-ends-hours = { $count ->
+    [one] Kinaisha baada ya saa moja
+   *[other] Kinaisha baada ya saa { $count }
+}
+home-link-ends-days = { $count ->
+    [one] Kinaisha baada ya siku moja
+   *[other] Kinaisha baada ya siku { $count }
+}
+home-mailbox-connecting = Inaunganisha na huduma ya simu…
+home-mailbox-down = Haiwezi kufikia huduma ya simu, kwa hivyo viungo vyako haviwezi kuita hapa. Inajaribu tena…
+home-too-many-links = Una idadi ya juu kabisa ya viungo unavyoweza kutengeneza. Ondoa kimoja kwanza.
+# $error is the system's own words, often in English.
+internet-could-not-start = Simu za intaneti hazikuweza kuanza: { $error }
+call-camera-none = Hakuna kamera iliyopatikana, kwa hivyo simu haitumi picha.
+call-camera-error = Picha ya kamera yako haifiki kwenye simu: { $error }
+settings-internet-calls = Simu za intaneti
+settings-internet-calls-note = Piga na upokee simu kwa viungo vya simu, kupitia intaneti, kwa kutumia huduma ya simu ya foon.
+settings-internet-camera = Kamera kwa simu za intaneti
+settings-internet-camera-none = Hakuna kamera iliyopatikana, kwa hivyo simu za intaneti hazitumi picha.
+settings-internet-microphone = Maikrofoni kwa simu za intaneti
+settings-microphone-default = Chaguomsingi la mfumo
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Husimba picha za kamera yako wakati kompyuta hii haina kisimbaji cha video cha maunzi. foon huipakua kutoka Cisco unapoiwasha.
+settings-openh264-downloading = Inapakua OpenH264 kutoka Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Imeshindwa kupakua OpenH264: { $error }

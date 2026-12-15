@@ -73,3 +73,90 @@ avb-could-not-start = 无法使用 { $interface }：{ $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    用法：foon [OPTION]
+
+    与此 AVB 网络上的其他电脑进行视频通话。来电会让正在运行的 foon 响铃，
+    如有需要会先启动 foon。
+
+    选项：
+      -h, --help        显示此帮助
+      -V, --version     显示版本
+          --interfaces  显示有线接口，以及 foon 能否在这些接口上接听
+                        通话
+settings-call-interface-note = foon 用来查找其他电脑的有线端口。通话需要带有 PTP 硬件时钟的端口，例如 Intel I210 的端口。
+settings-call-interface-note-mac = foon 用来查找其他电脑的有线端口。通话经过这台 Mac 自己的 AVB 实体，为此需要在“音频 MIDI 设置”的“网络设备浏览器”中为该端口打开 AVB。
+home-title = 通话
+home-calls-off = 通话已关闭。在“设置”中打开通话，即可呼叫这里的其他电脑并接听它们的来电。
+home-no-interface = 请在“设置”中选择其他电脑所连接的有线端口。
+settings-tray = 托盘图标
+settings-tray-note = 关闭窗口后 foon 仍会留在托盘中，因此来电照样响铃。它的菜单可以打开 foon 和呼叫其他电脑。
+settings-tray-mac = 菜单栏项目
+settings-tray-note-mac = 关闭窗口后 foon 仍会留在菜单栏中，因此来电照样响铃。它的菜单可以打开 foon 和呼叫其他电脑。
+settings-update-held = 更新会等到通话结束。
+tray-open = 打开 foon
+tray-call = 呼叫 { $name }
+tray-quit = 退出 foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = 关于 foon
+menu-settings = 设置…
+menu-services = 服务
+menu-hide = 隐藏 foon
+menu-hide-others = 隐藏其他
+menu-show-all = 全部显示
+menu-edit = 编辑
+menu-cut = 剪切
+menu-copy = 拷贝
+menu-paste = 粘贴
+menu-select-all = 全选
+menu-window = 窗口
+menu-minimize = 最小化
+menu-zoom = 缩放
+menu-front = 前置全部窗口
+settings-camera = 摄像头
+settings-camera-note = 通话所发送的摄像头。avb-endpointd 会从这台电脑的 AVB 实体发送它。
+settings-camera-none = avb-endpointd 在此端口上没有列出摄像头，因此通话不会发送画面。
+settings-camera-note-mac = 通话所发送的摄像头，由 foon 编码并从这台 Mac 自己的 AVB 实体发送。
+settings-camera-none-mac = 找不到摄像头，因此通话不会发送画面。
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = 在此网络上
+home-internet-section = 通过互联网
+home-link-field = 粘贴通话链接
+home-link-unreadable = 这不是 foon 通话链接。
+home-links-note = 创建一个通话链接，发给你希望联系你的人。持有链接的人都可以呼叫这台电脑，直到链接到期或你将其撤回。
+home-link-make = 创建链接
+home-link-lasting-hour = 1 小时
+home-link-lasting-day = 1 天
+home-link-lasting-week = 1 周
+home-link-lasting-always = 直到撤回
+home-link-copy = 复制链接
+home-link-copied = 已复制
+home-link-withdraw = 撤回链接
+home-link-ends-minutes = { $count ->
+   *[other] { $count } 分钟后到期
+}
+home-link-ends-hours = { $count ->
+   *[other] { $count } 小时后到期
+}
+home-link-ends-days = { $count ->
+   *[other] { $count } 天后到期
+}
+home-mailbox-connecting = 正在连接通话服务…
+home-mailbox-down = 无法连接到通话服务，因此你的链接无法在这里响铃。正在重试…
+home-too-many-links = 你的链接数量已达上限。请先撤回一个。
+# $error is the system's own words, often in English.
+internet-could-not-start = 互联网通话无法启动：{ $error }
+call-camera-none = 找不到摄像头，因此此通话不会发送画面。
+call-camera-error = 摄像头的画面没有传到通话中：{ $error }
+settings-internet-calls = 互联网通话
+settings-internet-calls-note = 通过 foon 的通话服务，用通话链接在互联网上呼叫和接听通话。
+settings-internet-camera = 互联网通话的摄像头
+settings-internet-camera-none = 找不到摄像头，因此互联网通话不会发送画面。
+settings-internet-microphone = 互联网通话的麦克风
+settings-microphone-default = 系统默认
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = 在这台电脑没有硬件视频编码器时，为你的摄像头画面编码。打开后 foon 会从 Cisco 下载它。
+settings-openh264-downloading = 正在从 Cisco 下载 OpenH264…
+# $error is the system's own words, often in English.
+settings-openh264-failed = 无法下载 OpenH264：{ $error }

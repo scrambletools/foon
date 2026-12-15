@@ -60,8 +60,8 @@ settings-avb-off = Pois
 settings-avb-no-clock = { $interface } (vain selaus: ei PTP-kelloa)
 settings-avb-off-mac = { $interface } (vain selaus: AVB on pois päältä)
 settings-avb-calls = Videopuhelut
-settings-avb-calls-note = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä foonssa, ja vastaa niiden puheluihin. foon avautuu, kun puhelu hälyttää. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
-settings-avb-calls-note-mac = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä foonssa, ja vastaa niiden puheluihin. Kun puhelut ovat päällä, foon käynnistyy kirjautuessa ja pysyy auki ilman ikkunaa, joten se hälyttää, kun puhelu tulee. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
+settings-avb-calls-note = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä foonissa, ja vastaa niiden puheluihin. foon avautuu, kun puhelu hälyttää. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
+settings-avb-calls-note-mac = Soita tämän verkon muille tietokoneille, joissa puhelut ovat päällä foonissa, ja vastaa niiden puheluihin. Kun puhelut ovat päällä, foon käynnistyy kirjautuessa ja pysyy auki ilman ikkunaa, joten se hälyttää, kun puhelu tulee. Puhelut välittävät kummankin puolen kameran ja äänen. Ilman kuulokkeita toinen puoli voi kuulla itsensä.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } lähettää hiljaisuutta: { $error }
@@ -73,3 +73,93 @@ avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $
 ## foon's own
 
 app-name = foon
+usage-help =
+    Käyttö: foon [VALITSIN]
+
+    Videopuhelut tämän AVB-verkon muiden tietokoneiden kanssa. Puhelut
+    hälyttävät käynnissä olevassa foonissa, joka käynnistyy tarvittaessa.
+
+    Valitsimet:
+      -h, --help        Näytä tämä ohje
+      -V, --version     Näytä versio
+          --interfaces  Näytä langalliset liitännät ja se, voiko foon
+                        ottaa niissä puheluita vastaan
+settings-call-interface-note = Langallinen portti, jonka kautta foon löytää muut tietokoneet. Puhelut tarvitsevat portin, jossa on PTP-laitteistokello, kuten Intel I210:ssä.
+settings-call-interface-note-mac = Langallinen portti, jonka kautta foon löytää muut tietokoneet. Puhelut kulkevat tämän Macin oman AVB-entiteetin kautta, ja sitä varten portille on otettava AVB käyttöön Audio-MIDI-asetusten verkkolaiteselaimessa.
+home-title = Puhelut
+home-calls-off = Puhelut ovat pois päältä. Ota ne käyttöön Asetuksissa, niin voit soittaa täällä oleville muille tietokoneille ja vastata niiden puheluihin.
+home-no-interface = Valitse Asetuksissa langallinen portti, jossa muut tietokoneet ovat.
+settings-tray = Ilmaisinalueen kuvake
+settings-tray-note = foon pysyy ilmaisinalueella, kun sen ikkuna suljetaan, joten puhelut hälyttävät edelleen. Sen valikko avaa foonin ja soittaa muille tietokoneille.
+settings-tray-mac = Valikkorivin kohde
+settings-tray-note-mac = foon pysyy valikkorivillä, kun sen ikkuna suljetaan, joten puhelut hälyttävät edelleen. Sen valikko avaa foonin ja soittaa muille tietokoneille.
+settings-update-held = Päivitys odottaa, kunnes puhelu päättyy.
+tray-open = Avaa foon
+tray-call = Soita: { $name }
+tray-quit = Lopeta foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Tietoja: foon
+menu-settings = Asetukset…
+menu-services = Palvelut
+menu-hide = Kätke foon
+menu-hide-others = Kätke muut
+menu-show-all = Näytä kaikki
+menu-edit = Muokkaa
+menu-cut = Leikkaa
+menu-copy = Kopioi
+menu-paste = Sijoita
+menu-select-all = Valitse kaikki
+menu-window = Ikkuna
+menu-minimize = Pienennä
+menu-zoom = Zoomaa
+menu-front = Tuo kaikki eteen
+settings-camera = Kamera
+settings-camera-note = Kamera, jonka puhelut lähettävät. avb-endpointd lähettää sen tämän tietokoneen AVB-entiteetistä.
+settings-camera-none = avb-endpointd ei luettele tässä portissa yhtään kameraa, joten puhelut eivät lähetä kuvaa.
+settings-camera-note-mac = Kamera, jonka puhelut lähettävät. foon koodaa sen kuvan ja lähettää sen tämän Macin omasta AVB-entiteetistä.
+settings-camera-none-mac = Kameraa ei löytynyt, joten puhelut eivät lähetä kuvaa.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Tässä verkossa
+home-internet-section = Internetin kautta
+home-link-field = Liitä puhelulinkki
+home-link-unreadable = Tämä ei ole foonin puhelulinkki.
+home-links-note = Luo puhelulinkki ja lähetä se niille, joiden haluat voivan soittaa sinulle. Kuka tahansa, jolla linkki on, voi soittaa tähän tietokoneeseen, kunnes linkki päättyy tai perut sen.
+home-link-make = Luo linkki
+home-link-lasting-hour = Tunniksi
+home-link-lasting-day = Päiväksi
+home-link-lasting-week = Viikoksi
+home-link-lasting-always = Kunnes perutaan
+home-link-copy = Kopioi linkki
+home-link-copied = Kopioitu
+home-link-withdraw = Peru linkki
+home-link-ends-minutes = { $count ->
+    [one] Päättyy minuutin kuluttua
+   *[other] Päättyy { $count } minuutin kuluttua
+}
+home-link-ends-hours = { $count ->
+    [one] Päättyy tunnin kuluttua
+   *[other] Päättyy { $count } tunnin kuluttua
+}
+home-link-ends-days = { $count ->
+    [one] Päättyy päivän kuluttua
+   *[other] Päättyy { $count } päivän kuluttua
+}
+home-mailbox-connecting = Yhdistetään puhelupalveluun…
+home-mailbox-down = Puhelupalvelua ei tavoiteta, joten linkkisi eivät voi hälyttää täällä. Yritetään uudelleen…
+home-too-many-links = Sinulla on jo enimmäismäärä linkkejä. Peru ensin yksi niistä.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internetpuheluiden käynnistäminen epäonnistui: { $error }
+call-camera-none = Kameraa ei löytynyt, joten puhelu ei lähetä kuvaa.
+call-camera-error = Kamerasi kuva ei kulje puheluun: { $error }
+settings-internet-calls = Internetpuhelut
+settings-internet-calls-note = Soita ja ota vastaan puheluita puhelulinkeillä internetin kautta foonin puhelupalvelun välityksellä.
+settings-internet-camera = Internetpuheluiden kamera
+settings-internet-camera-none = Kameraa ei löytynyt, joten internetpuhelut eivät lähetä kuvaa.
+settings-internet-microphone = Internetpuheluiden mikrofoni
+settings-microphone-default = Järjestelmän oletus
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Koodaa kamerasi kuvan, kun tässä tietokoneessa ei ole laitteistopohjaista videokooderia. foon lataa sen Ciscolta, kun otat sen käyttöön.
+settings-openh264-downloading = Ladataan OpenH264:ää Ciscolta…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264:n lataaminen epäonnistui: { $error }

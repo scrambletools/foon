@@ -73,3 +73,93 @@ avb-could-not-start = Não foi possível usar { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Uso: foon [OPÇÃO]
+
+    Chamadas de vídeo com os outros computadores desta rede AVB. As chamadas
+    tocam no foon em execução, que é iniciado se necessário.
+
+    Opções:
+      -h, --help        Mostra esta ajuda
+      -V, --version     Mostra a versão
+          --interfaces  Mostra as interfaces com fio e se o foon pode
+                        receber chamadas nelas
+settings-call-interface-note = A porta com fio em que o foon encontra os outros computadores. As chamadas precisam de uma porta com relógio de hardware PTP, como o de uma Intel I210.
+settings-call-interface-note-mac = A porta com fio em que o foon encontra os outros computadores. As chamadas passam pela própria entidade AVB deste Mac, que precisa do AVB ativado para a porta no Navegador de Dispositivos de Rede do app Configuração de Áudio e MIDI.
+home-title = Chamadas
+home-calls-off = As chamadas estão desativadas. Ative-as em Ajustes para ligar para os outros computadores daqui e atender as chamadas deles.
+home-no-interface = Escolha em Ajustes a porta com fio em que os outros computadores estão.
+settings-tray = Ícone na bandeja
+settings-tray-note = O foon continua na bandeja quando a janela é fechada, então as chamadas continuam tocando. O menu dele abre o foon e liga para os outros computadores.
+settings-tray-mac = Item na barra de menus
+settings-tray-note-mac = O foon continua na barra de menus quando a janela é fechada, então as chamadas continuam tocando. O menu dele abre o foon e liga para os outros computadores.
+settings-update-held = A atualização espera a chamada terminar.
+tray-open = Abrir foon
+tray-call = Ligar para { $name }
+tray-quit = Encerrar foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Sobre o foon
+menu-settings = Ajustes…
+menu-services = Serviços
+menu-hide = Ocultar foon
+menu-hide-others = Ocultar Outros
+menu-show-all = Mostrar Tudo
+menu-edit = Editar
+menu-cut = Recortar
+menu-copy = Copiar
+menu-paste = Colar
+menu-select-all = Selecionar Tudo
+menu-window = Janela
+menu-minimize = Minimizar
+menu-zoom = Zoom
+menu-front = Trazer Todas para a Frente
+settings-camera = Câmera
+settings-camera-note = A câmera que as chamadas enviam. O avb-endpointd a envia pela entidade AVB deste computador.
+settings-camera-none = O avb-endpointd não lista nenhuma câmera nesta porta, então as chamadas não enviam imagem.
+settings-camera-note-mac = A câmera que as chamadas enviam, que o foon codifica e envia pela própria entidade AVB deste Mac.
+settings-camera-none-mac = Nenhuma câmera encontrada, então as chamadas não enviam imagem.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Nesta rede
+home-internet-section = Pela internet
+home-link-field = Cole um link de chamada
+home-link-unreadable = Isso não é um link de chamada do foon.
+home-links-note = Crie um link de chamada e envie a quem você quiser que ligue para você. Qualquer pessoa com ele pode ligar para este computador até ele expirar ou você revogá-lo.
+home-link-make = Criar link
+home-link-lasting-hour = Por uma hora
+home-link-lasting-day = Por um dia
+home-link-lasting-week = Por uma semana
+home-link-lasting-always = Até ser revogado
+home-link-copy = Copiar link
+home-link-copied = Copiado
+home-link-withdraw = Revogar link
+home-link-ends-minutes = { $count ->
+    [one] Expira em { $count } minuto
+   *[other] Expira em { $count } minutos
+}
+home-link-ends-hours = { $count ->
+    [one] Expira em { $count } hora
+   *[other] Expira em { $count } horas
+}
+home-link-ends-days = { $count ->
+    [one] Expira em { $count } dia
+   *[other] Expira em { $count } dias
+}
+home-mailbox-connecting = Conectando ao serviço de chamadas…
+home-mailbox-down = Não foi possível acessar o serviço de chamadas, então os seus links não podem tocar aqui. Tentando de novo…
+home-too-many-links = Você já tem o máximo de links que pode criar. Revogue um primeiro.
+# $error is the system's own words, often in English.
+internet-could-not-start = Não foi possível iniciar as chamadas pela internet: { $error }
+call-camera-none = Nenhuma câmera encontrada, então a chamada não envia imagem.
+call-camera-error = Sua câmera não está chegando à chamada: { $error }
+settings-internet-calls = Chamadas pela internet
+settings-internet-calls-note = Faça e receba chamadas com links de chamada pela internet, através do serviço de chamadas do foon.
+settings-internet-camera = Câmera das chamadas pela internet
+settings-internet-camera-none = Nenhuma câmera encontrada, então as chamadas pela internet não enviam imagem.
+settings-internet-microphone = Microfone das chamadas pela internet
+settings-microphone-default = O padrão do sistema
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Codifica a imagem da sua câmera quando este computador não tem codificador de vídeo por hardware. O foon o baixa da Cisco quando você o ativa.
+settings-openh264-downloading = Baixando o OpenH264 da Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Não foi possível baixar o OpenH264: { $error }

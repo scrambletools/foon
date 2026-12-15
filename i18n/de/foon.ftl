@@ -73,3 +73,94 @@ avb-could-not-start = { $interface } konnte nicht verwendet werden: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Aufruf: foon [OPTION]
+
+    Videoanrufe mit den anderen Computern in diesem AVB-Netzwerk. Anrufe
+    lassen das laufende foon klingeln; läuft foon noch nicht, wird es
+    gestartet.
+
+    Optionen:
+      -h, --help        Diese Hilfe anzeigen
+      -V, --version     Die Version anzeigen
+          --interfaces  Die kabelgebundenen Schnittstellen anzeigen und ob foon
+                        darauf Anrufe annehmen kann
+settings-call-interface-note = Der kabelgebundene Port, an dem foon die anderen Computer findet. Anrufe brauchen einen Port mit einer PTP-Hardwareuhr, etwa der eines Intel I210.
+settings-call-interface-note-mac = Der kabelgebundene Port, an dem foon die anderen Computer findet. Anrufe laufen über die eigene AVB-Entität dieses Mac. Dafür muss AVB für den Port im Netzwerkgerätebrowser von Audio-MIDI-Setup eingeschaltet sein.
+home-title = Anrufe
+home-calls-off = Anrufe sind ausgeschaltet. Schalte sie in den Einstellungen ein, um die anderen Computer hier anzurufen und ihre Anrufe anzunehmen.
+home-no-interface = Wähle in den Einstellungen den kabelgebundenen Port, an dem die anderen Computer angeschlossen sind.
+settings-tray = Symbol im Infobereich
+settings-tray-note = foon bleibt im Infobereich, wenn sein Fenster geschlossen wird, sodass Anrufe weiter klingeln. Sein Menü öffnet foon und ruft die anderen Computer an.
+settings-tray-mac = Symbol in der Menüleiste
+settings-tray-note-mac = foon bleibt in der Menüleiste, wenn sein Fenster geschlossen wird, sodass Anrufe weiter klingeln. Sein Menü öffnet foon und ruft die anderen Computer an.
+settings-update-held = Das Update wartet, bis der Anruf beendet ist.
+tray-open = foon öffnen
+tray-call = { $name } anrufen
+tray-quit = foon beenden
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Über foon
+menu-settings = Einstellungen …
+menu-services = Dienste
+menu-hide = foon ausblenden
+menu-hide-others = Andere ausblenden
+menu-show-all = Alle einblenden
+menu-edit = Bearbeiten
+menu-cut = Ausschneiden
+menu-copy = Kopieren
+menu-paste = Einsetzen
+menu-select-all = Alles auswählen
+menu-window = Fenster
+menu-minimize = Im Dock ablegen
+menu-zoom = Zoomen
+menu-front = Alle nach vorne bringen
+settings-camera = Kamera
+settings-camera-note = Die Kamera, die Anrufe senden. avb-endpointd sendet sie von der AVB-Entität dieses Computers.
+settings-camera-none = avb-endpointd listet an diesem Port keine Kamera auf, daher senden Anrufe kein Bild.
+settings-camera-note-mac = Die Kamera, die Anrufe senden. foon codiert sie und sendet sie von der eigenen AVB-Entität dieses Mac.
+settings-camera-none-mac = Keine Kamera gefunden, daher senden Anrufe kein Bild.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = In diesem Netzwerk
+home-internet-section = Über das Internet
+home-link-field = Anruflink einfügen
+home-link-unreadable = Das ist kein Anruflink von foon.
+home-links-note = Erstelle einen Anruflink und sende ihn an alle, von denen du hören möchtest. Wer ihn hat, kann diesen Computer anrufen, bis der Link abläuft oder du ihn zurückziehst.
+home-link-make = Link erstellen
+home-link-lasting-hour = Für eine Stunde
+home-link-lasting-day = Für einen Tag
+home-link-lasting-week = Für eine Woche
+home-link-lasting-always = Bis zum Zurückziehen
+home-link-copy = Link kopieren
+home-link-copied = Kopiert
+home-link-withdraw = Link zurückziehen
+home-link-ends-minutes = { $count ->
+    [one] Läuft in einer Minute ab
+   *[other] Läuft in { $count } Minuten ab
+}
+home-link-ends-hours = { $count ->
+    [one] Läuft in einer Stunde ab
+   *[other] Läuft in { $count } Stunden ab
+}
+home-link-ends-days = { $count ->
+    [one] Läuft in einem Tag ab
+   *[other] Läuft in { $count } Tagen ab
+}
+home-mailbox-connecting = Verbindung zum Anrufdienst wird hergestellt…
+home-mailbox-down = Der Anrufdienst ist nicht erreichbar, daher können deine Links hier nicht klingeln. Erneuter Versuch…
+home-too-many-links = Du hast so viele Links, wie du erstellen kannst. Zieh zuerst einen zurück.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internetanrufe konnten nicht gestartet werden: { $error }
+call-camera-none = Keine Kamera gefunden, daher sendet der Anruf kein Bild.
+call-camera-error = Deine Kamera erreicht den Anruf nicht: { $error }
+settings-internet-calls = Internetanrufe
+settings-internet-calls-note = Ruf über das Internet mit Anruflinks an und nimm Anrufe an, vermittelt durch den Anrufdienst von foon.
+settings-internet-camera = Kamera für Internetanrufe
+settings-internet-camera-none = Keine Kamera gefunden, daher senden Internetanrufe kein Bild.
+settings-internet-microphone = Mikrofon für Internetanrufe
+settings-microphone-default = Systemstandard
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Codiert die Bilder deiner Kamera, wenn dieser Computer keinen Hardware-Videoencoder hat. foon lädt es von Cisco herunter, wenn du es einschaltest.
+settings-openh264-downloading = OpenH264 wird von Cisco heruntergeladen…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264 konnte nicht heruntergeladen werden: { $error }

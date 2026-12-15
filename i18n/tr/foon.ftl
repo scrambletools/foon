@@ -73,3 +73,93 @@ avb-could-not-start = { $interface } kullanılamadı: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Kullanım: foon [SEÇENEK]
+
+    Bu AVB ağındaki diğer bilgisayarlarla görüntülü aramalar. Aramalar
+    çalışan foon’u çaldırır; foon gerekirse başlatılır.
+
+    Seçenekler:
+      -h, --help        Bu yardımı göster
+      -V, --version     Sürümü göster
+          --interfaces  Kablolu arabirimleri ve foon’un bunlar üzerinden
+                        arama kabul edip edemeyeceğini göster
+settings-call-interface-note = foon’un diğer bilgisayarları bulduğu kablolu bağlantı noktası. Aramalar, Intel I210’daki gibi PTP donanım saati olan bir bağlantı noktası gerektirir.
+settings-call-interface-note-mac = foon’un diğer bilgisayarları bulduğu kablolu bağlantı noktası. Aramalar bu Mac’in kendi AVB varlığı üzerinden gider; bunun için Audio MIDI Ayarları’nın Ağ Aygıtı Tarayıcısı’nda bu bağlantı noktası için AVB’nin açık olması gerekir.
+home-title = Aramalar
+home-calls-off = Aramalar kapalı. Buradaki diğer bilgisayarları aramak ve onların aramalarını kabul etmek için aramaları Ayarlar’da açın.
+home-no-interface = Diğer bilgisayarların bağlı olduğu kablolu bağlantı noktasını Ayarlar’da seçin.
+settings-tray = Tepsi simgesi
+settings-tray-note = foon, penceresi kapandığında tepside kalır; böylece aramalar yine çalar. Menüsü foon’u açar ve diğer bilgisayarları arar.
+settings-tray-mac = Menü çubuğu öğesi
+settings-tray-note-mac = foon, penceresi kapandığında menü çubuğunda kalır; böylece aramalar yine çalar. Menüsü foon’u açar ve diğer bilgisayarları arar.
+settings-update-held = Güncelleme, arama bitene kadar bekler.
+tray-open = foon’u Aç
+tray-call = Ara: { $name }
+tray-quit = foon’dan Çık
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = foon Hakkında
+menu-settings = Ayarlar…
+menu-services = Hizmetler
+menu-hide = foon’u Gizle
+menu-hide-others = Diğerlerini Gizle
+menu-show-all = Tümünü Göster
+menu-edit = Düzen
+menu-cut = Kes
+menu-copy = Kopyala
+menu-paste = Yapıştır
+menu-select-all = Tümünü Seç
+menu-window = Pencere
+menu-minimize = Simge Durumuna Küçült
+menu-zoom = Büyüt/Küçült
+menu-front = Tümünü Öne Getir
+settings-camera = Kamera
+settings-camera-note = Aramaların gönderdiği kamera. avb-endpointd onu bu bilgisayarın AVB varlığından gönderir.
+settings-camera-none = avb-endpointd bu bağlantı noktasında hiç kamera listelemiyor; bu yüzden aramalar görüntü göndermez.
+settings-camera-note-mac = Aramaların gönderdiği kamera; foon onu kodlar ve bu Mac’in kendi AVB varlığından gönderir.
+settings-camera-none-mac = Kamera bulunamadı; bu yüzden aramalar görüntü göndermez.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Bu ağda
+home-internet-section = İnternet üzerinden
+home-link-field = Bir arama bağlantısı yapıştırın
+home-link-unreadable = Bu bir foon arama bağlantısı değil.
+home-links-note = Bir arama bağlantısı oluşturun ve sizi aramasını istediğiniz kişiye gönderin. Bağlantıya sahip olan herkes, bağlantının süresi dolana ya da siz onu geri çekene kadar bu bilgisayarı arayabilir.
+home-link-make = Bağlantı oluştur
+home-link-lasting-hour = Bir saatliğine
+home-link-lasting-day = Bir günlüğüne
+home-link-lasting-week = Bir haftalığına
+home-link-lasting-always = Geri çekilene kadar
+home-link-copy = Bağlantıyı kopyala
+home-link-copied = Kopyalandı
+home-link-withdraw = Bağlantıyı geri çek
+home-link-ends-minutes = { $count ->
+    [one] Bir dakika içinde sona eriyor
+   *[other] { $count } dakika içinde sona eriyor
+}
+home-link-ends-hours = { $count ->
+    [one] Bir saat içinde sona eriyor
+   *[other] { $count } saat içinde sona eriyor
+}
+home-link-ends-days = { $count ->
+    [one] Bir gün içinde sona eriyor
+   *[other] { $count } gün içinde sona eriyor
+}
+home-mailbox-connecting = Arama hizmetine bağlanılıyor…
+home-mailbox-down = Arama hizmetine ulaşılamıyor; bu yüzden bağlantılarınız burada çalamaz. Yeniden deneniyor…
+home-too-many-links = Oluşturabileceğiniz kadar bağlantınız var. Önce birini geri çekin.
+# $error is the system's own words, often in English.
+internet-could-not-start = İnternet aramaları başlatılamadı: { $error }
+call-camera-none = Kamera bulunamadı; bu yüzden arama görüntü göndermiyor.
+call-camera-error = Kameranızın görüntüsü aramaya ulaşmıyor: { $error }
+settings-internet-calls = İnternet aramaları
+settings-internet-calls-note = foon’un arama hizmeti aracılığıyla, internet üzerinden arama bağlantılarıyla arayın ve aramaları kabul edin.
+settings-internet-camera = İnternet aramaları için kamera
+settings-internet-camera-none = Kamera bulunamadı; bu yüzden internet aramaları görüntü göndermez.
+settings-internet-microphone = İnternet aramaları için mikrofon
+settings-microphone-default = Sistem varsayılanı
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Bu bilgisayarda donanım video kodlayıcısı olmadığında kameranızın görüntülerini kodlar. Siz açtığınızda foon onu Cisco’dan indirir.
+settings-openh264-downloading = OpenH264, Cisco’dan indiriliyor…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264 indirilemedi: { $error }

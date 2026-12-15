@@ -73,3 +73,93 @@ avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Használat: foon [KAPCSOLÓ]
+
+    Videohívások a többi számítógéppel ezen az AVB-hálózaton. A hívások a
+    futó foon-ban csengenek; a foon szükség esetén elindul.
+
+    Kapcsolók:
+      -h, --help        A súgó megjelenítése
+      -V, --version     A verzió megjelenítése
+          --interfaces  A vezetékes csatolók megjelenítése, és hogy a foon
+                        fogadhat-e rajtuk hívásokat
+settings-call-interface-note = A vezetékes port, amelyen a foon megtalálja a többi számítógépet. A hívásokhoz a portnak PTP-hardverórára van szüksége, például egy Intel I210-esére.
+settings-call-interface-note-mac = A vezetékes port, amelyen a foon megtalálja a többi számítógépet. A hívások e Mac saját AVB-entitásán keresztül zajlanak, ezért a porton be kell kapcsolni az AVB-t az Audio-MIDI beállítás Hálózati eszközök böngészőjében.
+home-title = Hívások
+home-calls-off = A hívások ki vannak kapcsolva. Kapcsold be őket a Beállításokban, hogy hívhasd az itteni többi számítógépet, és fogadhasd a hívásaikat.
+home-no-interface = A Beállításokban válaszd ki azt a vezetékes portot, amelyen a többi számítógép van.
+settings-tray = Tálcaikon
+settings-tray-note = A foon az ablaka bezárása után is a tálcán marad, így a hívások továbbra is csengenek. A menüjéből megnyitható a foon, és felhívható a többi számítógép.
+settings-tray-mac = Menüsorelem
+settings-tray-note-mac = A foon az ablaka bezárása után is a menüsorban marad, így a hívások továbbra is csengenek. A menüjéből megnyitható a foon, és felhívható a többi számítógép.
+settings-update-held = A frissítés megvárja a hívás végét.
+tray-open = foon megnyitása
+tray-call = { $name } hívása
+tray-quit = Kilépés a foon alkalmazásból
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = A foon névjegye
+menu-settings = Beállítások…
+menu-services = Szolgáltatások
+menu-hide = foon elrejtése
+menu-hide-others = Többi elrejtése
+menu-show-all = Az összes megjelenítése
+menu-edit = Szerkesztés
+menu-cut = Kivágás
+menu-copy = Másolás
+menu-paste = Beillesztés
+menu-select-all = Az összes kijelölése
+menu-window = Ablak
+menu-minimize = Kis méret
+menu-zoom = Nagyítás/kicsinyítés
+menu-front = Az összes előtérbe hozása
+settings-camera = Kamera
+settings-camera-note = A kamera, amelyet a hívások küldenek. Az avb-endpointd e számítógép AVB-entitásáról küldi.
+settings-camera-none = Az avb-endpointd ezen a porton nem listáz kamerát, így a hívások nem küldenek képet.
+settings-camera-note-mac = A kamera, amelyet a hívások küldenek; a foon kódolja, és e Mac saját AVB-entitásáról küldi.
+settings-camera-none-mac = Nem található kamera, így a hívások nem küldenek képet.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Ezen a hálózaton
+home-internet-section = Interneten keresztül
+home-link-field = Hívási link beillesztése
+home-link-unreadable = Ez nem foon hívási link.
+home-links-note = Hozz létre egy hívási linket, és küldd el annak, akitől hívást vársz. Bárki, akinél megvan, felhívhatja ezt a számítógépet, amíg a link le nem jár, vagy vissza nem vonod.
+home-link-make = Link létrehozása
+home-link-lasting-hour = Egy órára
+home-link-lasting-day = Egy napra
+home-link-lasting-week = Egy hétre
+home-link-lasting-always = Visszavonásig
+home-link-copy = Link másolása
+home-link-copied = Másolva
+home-link-withdraw = Link visszavonása
+home-link-ends-minutes = { $count ->
+    [one] Egy perc múlva lejár
+   *[other] { $count } perc múlva lejár
+}
+home-link-ends-hours = { $count ->
+    [one] Egy óra múlva lejár
+   *[other] { $count } óra múlva lejár
+}
+home-link-ends-days = { $count ->
+    [one] Egy nap múlva lejár
+   *[other] { $count } nap múlva lejár
+}
+home-mailbox-connecting = Kapcsolódás a hívásszolgáltatáshoz…
+home-mailbox-down = A hívásszolgáltatás nem érhető el, így a linkjeid nem csengethetnek itt. Újrapróbálkozás…
+home-too-many-links = Már annyi linked van, amennyit csak létrehozhatsz. Előbb vonj vissza egyet.
+# $error is the system's own words, often in English.
+internet-could-not-start = Az internetes hívásokat nem sikerült elindítani: { $error }
+call-camera-none = Nem található kamera, így a hívás nem küld képet.
+call-camera-error = A kamerád képe nem jut el a hívásba: { $error }
+settings-internet-calls = Internetes hívások
+settings-internet-calls-note = Hívj másokat, és fogadj hívásokat hívási linkekkel az interneten keresztül, a foon hívásszolgáltatásán át.
+settings-internet-camera = Kamera az internetes hívásokhoz
+settings-internet-camera-none = Nem található kamera, így az internetes hívások nem küldenek képet.
+settings-internet-microphone = Mikrofon az internetes hívásokhoz
+settings-microphone-default = A rendszer alapértelmezett mikrofonja
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Kódolja a kamerád képét, ha ennek a számítógépnek nincs hardveres videokódolója. A foon letölti a Ciscótól, amikor bekapcsolod.
+settings-openh264-downloading = Az OpenH264 letöltése a Ciscótól…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Nem sikerült letölteni az OpenH264-et: { $error }

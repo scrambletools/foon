@@ -73,3 +73,93 @@ avb-could-not-start = Det gick inte att använda { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Användning: foon [ALTERNATIV]
+
+    Videosamtal med de andra datorerna i det här AVB-nätverket. Samtal
+    ringer i den foon-instans som körs, och foon startas vid behov.
+
+    Alternativ:
+      -h, --help        Visa den här hjälpen
+      -V, --version     Visa versionen
+          --interfaces  Visa de trådbundna gränssnitten och om foon kan ta
+                        emot samtal på dem
+settings-call-interface-note = Den trådbundna port som foon hittar de andra datorerna på. Samtal behöver en port med en PTP-hårdvaruklocka, som den i en Intel I210.
+settings-call-interface-note-mac = Den trådbundna port som foon hittar de andra datorerna på. Samtal går via den här Macens egen AVB-entitet, som kräver att AVB är påslaget för porten i nätverksenhetsläsaren i Ljud-MIDI-inställning.
+home-title = Samtal
+home-calls-off = Samtal är avstängda. Slå på dem i Inställningar för att ringa de andra datorerna här och ta emot deras samtal.
+home-no-interface = Välj i Inställningar den trådbundna port som de andra datorerna finns på.
+settings-tray = Ikon i systemfältet
+settings-tray-note = foon stannar i systemfältet när fönstret stängs, så samtal ringer ändå. Dess meny öppnar foon och ringer de andra datorerna.
+settings-tray-mac = Objekt i menyraden
+settings-tray-note-mac = foon stannar i menyraden när fönstret stängs, så samtal ringer ändå. Dess meny öppnar foon och ringer de andra datorerna.
+settings-update-held = Uppdateringen väntar tills samtalet är slut.
+tray-open = Öppna foon
+tray-call = Ring { $name }
+tray-quit = Avsluta foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Om foon
+menu-settings = Inställningar…
+menu-services = Tjänster
+menu-hide = Göm foon
+menu-hide-others = Göm övriga
+menu-show-all = Visa alla
+menu-edit = Redigera
+menu-cut = Klipp ut
+menu-copy = Kopiera
+menu-paste = Klistra in
+menu-select-all = Markera allt
+menu-window = Fönster
+menu-minimize = Minimera
+menu-zoom = Zooma
+menu-front = Lägg alla överst
+settings-camera = Kamera
+settings-camera-note = Kameran som samtal skickar. avb-endpointd skickar den från den här datorns AVB-entitet.
+settings-camera-none = avb-endpointd listar ingen kamera på den här porten, så samtal skickar ingen bild.
+settings-camera-note-mac = Kameran som samtal skickar. foon kodar den och skickar den från den här Macens egen AVB-entitet.
+settings-camera-none-mac = Ingen kamera hittades, så samtal skickar ingen bild.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = I det här nätverket
+home-internet-section = Över internet
+home-link-field = Klistra in en samtalslänk
+home-link-unreadable = Det är inte en samtalslänk för foon.
+home-links-note = Skapa en samtalslänk och skicka den till den som du vill ska höra av sig. Alla som har den kan ringa den här datorn tills den upphör eller du återkallar den.
+home-link-make = Skapa länk
+home-link-lasting-hour = I en timme
+home-link-lasting-day = I ett dygn
+home-link-lasting-week = I en vecka
+home-link-lasting-always = Tills den återkallas
+home-link-copy = Kopiera länk
+home-link-copied = Kopierad
+home-link-withdraw = Återkalla länk
+home-link-ends-minutes = { $count ->
+    [one] Upphör om en minut
+   *[other] Upphör om { $count } minuter
+}
+home-link-ends-hours = { $count ->
+    [one] Upphör om en timme
+   *[other] Upphör om { $count } timmar
+}
+home-link-ends-days = { $count ->
+    [one] Upphör om en dag
+   *[other] Upphör om { $count } dagar
+}
+home-mailbox-connecting = Ansluter till samtalstjänsten…
+home-mailbox-down = Når inte samtalstjänsten, så dina länkar kan inte ringa här. Försöker igen…
+home-too-many-links = Du har så många länkar som du kan skapa. Återkalla en först.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internetsamtal kunde inte starta: { $error }
+call-camera-none = Ingen kamera hittades, så samtalet skickar ingen bild.
+call-camera-error = Din kamera når inte fram till samtalet: { $error }
+settings-internet-calls = Internetsamtal
+settings-internet-calls-note = Ring och ta emot samtal med samtalslänkar, över internet, via foons samtalstjänst.
+settings-internet-camera = Kamera för internetsamtal
+settings-internet-camera-none = Ingen kamera hittades, så internetsamtal skickar ingen bild.
+settings-internet-microphone = Mikrofon för internetsamtal
+settings-microphone-default = Systemets standard
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Kodar din kameras bilder när den här datorn saknar hårdvarukodare för video. foon hämtar det från Cisco när du slår på det.
+settings-openh264-downloading = Hämtar OpenH264 från Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Det gick inte att hämta OpenH264: { $error }

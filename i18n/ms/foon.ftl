@@ -73,3 +73,90 @@ avb-could-not-start = Tidak dapat menggunakan { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Penggunaan: foon [PILIHAN]
+
+    Panggilan video dengan komputer lain pada rangkaian AVB ini. Panggilan
+    berdering pada foon yang sedang berjalan, yang akan dimulakan jika perlu.
+
+    Pilihan:
+      -h, --help        Tunjukkan bantuan ini
+      -V, --version     Tunjukkan versi
+          --interfaces  Tunjukkan antara muka berwayar, dan sama ada foon
+                        boleh menerima panggilan padanya
+settings-call-interface-note = Port berwayar tempat foon menemui komputer lain. Panggilan memerlukan port dengan jam perkakasan PTP, seperti jam Intel I210.
+settings-call-interface-note-mac = Port berwayar tempat foon menemui komputer lain. Panggilan melalui entiti AVB milik Mac ini sendiri, yang memerlukan AVB dihidupkan untuk port itu dalam Network Device Browser pada Audio MIDI Setup.
+home-title = Panggilan
+home-calls-off = Panggilan dimatikan. Hidupkannya dalam Tetapan untuk memanggil komputer lain di sini dan menerima panggilan mereka.
+home-no-interface = Dalam Tetapan, pilih port berwayar tempat komputer lain berada.
+settings-tray = Ikon dulang
+settings-tray-note = foon kekal dalam dulang apabila tetingkapnya ditutup, jadi panggilan masih berdering. Menunya membuka foon dan memanggil komputer lain.
+settings-tray-mac = Item bar menu
+settings-tray-note-mac = foon kekal dalam bar menu apabila tetingkapnya ditutup, jadi panggilan masih berdering. Menunya membuka foon dan memanggil komputer lain.
+settings-update-held = Kemas kini akan menunggu sehingga panggilan tamat.
+tray-open = Buka foon
+tray-call = Panggil { $name }
+tray-quit = Keluar foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Perihal foon
+menu-settings = Tetapan…
+menu-services = Perkhidmatan
+menu-hide = Sembunyikan foon
+menu-hide-others = Sembunyikan Yang Lain
+menu-show-all = Tunjukkan Semua
+menu-edit = Edit
+menu-cut = Potong
+menu-copy = Salin
+menu-paste = Tampal
+menu-select-all = Pilih Semua
+menu-window = Tetingkap
+menu-minimize = Minimumkan
+menu-zoom = Zum
+menu-front = Bawa Semua ke Hadapan
+settings-camera = Kamera
+settings-camera-note = Kamera yang dihantar oleh panggilan. avb-endpointd menghantarnya daripada entiti AVB komputer ini.
+settings-camera-none = avb-endpointd tidak menyenaraikan sebarang kamera pada port ini, jadi panggilan tidak menghantar gambar.
+settings-camera-note-mac = Kamera yang dihantar oleh panggilan, yang dikod dan dihantar oleh foon daripada entiti AVB milik Mac ini sendiri.
+settings-camera-none-mac = Tiada kamera ditemui, jadi panggilan tidak menghantar gambar.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Pada rangkaian ini
+home-internet-section = Melalui internet
+home-link-field = Tampal pautan panggilan
+home-link-unreadable = Itu bukan pautan panggilan foon.
+home-links-note = Buat pautan panggilan dan hantarkannya kepada sesiapa yang panggilannya anda mahu terima. Sesiapa yang memilikinya boleh memanggil komputer ini sehingga pautan itu tamat atau anda menarik baliknya.
+home-link-make = Buat pautan
+home-link-lasting-hour = Selama sejam
+home-link-lasting-day = Selama sehari
+home-link-lasting-week = Selama seminggu
+home-link-lasting-always = Sehingga ditarik balik
+home-link-copy = Salin pautan
+home-link-copied = Disalin
+home-link-withdraw = Tarik balik pautan
+home-link-ends-minutes = { $count ->
+   *[other] Tamat dalam { $count } minit
+}
+home-link-ends-hours = { $count ->
+   *[other] Tamat dalam { $count } jam
+}
+home-link-ends-days = { $count ->
+   *[other] Tamat dalam { $count } hari
+}
+home-mailbox-connecting = Menyambung ke perkhidmatan panggilan…
+home-mailbox-down = Tidak dapat mencapai perkhidmatan panggilan, jadi pautan anda tidak boleh berdering di sini. Mencuba lagi…
+home-too-many-links = Anda sudah mempunyai seberapa banyak pautan yang boleh dibuat. Tarik balik satu dahulu.
+# $error is the system's own words, often in English.
+internet-could-not-start = Panggilan internet tidak dapat dimulakan: { $error }
+call-camera-none = Tiada kamera ditemui, jadi panggilan tidak menghantar gambar.
+call-camera-error = Gambar kamera anda tidak sampai ke panggilan: { $error }
+settings-internet-calls = Panggilan internet
+settings-internet-calls-note = Buat dan terima panggilan dengan pautan panggilan, melalui internet, menerusi perkhidmatan panggilan foon.
+settings-internet-camera = Kamera untuk panggilan internet
+settings-internet-camera-none = Tiada kamera ditemui, jadi panggilan internet tidak menghantar gambar.
+settings-internet-microphone = Mikrofon untuk panggilan internet
+settings-microphone-default = Lalai sistem
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Mengekod gambar kamera anda apabila komputer ini tiada pengekod video perkakasan. foon memuat turunnya daripada Cisco apabila anda menghidupkannya.
+settings-openh264-downloading = Memuat turun OpenH264 daripada Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Tidak dapat memuat turun OpenH264: { $error }

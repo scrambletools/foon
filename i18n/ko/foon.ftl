@@ -60,8 +60,8 @@ settings-avb-off = 끔
 settings-avb-no-clock = { $interface } (목록만: PTP 클록 없음)
 settings-avb-off-mac = { $interface } (목록만: AVB 꺼짐)
 settings-avb-calls = 영상 통화
-settings-avb-calls-note = 이 네트워크에서 foon의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 전화가 오면 foon가 열립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
-settings-avb-calls-note-mac = 이 네트워크에서 foon의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 통화가 켜져 있는 동안 foon는 로그인할 때 시작되어 창 없이 열려 있으므로, 전화가 오면 울립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
+settings-avb-calls-note = 이 네트워크에서 foon의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 전화가 오면 foon이 열립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
+settings-avb-calls-note-mac = 이 네트워크에서 foon의 통화를 켠 다른 컴퓨터에 전화를 걸고, 그 컴퓨터의 전화를 받습니다. 통화가 켜져 있는 동안 foon은 로그인할 때 시작되어 창 없이 열려 있으므로, 전화가 오면 울립니다. 통화는 양쪽의 카메라와 소리를 전합니다. 헤드폰 없이 쓰면 상대가 자기 목소리를 들을 수 있습니다.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream }에서 무음을 보내고 있습니다: { $error }
@@ -73,3 +73,90 @@ avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $erro
 ## foon's own
 
 app-name = foon
+usage-help =
+    사용법: foon [OPTION]
+
+    이 AVB 네트워크의 다른 컴퓨터와 영상 통화를 합니다. 전화는 실행 중인
+    foon에서 울리며, 필요하면 foon이 시작됩니다.
+
+    옵션:
+      -h, --help        이 도움말 보기
+      -V, --version     버전 보기
+          --interfaces  유선 인터페이스와, 각 인터페이스에서 foon이 통화를
+                        받을 수 있는지 보기
+settings-call-interface-note = foon이 다른 컴퓨터를 찾는 유선 포트입니다. 통화하려면 Intel I210 같은 PTP 하드웨어 클록이 있는 포트가 필요합니다.
+settings-call-interface-note-mac = foon이 다른 컴퓨터를 찾는 유선 포트입니다. 통화는 이 Mac 자체의 AVB 엔티티를 거치므로, Audio MIDI 설정의 네트워크 기기 브라우저에서 이 포트의 AVB를 켜야 합니다.
+home-title = 통화
+home-calls-off = 통화가 꺼져 있습니다. 여기 있는 다른 컴퓨터에 전화를 걸고 그 컴퓨터의 전화를 받으려면 설정에서 통화를 켜세요.
+home-no-interface = 설정에서 다른 컴퓨터가 연결된 유선 포트를 고르세요.
+settings-tray = 트레이 아이콘
+settings-tray-note = 창을 닫아도 foon이 트레이에 남아 있으므로 전화가 계속 울립니다. 그 메뉴로 foon을 열고 다른 컴퓨터에 전화를 걸 수 있습니다.
+settings-tray-mac = 메뉴 막대 항목
+settings-tray-note-mac = 창을 닫아도 foon이 메뉴 막대에 남아 있으므로 전화가 계속 울립니다. 그 메뉴로 foon을 열고 다른 컴퓨터에 전화를 걸 수 있습니다.
+settings-update-held = 통화가 끝날 때까지 업데이트를 기다립니다.
+tray-open = foon 열기
+tray-call = { $name }에 전화 걸기
+tray-quit = foon 종료
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = foon에 관하여
+menu-settings = 설정…
+menu-services = 서비스
+menu-hide = foon 가리기
+menu-hide-others = 기타 가리기
+menu-show-all = 모두 보기
+menu-edit = 편집
+menu-cut = 오려두기
+menu-copy = 복사하기
+menu-paste = 붙여넣기
+menu-select-all = 모두 선택
+menu-window = 윈도우
+menu-minimize = 최소화
+menu-zoom = 확대/축소
+menu-front = 모두 앞으로 가져오기
+settings-camera = 카메라
+settings-camera-note = 통화에서 보낼 카메라입니다. avb-endpointd가 이 컴퓨터의 AVB 엔티티에서 보냅니다.
+settings-camera-none = 이 포트에서 avb-endpointd가 나열하는 카메라가 없으므로 통화에서 영상을 보내지 않습니다.
+settings-camera-note-mac = 통화에서 보낼 카메라입니다. foon이 인코딩하여 이 Mac 자체의 AVB 엔티티에서 보냅니다.
+settings-camera-none-mac = 카메라를 찾을 수 없으므로 통화에서 영상을 보내지 않습니다.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = 이 네트워크에서
+home-internet-section = 인터넷을 통해
+home-link-field = 통화 링크 붙여 넣기
+home-link-unreadable = foon 통화 링크가 아닙니다.
+home-links-note = 통화 링크를 만들어 연락받고 싶은 사람에게 보내세요. 링크가 있는 사람은 누구나 링크가 만료되거나 내가 철회할 때까지 이 컴퓨터로 전화를 걸 수 있습니다.
+home-link-make = 링크 만들기
+home-link-lasting-hour = 1시간
+home-link-lasting-day = 1일
+home-link-lasting-week = 1주일
+home-link-lasting-always = 철회할 때까지
+home-link-copy = 링크 복사
+home-link-copied = 복사됨
+home-link-withdraw = 링크 철회
+home-link-ends-minutes = { $count ->
+   *[other] { $count }분 후 만료
+}
+home-link-ends-hours = { $count ->
+   *[other] { $count }시간 후 만료
+}
+home-link-ends-days = { $count ->
+   *[other] { $count }일 후 만료
+}
+home-mailbox-connecting = 통화 서비스에 연결하는 중…
+home-mailbox-down = 통화 서비스에 연결할 수 없어 내 링크로 오는 전화가 여기서 울리지 않습니다. 다시 시도하는 중…
+home-too-many-links = 만들 수 있는 링크를 모두 만들었습니다. 먼저 링크 하나를 철회하세요.
+# $error is the system's own words, often in English.
+internet-could-not-start = 인터넷 통화를 시작할 수 없습니다: { $error }
+call-camera-none = 카메라를 찾을 수 없으므로 이 통화에서 영상을 보내지 않습니다.
+call-camera-error = 카메라 영상이 통화에 전달되지 않습니다: { $error }
+settings-internet-calls = 인터넷 통화
+settings-internet-calls-note = foon의 통화 서비스를 거쳐, 인터넷을 통해 통화 링크로 전화를 걸고 받습니다.
+settings-internet-camera = 인터넷 통화에 쓸 카메라
+settings-internet-camera-none = 카메라를 찾을 수 없으므로 인터넷 통화에서 영상을 보내지 않습니다.
+settings-internet-microphone = 인터넷 통화에 쓸 마이크
+settings-microphone-default = 시스템 기본값
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = 이 컴퓨터에 하드웨어 비디오 인코더가 없을 때 카메라 영상을 인코딩합니다. 켜면 foon이 Cisco에서 내려받습니다.
+settings-openh264-downloading = Cisco에서 OpenH264를 내려받는 중…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264를 내려받을 수 없습니다: { $error }

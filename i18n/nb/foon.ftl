@@ -73,3 +73,93 @@ avb-could-not-start = Kunne ikke bruke { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Bruk: foon [VALG]
+
+    Videosamtaler med de andre datamaskinene på dette AVB-nettverket.
+    Anrop ringer i foon-instansen som kjører, og foon startes ved behov.
+
+    Valg:
+      -h, --help        Vis denne hjelpen
+      -V, --version     Vis versjonen
+          --interfaces  Vis de kablede grensesnittene, og om foon kan ta
+                        imot anrop på dem
+settings-call-interface-note = Den kablede porten foon finner de andre datamaskinene på. Samtaler trenger en port med en PTP-maskinvareklokke, som den i en Intel I210.
+settings-call-interface-note-mac = Den kablede porten foon finner de andre datamaskinene på. Samtaler går gjennom denne Macens egen AVB-entitet, som krever at AVB er slått på for porten i Nettverksenhetsleser i Lyd/MIDI-oppsett.
+home-title = Samtaler
+home-calls-off = Anrop er slått av. Slå dem på i Innstillinger for å ringe de andre datamaskinene her og ta imot anropene deres.
+home-no-interface = Velg i Innstillinger den kablede porten de andre datamaskinene er på.
+settings-tray = Ikon i systemstatusfeltet
+settings-tray-note = foon blir i systemstatusfeltet når vinduet lukkes, så anrop fortsatt ringer. Menyen åpner foon og ringer de andre datamaskinene.
+settings-tray-mac = Ikon i menylinjen
+settings-tray-note-mac = foon blir i menylinjen når vinduet lukkes, så anrop fortsatt ringer. Menyen åpner foon og ringer de andre datamaskinene.
+settings-update-held = Oppdateringen venter til samtalen er ferdig.
+tray-open = Åpne foon
+tray-call = Ring { $name }
+tray-quit = Avslutt foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Om foon
+menu-settings = Innstillinger…
+menu-services = Tjenester
+menu-hide = Skjul foon
+menu-hide-others = Skjul andre
+menu-show-all = Vis alle
+menu-edit = Rediger
+menu-cut = Klipp ut
+menu-copy = Kopier
+menu-paste = Lim inn
+menu-select-all = Marker alt
+menu-window = Vindu
+menu-minimize = Minimer
+menu-zoom = Zoom
+menu-front = Legg alle fremst
+settings-camera = Kamera
+settings-camera-note = Kameraet samtaler sender. avb-endpointd sender det fra denne datamaskinens AVB-entitet.
+settings-camera-none = avb-endpointd viser ikke noe kamera på denne porten, så samtaler sender ikke noe bilde.
+settings-camera-note-mac = Kameraet samtaler sender. foon koder det og sender det fra denne Macens egen AVB-entitet.
+settings-camera-none-mac = Fant ikke noe kamera, så samtaler sender ikke noe bilde.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = På dette nettverket
+home-internet-section = Over internett
+home-link-field = Lim inn en anropslenke
+home-link-unreadable = Det er ikke en anropslenke fra foon.
+home-links-note = Lag en anropslenke og send den til dem du vil høre fra. Alle som har den, kan ringe denne datamaskinen til den utløper eller du trekker den tilbake.
+home-link-make = Lag lenke
+home-link-lasting-hour = I en time
+home-link-lasting-day = I et døgn
+home-link-lasting-week = I en uke
+home-link-lasting-always = Til den trekkes tilbake
+home-link-copy = Kopier lenke
+home-link-copied = Kopiert
+home-link-withdraw = Trekk tilbake lenke
+home-link-ends-minutes = { $count ->
+    [one] Utløper om et minutt
+   *[other] Utløper om { $count } minutter
+}
+home-link-ends-hours = { $count ->
+    [one] Utløper om en time
+   *[other] Utløper om { $count } timer
+}
+home-link-ends-days = { $count ->
+    [one] Utløper om en dag
+   *[other] Utløper om { $count } dager
+}
+home-mailbox-connecting = Kobler til anropstjenesten…
+home-mailbox-down = Når ikke anropstjenesten, så lenkene dine kan ikke ringe her. Prøver igjen…
+home-too-many-links = Du har så mange lenker som du kan lage. Trekk tilbake en først.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internettsamtaler kunne ikke starte: { $error }
+call-camera-none = Fant ikke noe kamera, så samtalen sender ikke noe bilde.
+call-camera-error = Kameraet ditt når ikke fram til anropet: { $error }
+settings-internet-calls = Internettsamtaler
+settings-internet-calls-note = Ring og ta imot anrop med anropslenker, over internett, gjennom foons anropstjeneste.
+settings-internet-camera = Kamera for internettsamtaler
+settings-internet-camera-none = Fant ikke noe kamera, så internettsamtaler sender ikke noe bilde.
+settings-internet-microphone = Mikrofon for internettsamtaler
+settings-microphone-default = Systemets standard
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Koder bildene fra kameraet ditt når denne datamaskinen ikke har noen maskinvarebasert videokoder. foon laster det ned fra Cisco når du slår det på.
+settings-openh264-downloading = Laster ned OpenH264 fra Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Kunne ikke laste ned OpenH264: { $error }

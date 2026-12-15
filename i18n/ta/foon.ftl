@@ -60,8 +60,8 @@ settings-avb-off = முடக்கம்
 settings-avb-no-clock = { $interface } (பட்டியலிட மட்டும்: PTP clock இல்லை)
 settings-avb-off-mac = { $interface } (பட்டியலிட மட்டும்: AVB முடக்கத்தில் உள்ளது)
 settings-avb-calls = வீடியோ அழைப்புகள்
-settings-avb-calls-note = இந்த வலையமைப்பில் foon-வில் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்பு ஒலிக்கும்போது foon திறக்கும். அழைப்புகள் இரு பக்கத்தின் கேமராவையும் ஒலியையும் கொண்டு செல்கின்றன. ஹெட்ஃபோன் இல்லாமல், மறுபக்கம் தன் குரலையே கேட்கக்கூடும்.
-settings-avb-calls-note-mac = இந்த வலையமைப்பில் foon-வில் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்புகள் இயக்கத்தில் இருக்கும் வரை, உள்நுழையும்போது foon தொடங்கி சாளரம் இல்லாமல் திறந்தே இருக்கும், அதனால் அழைப்பு வரும்போது ஒலிக்கும். அழைப்புகள் இரு பக்கத்தின் கேமராவையும் ஒலியையும் கொண்டு செல்கின்றன. ஹெட்ஃபோன் இல்லாமல், மறுபக்கம் தன் குரலையே கேட்கக்கூடும்.
+settings-avb-calls-note = இந்த நெட்வொர்க்கில் foon-இல் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்பு ஒலிக்கும்போது foon திறக்கும். அழைப்புகள் இரு பக்கத்தின் கேமராவையும் ஒலியையும் கொண்டு செல்கின்றன. ஹெட்ஃபோன் இல்லாமல், மறுபக்கம் தன் குரலையே கேட்கக்கூடும்.
+settings-avb-calls-note-mac = இந்த நெட்வொர்க்கில் foon-இல் அழைப்புகள் இயக்கப்பட்ட மற்ற கணினிகளை அழைக்கவும், அவற்றின் அழைப்புகளை ஏற்கவும். அழைப்புகள் இயக்கத்தில் இருக்கும் வரை, உள்நுழையும்போது foon தொடங்கி சாளரம் இல்லாமல் திறந்தே இருக்கும், அதனால் அழைப்பு வரும்போது ஒலிக்கும். அழைப்புகள் இரு பக்கத்தின் கேமராவையும் ஒலியையும் கொண்டு செல்கின்றன. ஹெட்ஃபோன் இல்லாமல், மறுபக்கம் தன் குரலையே கேட்கக்கூடும்.
 # $stream is the stream's name, as "Call"; $error as for
 # call-microphone-error.
 settings-avb-audio-error-output = { $stream } மௌனத்தை அனுப்புகிறது: { $error }
@@ -73,3 +73,94 @@ avb-could-not-start = { $interface }-ஐப் பயன்படுத்த �
 ## foon's own
 
 app-name = foon
+usage-help =
+    பயன்பாடு: foon [OPTION]
+
+    இந்த AVB நெட்வொர்க்கில் உள்ள மற்ற கணினிகளுடன் வீடியோ அழைப்புகள்.
+    அழைப்புகள் இயங்கும் foon-இல் ஒலிக்கும்; தேவைப்பட்டால் foon தானாகத்
+    தொடங்கும்.
+
+    விருப்பங்கள்:
+      -h, --help        இந்த உதவியைக் காட்டு
+      -V, --version     பதிப்பைக் காட்டு
+          --interfaces  கம்பிவழி interfaces-ஐயும், அவற்றில் foon அழைப்புகளை
+                        ஏற்க முடியுமா என்பதையும் காட்டு
+settings-call-interface-note = foon மற்ற கணினிகளைக் கண்டறியும் கம்பிவழிப் போர்ட். அழைப்புகளுக்கு Intel I210-இனுடையது போன்ற PTP வன்பொருள் கடிகாரம் உள்ள போர்ட் தேவை.
+settings-call-interface-note-mac = foon மற்ற கணினிகளைக் கண்டறியும் கம்பிவழிப் போர்ட். அழைப்புகள் இந்த Mac-இன் சொந்த AVB entity வழியாகச் செல்லும்; அதற்கு Audio MIDI Setup-இன் Network Device Browser-இல் இந்தப் போர்ட்டுக்கு AVB இயக்கப்பட்டிருக்க வேண்டும்.
+home-title = அழைப்புகள்
+home-calls-off = அழைப்புகள் முடக்கத்தில் உள்ளன. இங்குள்ள மற்ற கணினிகளை அழைக்கவும் அவற்றின் அழைப்புகளை ஏற்கவும், அமைப்புகளில் அழைப்புகளை இயக்கவும்.
+home-no-interface = மற்ற கணினிகள் உள்ள கம்பிவழிப் போர்ட்டை அமைப்புகளில் தேர்ந்தெடுக்கவும்.
+settings-tray = ட்ரே ஐகான்
+settings-tray-note = சாளரம் மூடிய பிறகும் foon ட்ரேயில் இருக்கும், அதனால் அழைப்புகள் தொடர்ந்து ஒலிக்கும். அதன் மெனு foon-ஐத் திறக்கும், மற்ற கணினிகளை அழைக்கும்.
+settings-tray-mac = மெனு பட்டி உருப்படி
+settings-tray-note-mac = சாளரம் மூடிய பிறகும் foon மெனு பட்டியில் இருக்கும், அதனால் அழைப்புகள் தொடர்ந்து ஒலிக்கும். அதன் மெனு foon-ஐத் திறக்கும், மற்ற கணினிகளை அழைக்கும்.
+settings-update-held = அழைப்பு முடியும் வரை புதுப்பிப்பு காத்திருக்கும்.
+tray-open = foon-ஐத் திற
+tray-call = { $name }-ஐ அழை
+tray-quit = foon-இலிருந்து வெளியேறு
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = foon பற்றி
+menu-settings = அமைப்புகள்…
+menu-services = சேவைகள்
+menu-hide = foon-ஐ மறை
+menu-hide-others = மற்றவற்றை மறை
+menu-show-all = அனைத்தையும் காட்டு
+menu-edit = திருத்து
+menu-cut = வெட்டு
+menu-copy = நகலெடு
+menu-paste = ஒட்டு
+menu-select-all = அனைத்தையும் தேர்ந்தெடு
+menu-window = சாளரம்
+menu-minimize = குறுக்கு
+menu-zoom = சாளரத்தைப் பெரிதாக்கு
+menu-front = அனைத்தையும் முன்னால் கொண்டுவா
+settings-camera = கேமரா
+settings-camera-note = அழைப்புகள் அனுப்பும் கேமரா. avb-endpointd இதை இந்தக் கணினியின் AVB entity-இலிருந்து அனுப்பும்.
+settings-camera-none = avb-endpointd இந்தப் போர்ட்டில் எந்தக் கேமராவையும் பட்டியலிடவில்லை, அதனால் அழைப்புகள் படம் எதையும் அனுப்பாது.
+settings-camera-note-mac = அழைப்புகள் அனுப்பும் கேமரா. foon இதைக் குறியாக்கி, இந்த Mac-இன் சொந்த AVB entity-இலிருந்து அனுப்பும்.
+settings-camera-none-mac = கேமரா எதுவும் கிடைக்கவில்லை, அதனால் அழைப்புகள் படம் எதையும் அனுப்பாது.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = இந்த நெட்வொர்க்கில்
+home-internet-section = இணையம் வழியாக
+home-link-field = அழைப்பு இணைப்பை ஒட்டு
+home-link-unreadable = அது foon அழைப்பு இணைப்பு இல்லை.
+home-links-note = ஓர் அழைப்பு இணைப்பை உருவாக்கி, யாரிடமிருந்து அழைப்பு வர விரும்புகிறீர்களோ அவருக்கு அனுப்புங்கள். அது உள்ள எவரும், இணைப்பு காலாவதியாகும் வரை அல்லது நீங்கள் அதைத் திரும்பப் பெறும் வரை இந்தக் கணினியை அழைக்கலாம்.
+home-link-make = இணைப்பை உருவாக்கு
+home-link-lasting-hour = ஒரு மணிநேரத்துக்கு
+home-link-lasting-day = ஒரு நாளுக்கு
+home-link-lasting-week = ஒரு வாரத்துக்கு
+home-link-lasting-always = திரும்பப் பெறும் வரை
+home-link-copy = இணைப்பை நகலெடு
+home-link-copied = நகலெடுக்கப்பட்டது
+home-link-withdraw = இணைப்பைத் திரும்பப் பெறு
+home-link-ends-minutes = { $count ->
+    [one] ஒரு நிமிடத்தில் காலாவதியாகும்
+   *[other] { $count } நிமிடங்களில் காலாவதியாகும்
+}
+home-link-ends-hours = { $count ->
+    [one] ஒரு மணிநேரத்தில் காலாவதியாகும்
+   *[other] { $count } மணிநேரத்தில் காலாவதியாகும்
+}
+home-link-ends-days = { $count ->
+    [one] ஒரு நாளில் காலாவதியாகும்
+   *[other] { $count } நாட்களில் காலாவதியாகும்
+}
+home-mailbox-connecting = அழைப்புச் சேவையுடன் இணைக்கிறது…
+home-mailbox-down = அழைப்புச் சேவையை அடைய முடியவில்லை, அதனால் உங்கள் இணைப்புகள் இங்கே ஒலிக்க முடியாது. மீண்டும் முயல்கிறது…
+home-too-many-links = நீங்கள் உருவாக்கக்கூடிய அதிகபட்ச இணைப்புகள் உங்களிடம் உள்ளன. முதலில் ஒன்றைத் திரும்பப் பெறவும்.
+# $error is the system's own words, often in English.
+internet-could-not-start = இணைய அழைப்புகளைத் தொடங்க முடியவில்லை: { $error }
+call-camera-none = கேமரா எதுவும் கிடைக்கவில்லை, அதனால் அழைப்பு படம் எதையும் அனுப்பாது.
+call-camera-error = உங்கள் கேமராவின் படம் அழைப்பை அடையவில்லை: { $error }
+settings-internet-calls = இணைய அழைப்புகள்
+settings-internet-calls-note = அழைப்பு இணைப்புகள் மூலம், இணையம் வழியாக, foon-இன் அழைப்புச் சேவையைப் பயன்படுத்தி அழைக்கவும் அழைப்புகளை ஏற்கவும்.
+settings-internet-camera = இணைய அழைப்புகளுக்கான கேமரா
+settings-internet-camera-none = கேமரா எதுவும் கிடைக்கவில்லை, அதனால் இணைய அழைப்புகள் படம் எதையும் அனுப்பாது.
+settings-internet-microphone = இணைய அழைப்புகளுக்கான மைக்ரோஃபோன்
+settings-microphone-default = கணினியின் இயல்புநிலை
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = இந்தக் கணினியில் வன்பொருள் வீடியோ குறியாக்கி இல்லாதபோது உங்கள் கேமராவின் படங்களைக் குறியாக்கும். நீங்கள் இதை இயக்கும்போது foon இதை Cisco-விடமிருந்து பதிவிறக்கும்.
+settings-openh264-downloading = Cisco-விடமிருந்து OpenH264-ஐப் பதிவிறக்குகிறது…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264-ஐப் பதிவிறக்க முடியவில்லை: { $error }

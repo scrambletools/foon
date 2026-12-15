@@ -73,3 +73,93 @@ avb-could-not-start = { $interface } استعمال نہیں کیا جا سکا:
 ## foon's own
 
 app-name = foon
+usage-help =
+    استعمال: foon [OPTION]
+
+    اس AVB نیٹ ورک کے دوسرے کمپیوٹرز کے ساتھ ویڈیو کالیں۔ کالیں چلتے ہوئے
+    foon پر گھنٹی بجاتی ہیں، جو ضرورت ہو تو شروع ہو جاتا ہے۔
+
+    اختیارات:
+      -h, --help        یہ مدد دکھائیں
+      -V, --version     ورژن دکھائیں
+          --interfaces  وائرڈ انٹرفیسز دکھائیں، اور یہ کہ کیا foon ان پر
+                        کالیں لے سکتا ہے
+settings-call-interface-note = وہ وائرڈ پورٹ جس پر foon دوسرے کمپیوٹرز ڈھونڈتا ہے۔ کالوں کے لیے ایسا پورٹ درکار ہے جس میں PTP ہارڈویئر کلاک ہو، جیسے Intel I210 کی۔
+settings-call-interface-note-mac = وہ وائرڈ پورٹ جس پر foon دوسرے کمپیوٹرز ڈھونڈتا ہے۔ کالیں اس Mac کی اپنی AVB اینٹٹی کے ذریعے جاتی ہیں، جس کے لیے Audio MIDI Setup کے Network Device Browser میں اس پورٹ کے لیے AVB آن ہونا ضروری ہے۔
+home-title = کالیں
+home-calls-off = کالیں بند ہیں۔ یہاں کے دوسرے کمپیوٹرز کو کال کرنے اور ان کی کالیں لینے کے لیے انہیں ترتیبات میں آن کریں۔
+home-no-interface = ترتیبات میں وہ وائرڈ پورٹ منتخب کریں جس پر دوسرے کمپیوٹر ہیں۔
+settings-tray = ٹرے آئیکن
+settings-tray-note = foon اپنی ونڈو بند ہونے پر ٹرے میں رہتا ہے، اس لیے کالوں کی گھنٹی بجتی رہتی ہے۔ اس کا مینو foon کھولتا ہے اور دوسرے کمپیوٹرز کو کال کرتا ہے۔
+settings-tray-mac = مینو بار آئٹم
+settings-tray-note-mac = foon اپنی ونڈو بند ہونے پر مینو بار میں رہتا ہے، اس لیے کالوں کی گھنٹی بجتی رہتی ہے۔ اس کا مینو foon کھولتا ہے اور دوسرے کمپیوٹرز کو کال کرتا ہے۔
+settings-update-held = اپ ڈیٹ کال ختم ہونے تک انتظار کرے گا۔
+tray-open = foon کھولیں
+tray-call = { $name } کو کال کریں
+tray-quit = foon بند کریں
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = foon کے بارے میں
+menu-settings = ترتیبات…
+menu-services = خدمات
+menu-hide = foon چھپائیں
+menu-hide-others = دیگر چھپائیں
+menu-show-all = سب دکھائیں
+menu-edit = ترمیم
+menu-cut = کاٹیں
+menu-copy = کاپی کریں
+menu-paste = چسپاں کریں
+menu-select-all = سب منتخب کریں
+menu-window = ونڈو
+menu-minimize = چھوٹا کریں
+menu-zoom = زوم
+menu-front = سب کو سامنے لائیں
+settings-camera = کیمرا
+settings-camera-note = وہ کیمرا جو کالیں بھیجتی ہیں۔ avb-endpointd اسے اس کمپیوٹر کی AVB اینٹٹی سے بھیجتا ہے۔
+settings-camera-none = avb-endpointd اس پورٹ پر کوئی کیمرا نہیں دکھاتا، اس لیے کالیں کوئی تصویر نہیں بھیجتیں۔
+settings-camera-note-mac = وہ کیمرا جو کالیں بھیجتی ہیں، جسے foon انکوڈ کر کے اس Mac کی اپنی AVB اینٹٹی سے بھیجتا ہے۔
+settings-camera-none-mac = کوئی کیمرا نہیں ملا، اس لیے کالیں کوئی تصویر نہیں بھیجتیں۔
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = اس نیٹ ورک پر
+home-internet-section = انٹرنیٹ پر
+home-link-field = کال لنک پیسٹ کریں
+home-link-unreadable = یہ foon کا کال لنک نہیں ہے۔
+home-links-note = ایک کال لنک بنائیں اور اسے اس شخص کو بھیجیں جس کی کال آپ لینا چاہتے ہیں۔ جس کے پاس بھی یہ لنک ہو وہ اس کمپیوٹر کو کال کر سکتا ہے، جب تک لنک ختم نہ ہو یا آپ اسے واپس نہ لیں۔
+home-link-make = لنک بنائیں
+home-link-lasting-hour = ایک گھنٹے کے لیے
+home-link-lasting-day = ایک دن کے لیے
+home-link-lasting-week = ایک ہفتے کے لیے
+home-link-lasting-always = واپس لینے تک
+home-link-copy = لنک کاپی کریں
+home-link-copied = کاپی ہو گیا
+home-link-withdraw = لنک واپس لیں
+home-link-ends-minutes = { $count ->
+    [one] ایک منٹ میں ختم ہوتا ہے
+   *[other] { $count } منٹ میں ختم ہوتا ہے
+}
+home-link-ends-hours = { $count ->
+    [one] ایک گھنٹے میں ختم ہوتا ہے
+   *[other] { $count } گھنٹوں میں ختم ہوتا ہے
+}
+home-link-ends-days = { $count ->
+    [one] ایک دن میں ختم ہوتا ہے
+   *[other] { $count } دنوں میں ختم ہوتا ہے
+}
+home-mailbox-connecting = کال سروس سے رابطہ ہو رہا ہے…
+home-mailbox-down = foon کال سروس تک نہیں پہنچ پا رہا، اس لیے آپ کے لنکس یہاں گھنٹی نہیں بجا سکتے۔ دوبارہ کوشش ہو رہی ہے…
+home-too-many-links = آپ کے پاس اتنے لنکس ہیں جتنے آپ بنا سکتے ہیں۔ پہلے ایک واپس لیں۔
+# $error is the system's own words, often in English.
+internet-could-not-start = انٹرنیٹ کالیں شروع نہیں ہو سکیں: { $error }
+call-camera-none = کوئی کیمرا نہیں ملا، اس لیے کال کوئی تصویر نہیں بھیجتی۔
+call-camera-error = آپ کے کیمرے کی تصویر کال تک نہیں پہنچ رہی: { $error }
+settings-internet-calls = انٹرنیٹ کالیں
+settings-internet-calls-note = کال لنکس کے ساتھ، انٹرنیٹ پر، foon کی کال سروس کے ذریعے کال کریں اور کالیں لیں۔
+settings-internet-camera = انٹرنیٹ کالوں کے لیے کیمرا
+settings-internet-camera-none = کوئی کیمرا نہیں ملا، اس لیے انٹرنیٹ کالیں کوئی تصویر نہیں بھیجتیں۔
+settings-internet-microphone = انٹرنیٹ کالوں کے لیے مائیکروفون
+settings-microphone-default = سسٹم کا ڈیفالٹ
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = جب اس کمپیوٹر میں ہارڈویئر ویڈیو انکوڈر نہ ہو تو آپ کے کیمرے کی تصویریں انکوڈ کرتا ہے۔ آپ کے آن کرنے پر foon اسے Cisco سے ڈاؤن لوڈ کرتا ہے۔
+settings-openh264-downloading = Cisco سے OpenH264 ڈاؤن لوڈ ہو رہا ہے…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264 ڈاؤن لوڈ نہیں ہو سکا: { $error }

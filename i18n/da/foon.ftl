@@ -73,3 +73,93 @@ avb-could-not-start = { $interface } kunne ikke bruges: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Brug: foon [TILVALG]
+
+    Videoopkald med de andre computere på dette AVB-netværk. Opkald ringer
+    på den kørende foon, som starter, hvis det er nødvendigt.
+
+    Tilvalg:
+      -h, --help        Vis denne hjælp
+      -V, --version     Vis versionen
+          --interfaces  Vis de kablede grænseflader, og om foon kan tage
+                        imod opkald på dem
+settings-call-interface-note = Den kablede port, foon finder de andre computere på. Opkald kræver en port med et PTP-hardwareur, som det i en Intel I210.
+settings-call-interface-note-mac = Den kablede port, foon finder de andre computere på. Opkald går gennem denne Macs egen AVB-entitet, som kræver, at AVB er slået til for porten i netværksenhedsbrowseren i Lyd-MIDI-opsætning.
+home-title = Opkald
+home-calls-off = Opkald er slået fra. Slå dem til i Indstillinger for at ringe til de andre computere her og tage imod deres opkald.
+home-no-interface = Vælg den kablede port, de andre computere er på, i Indstillinger.
+settings-tray = Ikon i systembakken
+settings-tray-note = foon bliver i systembakken, når vinduet lukkes, så opkald stadig ringer. Dens menu åbner foon og ringer til de andre computere.
+settings-tray-mac = Ikon i menulinjen
+settings-tray-note-mac = foon bliver i menulinjen, når vinduet lukkes, så opkald stadig ringer. Dens menu åbner foon og ringer til de andre computere.
+settings-update-held = Opdateringen venter, til opkaldet er slut.
+tray-open = Åbn foon
+tray-call = Ring til { $name }
+tray-quit = Slut foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Om foon
+menu-settings = Indstillinger…
+menu-services = Tjenester
+menu-hide = Skjul foon
+menu-hide-others = Skjul andre
+menu-show-all = Vis alle
+menu-edit = Rediger
+menu-cut = Klip
+menu-copy = Kopier
+menu-paste = Indsæt
+menu-select-all = Vælg alt
+menu-window = Vindue
+menu-minimize = Minimer
+menu-zoom = Zoom
+menu-front = Anbring alle forrest
+settings-camera = Kamera
+settings-camera-note = Det kamera, opkald sender. avb-endpointd sender det fra denne computers AVB-entitet.
+settings-camera-none = avb-endpointd viser intet kamera på denne port, så opkald sender intet billede.
+settings-camera-note-mac = Det kamera, opkald sender. foon koder det og sender det fra denne Macs egen AVB-entitet.
+settings-camera-none-mac = Intet kamera fundet, så opkald sender intet billede.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = På dette netværk
+home-internet-section = Over internettet
+home-link-field = Indsæt et opkaldslink
+home-link-unreadable = Det er ikke et opkaldslink til foon.
+home-links-note = Opret et opkaldslink, og send det til dem, du gerne vil høre fra. Alle, der har det, kan ringe til denne computer, indtil det udløber, eller du tilbagekalder det.
+home-link-make = Opret link
+home-link-lasting-hour = I en time
+home-link-lasting-day = I et døgn
+home-link-lasting-week = I en uge
+home-link-lasting-always = Indtil det tilbagekaldes
+home-link-copy = Kopier link
+home-link-copied = Kopieret
+home-link-withdraw = Tilbagekald link
+home-link-ends-minutes = { $count ->
+    [one] Udløber om et minut
+   *[other] Udløber om { $count } minutter
+}
+home-link-ends-hours = { $count ->
+    [one] Udløber om en time
+   *[other] Udløber om { $count } timer
+}
+home-link-ends-days = { $count ->
+    [one] Udløber om en dag
+   *[other] Udløber om { $count } dage
+}
+home-mailbox-connecting = Opretter forbindelse til opkaldstjenesten…
+home-mailbox-down = Kan ikke nå opkaldstjenesten, så dine links kan ikke ringe her. Prøver igen…
+home-too-many-links = Du har så mange links, som du kan oprette. Tilbagekald et først.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internetopkald kunne ikke starte: { $error }
+call-camera-none = Intet kamera fundet, så opkaldet sender intet billede.
+call-camera-error = Dit kamera når ikke frem til opkaldet: { $error }
+settings-internet-calls = Internetopkald
+settings-internet-calls-note = Ring op og tag imod opkald med opkaldslinks over internettet gennem foons opkaldstjeneste.
+settings-internet-camera = Kamera til internetopkald
+settings-internet-camera-none = Intet kamera fundet, så internetopkald sender intet billede.
+settings-internet-microphone = Mikrofon til internetopkald
+settings-microphone-default = Systemets standard
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Koder dit kameras billeder, når denne computer ikke har en hardwarevideokoder. foon henter det fra Cisco, når du slår det til.
+settings-openh264-downloading = Henter OpenH264 fra Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264 kunne ikke hentes: { $error }

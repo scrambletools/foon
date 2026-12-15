@@ -73,3 +73,93 @@ avb-could-not-start = Could not use { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Usage: foon [OPTION]
+
+    Video calls with the other computers on this AVB network. Calls ring
+    the running foon, which starts if needed.
+
+    Options:
+      -h, --help        Show this help
+      -V, --version     Show the version
+          --interfaces  Show the wired interfaces, and whether foon can
+                        take calls on them
+settings-call-interface-note = The wired port foon finds the other computers on. Calls need a port with a PTP hardware clock, such as an Intel I210's.
+settings-call-interface-note-mac = The wired port foon finds the other computers on. Calls go through this Mac's own AVB entity, which needs AVB turned on for the port in Audio MIDI Setup's Network Device Browser.
+home-title = Calls
+home-calls-off = Calls are off. Turn them on in Settings to call the other computers here and take their calls.
+home-no-interface = Choose the wired port the other computers are on in Settings.
+settings-tray = Tray icon
+settings-tray-note = foon stays in the tray when its window closes, so calls still ring. Its menu opens foon and calls the other computers.
+settings-tray-mac = Menu bar item
+settings-tray-note-mac = foon stays in the menu bar when its window closes, so calls still ring. Its menu opens foon and calls the other computers.
+settings-update-held = Updating waits until the call ends.
+tray-open = Open foon
+tray-call = Call { $name }
+tray-quit = Quit foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = About foon
+menu-settings = Settings…
+menu-services = Services
+menu-hide = Hide foon
+menu-hide-others = Hide Others
+menu-show-all = Show All
+menu-edit = Edit
+menu-cut = Cut
+menu-copy = Copy
+menu-paste = Paste
+menu-select-all = Select All
+menu-window = Window
+menu-minimize = Minimise
+menu-zoom = Zoom
+menu-front = Bring All to Front
+settings-camera = Camera
+settings-camera-note = The camera calls send. avb-endpointd sends it from this computer's AVB entity.
+settings-camera-none = avb-endpointd lists no camera on this port, so calls send no picture.
+settings-camera-note-mac = The camera calls send, which foon codes and sends from this Mac's own AVB entity.
+settings-camera-none-mac = No camera found, so calls send no picture.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = On this network
+home-internet-section = Over the internet
+home-link-field = Paste a call link
+home-link-unreadable = That isn’t a foon call link.
+home-links-note = Make a call link and send it to whoever you want to hear from. Anyone with it can call this computer until it ends or you withdraw it.
+home-link-make = Make a link
+home-link-lasting-hour = For an hour
+home-link-lasting-day = For a day
+home-link-lasting-week = For a week
+home-link-lasting-always = Until withdrawn
+home-link-copy = Copy link
+home-link-copied = Copied
+home-link-withdraw = Withdraw link
+home-link-ends-minutes = { $count ->
+    [one] Ends in a minute
+   *[other] Ends in { $count } minutes
+}
+home-link-ends-hours = { $count ->
+    [one] Ends in an hour
+   *[other] Ends in { $count } hours
+}
+home-link-ends-days = { $count ->
+    [one] Ends in a day
+   *[other] Ends in { $count } days
+}
+home-mailbox-connecting = Connecting to the call service…
+home-mailbox-down = Can’t reach the call service, so your links can’t ring here. Trying again…
+home-too-many-links = You have as many links as you can make. Withdraw one first.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internet calls couldn’t start: { $error }
+call-camera-none = No camera found, so the call sends no picture.
+call-camera-error = Your camera isn’t reaching the call: { $error }
+settings-internet-calls = Internet calls
+settings-internet-calls-note = Call and take calls with call links, over the internet, through foon’s call service.
+settings-internet-camera = Camera for internet calls
+settings-internet-camera-none = No camera found, so internet calls send no picture.
+settings-internet-microphone = Microphone for internet calls
+settings-microphone-default = The system’s default
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Codes your camera’s pictures when this computer has no hardware video encoder. foon downloads it from Cisco when you turn it on.
+settings-openh264-downloading = Downloading OpenH264 from Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Couldn’t download OpenH264: { $error }

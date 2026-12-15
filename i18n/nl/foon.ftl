@@ -73,3 +73,93 @@ avb-could-not-start = Kan { $interface } niet gebruiken: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Gebruik: foon [OPTIE]
+
+    Videogesprekken met de andere computers op dit AVB-netwerk. Gesprekken
+    laten foon overgaan als het al draait; anders wordt foon eerst gestart.
+
+    Opties:
+      -h, --help        Deze hulp tonen
+      -V, --version     De versie tonen
+          --interfaces  De bekabelde interfaces tonen, en of foon er
+                        gesprekken op kan aannemen
+settings-call-interface-note = De bekabelde poort waarop foon de andere computers vindt. Gesprekken hebben een poort met een PTP-hardwareklok nodig, zoals die van een Intel I210.
+settings-call-interface-note-mac = De bekabelde poort waarop foon de andere computers vindt. Gesprekken lopen via de eigen AVB-entiteit van deze Mac, en daarvoor moet AVB voor de poort aanstaan in de netwerkapparaatbrowser van Audio/MIDI-configuratie.
+home-title = Gesprekken
+home-calls-off = Gesprekken staan uit. Zet ze aan in Instellingen om de andere computers hier te bellen en hun gesprekken aan te nemen.
+home-no-interface = Kies in Instellingen de bekabelde poort waarop de andere computers zitten.
+settings-tray = Pictogram in systeemvak
+settings-tray-note = foon blijft in het systeemvak als het venster sluit, zodat gesprekken nog steeds overgaan. Het menu opent foon en belt de andere computers.
+settings-tray-mac = Pictogram in menubalk
+settings-tray-note-mac = foon blijft in de menubalk als het venster sluit, zodat gesprekken nog steeds overgaan. Het menu opent foon en belt de andere computers.
+settings-update-held = De update wacht tot het gesprek is afgelopen.
+tray-open = Open foon
+tray-call = Bel { $name }
+tray-quit = Stop foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Over foon
+menu-settings = Instellingen…
+menu-services = Voorzieningen
+menu-hide = Verberg foon
+menu-hide-others = Verberg andere
+menu-show-all = Toon alles
+menu-edit = Wijzig
+menu-cut = Knip
+menu-copy = Kopieer
+menu-paste = Plak
+menu-select-all = Selecteer alles
+menu-window = Venster
+menu-minimize = Minimaliseer
+menu-zoom = Zoom
+menu-front = Breng alles naar voren
+settings-camera = Camera
+settings-camera-note = De camera die gesprekken versturen. avb-endpointd verstuurt hem vanaf de AVB-entiteit van deze computer.
+settings-camera-none = avb-endpointd toont geen camera op deze poort, dus gesprekken versturen geen beeld.
+settings-camera-note-mac = De camera die gesprekken versturen. foon codeert hem en verstuurt hem vanaf de eigen AVB-entiteit van deze Mac.
+settings-camera-none-mac = Geen camera gevonden, dus gesprekken versturen geen beeld.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Op dit netwerk
+home-internet-section = Via internet
+home-link-field = Plak een gesprekslink
+home-link-unreadable = Dat is geen gesprekslink van foon.
+home-links-note = Maak een gesprekslink en stuur die naar iedereen van wie je wilt horen. Iedereen met de link kan deze computer bellen tot hij afloopt of je hem intrekt.
+home-link-make = Link maken
+home-link-lasting-hour = Voor een uur
+home-link-lasting-day = Voor een dag
+home-link-lasting-week = Voor een week
+home-link-lasting-always = Tot je hem intrekt
+home-link-copy = Link kopiëren
+home-link-copied = Gekopieerd
+home-link-withdraw = Link intrekken
+home-link-ends-minutes = { $count ->
+    [one] Loopt over een minuut af
+   *[other] Loopt over { $count } minuten af
+}
+home-link-ends-hours = { $count ->
+    [one] Loopt over een uur af
+   *[other] Loopt over { $count } uur af
+}
+home-link-ends-days = { $count ->
+    [one] Loopt over een dag af
+   *[other] Loopt over { $count } dagen af
+}
+home-mailbox-connecting = Verbinden met de gespreksdienst…
+home-mailbox-down = De gespreksdienst is niet bereikbaar, dus je links kunnen hier niet overgaan. Wordt opnieuw geprobeerd…
+home-too-many-links = Je hebt zoveel links als je kunt maken. Trek er eerst een in.
+# $error is the system's own words, often in English.
+internet-could-not-start = Internetgesprekken konden niet starten: { $error }
+call-camera-none = Geen camera gevonden, dus het gesprek verstuurt geen beeld.
+call-camera-error = Je camera komt niet in het gesprek: { $error }
+settings-internet-calls = Internetgesprekken
+settings-internet-calls-note = Bel en neem gesprekken aan met gesprekslinks, over internet, via de gespreksdienst van foon.
+settings-internet-camera = Camera voor internetgesprekken
+settings-internet-camera-none = Geen camera gevonden, dus internetgesprekken versturen geen beeld.
+settings-internet-microphone = Microfoon voor internetgesprekken
+settings-microphone-default = Standaard van het systeem
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Codeert het beeld van je camera als deze computer geen hardwarematige video-encoder heeft. foon downloadt het bij Cisco wanneer je het aanzet.
+settings-openh264-downloading = OpenH264 wordt gedownload bij Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = OpenH264 kon niet worden gedownload: { $error }

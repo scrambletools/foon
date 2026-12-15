@@ -73,3 +73,105 @@ avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    الاستخدام: foon [OPTION]
+
+    مكالمات فيديو مع الحواسيب الأخرى على شبكة AVB هذه. ترنّ المكالمات في
+    foon قيد التشغيل، والذي يبدأ عند الحاجة.
+
+    الخيارات:
+      -h, --help        عرض هذه المساعدة
+      -V, --version     عرض الإصدار
+          --interfaces  عرض الواجهات السلكية، وما إذا كان foon يستطيع
+                        استقبال المكالمات عليها
+settings-call-interface-note = المنفذ السلكي الذي يجد foon من خلاله الحواسيب الأخرى. تحتاج المكالمات إلى منفذ فيه ساعة PTP في العتاد، مثل ساعة Intel I210.
+settings-call-interface-note-mac = المنفذ السلكي الذي يجد foon من خلاله الحواسيب الأخرى. تمر المكالمات عبر كيان AVB الخاص بجهاز Mac هذا، والذي يتطلب تشغيل AVB لهذا المنفذ في متصفح أجهزة الشبكة ضمن إعداد Audio MIDI.
+home-title = المكالمات
+home-calls-off = المكالمات غير مفعّلة. فعّلها في الإعدادات لتتصل بالحواسيب الأخرى هنا وتستقبل مكالماتها.
+home-no-interface = اختر في الإعدادات المنفذ السلكي الذي تتصل به الحواسيب الأخرى.
+settings-tray = أيقونة علبة النظام
+settings-tray-note = يبقى foon في علبة النظام عند إغلاق نافذته، فتظل المكالمات ترنّ. وتفتح قائمته foon وتتصل بالحواسيب الأخرى.
+settings-tray-mac = عنصر شريط القوائم
+settings-tray-note-mac = يبقى foon في شريط القوائم عند إغلاق نافذته، فتظل المكالمات ترنّ. وتفتح قائمته foon وتتصل بالحواسيب الأخرى.
+settings-update-held = ينتظر التحديث حتى تنتهي المكالمة.
+tray-open = فتح foon
+tray-call = اتصال بـ { $name }
+tray-quit = إنهاء foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = حول foon
+menu-settings = الإعدادات…
+menu-services = الخدمات
+menu-hide = إخفاء foon
+menu-hide-others = إخفاء الآخرين
+menu-show-all = إظهار الكل
+menu-edit = تحرير
+menu-cut = قص
+menu-copy = نسخ
+menu-paste = لصق
+menu-select-all = تحديد الكل
+menu-window = نافذة
+menu-minimize = تصغير
+menu-zoom = تكبير/تصغير
+menu-front = إحضار الكل إلى الأمام
+settings-camera = الكاميرا
+settings-camera-note = الكاميرا التي ترسلها المكالمات. يرسلها avb-endpointd من كيان AVB الخاص بهذا الحاسوب.
+settings-camera-none = لا يعرض avb-endpointd أي كاميرا على هذا المنفذ، لذا لا ترسل المكالمات أي صورة.
+settings-camera-note-mac = الكاميرا التي ترسلها المكالمات، ويرمّز foon صورتها ويرسلها من كيان AVB الخاص بجهاز Mac هذا.
+settings-camera-none-mac = لم يُعثَر على كاميرا، لذا لا ترسل المكالمات أي صورة.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = على هذه الشبكة
+home-internet-section = عبر الإنترنت
+home-link-field = الصق رابط مكالمة
+home-link-unreadable = هذا ليس رابط مكالمة من foon.
+home-links-note = أنشئ رابط مكالمة وأرسله إلى من تريد أن يتصل بك. يستطيع كل من لديه الرابط الاتصال بهذا الحاسوب حتى تنتهي مدته أو تُبطله.
+home-link-make = إنشاء رابط
+home-link-lasting-hour = لمدة ساعة
+home-link-lasting-day = لمدة يوم
+home-link-lasting-week = لمدة أسبوع
+home-link-lasting-always = حتى إبطاله
+home-link-copy = نسخ الرابط
+home-link-copied = تم النسخ
+home-link-withdraw = إبطال الرابط
+home-link-ends-minutes = { $count ->
+    [zero] ينتهي خلال { $count } دقيقة
+    [one] ينتهي خلال دقيقة
+    [two] ينتهي خلال دقيقتين
+    [few] ينتهي خلال { $count } دقائق
+    [many] ينتهي خلال { $count } دقيقة
+   *[other] ينتهي خلال { $count } دقيقة
+}
+home-link-ends-hours = { $count ->
+    [zero] ينتهي خلال { $count } ساعة
+    [one] ينتهي خلال ساعة
+    [two] ينتهي خلال ساعتين
+    [few] ينتهي خلال { $count } ساعات
+    [many] ينتهي خلال { $count } ساعة
+   *[other] ينتهي خلال { $count } ساعة
+}
+home-link-ends-days = { $count ->
+    [zero] ينتهي خلال { $count } يوم
+    [one] ينتهي خلال يوم
+    [two] ينتهي خلال يومين
+    [few] ينتهي خلال { $count } أيام
+    [many] ينتهي خلال { $count } يومًا
+   *[other] ينتهي خلال { $count } يوم
+}
+home-mailbox-connecting = جارٍ الاتصال بخدمة المكالمات…
+home-mailbox-down = تعذّر الوصول إلى خدمة المكالمات، لذا لا تستطيع روابطك أن ترنّ هنا. جارٍ إعادة المحاولة…
+home-too-many-links = لديك أكبر عدد ممكن من الروابط. أبطِل أحدها أولًا.
+# $error is the system's own words, often in English.
+internet-could-not-start = تعذّر بدء مكالمات الإنترنت: { $error }
+call-camera-none = لم يُعثَر على كاميرا، لذا لا ترسل المكالمة أي صورة.
+call-camera-error = لا تصل صورة كاميرتك إلى المكالمة: { $error }
+settings-internet-calls = مكالمات الإنترنت
+settings-internet-calls-note = اتصل واستقبل المكالمات بروابط المكالمات، عبر الإنترنت، من خلال خدمة المكالمات في foon.
+settings-internet-camera = كاميرا مكالمات الإنترنت
+settings-internet-camera-none = لم يُعثَر على كاميرا، لذا لا ترسل مكالمات الإنترنت أي صورة.
+settings-internet-microphone = ميكروفون مكالمات الإنترنت
+settings-microphone-default = الافتراضي للنظام
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = يرمّز صور كاميرتك عندما لا يملك هذا الحاسوب مرمّز فيديو في العتاد. ينزّله foon من Cisco عندما تفعّله.
+settings-openh264-downloading = جارٍ تنزيل OpenH264 من Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = تعذّر تنزيل OpenH264: { $error }

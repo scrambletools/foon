@@ -73,3 +73,90 @@ avb-could-not-start = Không thể dùng { $interface }: { $error }
 ## foon's own
 
 app-name = foon
+usage-help =
+    Cách dùng: foon [TÙY CHỌN]
+
+    Gọi video với các máy tính khác trong mạng AVB này. Cuộc gọi đổ chuông
+    ở foon đang chạy, và foon sẽ khởi động nếu cần.
+
+    Tùy chọn:
+      -h, --help        Hiển thị trợ giúp này
+      -V, --version     Hiển thị phiên bản
+          --interfaces  Hiển thị các giao diện mạng có dây, và foon có thể
+                        nhận cuộc gọi trên đó hay không
+settings-call-interface-note = Cổng có dây mà foon dùng để tìm các máy tính khác. Cuộc gọi cần một cổng có đồng hồ phần cứng PTP, chẳng hạn của Intel I210.
+settings-call-interface-note-mac = Cổng có dây mà foon dùng để tìm các máy tính khác. Cuộc gọi đi qua thực thể AVB riêng của máy Mac này, và cần bật AVB cho cổng này trong Network Device Browser của Audio MIDI Setup.
+home-title = Cuộc gọi
+home-calls-off = Cuộc gọi đang tắt. Hãy bật trong Cài đặt để gọi các máy tính khác ở đây và nhận cuộc gọi của chúng.
+home-no-interface = Hãy chọn trong Cài đặt cổng có dây mà các máy tính khác đang dùng.
+settings-tray = Biểu tượng khay hệ thống
+settings-tray-note = foon vẫn ở trong khay hệ thống khi cửa sổ đóng, nên cuộc gọi vẫn đổ chuông. Menu của nó mở foon và gọi các máy tính khác.
+settings-tray-mac = Mục trên thanh menu
+settings-tray-note-mac = foon vẫn ở trên thanh menu khi cửa sổ đóng, nên cuộc gọi vẫn đổ chuông. Menu của nó mở foon và gọi các máy tính khác.
+settings-update-held = Bản cập nhật sẽ chờ đến khi cuộc gọi kết thúc.
+tray-open = Mở foon
+tray-call = Gọi { $name }
+tray-quit = Thoát foon
+# The Mac's menu bar menus, as other Mac apps name them.
+menu-about = Giới thiệu về foon
+menu-settings = Cài đặt…
+menu-services = Dịch vụ
+menu-hide = Ẩn foon
+menu-hide-others = Ẩn các ứng dụng khác
+menu-show-all = Hiển thị tất cả
+menu-edit = Sửa
+menu-cut = Cắt
+menu-copy = Sao chép
+menu-paste = Dán
+menu-select-all = Chọn tất cả
+menu-window = Cửa sổ
+menu-minimize = Thu nhỏ cửa sổ
+menu-zoom = Thu phóng
+menu-front = Đưa tất cả ra trước
+settings-camera = Camera
+settings-camera-note = Camera mà cuộc gọi gửi đi. avb-endpointd gửi nó từ thực thể AVB của máy tính này.
+settings-camera-none = avb-endpointd không liệt kê camera nào trên cổng này, nên cuộc gọi không gửi hình.
+settings-camera-note-mac = Camera mà cuộc gọi gửi đi, được foon mã hóa và gửi từ thực thể AVB riêng của máy Mac này.
+settings-camera-none-mac = Không tìm thấy camera, nên cuộc gọi không gửi hình.
+# Internet calls: calls rung through call links, over the internet.
+home-avb-section = Trong mạng này
+home-internet-section = Qua Internet
+home-link-field = Dán liên kết cuộc gọi
+home-link-unreadable = Đó không phải là liên kết cuộc gọi foon.
+home-links-note = Tạo một liên kết cuộc gọi và gửi cho người bạn muốn nhận cuộc gọi từ họ. Bất kỳ ai có liên kết đều có thể gọi máy tính này cho đến khi liên kết hết hạn hoặc bạn thu hồi nó.
+home-link-make = Tạo liên kết
+home-link-lasting-hour = Trong một giờ
+home-link-lasting-day = Trong một ngày
+home-link-lasting-week = Trong một tuần
+home-link-lasting-always = Đến khi thu hồi
+home-link-copy = Sao chép liên kết
+home-link-copied = Đã sao chép
+home-link-withdraw = Thu hồi liên kết
+home-link-ends-minutes = { $count ->
+   *[other] Hết hạn sau { $count } phút
+}
+home-link-ends-hours = { $count ->
+   *[other] Hết hạn sau { $count } giờ
+}
+home-link-ends-days = { $count ->
+   *[other] Hết hạn sau { $count } ngày
+}
+home-mailbox-connecting = Đang kết nối tới dịch vụ cuộc gọi…
+home-mailbox-down = Không kết nối được tới dịch vụ cuộc gọi, nên các liên kết của bạn không thể đổ chuông ở đây. Đang thử lại…
+home-too-many-links = Bạn đã có số liên kết tối đa có thể tạo. Hãy thu hồi một liên kết trước.
+# $error is the system's own words, often in English.
+internet-could-not-start = Không thể bắt đầu cuộc gọi qua Internet: { $error }
+call-camera-none = Không tìm thấy camera, nên cuộc gọi không gửi hình.
+call-camera-error = Hình từ camera của bạn không đến được cuộc gọi: { $error }
+settings-internet-calls = Cuộc gọi qua Internet
+settings-internet-calls-note = Gọi và nhận cuộc gọi bằng liên kết cuộc gọi, qua Internet, thông qua dịch vụ cuộc gọi của foon.
+settings-internet-camera = Camera cho cuộc gọi qua Internet
+settings-internet-camera-none = Không tìm thấy camera, nên cuộc gọi qua Internet không gửi hình.
+settings-internet-microphone = Micrô cho cuộc gọi qua Internet
+settings-microphone-default = Mặc định của hệ thống
+# Cisco's license asks for these exact words: keep them in English in every language.
+settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
+settings-openh264-note = Mã hóa hình từ camera của bạn khi máy tính này không có bộ mã hóa video phần cứng. foon tải nó về từ Cisco khi bạn bật.
+settings-openh264-downloading = Đang tải OpenH264 từ Cisco…
+# $error is the system's own words, often in English.
+settings-openh264-failed = Không thể tải OpenH264: { $error }
