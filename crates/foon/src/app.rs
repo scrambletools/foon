@@ -38,8 +38,8 @@ pub const APP_ID: &str = if PRODUCTION {
     "run.foon.dev"
 };
 
-/// foon's own color, where the desktop gives no accent.
-const FOON_SEED: Color = Color::from_rgb8(0x00, 0x87, 0x7a);
+/// foon's own color, where the desktop gives no accent and none is picked in Settings.
+pub(crate) const FOON_SEED: Color = Color::from_rgb8(0x00, 0x87, 0x7a);
 
 const HOME_WINDOW: Size = Size::new(420.0, 560.0);
 
@@ -70,6 +70,8 @@ pub enum Message {
     Tick,
     SystemTheme(iced::theme::Mode),
     SystemAccent(Option<(u8, u8, u8)>),
+    /// Whether the system lets apps animate, where it says.
+    AnimationsEnabled(Option<bool>),
     Interfaces(Vec<avb_media::Interface>),
     Cameras(Vec<crate::camera::Local>),
     InternetCameras(Vec<scramble_media::capture::Camera>),
@@ -85,9 +87,11 @@ pub struct Foon {
     pub(crate) windows: BTreeMap<window::Id, Window>,
     theme: Theme,
     omarchy_dir: Option<PathBuf>,
-    omarchy: Option<omarchy::Palette>,
+    pub(crate) omarchy: Option<omarchy::Palette>,
     system_mode: iced::theme::Mode,
-    system_accent: Option<Color>,
+    pub(crate) system_accent: Option<Color>,
+    /// Whether the system lets apps animate; Settings' Animations need it too.
+    pub(crate) system_animations: bool,
     /// Started for a ring or at login: foon goes once its windows close.
     background: bool,
     /// Whether Settings shows over the home window.
@@ -177,6 +181,7 @@ impl Foon {
             omarchy: None,
             system_mode: iced::theme::Mode::Dark,
             system_accent: None,
+            system_animations: true,
             background,
             settings_open: false,
             updater: scramble_ui::update::Updater::new(crate::update::APP),
@@ -217,14 +222,20 @@ impl Foon {
                 link_test::LinkTesting::new(test, hang_up_after, routing)
             }),
         };
+        foon.apply_looks();
         foon.reload_omarchy();
         foon.apply_avb();
         foon.apply_internet();
         let system = iced::system::theme().map(Message::SystemTheme);
         let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
+        let motion = Task::perform(
+            scramble_ui::desktop::animations_enabled(),
+            Message::AnimationsEnabled,
+        );
         let mut tasks = vec![
             system,
             accent,
+            motion,
             crate::redraws(),
             refresh_interfaces(),
             foon.follow_openh264(),
@@ -381,19 +392,28 @@ impl Foon {
         }
     }
 
+    /// Hands the settings that change how components look to scramble-ui.
+    pub(crate) fn apply_looks(&self) {
+        scramble_ui::component::set_floating_bars(self.settings.overlay);
+        scramble_ui::component::set_floating_transparency(self.settings.overlay_transparency);
+        scramble_ui::shape::set_surface(self.settings.corner_radius);
+        scramble_ui::motion::set_reduced(!self.settings.animations || !self.system_animations);
+    }
+
     fn reload_omarchy(&mut self) {
         self.omarchy = self.omarchy_dir.as_deref().and_then(omarchy::load);
         self.refresh_theme();
     }
 
-    fn refresh_theme(&mut self) {
+    /// Rebuilds the scheme after a setting, the system's mode or accent, or the Omarchy theme changed.
+    pub(crate) fn refresh_theme(&mut self) {
         let (seed, dark) = scramble_ui::appearance::choose(scramble_ui::appearance::Inputs {
-            appearance: scramble_ui::appearance::Appearance::System,
-            system_accent: true,
+            appearance: self.settings.appearance,
+            system_accent: self.settings.system_accent,
             omarchy: self.omarchy.as_ref(),
             system_accent_color: self.system_accent,
             system_dark: self.system_mode == iced::theme::Mode::Dark,
-            chosen_accent: FOON_SEED,
+            chosen_accent: crate::settings_view::chosen_accent(&self.settings),
         });
         self.theme = scramble_ui::scheme::theme("foon".to_owned(), seed, dark);
     }
@@ -513,7 +533,12 @@ impl Foon {
                 }
                 Task::none()
             }
-            Message::Tick => Task::none(),
+            Message::Tick => {
+                if let Some(media) = self.call_media_mut() {
+                    media.start_resting();
+                }
+                Task::none()
+            }
             Message::SystemTheme(mode) => {
                 self.system_mode = mode;
                 self.refresh_theme();
@@ -523,6 +548,11 @@ impl Foon {
                 self.system_accent =
                     accent.map(|(red, green, blue)| Color::from_rgb8(red, green, blue));
                 self.refresh_theme();
+                Task::none()
+            }
+            Message::AnimationsEnabled(enabled) => {
+                self.system_animations = enabled.unwrap_or(true);
+                self.apply_looks();
                 Task::none()
             }
             Message::Interfaces(interfaces) => {
@@ -576,6 +606,11 @@ impl Foon {
                 (self.call_muted, self.call_camera_off),
                 self.call_sound_notices(),
                 window.size,
+                crate::call_view::Controls {
+                    floating: self.settings.overlay,
+                    shown: media.controls_shown(self.settings.overlay_delay()),
+                    transparency: self.settings.overlay_transparency,
+                },
                 false,
             )
             .map(Message::Call),

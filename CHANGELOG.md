@@ -26,6 +26,10 @@ foon's first release. It makes the video calls plaa made before plaa
   and microphone internet calls send.
 - On a computer with no hardware video encoder, Settings can download
   Cisco's OpenH264 to code the camera's pictures for internet calls.
+- Settings has plaa's Appearance choices: light or dark, the accent
+  color, corner radius, animations, and whether a call's buttons float
+  over its pictures and hide while the pointer rests, or stay in a bar
+  at the bottom of the window.
 - On Linux and macOS, a tray icon, or a menu bar item on a Mac, keeps
   foon running with its window closed, so calls still ring.
 - Settings has Check for Updates, which asks GitHub for foon's latest

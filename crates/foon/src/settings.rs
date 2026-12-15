@@ -3,6 +3,7 @@
 use std::io;
 use std::path::Path;
 
+use scramble_ui::appearance::Appearance;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -33,6 +34,21 @@ pub struct Settings {
     pub microphone: Option<String>,
     /// Whether internet calls may code pictures with Cisco's OpenH264, downloaded from Cisco, where no hardware encoder can.
     pub openh264: bool,
+    /// Light or dark, or as the system is.
+    pub appearance: Appearance,
+    /// Colors from the desktop's accent, else from `accent_color`.
+    pub system_accent: bool,
+    /// The color picked in Settings, as "#RRGGBB"; none for foon's own.
+    pub accent_color: Option<String>,
+    /// A call's buttons float over its pictures and hide while the pointer rests, else they stay in a bar at the bottom.
+    pub overlay: bool,
+    /// Seconds the pointer rests over a call before its floating buttons hide.
+    pub overlay_delay: f32,
+    /// Corner radius of dialogs and the floating buttons, in pixels.
+    pub corner_radius: f32,
+    /// How see-through the floating buttons are, in percent.
+    pub overlay_transparency: f32,
+    pub animations: bool,
 }
 
 /// The mailbox service foon's internet calls ring through, unless Settings name another.
@@ -40,6 +56,10 @@ pub const INTERNET_SERVICE: &str = "https://call.foon.run";
 
 /// The STUN server internet calls ask, unless Settings name others.
 pub const STUN: &str = "stun.cloudflare.com:3478";
+
+/// How long the pointer rests before a call's floating buttons hide, and their corner radius, as in plaa.
+pub const DEFAULT_OVERLAY_DELAY: f32 = 2.0;
+pub const DEFAULT_CORNER_RADIUS: f32 = 20.0;
 
 impl Default for Settings {
     fn default() -> Self {
@@ -59,6 +79,14 @@ impl Default for Settings {
             internet_camera: None,
             microphone: None,
             openh264: false,
+            appearance: Appearance::System,
+            system_accent: true,
+            accent_color: None,
+            overlay: true,
+            overlay_delay: DEFAULT_OVERLAY_DELAY,
+            corner_radius: DEFAULT_CORNER_RADIUS,
+            overlay_transparency: 15.0,
+            animations: true,
         }
     }
 }
@@ -92,6 +120,16 @@ impl Settings {
         partial.push(".partial");
         std::fs::write(&partial, text)?;
         std::fs::rename(&partial, path)
+    }
+
+    /// The floating buttons' delay, kept in its range whatever the file says.
+    pub fn overlay_delay(&self) -> std::time::Duration {
+        let seconds = if self.overlay_delay.is_finite() {
+            self.overlay_delay.clamp(1.0, 10.0)
+        } else {
+            DEFAULT_OVERLAY_DELAY
+        };
+        std::time::Duration::from_secs_f32(seconds)
     }
 
     /// Takes plaa's call settings from its file's text the first time; returns whether it looked.
@@ -156,6 +194,40 @@ mod tests {
         let mut settings = Settings::default();
         assert!(settings.take_from_plaa(Some("not = [toml")));
         assert!(settings.from_plaa && !settings.calls);
+    }
+
+    #[test]
+    fn the_overlay_delay_stays_in_range() {
+        let settings = Settings {
+            overlay_delay: 60.0,
+            ..Settings::default()
+        };
+        assert_eq!(settings.overlay_delay().as_secs(), 10);
+        let settings = Settings {
+            overlay_delay: f32::NAN,
+            ..Settings::default()
+        };
+        assert_eq!(
+            settings.overlay_delay().as_secs_f32(),
+            DEFAULT_OVERLAY_DELAY
+        );
+    }
+
+    #[test]
+    fn appearance_keys_read_as_plaas_do() {
+        let settings: Settings = toml::from_str(
+            "appearance = \"dark\"\n\
+             system-accent = false\n\
+             accent-color = \"#e53935\"\n\
+             overlay = false\n\
+             overlay-transparency = 40.0\n",
+        )
+        .unwrap();
+        assert_eq!(settings.appearance, Appearance::Dark);
+        assert!(!settings.system_accent && !settings.overlay);
+        assert_eq!(settings.accent_color.as_deref(), Some("#e53935"));
+        assert_eq!(settings.overlay_transparency, 40.0);
+        assert!(settings.animations, "a key left out keeps its default");
     }
 
     #[test]

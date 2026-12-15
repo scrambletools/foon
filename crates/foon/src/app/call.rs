@@ -44,6 +44,10 @@ pub enum CallAction {
     DragStart,
     DragMove(Point),
     DragEnd,
+    /// The pointer left the window, which hides floating buttons.
+    PointerLeft,
+    /// The pointer is over the buttons, which keeps them shown, or left them.
+    OverControls(bool),
     /// Nothing to do.
     Nothing,
 }
@@ -126,11 +130,46 @@ pub(crate) struct CallMedia {
     pub(crate) corner: Corner,
     /// While this side's picture is dragged, where the pointer last was.
     pub(crate) dragging: Option<Option<Point>>,
+    /// When the pointer last moved over the window, or the pictures first
+    /// showed, for floating buttons.
+    moved: Option<Instant>,
+    /// The pointer is outside the window, or over the buttons.
+    outside: bool,
+    over_controls: bool,
 }
 
 impl CallMedia {
     pub(crate) fn shows_pictures(&self) -> bool {
         self.remote.is_some() || self.own.is_some()
+    }
+
+    /// Starts the floating buttons' wait once the pictures show, as their ticks do.
+    pub(crate) fn start_resting(&mut self) {
+        self.moved.get_or_insert_with(Instant::now);
+    }
+
+    /// Whether floating buttons show: while the pointer is on them, or moved over the window within `delay`.
+    pub(crate) fn controls_shown(&self, delay: Duration) -> bool {
+        if !self.shows_pictures() || self.over_controls {
+            return true;
+        }
+        !self.outside && self.moved.is_none_or(|moved| moved.elapsed() < delay)
+    }
+
+    /// Notes the pointer's moves over the window and its leaving, for floating buttons.
+    fn pointer(&mut self, action: CallAction) {
+        match action {
+            CallAction::DragMove(_) => {
+                self.moved = Some(Instant::now());
+                self.outside = false;
+            }
+            CallAction::PointerLeft => {
+                self.outside = true;
+                self.over_controls = false;
+            }
+            CallAction::OverControls(over) => self.over_controls = over,
+            _ => {}
+        }
     }
 }
 
@@ -173,6 +212,7 @@ impl Foon {
 
     pub(crate) fn call_action(&mut self, action: CallAction) -> Task<Message> {
         if let Some(media) = self.call_media_mut() {
+            media.pointer(action);
             match action {
                 CallAction::DragStart => media.dragging = Some(None),
                 CallAction::DragMove(point) if media.dragging.is_some() => {
@@ -225,6 +265,8 @@ impl Foon {
             | CallAction::DragStart
             | CallAction::DragMove(_)
             | CallAction::DragEnd
+            | CallAction::PointerLeft
+            | CallAction::OverControls(_)
             | CallAction::Nothing => {}
         }
         Task::none()

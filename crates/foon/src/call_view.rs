@@ -2,12 +2,12 @@
 //! done about it, as avb-media says it stands. Once answered, the other
 //! side's camera fills it, or its name while that camera is off, this
 //! side's own shows small and mirrored in a corner it can be dragged to,
-//! and Mute, Camera and Hang up float at the bottom. What keeps the
-//! call's sound from this computer's microphone or speakers shows at the
-//! top.
+//! and Mute, Camera and Hang up float at the bottom, or stay in a bar
+//! there when Settings keep them from floating. What keeps the call's
+//! sound from this computer's microphone or speakers shows at the top.
 
-use iced::widget::{container, mouse_area, stack};
-use iced::{Center, Element, Fill, Size, Theme, border, mouse};
+use iced::widget::{container, mouse_area, opaque, space, stack};
+use iced::{Center, Color, Element, Fill, Size, Theme, border, mouse};
 use scramble_media::edit::Transform;
 use scramble_ui::component;
 use scramble_ui::{Icon, Scheme, Type, button, column, icon, row, style};
@@ -20,21 +20,32 @@ use crate::app::call::{CallAction, CallMedia, Corner, Pictures, Shown};
 const OWN_SHARE: f32 = 0.25;
 const OWN_WIDTH: (f32, f32) = (120.0, 320.0);
 
+/// How a call's buttons show: floating over its pictures, `shown` or
+/// slid away, or in a bar at the bottom of the window.
+#[derive(Debug, Clone, Copy)]
+pub struct Controls {
+    pub floating: bool,
+    pub shown: bool,
+    /// How see-through floating buttons are, in percent.
+    pub transparency: f32,
+}
+
 /// The window's body for `call`, its pictures in `media`, this side
 /// muted or its camera off as `(muted, camera_off)`, saying `notices` of
-/// its sound, in a window `size` big, with a close button where the
-/// window manager draws none.
+/// its sound, in a window `size` big, its buttons as `controls` say, with
+/// a close button where the window manager draws none.
 pub fn view<'a>(
     call: Option<&Call>,
     media: &'a CallMedia,
     (muted, camera_off): (bool, bool),
     notices: Vec<String>,
     size: Size,
+    controls: Controls,
     close_button: bool,
 ) -> Element<'a, CallAction> {
     let in_call = call.is_some_and(|call| call.phase == Phase::InCall);
     let body = if in_call {
-        in_call_view(call, media, (muted, camera_off), size)
+        in_call_view(call, media, (muted, camera_off), size, controls)
     } else {
         status_view(call, false)
     };
@@ -67,6 +78,7 @@ fn in_call_view<'a>(
     media: &'a CallMedia,
     (muted, camera_off): (bool, bool),
     size: Size,
+    controls: Controls,
 ) -> Element<'a, CallAction> {
     let quiet = call.is_some_and(|call| call.quiet);
     let other: Element<'a, CallAction> = match &media.remote {
@@ -109,16 +121,15 @@ fn in_call_view<'a>(
                 Corner::TopLeft => placed.align_left(Fill).align_top(Fill),
                 Corner::TopRight => placed.align_right(Fill).align_top(Fill),
                 Corner::BottomLeft => placed.align_left(Fill).align_bottom(Fill),
-                // Above the buttons.
-                Corner::BottomRight => {
-                    placed
-                        .align_right(Fill)
-                        .align_bottom(Fill)
-                        .padding(iced::Padding {
-                            bottom: 96.0,
-                            ..iced::Padding::new(16.0)
-                        })
-                }
+                // Above floating buttons.
+                Corner::BottomRight if controls.floating => placed
+                    .align_right(Fill)
+                    .align_bottom(Fill)
+                    .padding(iced::Padding {
+                        bottom: 96.0,
+                        ..iced::Padding::new(16.0)
+                    }),
+                Corner::BottomRight => placed.align_right(Fill).align_bottom(Fill),
             };
             placed.into()
         }
@@ -134,41 +145,88 @@ fn in_call_view<'a>(
     } else {
         Icon::Videocam
     };
-    let buttons = container(
-        row![
-            component::toggle_tool(mute_icon, mute_label, muted, CallAction::ToggleMute),
-            component::toggle_tool(
-                camera_icon,
-                crate::fl!("call-camera"),
-                camera_off,
-                CallAction::ToggleCamera
-            ),
-            scramble_ui::with_icon(
-                button::Kind::Filled,
-                Icon::Close,
-                crate::fl!("call-hang-up")
+    let buttons = row![
+        component::toggle_tool(mute_icon, mute_label, muted, CallAction::ToggleMute),
+        component::toggle_tool(
+            camera_icon,
+            crate::fl!("call-camera"),
+            camera_off,
+            CallAction::ToggleCamera
+        ),
+        scramble_ui::with_icon(
+            button::Kind::Filled,
+            Icon::Close,
+            crate::fl!("call-hang-up")
+        )
+        .size(button::Size::Medium)
+        .on_press(CallAction::Leave),
+    ]
+    .spacing(8)
+    .align_y(Center);
+    // One tree either way, the pictures first, so how the buttons show never resets them.
+    let (docked, floating): (Element<'a, CallAction>, Element<'a, CallAction>) =
+        if !controls.floating {
+            let bar = container(buttons)
+                .width(Fill)
+                .padding([8, 12])
+                .align_x(Center)
+                .style(style::chrome);
+            (bar.into(), space().into())
+        } else if controls.shown {
+            (
+                space().into(),
+                floating_buttons(buttons, controls.transparency),
             )
-            .size(button::Size::Medium)
-            .on_press(CallAction::Leave),
-        ]
-        .spacing(8)
-        .align_y(Center),
-    )
-    .padding([8, 12])
-    .style(|theme: &Theme| container::Style {
-        background: Some(Scheme::of(theme).surface_container.into()),
-        border: border::rounded(32),
-        ..container::Style::default()
-    });
-    let buttons = container(buttons)
-        .width(Fill)
-        .height(Fill)
-        .align_x(Center)
-        .align_bottom(Fill)
-        .padding(16);
-    mouse_area(stack![other, own, buttons])
+        } else {
+            (space().into(), space().into())
+        };
+    mouse_area(stack![column![stack![other, own], docked], floating])
         .on_move(CallAction::DragMove)
         .on_release(CallAction::DragEnd)
+        .on_exit(CallAction::PointerLeft)
+        .into()
+}
+
+/// The buttons floating at the bottom, sliding up as they show, as
+/// see-through as `transparency` says, in percent: they stay while the
+/// pointer is on them.
+fn floating_buttons<'a>(
+    buttons: impl Into<Element<'a, CallAction>>,
+    transparency: f32,
+) -> Element<'a, CallAction> {
+    let opacity = 1.0 - (transparency / 100.0).clamp(0.0, 0.9);
+    let pill = container(buttons)
+        .padding([8, 12])
+        .style(move |theme: &Theme| {
+            let scheme = Scheme::of(theme);
+            // Only the pill shows the picture through it; its buttons stay solid.
+            let mut shadow = scramble_ui::elevation::shadow(&scheme, 3);
+            shadow.color.a *= opacity;
+            container::Style {
+                background: Some(
+                    Color {
+                        a: opacity,
+                        ..scheme.chrome
+                    }
+                    .into(),
+                ),
+                text_color: Some(scheme.on_surface),
+                border: border::rounded(scramble_ui::shape::surface()),
+                shadow,
+                ..container::Style::default()
+            }
+        });
+    let held = mouse_area(opaque(pill))
+        .on_enter(CallAction::OverControls(true))
+        .on_exit(CallAction::OverControls(false));
+    let rising = scramble_ui::enter::enter(
+        container(held).width(Fill).align_x(Center).padding(16),
+        scramble_ui::enter::From::Offset(0.0, 1.0),
+    );
+    container(rising)
+        .width(Fill)
+        .height(Fill)
+        .align_bottom(Fill)
         .into()
 }
 
