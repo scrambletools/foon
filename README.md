@@ -125,6 +125,11 @@ cd service
 npx wrangler@4.173.1 dev --ip 127.0.0.1 --port 8787
 ```
 
+A call link opened in a browser gets a short page from the Worker
+(`service/src/link.html`) that says to paste the link into foon and
+points to foon.run. The link's secret, after the `#`, stays in the
+browser, as browsers never send that part.
+
 The relays come from Cloudflare's TURN service. As a call rings, the
 Worker makes credentials for it with the TURN key that the secrets
 `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` name, gives them to both sides,

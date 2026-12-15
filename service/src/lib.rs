@@ -1,6 +1,6 @@
 //! foon's mailbox service on Cloudflare: each mailbox is a Durable Object that runs call-mailbox's logic over hibernating WebSockets.
 //!
-//! The Worker passes `/mailbox/<mailbox>` and `/<mailbox>.<link>` to the mailbox's object. The object keeps the mailbox's key hash and links in its storage, the caller's state in its connection's attachment, and answers pings while it sleeps.
+//! The Worker passes `/mailbox/<mailbox>` and `/<mailbox>.<link>` to the mailbox's object, and answers a link opened in a browser with a page on taking it to foon. The object keeps the mailbox's key hash and links in its storage, the caller's state in its connection's attachment, and answers pings while it sleeps.
 //!
 //! When a call rings, the object gives both sides credentials for Cloudflare's TURN service, made with the TURN key the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` name, and revokes them once the call is over. It gives none once the account's TURN traffic nears Cloudflare's free allowance, which it reads with the secrets `ACCOUNT_ID` and `ANALYTICS_API_TOKEN`, or when it can't read it.
 
@@ -57,6 +57,21 @@ const BUDGET_DAYS: f64 = 31.0;
 /// How long a ring waits for Cloudflare's TURN service, in milliseconds, before it goes on without relays.
 const TURN_WAIT: u32 = 3_000;
 
+/// The page a call link shows in a browser, the same for every link, with nothing from the request in it.
+const LINK_PAGE: &str = include_str!("link.html");
+
+/// The link page's headers: it loads nothing from elsewhere, passes no link on, stays out of search engines and caches, and runs only its own inline style and script, which are fixed.
+const LINK_PAGE_HEADERS: [(&str, &str); 5] = [
+    (
+        "Content-Security-Policy",
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    ),
+    ("Referrer-Policy", "no-referrer"),
+    ("X-Content-Type-Options", "nosniff"),
+    ("X-Robots-Tag", "noindex"),
+    ("Cache-Control", "no-store"),
+];
+
 /// Cloudflare's answer: WebRTC's iceServers, of which those with credentials are its TURN servers.
 #[derive(Deserialize)]
 struct IceServers {
@@ -78,12 +93,27 @@ async fn fetch(request: Request, env: Env, _context: Context) -> Result<Response
     };
     let upgrade = request.headers().get("Upgrade")?;
     if !upgrade.is_some_and(|upgrade| upgrade.eq_ignore_ascii_case("websocket")) {
+        // A link opened in a browser gets a page on taking it to foon, and its secret, after #, never reaches the Worker.
+        if matches!(route, Route::Caller(..))
+            && matches!(request.method(), Method::Get | Method::Head)
+        {
+            return link_page();
+        }
         return Response::error("A mailbox is reached by WebSocket", 426);
     }
     env.durable_object(MAILBOXES)?
         .get_by_name(&route.mailbox().to_string())?
         .fetch_with_request(request)
         .await
+}
+
+/// The page for a call link opened in a browser.
+fn link_page() -> Result<Response> {
+    let mut page = Response::from_html(LINK_PAGE)?;
+    for (name, value) in LINK_PAGE_HEADERS {
+        page.headers_mut().set(name, value)?;
+    }
+    Ok(page)
 }
 
 /// One mailbox, with at most one owner's and one caller's connection.
@@ -573,5 +603,39 @@ mod tests {
             .trim_end_matches('/');
         let route = format!(r#"{{ pattern = "{host}", custom_domain = true }}"#);
         assert!(wrangler.contains(&route), "{wrangler}");
+    }
+
+    #[test]
+    fn the_link_page_names_what_foon_calls_things() {
+        let catalog = include_str!("../../i18n/en/foon.ftl");
+        for key in ["home-link-field", "home-link-copy", "home-link-copied"] {
+            let words = catalog
+                .lines()
+                .find_map(|line| line.strip_prefix(&format!("{key} = ")))
+                .unwrap_or_else(|| panic!("no {key} in foon's English strings"));
+            assert!(super::LINK_PAGE.contains(words), "{key}: {words}");
+        }
+        assert!(super::LINK_PAGE.contains(r#"<a href="https://foon.run/">"#));
+    }
+
+    #[test]
+    fn the_link_page_keeps_the_link_in_the_browser() {
+        // The secret after # only reaches the clipboard: nothing loads, posts or sends.
+        for sending in [
+            "fetch(",
+            "XMLHttpRequest",
+            "sendBeacon",
+            "WebSocket",
+            "<form",
+            "<img",
+            "src=",
+        ] {
+            assert!(!super::LINK_PAGE.contains(sending), "{sending}");
+        }
+        let headers: std::collections::HashMap<_, _> =
+            super::LINK_PAGE_HEADERS.into_iter().collect();
+        assert!(headers["Content-Security-Policy"].starts_with("default-src 'none';"));
+        assert!(headers["Content-Security-Policy"].contains("form-action 'none'"));
+        assert_eq!(headers["Referrer-Policy"], "no-referrer");
     }
 }
