@@ -1659,6 +1659,7 @@ dependencies = [
  "avb-endpointd",
  "avb-media",
  "bzip2",
+ "fluent-syntax",
  "i18n-embed",
  "i18n-embed-fl",
  "iced",

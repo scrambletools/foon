@@ -164,6 +164,35 @@ mod tests {
     }
 
     #[test]
+    fn every_language_parses() {
+        let mut problems = Vec::new();
+        for language in folders() {
+            let path = root().join(&language).join("foon.ftl");
+            let text =
+                std::fs::read_to_string(&path).unwrap_or_else(|_| panic!("reading {path:?}"));
+            let (resource, errors) = match fluent_syntax::parser::parse(text.as_str()) {
+                Ok(resource) => (resource, Vec::new()),
+                Err(parsed_with_errors) => parsed_with_errors,
+            };
+            for error in errors {
+                let line = text[..error.pos.start].matches('\n').count() + 1;
+                problems.push(format!("{language}, line {line}: {error}"));
+            }
+            for entry in resource.body {
+                if let fluent_syntax::ast::Entry::Junk { content } = entry {
+                    let first_line = content.lines().next().unwrap_or_default();
+                    problems.push(format!("{language}: unreadable entry `{first_line}`"));
+                }
+            }
+        }
+        assert!(
+            problems.is_empty(),
+            "Fluent syntax errors:\n{}",
+            problems.join("\n")
+        );
+    }
+
+    #[test]
     fn translations_match_english() {
         let english = messages("en");
         assert!(!english.is_empty());

@@ -63,5 +63,7 @@ objc2-foundation = { version = "0.3", default-features = false, features = ["std
 
 [dev-dependencies]
 tempfile = "3"
+# Finds syntax errors in each language's foon.ftl, which the loader only logs.
+fluent-syntax = "0.12"
 # Checks the video shader when tests run, as the graphics card would.
 naga = { version = "27", features = ["wgsl-in"] }
