@@ -150,8 +150,15 @@ impl Sides {
                 )
             },
         );
+        let heard = route.map_or_else(String::new, |route| {
+            format!(
+                "; it covered {} sound frames that didn't come in time, and its sound waited {:?} for late ones at the end",
+                route.hearing.covered(),
+                route.hearing.delay(),
+            )
+        });
         eprintln!(
-            "foon: the internet call sent {} sound frames and {} pictures ({} key){coded}, and {came}",
+            "foon: the internet call sent {} sound frames and {} pictures ({} key){coded}, and {came}{heard}",
             self.sent.sounds.load(Ordering::Relaxed),
             self.sent.pictures.load(Ordering::Relaxed),
             self.sent.keys.load(Ordering::Relaxed),
