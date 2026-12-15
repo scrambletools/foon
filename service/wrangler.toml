@@ -2,6 +2,9 @@
 name = "foon-mailbox"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
+# Links and the app reach the Worker at call.foon.run, and workers.dev stays on for apps that still use it.
+routes = [{ pattern = "call.foon.run", custom_domain = true }]
+workers_dev = true
 
 [build]
 command = "worker-build --release"

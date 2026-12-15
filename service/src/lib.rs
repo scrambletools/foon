@@ -564,4 +564,14 @@ mod tests {
         assert!(wrangler.contains(&binding), "{wrangler}");
         assert!(wrangler.contains(r#"new_sqlite_classes = ["MailboxObject"]"#));
     }
+
+    #[test]
+    fn links_lead_to_the_workers_domain() {
+        let wrangler = include_str!("../wrangler.toml");
+        let host = call_mailbox::LINK_START
+            .trim_start_matches("https://")
+            .trim_end_matches('/');
+        let route = format!(r#"{{ pattern = "{host}", custom_domain = true }}"#);
+        assert!(wrangler.contains(&route), "{wrangler}");
+    }
 }
