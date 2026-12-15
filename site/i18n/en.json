@@ -119,6 +119,18 @@
   "page": "index.html",
   "text": "foon took calls over from plaa, the media player, and takes plaa's call settings the first time it starts."
  },
+ "07964761f3cf": {
+  "page": "index.html",
+  "text": "Computers on your network, and your call links"
+ },
+ "5635363925ed": {
+  "page": "index.html",
+  "text": "Links for an hour, a day, a week or until withdrawn"
+ },
+ "e89cbb74d073": {
+  "page": "index.html",
+  "text": "The camera and microphone for internet calls"
+ },
  "ad3edae34bf7": {
   "page": "index.html",
   "text": "<a1>Take the tour</a1>"
@@ -331,6 +343,26 @@
  "30ce9fb557d7": {
   "page": "index.html",
   "text": "The foon icon",
+  "attribute": true
+ },
+ "c736e6c50152": {
+  "page": "index.html",
+  "text": "A call in foon, in dark mode: the other side, a smiling woman in a striped top, fills the window, with your own picture, a woman with earphones, in a corner and the mute, camera and Hang up buttons below",
+  "attribute": true
+ },
+ "cf513cd3c87e": {
+  "page": "index.html",
+  "text": "foon's window: Office under On this network with a Call button, and under Over the internet a field to paste a call link, Make a link, and two links on call.foon.run, one ending in 24 hours and one until withdrawn",
+  "attribute": true
+ },
+ "a820f4a95ac1": {
+  "page": "index.html",
+  "text": "Make a link's menu open, offering For an hour, For a day, For a week and Until withdrawn",
+  "attribute": true
+ },
+ "8abc9b2917a8": {
+  "page": "index.html",
+  "text": "Settings at Internet calls, turned on, with USB Camera as their camera, the system's default microphone, and the OpenH264 Video Codec provided by Cisco Systems, Inc. turned off",
   "attribute": true
  },
  "2223855864dc": {
@@ -581,6 +613,36 @@
  "f5cbdf6bfb51": {
   "page": "tour.html",
   "text": "Contents",
+  "attribute": true
+ },
+ "f2e0544b3c51": {
+  "page": "tour.html",
+  "text": "foon ringing: Studio, Calling you, with Decline and Accept",
+  "attribute": true
+ },
+ "7224e46ab890": {
+  "page": "tour.html",
+  "text": "Make a link's menu open, offering For an hour, For a day, For a week and Until withdrawn, above a link that ends in 24 hours",
+  "attribute": true
+ },
+ "3e02dbd27aed": {
+  "page": "tour.html",
+  "text": "A call link on call.foon.run pasted into the field under Over the internet, with the Call button beside it",
+  "attribute": true
+ },
+ "3052470eb808": {
+  "page": "tour.html",
+  "text": "A call in foon: the other side, a smiling woman in a striped top, fills the window, with your own picture, a woman with earphones, in a corner and the mute, camera and Hang up buttons below",
+  "attribute": true
+ },
+ "da2e0d604f67": {
+  "page": "tour.html",
+  "text": "Settings over foon's window: Video calls turned on, and Name in calls set to Studio, above the AVB interface",
+  "attribute": true
+ },
+ "4e2bb3e0d750": {
+  "page": "tour.html",
+  "text": "The end of Settings: foon {v} under Updates, with Check for Updates, and a note that nothing about you or this computer is sent",
   "attribute": true
  },
  "68c05e1bea19": {

@@ -49,6 +49,7 @@ first, with the computers here that take calls, each with a Call button.
 Over the internet follows, with the call links this computer made and a
 field to paste someone else's. The Settings button sits at the top. There
 is one running foon: starting it again brings its window forward.</p>
+<figure class="portrait"><img class="shot" src="screenshots/home.webp" alt="foon's window: Office under On this network with a Call button, and under Over the internet a field to paste a call link, Make a link, and two links on call.foon.run, one ending in 24 hours and one until withdrawn" width="1050" height="1400" loading="lazy"></figure>
 <p>Until calls are on, the network part says so and points to Settings,
 and until a wired port is chosen there, it asks for one. Internet calls
 are on from the start.</p>
@@ -65,6 +66,7 @@ by the name each one gives calls. Call rings one; its foon shows who is
 calling, with Accept and Decline. Once it is accepted, each side's camera
 and microphone go to the other, lined up on the network's gPTP time so
 voices and lips match. Nothing on the internet takes part.</p>
+<figure class="states"><img class="shot" src="screenshots/ringing.webp" alt="foon ringing: Studio, Calling you, with Decline and Accept" width="1800" height="1200" loading="lazy"></figure>
 <p>On Linux, avb-endpointd sends the camera you choose in Settings, as
 MJPEG at 720p or as the camera's own H.264, and shows foon what it sends,
 for your own picture in the call. On a Mac, foon codes the camera as
@@ -78,6 +80,7 @@ other side may hear itself.</p>
 link offers four lengths: an hour, a day, a week, or until withdrawn.
 Each link shows when it ends, Copy link to copy it, and Withdraw link,
 which stops it ringing at once. A computer can hold up to 100 links.</p>
+<figure class="portrait"><img class="shot" src="screenshots/links-menu.webp" alt="Make a link's menu open, offering For an hour, For a day, For a week and Until withdrawn, above a link that ends in 24 hours" width="1050" height="1400" loading="lazy"></figure>
 <p>A link starts with <code>https://call.foon.run/</code> and ends with
 its secret, after <code>#</code>, which stays between the two computers
 and never reaches foon's call service. Anyone with the link can call
@@ -93,6 +96,7 @@ ring until it gets through.</p>
 and Call rings the computer that made it. The other side sees the name
 you give calls and can accept or decline. If the text isn't a foon call
 link, foon says so.</p>
+<figure class="portrait"><img class="shot" src="screenshots/calling-link.webp" alt="A call link on call.foon.run pasted into the field under Over the internet, with the Call button beside it" width="1050" height="1400" loading="lazy"></figure>
 <p>The caller proves it holds the link's secret, and each side checks the
 other's keys against it before the call connects, so the call service
 can't put itself in the middle. The call's sound and pictures then go
@@ -111,6 +115,7 @@ yours in a corner. Its buttons mute your microphone, turn your camera off
 and on, and hang up, which ends the call on both sides at once. If the
 other side goes unheard for a few seconds, the window says the
 connection is interrupted, and if it stays unheard, the call is lost.</p>
+<figure><img class="shot" src="screenshots/call.webp" alt="A call in foon: the other side, a smiling woman in a striped top, fills the window, with your own picture, a woman with earphones, in a corner and the mute, camera and Hang up buttons below" width="1920" height="1200" loading="lazy"></figure>
 <p>The window also says when your microphone sends only silence, when it
 or your speakers can't reach the call, and when no camera is found. When
 a call ends, it says how: declined, busy, no answer, couldn't be reached,
@@ -142,6 +147,10 @@ downloads from Cisco when you turn it on, for computers with no hardware
 video encoder. Turning it off stops foon using it.</li>
 <li>foon's version, and Check for Updates.</li>
 </ul>
+<div class="gallery">
+<figure><img class="shot" src="screenshots/settings.webp" alt="Settings over foon's window: Video calls turned on, and Name in calls set to Studio, above the AVB interface" width="1050" height="1400" loading="lazy"></figure>
+<figure><img class="shot" src="screenshots/settings-internet.webp" alt="Settings at Internet calls, turned on, with USB Camera as their camera, the system's default microphone, and the OpenH264 Video Codec provided by Cisco Systems, Inc. turned off" width="1050" height="1400" loading="lazy"></figure>
+</div>
 <p>foon keeps its settings in <code>~/.config/foon.toml</code> on Linux,
 <code>%APPDATA%\foon\foon.toml</code> on Windows and
 <code>~/Library/Application Support/foon/foon.toml</code> on macOS, and
@@ -170,6 +179,7 @@ closing the window quits it.</p>
 Settings, asks GitHub for foon's latest release and sends nothing about
 you or your computer. If there is a newer one, Update and Restart
 downloads it, installs it and starts foon again.</p>
+<figure class="portrait"><img class="shot" src="screenshots/settings-updates.webp" alt="The end of Settings: foon 0.1.0 under Updates, with Check for Updates, and a note that nothing about you or this computer is sent" width="1050" height="1400" loading="lazy"></figure>
 <p>foon installs the update the same way it was installed: from the
 Windows installer, the Mac disk image, or the Linux .deb or .rpm, with
 the avb-endpointd and gptpd packages it needs, for which Linux asks for
