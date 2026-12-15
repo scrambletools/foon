@@ -690,7 +690,7 @@ dependencies = [
 
 [[package]]
 name = "call-mailbox"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -1654,7 +1654,7 @@ dependencies = [
 
 [[package]]
 name = "foon"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "avb-endpointd",
  "avb-media",
@@ -2372,7 +2372,7 @@ dependencies = [
 
 [[package]]
 name = "internet-calling"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "aws-lc-rs",
  "call-mailbox",
@@ -2722,7 +2722,7 @@ checksum = "dae608c151f68243f2b000364e1f7b186d9c29845f7d2d85bd31b9ad77ad552b"
 
 [[package]]
 name = "mailbox-server"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "call-mailbox",
  "futures-util",
@@ -5237,7 +5237,7 @@ dependencies = [
 
 [[package]]
 name = "tslan-av-calling"
-version = "0.1.0"
+version = "0.7.0"
 dependencies = [
  "atdecc",
  "avb-media",
