@@ -22,7 +22,7 @@ avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", r
 # camera, microphone and speaker, shared with plaa.
 scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "df496bad816352356029d7631cdeb61c76af7171", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
-scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "245bd3f2394c4b9353a32fcabfaf607b3e81b653", version = "0.1.0" }
+scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -38,6 +38,6 @@ strip = true
 # Right to left text in text inputs and the keyboard layout in use; the
 # copies live with scramble-ui, see its vendor/PATCHES.md.
 [patch.crates-io]
-iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "245bd3f2394c4b9353a32fcabfaf607b3e81b653" }
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "245bd3f2394c4b9353a32fcabfaf607b3e81b653" }
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "245bd3f2394c4b9353a32fcabfaf607b3e81b653" }
+iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
