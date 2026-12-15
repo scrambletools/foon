@@ -1,6 +1,6 @@
 //! foon's mailbox service as a server of its own: the mailboxes internet calls ring through, for one machine to run in place of the Cloudflare Worker in `service/`.
 //!
-//! `/mailbox/<mailbox>` is the owner's WebSocket, opened with its key, and `/call/<mailbox>.<link>` a caller's, as call-mailbox's [`Route`](call_mailbox::Route) has them. Each mailbox is a file in a folder, or kept in memory for trying calls. The server speaks TLS from certificate files it loads again once they change, or plain WebSockets behind a proxy or on this computer.
+//! `/mailbox/<mailbox>` is the owner's WebSocket, opened with its key, and `/<mailbox>.<link>` a caller's, as call-mailbox's [`Route`](call_mailbox::Route) has them. Each mailbox is a file in a folder, or kept in memory for trying calls. The server speaks TLS from certificate files it loads again once they change, or plain WebSockets behind a proxy or on this computer.
 
 mod connection;
 mod host;

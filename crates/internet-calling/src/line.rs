@@ -261,7 +261,7 @@ mod tests {
             "wss://calls.foon.run:443/mailbox/x"
         );
         let service = Service::parse("http://[::1]:8787").unwrap();
-        assert_eq!(service.url("/call/a.b"), "ws://[::1]:8787/call/a.b");
+        assert_eq!(service.url("/a.b"), "ws://[::1]:8787/a.b");
         assert_eq!(service.bare_host(), "::1");
     }
 }

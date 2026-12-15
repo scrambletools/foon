@@ -5,9 +5,9 @@ use std::fmt;
 use crate::id::{LinkId, MailboxId, Secret};
 
 /// How every call link starts.
-pub const LINK_START: &str = "https://foon.run/call/";
+pub const LINK_START: &str = "https://call.foon.run/";
 
-/// A call link: `https://foon.run/call/<mailbox>.<link>#<secret>`, the secret after `#` staying in the app or browser.
+/// A call link: `https://call.foon.run/<mailbox>.<link>#<secret>`, the secret after `#` staying in the app or browser.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct CallLink {
     pub mailbox: MailboxId,
@@ -35,7 +35,7 @@ impl CallLink {
 
     /// The path that rings the link's maker, without the secret.
     pub fn caller_path(&self) -> String {
-        format!("/call/{}.{}", self.mailbox, self.link)
+        format!("/{}.{}", self.mailbox, self.link)
     }
 }
 
@@ -75,7 +75,7 @@ impl Route {
         if let Some(mailbox) = path.strip_prefix("/mailbox/") {
             return mailbox.parse().ok().map(Route::Owner);
         }
-        let (mailbox, link) = path.strip_prefix("/call/")?.split_once('.')?;
+        let (mailbox, link) = path.strip_prefix('/')?.split_once('.')?;
         Some(Route::Caller(mailbox.parse().ok()?, link.parse().ok()?))
     }
 
@@ -112,7 +112,7 @@ mod tests {
         let text = link().to_string();
         assert_eq!(CallLink::parse(&format!("  {text}\n")), Some(link()));
         assert_eq!(
-            CallLink::parse(&text.replacen("https://foon.run", "HTTPS://FOON.RUN", 1)),
+            CallLink::parse(&text.replacen("https://call.foon.run", "HTTPS://CALL.FOON.RUN", 1)),
             Some(link())
         );
         let (path, secret) = text.split_once('#').unwrap();
@@ -129,7 +129,7 @@ mod tests {
         assert_eq!(CallLink::parse(&text.replace("foon.run", "plaa.run")), None);
         assert_eq!(CallLink::parse(&text.replace("https:", "http:")), None);
         assert_eq!(CallLink::parse(""), None);
-        assert_eq!(CallLink::parse("https://foon.run/call/"), None);
+        assert_eq!(CallLink::parse("https://call.foon.run/"), None);
     }
 
     #[test]
@@ -155,7 +155,8 @@ mod tests {
             Some(link.mailbox)
         );
         assert_eq!(Route::of("/mailbox"), None);
-        assert_eq!(Route::of("/call/nothing"), None);
+        assert_eq!(Route::of("/nothing"), None);
+        assert_eq!(Route::of("/call/nothing.nothing"), None);
         assert_eq!(Route::of("/"), None);
     }
 }

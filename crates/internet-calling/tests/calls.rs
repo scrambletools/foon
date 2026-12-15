@@ -129,7 +129,7 @@ fn a_link_rings_its_maker_who_answers_and_the_call_ends() {
     let maker = app(&server, &folder, "Mac mini");
     let caller = app(&server, &folder, "Linux Desktop");
     let link = made_link(&maker);
-    assert!(link.to_string().starts_with("https://foon.run/call/"));
+    assert!(link.to_string().starts_with("https://call.foon.run/"));
     assert!(maker.snapshot().links[0].expires.is_some());
 
     caller.open(link);

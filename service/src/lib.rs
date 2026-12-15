@@ -1,6 +1,6 @@
 //! foon's mailbox service on Cloudflare: each mailbox is a Durable Object that runs call-mailbox's logic over hibernating WebSockets.
 //!
-//! The Worker passes `/mailbox/<mailbox>` and `/call/<mailbox>.<link>` to the mailbox's object. The object keeps the mailbox's key hash and links in its storage, the caller's state in its connection's attachment, and answers pings while it sleeps.
+//! The Worker passes `/mailbox/<mailbox>` and `/<mailbox>.<link>` to the mailbox's object. The object keeps the mailbox's key hash and links in its storage, the caller's state in its connection's attachment, and answers pings while it sleeps.
 //!
 //! When a call rings, the object gives both sides credentials for Cloudflare's TURN service, made with the TURN key the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` name, and revokes them once the call is over. It gives none once the account's TURN traffic nears Cloudflare's free allowance, which it reads with the secrets `ACCOUNT_ID` and `ANALYTICS_API_TOKEN`, or when it can't read it.
 
