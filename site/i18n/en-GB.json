@@ -1,0 +1,18 @@
+{
+ "e9d2f55de385": "Free and open source under the MIT or Apache 2.0 licence, on Linux, Windows and macOS. In 38 languages, including right-to-left.",
+ "733985f9dd62": "The Windows installer and <code>foon.exe</code> are signed by Scramble Tools LLC, and the Mac's <code>foon.app</code> and disk image with its Developer ID, notarised by Apple. See <a1>how foon is released</a1> for what each package holds, and the release for the sources of the libraries the Windows and macOS packages carry.",
+ "24fdeb1d9384": "Windows releases of foon are signed by Scramble Tools LLC with <a1>Microsoft Azure Artifact Signing</a1>, and macOS releases with Scramble Tools' Developer ID, notarised by Apple.",
+ "adb4574276e8": "<strong>Committers and reviewers:</strong> the members of the <a1>scrambletools</a1> GitHub organisation, who review every outside contribution before it is merged.",
+ "2105694538c0": "<strong>Approvers:</strong> the owner of the <a1>scrambletools</a1> GitHub organisation, who alone can run the release workflow, which signs, and publish a release.",
+ "70dadfad726e": "Calls on the network have no echo cancelling. Without headphones, the other side may hear itself.",
+ "ca9f059b4152": "<a1>Licence and privacy</a1>",
+ "19b94d043d74": "Material Design 3, light or dark, in the system's accent colour",
+ "d62e573e3170": "Opus at 32 kbit/s, with echo cancelling and noise suppression, and a jitter buffer for what arrives",
+ "1bb1129f52eb": "scramble-media, shared with plaa: FFmpeg through ffmpeg-next, cpal for sound, and sonora for echo cancelling and noise suppression",
+ "81d65c84a48a": "All open source, with licences checked by cargo-deny in CI",
+ "bef020fa479b": "Licence and privacy",
+ "3229609e1543": "Licence",
+ "fb5cfa490d1d": "MIT or Apache 2.0, at your choice; the bundled fonts keep their own licences (SIL Open Font License 1.1, Apache 2.0), and so do FFmpeg and the libraries the Windows and macOS packages carry",
+ "5da22d0f1ae0": "Windows releases are signed by Scramble Tools LLC, and macOS releases with Scramble Tools' Developer ID and notarised by Apple; see the <a1>code signing policy</a1>",
+ "fc25448f9c46": "foon's specifications: the systems and processors it runs on, calls on an AVB network, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its licence and privacy."
+}
