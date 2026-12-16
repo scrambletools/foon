@@ -85,6 +85,8 @@ pub(crate) struct Shown {
     /// When the last of the other side's pictures came, for the other
     /// side's.
     seen: Option<Arc<Mutex<Option<Instant>>>>,
+    /// When an AVB call's picture stream was bound, from which a second with no picture shows its camera off.
+    bound: Option<Instant>,
 }
 
 /// How the other side's camera stands, as the call's window shows it.
@@ -99,14 +101,15 @@ pub(crate) enum Pictures {
 }
 
 impl Pictures {
-    /// How they stand at `now`, the last having come at `last`.
-    fn at(last: Option<Instant>, now: Instant) -> Pictures {
-        match last {
-            None => Pictures::Awaited,
-            Some(last) if now.saturating_duration_since(last) < PICTURES_STOPPED => {
-                Pictures::Coming
-            }
-            Some(_) => Pictures::Stopped,
+    /// How they stand at `now`, the last having come at `last`, the stream bound at `bound`: a
+    /// bound stream with no picture for `PICTURES_STOPPED` is a camera off, as AV Calling §2.5 has it.
+    fn at(last: Option<Instant>, bound: Option<Instant>, now: Instant) -> Pictures {
+        let fresh = |since: Instant| now.saturating_duration_since(since) < PICTURES_STOPPED;
+        match (last, bound) {
+            (Some(last), _) if fresh(last) => Pictures::Coming,
+            (Some(_), _) => Pictures::Stopped,
+            (None, Some(bound)) if !fresh(bound) => Pictures::Stopped,
+            (None, _) => Pictures::Awaited,
         }
     }
 }
@@ -118,7 +121,7 @@ impl Shown {
             .seen
             .as_ref()
             .and_then(|seen| *seen.lock().unwrap_or_else(PoisonError::into_inner));
-        Pictures::at(last, Instant::now())
+        Pictures::at(last, self.bound, Instant::now())
     }
 }
 
@@ -361,6 +364,7 @@ impl Foon {
             activity: Arc::new(Activity::new()),
             talker: None,
             seen: None,
+            bound: None,
         }
     }
 
@@ -496,6 +500,7 @@ impl Foon {
                         self.call_player(super::network::video_id(talker), name, pictures);
                     shown.talker = Some(talker);
                     shown.seen = Some(seen);
+                    shown.bound = Some(Instant::now());
                     Some(shown)
                 }
                 _ => None,
@@ -678,10 +683,17 @@ mod tests {
     #[test]
     fn pictures_that_stop_show_the_camera_off() {
         let now = Instant::now() + Duration::from_secs(10);
-        assert_eq!(Pictures::at(None, now), Pictures::Awaited);
+        assert_eq!(Pictures::at(None, None, now), Pictures::Awaited);
         let recent = now - Duration::from_millis(100);
-        assert_eq!(Pictures::at(Some(recent), now), Pictures::Coming);
+        assert_eq!(Pictures::at(Some(recent), None, now), Pictures::Coming);
         let stopped = now - PICTURES_STOPPED;
-        assert_eq!(Pictures::at(Some(stopped), now), Pictures::Stopped);
+        assert_eq!(Pictures::at(Some(stopped), None, now), Pictures::Stopped);
+        // A bound stream that never brings a picture: its camera is off after a second.
+        assert_eq!(Pictures::at(None, Some(recent), now), Pictures::Awaited);
+        assert_eq!(Pictures::at(None, Some(stopped), now), Pictures::Stopped);
+        assert_eq!(
+            Pictures::at(Some(recent), Some(stopped), now),
+            Pictures::Coming
+        );
     }
 }

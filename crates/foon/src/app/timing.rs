@@ -1,4 +1,4 @@
-//! How long after it was taken each picture a Mac's camera sends comes out of its coder, in stages: to the camera's callback, which shows it here first, then through the coder. From that, how much later than the transit its pictures go.
+//! How long after it was taken each picture a Mac's camera sends has left, in stages: to the camera's callback, which shows it here first, then through the coder, then out in its frames. From that, how much later than the transit its pictures go.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
 use std::collections::VecDeque;
@@ -19,8 +19,8 @@ const WARMING: u32 = 30;
 const LEARNING: u32 = 120;
 /// The share of pictures that leave in time.
 const ON_TIME: f64 = 0.98;
-/// What a coded picture's frames take to leave, a quarter millisecond each.
-const SENDING: Duration = Duration::from_millis(5);
+/// The octets a picture's frames carry each second, one a quarter millisecond, as Basic Video's reservation counts them.
+const SENT_A_SECOND: u64 = 5_850_000;
 /// The most later pictures go, whatever a camera needs.
 const MOST_LAG: Duration = Duration::from_millis(100);
 
@@ -86,6 +86,8 @@ pub(crate) struct Timing {
     learned: Spread,
     to_callback: Spread,
     coding: Spread,
+    /// What each picture's frames take to leave, by its size.
+    sending: Spread,
     over: u32,
 }
 
@@ -98,9 +100,16 @@ impl Timing {
         self.shown.push_back(now);
     }
 
-    /// The coder gave back the picture `taken` then, now.
-    pub(crate) fn coded(&mut self, taken: Instant, now: Instant) {
-        let total = now.saturating_duration_since(taken);
+    /// The coder gave back the picture `taken` then, now, `octets` long; its last frame leaves once all its frames have.
+    pub(crate) fn coded(&mut self, taken: Instant, now: Instant, octets: usize) {
+        let sending = Duration::from_nanos(
+            u64::try_from(octets)
+                .unwrap_or(u64::MAX)
+                .saturating_mul(1_000_000_000)
+                / SENT_A_SECOND,
+        );
+        self.sending.add(sending);
+        let total = now.saturating_duration_since(taken) + sending;
         self.total.add(total);
         if self.total.total() > WARMING {
             self.learned.add(total);
@@ -123,20 +132,22 @@ impl Timing {
         if self.learned.total() < LEARNING {
             return None;
         }
-        let coded = Duration::from_millis(u64::try_from(self.learned.within(ON_TIME)).ok()?);
-        Some((coded + SENDING).saturating_sub(BUDGET).min(MOST_LAG))
+        let sent = Duration::from_millis(u64::try_from(self.learned.within(ON_TIME)).ok()?);
+        Some(sent.saturating_sub(BUDGET).min(MOST_LAG))
     }
 
     pub(crate) fn told(&self) -> String {
         format!(
-            "{} pictures coded, {} more than {:.1} ms after they were taken; \
-             taken to coded: {}; taken to the camera's callback: {}; callback to coded: {}",
+            "{} pictures coded, {} sent more than {:.1} ms after they were taken; \
+             taken to sent: {}; taken to the camera's callback: {}; callback to coded: {}; \
+             sending: {}",
             self.total.total(),
             self.over,
             BUDGET.as_secs_f64() * 1e3,
             self.total.told(),
             self.to_callback.told(),
-            self.coding.told()
+            self.coding.told(),
+            self.sending.told()
         )
     }
 }
@@ -154,7 +165,7 @@ mod tests {
         for index in 0..10u32 {
             let taken = start + MS * (index * 33);
             timing.shown(taken + MS * 20);
-            timing.coded(taken, taken + MS * (20 + 25 + index));
+            timing.coded(taken, taken + MS * (20 + 25 + index), 0);
         }
         assert_eq!(timing.total.total(), 10);
         assert_eq!(timing.over, 5);
@@ -165,19 +176,20 @@ mod tests {
 
     #[test]
     fn a_slow_camera_sends_as_late_as_it_needs_once_it_warmed_up() {
+        // Pictures each 5 ms of frames.
         fn timed(pictures: &[(u32, u64)]) -> Timing {
             let start = Instant::now();
             let mut timing = Timing::default();
             for (count, ms) in pictures {
                 for _ in 0..*count {
-                    timing.coded(start, start + MS * u32::try_from(*ms).unwrap());
+                    timing.coded(start, start + MS * u32::try_from(*ms).unwrap(), 29_250);
                 }
             }
             timing
         }
         let warmed = (WARMING, 300);
         assert_eq!(timed(&[warmed, (LEARNING - 1, 70)]).camera_lag(), None);
-        // 71 ms coded and 5 to send, past the 49.5 the transit leaves.
+        // 70 ms coded and 5 to send, past the 49.5 the transit leaves.
         assert_eq!(
             timed(&[warmed, (LEARNING, 70)]).camera_lag(),
             Some(Duration::from_micros(26_500))
@@ -199,7 +211,7 @@ mod tests {
         timing.shown(start + MS * 10);
         let taken = start + MS * 33;
         timing.shown(taken + MS * 10);
-        timing.coded(taken, taken + MS * 30);
+        timing.coded(taken, taken + MS * 30, 0);
         assert_eq!(timing.to_callback.within(1.0), 11);
         assert_eq!(timing.coding.within(1.0), 21);
         assert!(timing.shown.is_empty());
@@ -207,6 +219,6 @@ mod tests {
 
     #[test]
     fn with_nothing_timed_it_says_so() {
-        assert!(Timing::default().told().contains("taken to coded: none"));
+        assert!(Timing::default().told().contains("taken to sent: none"));
     }
 }

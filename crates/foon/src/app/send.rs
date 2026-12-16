@@ -80,7 +80,7 @@ pub fn camera_test(seconds: u64) -> bool {
         let timing = Arc::new(Mutex::new(Timing::default()));
         let picture = {
             let timing = timing.clone();
-            move |_: Vec<u8>, at| lock(&timing).coded(at, Instant::now())
+            move |data: Vec<u8>, at| lock(&timing).coded(at, Instant::now(), data.len())
         };
         let shown = {
             let timing = timing.clone();
@@ -171,7 +171,7 @@ impl Foon {
         let picture = {
             let (previews, shows, timing) = (previews.clone(), shows.clone(), timing.clone());
             move |data: Vec<u8>, at| {
-                lock(&timing).coded(at, Instant::now());
+                lock(&timing).coded(at, Instant::now(), data.len());
                 if !shows.load(Ordering::Relaxed) {
                     let key = codec == LiveCodec::Mjpeg || h264_key(&data);
                     let _ = previews.try_send(LiveItem::Coded(LivePicture {
