@@ -390,7 +390,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "avb-endpointd"
 version = "0.7.0"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=54c754f37632dad652dbb2f758f2ca0f7420b87c#54c754f37632dad652dbb2f758f2ca0f7420b87c"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=8b83d171e856c773266229d04d6999577ce6b319#8b83d171e856c773266229d04d6999577ce6b319"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -401,7 +401,7 @@ dependencies = [
 [[package]]
 name = "avb-media"
 version = "0.7.1"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=54c754f37632dad652dbb2f758f2ca0f7420b87c#54c754f37632dad652dbb2f758f2ca0f7420b87c"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=8b83d171e856c773266229d04d6999577ce6b319#8b83d171e856c773266229d04d6999577ce6b319"
 dependencies = [
  "atdecc",
  "avb-endpointd",
