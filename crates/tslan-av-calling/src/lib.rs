@@ -465,9 +465,7 @@ fn own_stream(
 /// one, and its Call sound output, as avb-endpointd names it.
 fn own_media(cx: &Context<'_>) -> Option<Media> {
     let entity = cx.call_entity()?;
-    let video = own_stream(cx, false, |_, format, _| {
-        avb_media::video_format(format).is_some()
-    });
+    let video = own_stream(cx, false, |_, format, _| call_video(format));
     let audio = own_stream(cx, false, |name, _, _| name == CALL_STREAM);
     Some(Media {
         entity,
@@ -476,12 +474,17 @@ fn own_media(cx: &Context<'_>) -> Option<Media> {
     })
 }
 
+/// Whether a call's pictures may go in `format`: MJPEG, H.264 or raw video.
+fn call_video(format: StreamFormat) -> bool {
+    avb_media::video_format(format).is_some() || avb_media::raw_format(format).is_some()
+}
+
 /// This computer's stream input of video, and its format.
 fn own_video_input(cx: &Context<'_>) -> Option<(u16, StreamFormat)> {
     own_stream(cx, true, |_, format, formats| {
         std::iter::once(format)
             .chain(formats.iter().copied())
-            .any(|format| avb_media::video_format(format).is_some())
+            .any(call_video)
     })
 }
 
@@ -545,5 +548,14 @@ mod tests {
             Some(vec![2])
         );
         assert_eq!(left_by_call((2, Some(Some((mac, 1)))), None), Some(vec![2]));
+    }
+
+    #[test]
+    fn calls_carry_mjpeg_h264_and_raw_video() {
+        use avb_media::video::{cvf, rvf};
+        assert!(call_video(cvf::mjpeg_format(1, 1280, 720)));
+        assert!(call_video(cvf::h264_format()));
+        assert!(call_video(rvf::basic_format(320, 240, 30)));
+        assert!(!call_video(StreamFormat(0x0205_0222_0060_0000)));
     }
 }

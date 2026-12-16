@@ -1,4 +1,4 @@
-//! A Mac's camera in a call: coded here, through AVFoundation and VideoToolbox, and sent from avb-media's own entity while the other side takes it.
+//! A Mac's camera in a call: coded here, through AVFoundation and VideoToolbox, or raw, and sent from avb-media's own entity while the other side takes it.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{SyncSender, sync_channel};
@@ -7,9 +7,9 @@ use std::time::{Duration, Instant};
 
 use avb_media::StreamFormat;
 use avb_media::video::send::{Picture, Sending};
-use avb_media::video::{Codec, video_format};
+use avb_media::video::{Codec, Packing, raw_format, video_format};
 use scramble_media::coded::{Coding, EncodedCamera};
-use scramble_media::{LiveCodec, LiveItem, LivePicture};
+use scramble_media::{LiveCodec, LiveItem, LivePicture, LiveRaw, Matrix, Sampling};
 
 use super::Foon;
 use super::timing::Timing;
@@ -72,6 +72,7 @@ pub fn camera_test(seconds: u64) -> bool {
     let formats = [
         avb_media::video::cvf::h264_format(),
         avb_media::video::cvf::mjpeg_format(MJPEG_HERE_KIND, MJPEG_HERE.0.0, MJPEG_HERE.0.1),
+        avb_media::video::rvf::basic_format(320, 240, 30),
     ];
     for format in formats {
         let Some((coding, size, bits)) = coded_here(format) else {
@@ -162,8 +163,9 @@ impl Foon {
         let sink = sending.sink();
         let previews = self.call_previews();
         let codec = match coding {
-            Coding::Mjpeg => LiveCodec::Mjpeg,
-            Coding::H264 => LiveCodec::H264,
+            Coding::Mjpeg => Some(LiveCodec::Mjpeg),
+            Coding::H264 => Some(LiveCodec::H264),
+            Coding::Raw => None,
         };
         // The camera shows its own pictures as it takes them, in place of those it sends, once it does.
         let shows = Arc::new(AtomicBool::new(false));
@@ -171,15 +173,20 @@ impl Foon {
         let picture = {
             let (previews, shows, timing) = (previews.clone(), shows.clone(), timing.clone());
             move |data: Vec<u8>, at| {
-                lock(&timing).coded(at, Instant::now(), data.len());
+                // Raw lines go out across a frame period, not at the reservation's rate.
+                let octets = if codec.is_some() { data.len() } else { 0 };
+                lock(&timing).coded(at, Instant::now(), octets);
                 if !shows.load(Ordering::Relaxed) {
-                    let key = codec == LiveCodec::Mjpeg || h264_key(&data);
-                    let _ = previews.try_send(LiveItem::Coded(LivePicture {
-                        codec,
-                        data: data.clone(),
-                        key,
-                        at: None,
-                    }));
+                    let preview = match codec {
+                        Some(codec) => LiveItem::Coded(LivePicture {
+                            codec,
+                            key: codec == LiveCodec::Mjpeg || h264_key(&data),
+                            data: data.clone(),
+                            at: None,
+                        }),
+                        None => LiveItem::Raw(uyvy_planes(&data, size)),
+                    };
+                    let _ = previews.try_send(preview);
                 }
                 sink.send(Picture::new(data, at));
             }
@@ -219,8 +226,12 @@ impl Foon {
     }
 }
 
-/// How foon codes `format`: H.264 at [`H264_HERE`], or MJPEG of its own type at the format's size with bits for its area; none for another.
+/// How foon codes `format`: H.264 at [`H264_HERE`], MJPEG of its own type at the format's size with bits for its area, or raw 4:2:2 at the format's size; none for another.
 fn coded_here(format: StreamFormat) -> Option<(Coding, (u32, u32), usize)> {
+    if let Some(raw) = raw_format(format) {
+        let size = (u32::from(raw.width), u32::from(raw.height));
+        return (raw.packing() == Some(Packing::Uyvy)).then_some((Coding::Raw, size, 0));
+    }
     let video = video_format(format)?;
     match (video.codec, video.size) {
         (Codec::H264, _) => Some((Coding::H264, H264_HERE.0, H264_HERE.1)),
@@ -231,6 +242,31 @@ fn coded_here(format: StreamFormat) -> Option<(Coding, (u32, u32), usize)> {
             Some((Coding::Mjpeg, size, usize::try_from(bits).ok()?))
         }
         _ => None,
+    }
+}
+
+/// A raw picture's UYVY lines as planes, for this side's own view: 4:2:2 in BT.709 at video range, as scramble-media makes them.
+fn uyvy_planes(data: &[u8], (width, height): (u32, u32)) -> LiveRaw {
+    let mut y = Vec::with_capacity(data.len() / 2);
+    let (mut cb, mut cr) = (
+        Vec::with_capacity(data.len() / 4),
+        Vec::with_capacity(data.len() / 4),
+    );
+    for &[blue, left, red, right] in data.as_chunks::<4>().0 {
+        y.extend_from_slice(&[left, right]);
+        cb.push(blue);
+        cr.push(red);
+    }
+    LiveRaw {
+        width,
+        height,
+        sampling: Sampling::Yuv422,
+        y,
+        cb,
+        cr,
+        matrix: Matrix::Bt709,
+        full_range: false,
+        at: None,
     }
 }
 
@@ -272,6 +308,23 @@ mod tests {
             Some((Coding::Mjpeg, (1920, 1080), 45_000_000))
         );
         assert_eq!(coded_here(cvf::mjpeg_format(0, 1280, 720)), None);
+        assert_eq!(
+            coded_here(avb_media::video::rvf::basic_format(320, 240, 30)),
+            Some((Coding::Raw, (320, 240), 0))
+        );
         assert_eq!(mjpeg_kind(cvf::mjpeg_format(0, 1280, 720)), 0);
+    }
+
+    #[test]
+    fn raw_lines_come_apart_into_planes() {
+        let raw = uyvy_planes(&[10, 20, 30, 40, 11, 21, 31, 41], (4, 1));
+        assert_eq!(
+            (raw.y, raw.cb, raw.cr),
+            (vec![20, 40, 21, 41], vec![10, 11], vec![30, 31])
+        );
+        assert_eq!(
+            (raw.width, raw.height, raw.sampling),
+            (4, 1, Sampling::Yuv422)
+        );
     }
 }

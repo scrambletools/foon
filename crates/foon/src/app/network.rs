@@ -147,18 +147,47 @@ pub(crate) fn live_pictures(
 ) -> scramble_media::LiveVideo {
     let mut next = watching.open();
     scramble_media::LiveVideo::new(Box::new(move |timeout| {
-        let coded = next(timeout)?;
+        let picture = next(timeout)?;
         seen();
-        Some(scramble_media::LiveItem::Coded(
-            scramble_media::LivePicture {
-                codec: match coded.codec {
-                    avb_media::Codec::H264 => scramble_media::LiveCodec::H264,
-                    avb_media::Codec::Mjpeg => scramble_media::LiveCodec::Mjpeg,
-                },
-                data: coded.data,
-                key: coded.key,
-                at: coded.at,
-            },
-        ))
+        Some(match picture {
+            avb_media::Watched::Coded(coded) => {
+                scramble_media::LiveItem::Coded(scramble_media::LivePicture {
+                    codec: match coded.codec {
+                        avb_media::Codec::H264 => scramble_media::LiveCodec::H264,
+                        avb_media::Codec::Mjpeg => scramble_media::LiveCodec::Mjpeg,
+                    },
+                    data: coded.data,
+                    key: coded.key,
+                    at: coded.at,
+                })
+            }
+            avb_media::Watched::Raw(raw) => scramble_media::LiveItem::Raw(live_raw(&raw)),
+        })
     }))
+}
+
+/// The `colorspace` of a raw video format in BT.709 (IEEE 1722 Table 43).
+const RAW_BT709: u8 = 0x8;
+
+/// A raw picture as a player shows it: whole once its last line is due, in the matrix its format names, BT.601 where it names only YCbCr.
+fn live_raw(picture: &avb_media::rvf::Picture) -> scramble_media::LiveRaw {
+    let planes = picture.planes();
+    scramble_media::LiveRaw {
+        width: u32::from(picture.format.width),
+        height: u32::from(picture.format.height),
+        sampling: match picture.packing {
+            avb_media::Packing::Uyvy => scramble_media::Sampling::Yuv422,
+            avb_media::Packing::Yuv420Pairs => scramble_media::Sampling::Yuv420,
+        },
+        y: planes.y,
+        cb: planes.cb,
+        cr: planes.cr,
+        matrix: if picture.format.colorspace == RAW_BT709 {
+            scramble_media::Matrix::Bt709
+        } else {
+            scramble_media::Matrix::Bt601
+        },
+        full_range: false,
+        at: picture.last_at,
+    }
 }

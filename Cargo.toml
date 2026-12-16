@@ -14,13 +14,13 @@ tslan-av-calling = { path = "crates/tslan-av-calling", version = "0.7.0" }
 call-mailbox = { path = "crates/call-mailbox", version = "0.7.0" }
 mailbox-server = { path = "crates/mailbox-server", version = "0.7.0" }
 internet-calling = { path = "crates/internet-calling", version = "0.7.0" }
-atdecc = "0.3.1"
-avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "7d099b9f1ebbbf40526aafbd83a089c859acdc1d", version = "0.7.1" }
+atdecc = "0.5.1"
+avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "54c754f37632dad652dbb2f758f2ca0f7420b87c", version = "0.7.1" }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "7d099b9f1ebbbf40526aafbd83a089c859acdc1d", version = "0.5.0" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "54c754f37632dad652dbb2f758f2ca0f7420b87c", version = "0.7.0" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
-scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "f637004d8c4ebb6240d1158c1b91e1e44b2d31a6", version = "0.1.0" }
+scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "0067e78c089f7316c4149123629d158a80346174", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
 scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b", version = "0.1.0" }
 
