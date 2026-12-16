@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Le release per Windows sono firmate da Scramble Tools LLC, e quelle per macOS con il Developer ID di Scramble Tools e autenticate da Apple; vedi i <a1>criteri di firma del codice</a1>",
  "fc25448f9c46": "Le specifiche di foon: i sistemi e i processori su cui funziona, le chiamate su una rete AVB, le chiamate via Internet, le sue lingue, il software su cui si basa, dove conserva le impostazioni, e la sua licenza e privacy.",
  "extra:policy-note": "Questa traduzione è fornita per comodità; la versione inglese di questi criteri è quella che fa fede.",
- "extra:language-menu": "Lingua"
+ "extra:language-menu": "Lingua",
+ "extra:shot-language": "Questa schermata è in inglese. foon è disponibile anche in molte altre lingue."
 }

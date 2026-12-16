@@ -1073,5 +1073,9 @@
  "extra:language-menu": {
   "page": "index.html",
   "text": "Language"
+ },
+ "extra:shot-language": {
+  "page": "index.html",
+  "text": "This screenshot is in English. foon is also available in many other languages."
  }
 }

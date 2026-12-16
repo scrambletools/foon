@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "A Windows-kiadásokat a Scramble Tools LLC írja alá, a macOS-kiadásokat pedig a Scramble Tools Developer ID-ja, és az Apple hitelesíti; lásd a <a1>kódaláírási szabályzatot</a1>",
  "fc25448f9c46": "A foon műszaki adatai: a rendszerek és processzorok, amelyeken fut, hívások AVB-hálózaton és az interneten át, a nyelvei, a szoftver, amelyre épül, hol tárolja a beállításait, valamint a licence és az adatvédelem.",
  "extra:policy-note": "Ez a fordítás a kényelmet szolgálja; a szabályzat angol nyelvű változata az irányadó.",
- "extra:language-menu": "Nyelv"
+ "extra:language-menu": "Nyelv",
+ "extra:shot-language": "Ez a képernyőkép angol nyelvű. A foon sok más nyelven is elérhető."
 }

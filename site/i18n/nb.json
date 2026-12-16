@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Windows-utgivelser signeres av Scramble Tools LLC, og macOS-utgivelser med Developer ID-en til Scramble Tools og notariseres av Apple; se <a1>retningslinjene for kodesignering</a1>",
  "fc25448f9c46": "foons spesifikasjoner: systemene og prosessorene den kjører på, samtaler på et AVB-nettverk, samtaler over internett, språkene, programvaren den er bygget på, hvor den lagrer innstillingene sine, og lisens og personvern.",
  "extra:policy-note": "Denne oversettelsen er gitt for enkelhets skyld; det er den engelske versjonen av disse retningslinjene som gjelder.",
- "extra:language-menu": "Språk"
+ "extra:language-menu": "Språk",
+ "extra:shot-language": "Dette skjermbildet er på engelsk. foon finnes også på mange andre språk."
 }

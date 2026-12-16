@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Windows 版リリースには Scramble Tools LLC が署名し、macOS 版リリースには Scramble Tools の Developer ID で署名して Apple の公証を受けています。詳しくは<a1>コード署名ポリシー</a1>をご覧ください",
  "fc25448f9c46": "foon の仕様：動作するシステムとプロセッサ、AVB ネットワーク上の通話、インターネット経由の通話、言語、foon を支えるソフトウェア、設定の保存場所、ライセンスとプライバシー。",
  "extra:policy-note": "この翻訳は便宜のために提供されています。適用されるのは、このポリシーの英語版です。",
- "extra:language-menu": "言語"
+ "extra:language-menu": "言語",
+ "extra:shot-language": "このスクリーンショットは英語です。foon はほかにも多くの言語で使えます。"
 }

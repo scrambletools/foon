@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Les versions per al Windows les signa Scramble Tools LLC, i les del macOS es signen amb el Developer ID de Scramble Tools i les notaritza Apple; consulta la <a1>política de signatura de codi</a1>",
  "fc25448f9c46": "Especificacions del foon: els sistemes i processadors on funciona, les trucades en una xarxa AVB, les trucades per internet, les seves llengües, el programari en què es basa, on desa la configuració, i la seva llicència i privadesa.",
  "extra:policy-note": "Aquesta traducció s’ofereix per comoditat; la versió en anglès d’aquesta política és la que s’aplica.",
- "extra:language-menu": "Llengua"
+ "extra:language-menu": "Llengua",
+ "extra:shot-language": "Aquesta captura de pantalla és en anglès. El foon també està disponible en moltes altres llengües."
 }

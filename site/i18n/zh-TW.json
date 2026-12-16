@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Windows 版本由 Scramble Tools LLC 簽署，macOS 版本以 Scramble Tools 的 Developer ID 簽署並經過 Apple 公證；請參閱<a1>程式碼簽署政策</a1>",
  "fc25448f9c46": "foon 規格：它執行的系統和處理器，AVB 網路上的通話，透過網際網路通話，語言，建構它的軟體，它儲存設定的位置，以及授權與隱私權。",
  "extra:policy-note": "本翻譯僅供參考；本政策以英文版為準。",
- "extra:language-menu": "語言"
+ "extra:language-menu": "語言",
+ "extra:shot-language": "此截圖為英文介面。foon 也支援許多其他語言。"
 }

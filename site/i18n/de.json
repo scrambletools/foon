@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Windows-Releases sind von Scramble Tools LLC signiert, macOS-Releases mit der Developer ID von Scramble Tools und von Apple notarisiert; siehe die <a1>Richtlinie zur Codesignierung</a1>",
  "fc25448f9c46": "Technische Daten von foon: die Systeme und Prozessoren, auf denen es läuft, Anrufe in einem AVB-Netzwerk, Anrufe über das Internet, seine Sprachen, die Software, auf der es aufbaut, wo es seine Einstellungen speichert, sowie Lizenz und Datenschutz.",
  "extra:policy-note": "Diese Übersetzung wird der Einfachheit halber bereitgestellt; maßgeblich ist die englische Fassung dieser Richtlinie.",
- "extra:language-menu": "Sprache"
+ "extra:language-menu": "Sprache",
+ "extra:shot-language": "Dieser Screenshot ist auf Englisch. foon gibt es auch in vielen anderen Sprachen."
 }

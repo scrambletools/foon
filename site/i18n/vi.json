@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Bản phát hành cho Windows được Scramble Tools LLC ký, còn bản cho macOS được ký bằng Developer ID của Scramble Tools và được Apple công chứng; xem <a1>chính sách ký mã</a1>",
  "fc25448f9c46": "Thông số kỹ thuật của foon: các hệ thống và bộ xử lý nó chạy được, cuộc gọi trong mạng AVB, cuộc gọi qua Internet, ngôn ngữ, phần mềm nền tảng, nơi lưu cài đặt, cùng giấy phép và quyền riêng tư.",
  "extra:policy-note": "Bản dịch này chỉ nhằm thuận tiện cho bạn; phiên bản tiếng Anh của chính sách này là bản có hiệu lực.",
- "extra:language-menu": "Ngôn ngữ"
+ "extra:language-menu": "Ngôn ngữ",
+ "extra:shot-language": "Ảnh chụp màn hình này bằng tiếng Anh. foon còn có nhiều ngôn ngữ khác."
 }

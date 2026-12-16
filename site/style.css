@@ -195,6 +195,21 @@ h3 { font-size: 20px; margin: 0 0 6px; font-weight: 650; }
 .shot.plain { border-radius: 8px; }
 .shot-link { display: block; border-radius: 16px; cursor: zoom-in; }
 .shot-link:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+/* Says a screenshot is of the English app, on hover or keyboard focus. */
+.shot-link { position: relative; }
+.shot-note {
+  position: absolute; inset-inline-start: 12px; bottom: 12px; max-width: calc(100% - 24px);
+  box-sizing: border-box; padding: 6px 12px; border-radius: 999px;
+  background: rgb(0 0 0 / 0.72); color: #ffffff; font-size: 13px; font-weight: 500; line-height: 18px;
+  opacity: 0; transition: opacity 150ms ease; pointer-events: none;
+}
+.shot-link:focus-visible .shot-note { opacity: 1; }
+@media (hover: hover) {
+  .shot-link:hover .shot-note { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot-note { transition: none; }
+}
 
 /* A screenshot opened over the page, as large as the window allows but no larger than its own size. */
 .viewer {

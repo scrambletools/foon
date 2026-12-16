@@ -263,5 +263,6 @@
  "5da22d0f1ae0": "Windows 릴리스는 Scramble Tools LLC가 서명하고, macOS 릴리스는 Scramble Tools의 Developer ID로 서명해 Apple의 공증을 받음. <a1>코드 서명 정책</a1> 참고",
  "fc25448f9c46": "foon 사양: 실행되는 시스템과 프로세서, AVB 네트워크에서 통화, 인터넷으로 통화, 언어, foon을 이루는 소프트웨어, 설정 저장 위치, 라이선스와 개인정보 보호.",
  "extra:policy-note": "이 번역은 편의를 위해 제공됩니다. 적용되는 것은 이 정책의 영어판입니다.",
- "extra:language-menu": "언어"
+ "extra:language-menu": "언어",
+ "extra:shot-language": "이 스크린샷은 영어로 되어 있습니다. foon에서는 다른 여러 언어도 사용할 수 있습니다."
 }

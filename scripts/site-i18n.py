@@ -75,6 +75,9 @@ EXTRAS = {
     "English version of this policy is the one that applies.",
     # The language menu's label, which the app has no word of its own for.
     "extra:language-menu": "Language",
+    # Shown over each screenshot on hover, since every shot is of the English app.
+    "extra:shot-language": "This screenshot is in English. foon is also "
+    "available in many other languages.",
 }
 
 
@@ -634,8 +637,14 @@ def build_page(page, language, names, source_texts, release, pkgbuild, shown):
     for start, end, replacement in sorted(replacements, reverse=True):
         out = out[:start] + replacement + out[end:]
 
+    shot_note = html.escape(
+        found_translations.get("extra:shot-language") or EXTRAS["extra:shot-language"]
+    )
     out = re.sub(
-        r'(<img class="shot[^"]*" src="([^"]+)"[^>]*>)', r'<a class="shot-link" href="\2">\1</a>', out
+        r'(<img class="shot[^"]*" src="([^"]+)"[^>]*>)',
+        lambda m: f'<a class="shot-link" href="{m.group(2)}">{m.group(1)}'
+        f'<span class="shot-note" aria-hidden="true">{shot_note}</span></a>',
+        out,
     )
     if 'class="shot-link"' in out:
         out = out.replace("</body>", viewer(names[language]["common-close"]) + "\n</body>", 1)
