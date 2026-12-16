@@ -420,8 +420,10 @@ impl Foon {
     }
 
     fn call_name_row(&self) -> Element<'_, SettingsMessage> {
+        let computer = avb_media::computer_name();
+        // The computer's name shows while the field is empty, as that's the name it stands for.
         let field = component::text_field(
-            crate::fl!("settings-avb-call-name"),
+            computer.clone(),
             &self.settings.call_name,
             Backdrop::Surface,
             |input| {
@@ -431,10 +433,8 @@ impl Foon {
             },
         );
         column![
-            note(crate::fl!(
-                "settings-avb-call-name-note",
-                name = avb_media::computer_name()
-            )),
+            scramble_ui::styled(crate::fl!("settings-avb-call-name"), Type::BodyLarge),
+            note(crate::fl!("settings-avb-call-name-note", name = computer)),
             field,
         ]
         .spacing(8)
@@ -532,12 +532,26 @@ impl Foon {
 
     /// Light or dark, colors, and how a call's buttons float and move, as plaa's Appearance are.
     fn appearance_settings(&self) -> Element<'_, SettingsMessage> {
-        let appearance = self.settings.appearance;
-        let choice = |glyph: Icon, label: String, value: Appearance| {
-            scramble_ui::with_icon(Kind::Tonal, glyph, label)
-                .selected(appearance == value)
-                .on_press(SettingsMessage::Appearance(value))
-        };
+        // A drop-down, as three buttons side by side don't fit foon's narrow window in every language.
+        let looks = [
+            (Appearance::System, crate::fl!("settings-appearance-system")),
+            (Appearance::Light, crate::fl!("settings-appearance-light")),
+            (Appearance::Dark, crate::fl!("settings-appearance-dark")),
+        ];
+        let shown = looks
+            .iter()
+            .find(|(value, _)| *value == self.settings.appearance)
+            .map(|(_, label)| label.clone());
+        let labels: Vec<String> = looks.iter().map(|(_, label)| label.clone()).collect();
+        let appearance = dropdown::pick(labels, shown, move |picked| {
+            SettingsMessage::Appearance(
+                looks
+                    .iter()
+                    .find(|(_, label)| *label == picked)
+                    .map_or(Appearance::System, |(value, _)| *value),
+            )
+        })
+        .width(Fill);
         let accent_note = match (
             self.settings.system_accent,
             &self.omarchy,
@@ -570,23 +584,7 @@ impl Foon {
         };
         column![
             component::section(crate::fl!("settings-appearance")),
-            component::connected(vec![
-                choice(
-                    Icon::Settings,
-                    crate::fl!("settings-appearance-system"),
-                    Appearance::System
-                ),
-                choice(
-                    Icon::LightMode,
-                    crate::fl!("settings-appearance-light"),
-                    Appearance::Light
-                ),
-                choice(
-                    Icon::DarkMode,
-                    crate::fl!("settings-appearance-dark"),
-                    Appearance::Dark
-                ),
-            ]),
+            appearance,
             component::section(crate::fl!("settings-colors")),
             switch_row(
                 crate::fl!("settings-system-accent"),
