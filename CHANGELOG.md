@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.7.0] - 2026-12-14
+## [0.7.0] - 2026-12-16
 
 foon's first release. It makes the video calls plaa made before plaa
 0.8.0.
