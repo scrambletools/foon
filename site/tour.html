@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A tour of foon</title>
-<meta name="description" content="A tour of foon: calls on your AVB network, call links and calls over the internet, what a call shows, ringing with the window closed, Settings, coming from plaa, each system, updates and the command line.">
+<meta name="description" content="A tour of foon: calls on your AVB network, call links and calls over the internet, what a call shows, ringing with the window closed, Settings, coming from plaa, each system, updates, running your own call service and the command line.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -35,6 +35,7 @@
 <li><a href="#plaa">Coming from plaa</a></li>
 <li><a href="#system">On each system</a></li>
 <li><a href="#updates">Updates</a></li>
+<li><a href="#own-service">Your own call service</a></li>
 <li><a href="#command-line">Command line</a></li>
 </ul>
   </nav>
@@ -86,8 +87,9 @@ its secret, after <code>#</code>, which stays between the two computers
 and never reaches foon's call service. Anyone with the link can call
 this computer until it ends or you withdraw it, so send it only to
 whoever you want to hear from.</p>
-<p>The links ring through foon's call service, which passes a call's
-messages between the two computers until it ends. While foon can't reach
+<p>The links ring through foon's call service, or
+<a href="#own-service">one you run</a>, which passes a call's messages
+between the two computers until it ends. While foon can't reach
 the service, the window says so and keeps trying, and your links can't
 ring until it gets through.</p>
 
@@ -141,7 +143,8 @@ Escape. It has:</p>
 the other computers list this one as, the wired port, and on Linux and
 macOS the camera those calls send.</li>
 <li>Tray icon, or Menu bar item on a Mac.</li>
-<li>Internet calls, with the camera and microphone they send.</li>
+<li>Internet calls, with the camera and microphone they send, and the
+call service they ring through.</li>
 <li>OpenH264 Video Codec provided by Cisco Systems, Inc., which foon
 downloads from Cisco when you turn it on, for computers with no hardware
 video encoder. Turning it off stops foon using it.</li>
@@ -186,6 +189,99 @@ the avb-endpointd and gptpd packages it needs, for which Linux asks for
 your password. Each release carries a list of its files signed
 with foon's own key, and foon installs nothing that doesn't match it.
 While a call rings or lasts, Update and Restart waits for it to end.</p>
+
+<h2 id="own-service">Your own call service</h2>
+<p>Internet calls ring through foon's call service at
+<code>https://call.foon.run</code> unless Settings name another. You can
+run your own from foon's source in one of two ways: as a Cloudflare
+Worker on your own Cloudflare account, which Cloudflare's free plan
+covers, or as <code>foon-mailbox</code> on a Linux server of yours. The
+service keeps each computer's mailbox: a hash of its key and the links it
+made. A call's sound and pictures never pass through it.</p>
+<p>Two computers can call each other only when both name the same
+service, so give its address to everyone who calls your links. Links made
+through it still start with <code>https://call.foon.run/</code>, as foon
+rings every link through the service its own Settings name. Opened in a
+browser, such a link still shows the page from call.foon.run that says
+to paste it into foon.</p>
+
+<h3 id="own-cloudflare">On your Cloudflare account</h3>
+<p>You need a Cloudflare account, Rust, and Node.js, whose npx runs
+Cloudflare's wrangler. Add Rust's WebAssembly target and worker-build,
+which builds the Worker:</p>
+<pre><code>rustup target add wasm32-unknown-unknown
+cargo install worker-build --version 0.9.0</code></pre>
+<p>Get the source of the foon release you run:</p>
+<pre><code>git clone --branch v0.7.0 https://github.com/scrambletools/foon
+cd foon/service</code></pre>
+<p>In <code>wrangler.toml</code>, delete the line that starts with
+<code>routes</code>. It puts the Worker on call.foon.run, which only
+foon's own Cloudflare account can serve. Then sign in to Cloudflare and
+deploy the Worker. If your account has no workers.dev subdomain yet,
+wrangler asks you to choose one.</p>
+<pre><code>npx wrangler@4.173.1 login
+npx wrangler@4.173.1 deploy</code></pre>
+<p>wrangler says where the Worker runs, such as
+<code>https://foon-mailbox.example.workers.dev</code>. That is the
+address to name in Settings.</p>
+<p>Without relays, a call connects only where the two computers can reach
+each other directly. To give calls Cloudflare's TURN relays, create a TURN
+key in the Cloudflare dashboard under Realtime, then TURN Server, and keep
+its key ID and secret, which Cloudflare shows only once. Then create an
+account API token with the permission Account Analytics, Read, which lets
+the Worker see how much it has relayed. Your account ID is under Account
+Details on the Workers &amp; Pages page. Give the Worker these four as
+secrets: TURN_KEY_ID is the key ID, TURN_KEY_API_TOKEN the key's secret,
+ACCOUNT_ID the account ID, and ANALYTICS_API_TOKEN the token. wrangler
+asks for each value:</p>
+<pre><code>npx wrangler@4.173.1 secret put TURN_KEY_ID
+npx wrangler@4.173.1 secret put TURN_KEY_API_TOKEN
+npx wrangler@4.173.1 secret put ACCOUNT_ID
+npx wrangler@4.173.1 secret put ANALYTICS_API_TOKEN</code></pre>
+<p>As each call rings, the Worker makes relay credentials for it that last four
+hours at most, and revokes them when the call ends. Cloudflare relays
+the first 1,000 GB a month free, and the Worker gives no relays once
+your account has relayed 700 GB in 31 days, or while it can't read that
+figure. Without all four secrets, calls ring with no relays.</p>
+
+<h3 id="own-server">On a server of your own</h3>
+<p><code>foon-mailbox</code> runs on a Linux server with systemd, a
+public address, and a domain name that leads to it, such as
+calls.example.com. It answers on port 443 with a certificate from Let's
+Encrypt, which certbot gets on port 80, so both ports need to be open.
+With Rust, a C compiler and certbot on the server, build it and install
+it:</p>
+<pre><code>git clone --branch v0.7.0 https://github.com/scrambletools/foon
+cd foon
+cargo build --release -p mailbox-server
+sudo install target/release/foon-mailbox /usr/local/bin/</code></pre>
+<p>Make the user it runs as, get the certificate, and install certbot's
+hook, which copies each renewed certificate where the service reads it.
+Run the hook once by hand for the first certificate:</p>
+<pre><code>sudo useradd --system --home-dir /var/lib/foon-mailbox foon-mailbox
+sudo certbot certonly --standalone -d calls.example.com
+sudo install packaging/mailbox-server/certbot-deploy-hook /etc/letsencrypt/renewal-hooks/deploy/foon-mailbox
+sudo RENEWED_LINEAGE=/etc/letsencrypt/live/calls.example.com /etc/letsencrypt/renewal-hooks/deploy/foon-mailbox</code></pre>
+<p>Then install its systemd unit and start it:</p>
+<pre><code>sudo install -m 644 packaging/mailbox-server/foon-mailbox.service /etc/systemd/system/
+sudo systemctl enable --now foon-mailbox</code></pre>
+<p>It keeps the mailboxes in <code>/var/lib/foon-mailbox/mailboxes</code>,
+a small file each, lets expired links go every hour, and loads a renewed
+certificate within the hour. <code>journalctl -u foon-mailbox</code>
+shows what it says. The address to name in Settings is
+<code>https://calls.example.com</code>. <code>foon-mailbox</code> gives
+calls no relays, so a call connects only where the two computers can
+reach each other directly.</p>
+
+<h3 id="own-settings">Naming it in foon</h3>
+<p>In Settings, under Internet calls, type the service's address into
+Call service and press Enter while no call is open. foon moves to it at
+once, and an empty field means call.foon.run. A computer has a mailbox
+of its own on each service it uses, so the links it made on one ring
+only while foon names that one.</p>
+<p>Calls also ask Cloudflare's STUN server, stun.cloudflare.com, for
+each computer's address outside its network. The <code>stun</code> key
+in foon.toml names others, as a list of <code>host:port</code>.</p>
 
 <h2 id="command-line">Command line</h2>
 <div class="table"><table>
