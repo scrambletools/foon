@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>foon specifications</title>
-<meta name="description" content="foon's specifications: the systems and processors it runs on, calls on an AVB network, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its license and privacy.">
+<meta name="description" content="foon's specifications: the systems and processors it runs on, calls on an AVB network and the hardware they need, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its license and privacy.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -28,6 +28,7 @@
 <ul>
 <li><a href="#systems">Systems</a></li>
 <li><a href="#network-calls">Calls on the network</a></li>
+<li><a href="#network-hardware">Hardware for network calls</a></li>
 <li><a href="#internet-calls">Calls over the internet</a></li>
 <li><a href="#languages">Languages</a></li>
 <li><a href="#technology">Technology</a></li>
@@ -63,6 +64,19 @@
 <tr><th>Time</th><td>Sound and pictures lined up on gPTP time: from gptpd on Linux, on an interface with a PTP hardware clock such as Intel's I210; the Mac's own on macOS</td></tr>
 <tr><th>Ringing</th><td>On Linux, avb-endpointd starts foon over D-Bus when a call rings, and mutes the call as soon as foon goes away; on a Mac, foon starts at login with calls and the menu bar item on</td></tr>
 <tr><th>Beside plaa</th><td>Camera off and Mute in a call hold off plaa's Camera Sharing and Mic Sharing until the camera is back on, the microphone unmuted or the call over</td></tr>
+</tbody></table>
+
+<h2 id="network-hardware">Hardware for calls on the network</h2>
+<table class="spec"><tbody>
+<tr><th>Port on Linux</th><td>A wired Ethernet port whose card has a PTP hardware clock and hardware time stamps, which gptpd needs; gptpd is tested on Intel's I210 and I226</td></tr>
+<tr><th>Port on a Mac</th><td>A wired Ethernet port with AVB turned on in Audio MIDI Setup's Network Device Browser</td></tr>
+<tr><th>Checking a port</th><td><code>foon --interfaces</code> lists the wired ports and says which can take calls</td></tr>
+<tr><th>Windows</th><td>No calls on the network; calls over the internet only</td></tr>
+<tr><th>Between computers</th><td>Ethernet switches that are AVB bridges, which carry gPTP time and reserve bandwidth for streams, or a cable straight from one computer to the other</td></tr>
+<tr><th>Link speed</th><td>100 Mbit/s or faster, full duplex: a call's pictures, 720p in MJPEG or H.264, reserve about 49 Mbit/s each way, leaving room for the sound on a 100 Mbit/s link</td></tr>
+<tr><th>Camera on Linux</th><td>A camera that gives MJPEG at 720p or its own H.264, which avb-endpointd sends as it is</td></tr>
+<tr><th>Camera on a Mac</th><td>Any camera macOS offers, which foon codes as H.264 at 720p with VideoToolbox</td></tr>
+<tr><th>Sound</th><td>A microphone and speakers or headphones on each computer</td></tr>
 </tbody></table>
 
 <h2 id="internet-calls">Calls over the internet</h2>

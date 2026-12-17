@@ -737,6 +737,10 @@
   "page": "specs.html",
   "text": "<a1>Systems</a1>"
  },
+ "2bdd20a2b8d4": {
+  "page": "specs.html",
+  "text": "<a1>Hardware for network calls</a1>"
+ },
  "062e5ea1dbfb": {
   "page": "specs.html",
   "text": "<a1>Calls over the internet</a1>"
@@ -912,6 +916,74 @@
  "01d316a653e0": {
   "page": "specs.html",
   "text": "Camera off and Mute in a call hold off plaa's Camera Sharing and Mic Sharing until the camera is back on, the microphone unmuted or the call over"
+ },
+ "f83f1957e96c": {
+  "page": "specs.html",
+  "text": "Hardware for calls on the network"
+ },
+ "4298f041139a": {
+  "page": "specs.html",
+  "text": "Port on Linux"
+ },
+ "d8f9229b41f3": {
+  "page": "specs.html",
+  "text": "A wired Ethernet port whose card has a PTP hardware clock and hardware time stamps, which gptpd needs; gptpd is tested on Intel's I210 and I226"
+ },
+ "9588a812053b": {
+  "page": "specs.html",
+  "text": "Port on a Mac"
+ },
+ "634f4893a62f": {
+  "page": "specs.html",
+  "text": "A wired Ethernet port with AVB turned on in Audio MIDI Setup's Network Device Browser"
+ },
+ "36e92689df44": {
+  "page": "specs.html",
+  "text": "Checking a port"
+ },
+ "1a68504ea082": {
+  "page": "specs.html",
+  "text": "<code>foon --interfaces</code> lists the wired ports and says which can take calls"
+ },
+ "d859bddb95bb": {
+  "page": "specs.html",
+  "text": "No calls on the network; calls over the internet only"
+ },
+ "1e320b550e82": {
+  "page": "specs.html",
+  "text": "Between computers"
+ },
+ "45d6a9c02e26": {
+  "page": "specs.html",
+  "text": "Ethernet switches that are AVB bridges, which carry gPTP time and reserve bandwidth for streams, or a cable straight from one computer to the other"
+ },
+ "c79b3a9f24bf": {
+  "page": "specs.html",
+  "text": "Link speed"
+ },
+ "a6d61a55daa4": {
+  "page": "specs.html",
+  "text": "100 Mbit/s or faster, full duplex: a call's pictures, 720p in MJPEG or H.264, reserve about 49 Mbit/s each way, leaving room for the sound on a 100 Mbit/s link"
+ },
+ "18c39248326a": {
+  "page": "specs.html",
+  "text": "Camera on Linux"
+ },
+ "67e319de9084": {
+  "page": "specs.html",
+  "text": "A camera that gives MJPEG at 720p or its own H.264, which avb-endpointd sends as it is"
+ },
+ "5041f3d8c149": {
+  "page": "specs.html",
+  "text": "Camera on a Mac"
+ },
+ "510899cd30ed": {
+  "page": "specs.html",
+  "text": "Any camera macOS offers, which foon codes as H.264 at 720p with VideoToolbox"
+ },
+ "64cf9662b366": {
+  "page": "specs.html",
+  "text": "A microphone and speakers or headphones on each computer"
  },
  "014bcd654c60": {
   "page": "specs.html",
@@ -1137,9 +1209,9 @@
   "page": "specs.html",
   "text": "Windows releases are signed by Scramble Tools LLC, and macOS releases with Scramble Tools' Developer ID and notarized by Apple; see the <a1>code signing policy</a1>"
  },
- "fc25448f9c46": {
+ "6c89a9877cc0": {
   "page": "specs.html",
-  "text": "foon's specifications: the systems and processors it runs on, calls on an AVB network, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its license and privacy.",
+  "text": "foon's specifications: the systems and processors it runs on, calls on an AVB network and the hardware they need, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its license and privacy.",
   "attribute": true
  },
  "extra:policy-note": {

@@ -14,5 +14,5 @@
  "3229609e1543": "Licence",
  "fb5cfa490d1d": "MIT or Apache 2.0, at your choice; the bundled fonts keep their own licences (SIL Open Font License 1.1, Apache 2.0), and so do FFmpeg and the libraries the Windows and macOS packages carry",
  "5da22d0f1ae0": "Windows releases are signed by Scramble Tools LLC, and macOS releases with Scramble Tools' Developer ID and notarised by Apple; see the <a1>code signing policy</a1>",
- "fc25448f9c46": "foon's specifications: the systems and processors it runs on, calls on an AVB network, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its licence and privacy."
+ "6c89a9877cc0": "foon's specifications: the systems and processors it runs on, calls on an AVB network and the hardware they need, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its licence and privacy."
 }
