@@ -156,6 +156,8 @@ settings-internet-calls-note = Chiama e rispondi alle chiamate con i link di chi
 settings-internet-camera = Videocamera per le chiamate via Internet
 settings-internet-camera-none = Nessuna videocamera trovata, quindi le chiamate via Internet non inviano immagini.
 settings-internet-microphone = Microfono per le chiamate via Internet
+settings-internet-service = Servizio di chiamata
+settings-internet-service-note = Il servizio tramite cui squillano i tuoi link di chiamata: quello di foon o uno che gestisci tu. Le chiamate squillano solo tra computer che indicano lo stesso servizio.
 settings-microphone-default = Quello predefinito di sistema
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

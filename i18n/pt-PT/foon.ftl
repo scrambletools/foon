@@ -156,6 +156,8 @@ settings-internet-calls-note = Faça e receba chamadas com links de chamada pela
 settings-internet-camera = Câmara das chamadas pela Internet
 settings-internet-camera-none = Nenhuma câmara encontrada, por isso as chamadas pela Internet não enviam imagem.
 settings-internet-microphone = Microfone das chamadas pela Internet
+settings-internet-service = Serviço de chamadas
+settings-internet-service-note = O serviço através do qual os seus links de chamada tocam, o do foon ou um que execute. As chamadas só tocam entre computadores que indiquem o mesmo.
 settings-microphone-default = O predefinido do sistema
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

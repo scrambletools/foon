@@ -156,6 +156,8 @@ settings-internet-calls-note = Truca i respon trucades amb enllaços de trucada,
 settings-internet-camera = Càmera de les trucades per internet
 settings-internet-camera-none = No s’ha trobat cap càmera, de manera que les trucades per internet no envien imatge.
 settings-internet-microphone = Micròfon de les trucades per internet
+settings-internet-service = Servei de trucades
+settings-internet-service-note = El servei a través del qual sonen els teus enllaços de trucada, el del foon o un que gestionis tu. Les trucades només sonen entre ordinadors que indiquen el mateix.
 settings-microphone-default = El predeterminat del sistema
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

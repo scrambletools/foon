@@ -168,6 +168,8 @@ settings-internet-calls-note = اتصل واستقبل المكالمات برو
 settings-internet-camera = كاميرا مكالمات الإنترنت
 settings-internet-camera-none = لم يُعثَر على كاميرا، لذا لا ترسل مكالمات الإنترنت أي صورة.
 settings-internet-microphone = ميكروفون مكالمات الإنترنت
+settings-internet-service = خدمة المكالمات
+settings-internet-service-note = الخدمة التي ترنّ عبرها روابط مكالماتك، خدمة foon نفسها أو خدمة تشغّلها أنت. لا ترنّ المكالمات إلا بين الحواسيب التي تحدّد الخدمة نفسها.
 settings-microphone-default = الافتراضي للنظام
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

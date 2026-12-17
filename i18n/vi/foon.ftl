@@ -153,6 +153,8 @@ settings-internet-calls-note = Gọi và nhận cuộc gọi bằng liên kết 
 settings-internet-camera = Camera cho cuộc gọi qua Internet
 settings-internet-camera-none = Không tìm thấy camera, nên cuộc gọi qua Internet không gửi hình.
 settings-internet-microphone = Micrô cho cuộc gọi qua Internet
+settings-internet-service = Dịch vụ cuộc gọi
+settings-internet-service-note = Dịch vụ mà các liên kết cuộc gọi của bạn đổ chuông qua đó, của chính foon hoặc do bạn tự chạy. Cuộc gọi chỉ đổ chuông giữa các máy tính chỉ định cùng một dịch vụ.
 settings-microphone-default = Mặc định của hệ thống
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

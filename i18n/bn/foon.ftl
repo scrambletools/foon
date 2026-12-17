@@ -156,6 +156,8 @@ settings-internet-calls-note = কল লিংক দিয়ে, ইন্ট
 settings-internet-camera = ইন্টারনেট কলের ক্যামেরা
 settings-internet-camera-none = কোনো ক্যামেরা পাওয়া যায়নি, তাই ইন্টারনেট কলে কোনো ছবি যায় না।
 settings-internet-microphone = ইন্টারনেট কলের মাইক্রোফোন
+settings-internet-service = কল পরিষেবা
+settings-internet-service-note = যে পরিষেবার মাধ্যমে আপনার কল লিংক রিং করে, foon-এর নিজেরটি বা আপনার চালানো কোনোটি। কেবল একই পরিষেবা দেওয়া কম্পিউটারগুলোর মধ্যেই কল রিং করে।
 settings-microphone-default = সিস্টেমের ডিফল্ট
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

@@ -159,6 +159,8 @@ settings-internet-calls-note = Apelează și primește apeluri cu linkuri de ape
 settings-internet-camera = Cameră pentru apelurile prin internet
 settings-internet-camera-none = Nu s-a găsit nicio cameră, așa că apelurile prin internet nu trimit imagine.
 settings-internet-microphone = Microfon pentru apelurile prin internet
+settings-internet-service = Serviciu de apeluri
+settings-internet-service-note = Serviciul prin care sună linkurile tale de apel, cel al foon sau unul pe care îl rulezi tu. Apelurile sună doar între computere care indică același serviciu.
 settings-microphone-default = Microfonul implicit al sistemului
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

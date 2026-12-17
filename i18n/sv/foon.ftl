@@ -156,6 +156,8 @@ settings-internet-calls-note = Ring och ta emot samtal med samtalslänkar, över
 settings-internet-camera = Kamera för internetsamtal
 settings-internet-camera-none = Ingen kamera hittades, så internetsamtal skickar ingen bild.
 settings-internet-microphone = Mikrofon för internetsamtal
+settings-internet-service = Samtalstjänst
+settings-internet-service-note = Tjänsten som dina samtalslänkar ringer via, foons egen eller en som du kör. Samtal ringer bara mellan datorer som anger samma tjänst.
 settings-microphone-default = Systemets standard
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

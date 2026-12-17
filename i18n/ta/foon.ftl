@@ -157,6 +157,8 @@ settings-internet-calls-note = அழைப்பு இணைப்புகள
 settings-internet-camera = இணைய அழைப்புகளுக்கான கேமரா
 settings-internet-camera-none = கேமரா எதுவும் கிடைக்கவில்லை, அதனால் இணைய அழைப்புகள் படம் எதையும் அனுப்பாது.
 settings-internet-microphone = இணைய அழைப்புகளுக்கான மைக்ரோஃபோன்
+settings-internet-service = அழைப்புச் சேவை
+settings-internet-service-note = உங்கள் அழைப்பு இணைப்புகள் ஒலிக்கப் பயன்படும் சேவை, foon-இன் சொந்தச் சேவையோ நீங்கள் இயக்கும் சேவையோ. ஒரே சேவையைக் குறிப்பிடும் கணினிகளுக்கு இடையே மட்டுமே அழைப்புகள் ஒலிக்கும்.
 settings-microphone-default = கணினியின் இயல்புநிலை
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

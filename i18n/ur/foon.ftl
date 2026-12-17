@@ -156,6 +156,8 @@ settings-internet-calls-note = کال لنکس کے ساتھ، انٹرنیٹ پ
 settings-internet-camera = انٹرنیٹ کالوں کے لیے کیمرا
 settings-internet-camera-none = کوئی کیمرا نہیں ملا، اس لیے انٹرنیٹ کالیں کوئی تصویر نہیں بھیجتیں۔
 settings-internet-microphone = انٹرنیٹ کالوں کے لیے مائیکروفون
+settings-internet-service = کال سروس
+settings-internet-service-note = وہ سروس جس کے ذریعے آپ کے کال لنکس گھنٹی بجاتے ہیں، foon کی اپنی یا آپ کی چلائی ہوئی۔ کالوں کی گھنٹی صرف ان کمپیوٹرز کے درمیان بجتی ہے جن میں ایک ہی سروس درج ہو۔
 settings-microphone-default = سسٹم کا ڈیفالٹ
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

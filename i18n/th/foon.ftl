@@ -153,6 +153,8 @@ settings-internet-calls-note = โทรและรับสายด้วย�
 settings-internet-camera = กล้องสำหรับการโทรผ่านอินเทอร์เน็ต
 settings-internet-camera-none = ไม่พบกล้อง การโทรผ่านอินเทอร์เน็ตจึงไม่ส่งภาพ
 settings-internet-microphone = ไมโครโฟนสำหรับการโทรผ่านอินเทอร์เน็ต
+settings-internet-service = บริการการโทร
+settings-internet-service-note = บริการที่ลิงก์การโทรของคุณใช้เรียกสาย จะเป็นของ foon เองหรือบริการที่คุณรันเองก็ได้ การโทรจะเรียกสายได้เฉพาะระหว่างคอมพิวเตอร์ที่ระบุบริการเดียวกัน
 settings-microphone-default = ค่าเริ่มต้นของระบบ
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

@@ -156,6 +156,8 @@ settings-internet-calls-note = Bel en neem gesprekken aan met gesprekslinks, ove
 settings-internet-camera = Camera voor internetgesprekken
 settings-internet-camera-none = Geen camera gevonden, dus internetgesprekken versturen geen beeld.
 settings-internet-microphone = Microfoon voor internetgesprekken
+settings-internet-service = Gespreksdienst
+settings-internet-service-note = De dienst waarlangs je gesprekslinks overgaan, die van foon of een die je zelf draait. Gesprekken gaan alleen over tussen computers die dezelfde opgeven.
 settings-microphone-default = Standaard van het systeem
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

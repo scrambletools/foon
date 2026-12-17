@@ -156,6 +156,8 @@ settings-internet-calls-note = Soita ja ota vastaan puheluita puhelulinkeillä i
 settings-internet-camera = Internetpuheluiden kamera
 settings-internet-camera-none = Kameraa ei löytynyt, joten internetpuhelut eivät lähetä kuvaa.
 settings-internet-microphone = Internetpuheluiden mikrofoni
+settings-internet-service = Puhelupalvelu
+settings-internet-service-note = Palvelu, jonka kautta puhelulinkkisi hälyttävät: foonin oma tai itse ylläpitämäsi. Puhelut hälyttävät vain tietokoneiden välillä, joissa on määritetty sama palvelu.
 settings-microphone-default = Järjestelmän oletus
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

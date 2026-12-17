@@ -159,6 +159,8 @@ settings-internet-calls-note = אפשר להתקשר ולקבל שיחות עם 
 settings-internet-camera = מצלמה לשיחות אינטרנט
 settings-internet-camera-none = לא נמצאה מצלמה, כך ששיחות אינטרנט לא שולחות תמונה.
 settings-internet-microphone = מיקרופון לשיחות אינטרנט
+settings-internet-service = שירות שיחות
+settings-internet-service-note = השירות שדרכו הקישורים שלך לשיחה מצלצלים, השירות של foon עצמו או שירות משלך. שיחות מצלצלות רק בין מחשבים שמציינים את אותו שירות.
 settings-microphone-default = ברירת המחדל של המערכת
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

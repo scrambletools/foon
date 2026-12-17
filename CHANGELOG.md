@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Settings can name another call service for internet calls, such as
+  one you run yourself: the Cloudflare Worker on your own Cloudflare
+  account, or foon-mailbox on a server of yours. foon.run's tour shows
+  how to set up either. Calls ring only between computers that name the
+  same service.
+
 ## [0.7.0] - 2026-12-16
 
 foon's first release. It makes the video calls plaa made before plaa

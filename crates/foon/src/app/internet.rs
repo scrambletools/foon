@@ -104,6 +104,8 @@ pub(crate) struct Internet {
     pub(crate) snapshot: Snapshot,
     /// The name the calls were started with.
     name: String,
+    /// The mailbox service they ring through.
+    service: String,
     /// Where the other side's sound and pictures go, in the call under way.
     route: Arc<Mutex<Option<Route>>>,
     sides: Option<Sides>,
@@ -473,7 +475,7 @@ impl Foon {
         };
         let name = internet_calling::name_shown(&self.call_name());
         let settings = internet_calling::Settings {
-            service: self.settings.internet_service.clone(),
+            service: self.settings.internet_service(),
             name: name.clone(),
             store,
             stun: self.settings.stun.clone(),
@@ -496,6 +498,7 @@ impl Foon {
                     snapshot: calling.snapshot(),
                     calling,
                     name,
+                    service: self.settings.internet_service(),
                     route,
                     sides: None,
                 });
@@ -509,14 +512,19 @@ impl Foon {
         }
     }
 
-    /// Starts internet calls again by the name Settings now give, where
-    /// it changed and no call is under way.
-    pub(crate) fn apply_internet_name(&mut self) {
+    /// Starts internet calls again by the name and service Settings now
+    /// give, where either changed and no call is under way, or where they
+    /// couldn't start.
+    pub(crate) fn apply_internet_changes(&mut self) {
         let name = internet_calling::name_shown(&self.call_name());
-        if let Some(internet) = &self.internet
-            && internet.name != name
-            && internet.snapshot.call.is_none()
-        {
+        let changed = match &self.internet {
+            Some(internet) => {
+                (internet.name != name || internet.service != self.settings.internet_service())
+                    && internet.snapshot.call.is_none()
+            }
+            None => self.internet_error.is_some(),
+        };
+        if changed {
             self.apply_internet();
         }
     }

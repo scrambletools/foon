@@ -156,6 +156,8 @@ settings-internet-calls-note = Hívj másokat, és fogadj hívásokat hívási l
 settings-internet-camera = Kamera az internetes hívásokhoz
 settings-internet-camera-none = Nem található kamera, így az internetes hívások nem küldenek képet.
 settings-internet-microphone = Mikrofon az internetes hívásokhoz
+settings-internet-service = Hívásszolgáltatás
+settings-internet-service-note = A szolgáltatás, amelyen keresztül a hívási linkjeid csengetnek: a foon saját szolgáltatása vagy egy általad futtatott. Hívás csak olyan számítógépek között cseng, amelyeken ugyanaz a szolgáltatás van megadva.
 settings-microphone-default = A rendszer alapértelmezett mikrofonja
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

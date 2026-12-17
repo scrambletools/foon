@@ -165,6 +165,8 @@ settings-internet-calls-note = Звоните и принимайте звонк
 settings-internet-camera = Камера для звонков через интернет
 settings-internet-camera-none = Камера не найдена, поэтому звонки через интернет не передают изображение.
 settings-internet-microphone = Микрофон для звонков через интернет
+settings-internet-service = Служба звонков
+settings-internet-service-note = Служба, через которую ваши ссылки для звонков вызывают компьютер: служба foon или запущенная вами. Звонки проходят только между компьютерами, в которых указана одна и та же служба.
 settings-microphone-default = Системный по умолчанию
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

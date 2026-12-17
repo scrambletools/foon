@@ -314,11 +314,12 @@ impl Foon {
         ])
     }
 
-    /// Closes Settings, and the names typed there take effect.
+    /// Closes Settings, and what was typed there is saved and takes effect.
     pub(crate) fn close_settings(&mut self) {
         if std::mem::take(&mut self.settings_open) {
+            self.save_settings();
             self.apply_call_name();
-            self.apply_internet_name();
+            self.apply_internet_changes();
         }
     }
 

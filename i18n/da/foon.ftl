@@ -156,6 +156,8 @@ settings-internet-calls-note = Ring op og tag imod opkald med opkaldslinks over 
 settings-internet-camera = Kamera til internetopkald
 settings-internet-camera-none = Intet kamera fundet, så internetopkald sender intet billede.
 settings-internet-microphone = Mikrofon til internetopkald
+settings-internet-service = Opkaldstjeneste
+settings-internet-service-note = Den tjeneste, dine opkaldslinks ringer via, foons egen eller en, du selv kører. Opkald ringer kun mellem computere, der angiver den samme.
 settings-microphone-default = Systemets standard
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

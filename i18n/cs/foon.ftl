@@ -162,6 +162,8 @@ settings-internet-calls-note = Volejte a přijímejte hovory přes internet pomo
 settings-internet-camera = Kamera pro internetové hovory
 settings-internet-camera-none = Nebyla nalezena žádná kamera, takže internetové hovory neposílají obraz.
 settings-internet-microphone = Mikrofon pro internetové hovory
+settings-internet-service = Služba hovorů
+settings-internet-service-note = Služba, přes kterou zvoní vaše odkazy na hovor, buď služba foon, nebo ta, kterou provozujete vy. Hovory zvoní jen mezi počítači, které uvádějí stejnou službu.
 settings-microphone-default = Výchozí mikrofon systému
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

@@ -156,6 +156,8 @@ settings-internet-calls-note = Καλέστε και δεχτείτε κλήσε
 settings-internet-camera = Κάμερα για κλήσεις μέσω διαδικτύου
 settings-internet-camera-none = Δεν βρέθηκε κάμερα, οπότε οι κλήσεις μέσω διαδικτύου δεν στέλνουν εικόνα.
 settings-internet-microphone = Μικρόφωνο για κλήσεις μέσω διαδικτύου
+settings-internet-service = Υπηρεσία κλήσεων
+settings-internet-service-note = Η υπηρεσία μέσω της οποίας καλούν οι σύνδεσμοι κλήσης σας, του ίδιου του foon ή μια που εκτελείτε εσείς. Οι κλήσεις χτυπούν μόνο ανάμεσα σε υπολογιστές που ορίζουν την ίδια.
 settings-microphone-default = Η προεπιλογή του συστήματος
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

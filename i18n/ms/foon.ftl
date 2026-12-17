@@ -153,6 +153,8 @@ settings-internet-calls-note = Buat dan terima panggilan dengan pautan panggilan
 settings-internet-camera = Kamera untuk panggilan internet
 settings-internet-camera-none = Tiada kamera ditemui, jadi panggilan internet tidak menghantar gambar.
 settings-internet-microphone = Mikrofon untuk panggilan internet
+settings-internet-service = Perkhidmatan panggilan
+settings-internet-service-note = Perkhidmatan yang dilalui oleh pautan panggilan anda untuk berdering, sama ada milik foon sendiri atau yang anda jalankan. Panggilan berdering hanya antara komputer yang menamakan perkhidmatan yang sama.
 settings-microphone-default = Lalai sistem
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

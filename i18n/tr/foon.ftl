@@ -156,6 +156,8 @@ settings-internet-calls-note = foon’un arama hizmeti aracılığıyla, interne
 settings-internet-camera = İnternet aramaları için kamera
 settings-internet-camera-none = Kamera bulunamadı; bu yüzden internet aramaları görüntü göndermez.
 settings-internet-microphone = İnternet aramaları için mikrofon
+settings-internet-service = Arama hizmeti
+settings-internet-service-note = Arama bağlantılarınızın üzerinden çaldığı hizmet: foon’un kendi hizmeti ya da sizin çalıştırdığınız bir hizmet. Aramalar yalnızca aynı hizmeti belirten bilgisayarlar arasında çalar.
 settings-microphone-default = Sistem varsayılanı
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

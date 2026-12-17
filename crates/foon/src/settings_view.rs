@@ -25,6 +25,8 @@ pub enum SettingsMessage {
     Tray(bool),
     InternetCalls(bool),
     InternetCamera(String),
+    InternetService(String),
+    InternetServiceDone,
     OpenH264(bool),
     /// The microphone's id, empty for the system's default.
     Microphone(String),
@@ -307,7 +309,7 @@ impl Foon {
         ))
     }
 
-    /// The internet calls switch, the name they show where the AVB calls don't already, and their camera.
+    /// The internet calls switch, the name they show where the AVB calls don't already, their camera and microphone, and the service they ring through.
     fn internet_settings<'a>(
         &'a self,
         mut content: iced::widget::Column<'a, SettingsMessage>,
@@ -350,7 +352,28 @@ impl Foon {
                 crate::openh264::State::Off | crate::openh264::State::Ready(_) => {}
             }
         }
-        content
+        content.push(self.internet_service_row())
+    }
+
+    fn internet_service_row(&self) -> Element<'_, SettingsMessage> {
+        // foon's own service shows while the field is empty, as that's the one it stands for.
+        let field = component::text_field(
+            crate::settings::INTERNET_SERVICE,
+            &self.settings.internet_service,
+            Backdrop::Surface,
+            |input| {
+                input
+                    .on_input(SettingsMessage::InternetService)
+                    .on_submit(SettingsMessage::InternetServiceDone)
+            },
+        );
+        column![
+            scramble_ui::styled(crate::fl!("settings-internet-service"), Type::BodyLarge),
+            note(crate::fl!("settings-internet-service-note")),
+            field,
+        ]
+        .spacing(8)
+        .into()
     }
 
     fn microphone_row(&self) -> Element<'_, SettingsMessage> {
@@ -668,7 +691,7 @@ impl Foon {
             SettingsMessage::CallNameDone => {
                 self.save_settings();
                 self.apply_call_name();
-                self.apply_internet_name();
+                self.apply_internet_changes();
             }
             SettingsMessage::Interface(interface) => {
                 self.settings.interface = interface;
@@ -704,6 +727,11 @@ impl Foon {
                 self.settings.openh264 = on;
                 self.save_settings();
                 return self.follow_openh264();
+            }
+            SettingsMessage::InternetService(service) => self.settings.internet_service = service,
+            SettingsMessage::InternetServiceDone => {
+                self.save_settings();
+                self.apply_internet_changes();
             }
             SettingsMessage::InternetCamera(id) => {
                 self.settings.internet_camera = Some(id).filter(|id| !id.is_empty());

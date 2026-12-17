@@ -164,6 +164,8 @@ settings-internet-calls-note = Call and take calls with call links, over the int
 settings-internet-camera = Camera for internet calls
 settings-internet-camera-none = No camera found, so internet calls send no picture.
 settings-internet-microphone = Microphone for internet calls
+settings-internet-service = Call service
+settings-internet-service-note = The service your call links ring through, foon’s own or one you run. Calls ring only between computers that name the same one.
 settings-microphone-default = The system’s default
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

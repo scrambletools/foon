@@ -162,6 +162,8 @@ settings-internet-calls-note = Dzwoń i odbieraj połączenia przez internet za 
 settings-internet-camera = Kamera do połączeń internetowych
 settings-internet-camera-none = Nie znaleziono kamery, więc połączenia internetowe nie wysyłają obrazu.
 settings-internet-microphone = Mikrofon do połączeń internetowych
+settings-internet-service = Usługa połączeń
+settings-internet-service-note = Usługa, przez którą dzwonią twoje linki do połączeń: usługa foon albo uruchomiona przez ciebie. Połączenia dzwonią tylko między komputerami, które wskazują tę samą.
 settings-microphone-default = Domyślny systemowy
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

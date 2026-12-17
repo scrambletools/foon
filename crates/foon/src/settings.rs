@@ -24,7 +24,7 @@ pub struct Settings {
     pub from_plaa: bool,
     /// Calls over the internet, rung through call links.
     pub internet_calls: bool,
-    /// The mailbox service internet calls ring through.
+    /// The mailbox service internet calls ring through, or empty for foon's own.
     pub internet_service: String,
     /// The STUN servers that tell an internet call this computer's address outside its network, as `host:port`.
     pub stun: Vec<String>,
@@ -122,6 +122,17 @@ impl Settings {
         std::fs::rename(&partial, path)
     }
 
+    /// The mailbox service internet calls ring through: the one Settings name, or foon's own where none is named.
+    pub fn internet_service(&self) -> String {
+        let named = self.internet_service.trim().trim_end_matches('/');
+        if named.is_empty() {
+            INTERNET_SERVICE
+        } else {
+            named
+        }
+        .to_owned()
+    }
+
     /// The floating buttons' delay, kept in its range whatever the file says.
     pub fn overlay_delay(&self) -> std::time::Duration {
         let seconds = if self.overlay_delay.is_finite() {
@@ -210,6 +221,23 @@ mod tests {
         assert_eq!(
             settings.overlay_delay().as_secs_f32(),
             DEFAULT_OVERLAY_DELAY
+        );
+    }
+
+    #[test]
+    fn an_empty_internet_service_is_foons_own() {
+        assert_eq!(Settings::default().internet_service(), INTERNET_SERVICE);
+        let named = |service: &str| {
+            Settings {
+                internet_service: service.into(),
+                ..Settings::default()
+            }
+            .internet_service()
+        };
+        assert_eq!(named("  "), INTERNET_SERVICE);
+        assert_eq!(
+            named(" https://calls.example.com/ "),
+            "https://calls.example.com"
         );
     }
 

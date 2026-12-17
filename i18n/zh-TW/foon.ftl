@@ -153,6 +153,8 @@ settings-internet-calls-note = 透過 foon 的通話服務，用通話連結在�
 settings-internet-camera = 網際網路通話的攝影機
 settings-internet-camera-none = 找不到攝影機，因此網際網路通話不會傳送畫面。
 settings-internet-microphone = 網際網路通話的麥克風
+settings-internet-service = 通話服務
+settings-internet-service-note = 你的通話連結響鈴所經由的服務，可以是 foon 自己的，也可以是你自行執行的。通話只會在指定了同一服務的電腦之間響鈴。
 settings-microphone-default = 系統預設
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

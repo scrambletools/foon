@@ -156,6 +156,8 @@ settings-internet-calls-note = با پیوندهای تماس، از راه ای
 settings-internet-camera = دوربین تماس‌های اینترنتی
 settings-internet-camera-none = هیچ دوربینی پیدا نشد، پس تماس‌های اینترنتی تصویری نمی‌فرستند.
 settings-internet-microphone = میکروفون تماس‌های اینترنتی
+settings-internet-service = سرویس تماس
+settings-internet-service-note = سرویسی که پیوندهای تماس شما از راه آن زنگ می‌زنند، سرویس خود foon یا سرویسی که خودتان اجرا می‌کنید. تماس‌ها فقط میان رایانه‌هایی زنگ می‌خورند که سرویس یکسانی را مشخص کرده باشند.
 settings-microphone-default = پیش‌فرض سیستم
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

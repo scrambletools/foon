@@ -157,6 +157,8 @@ settings-internet-calls-note = Ruf über das Internet mit Anruflinks an und nimm
 settings-internet-camera = Kamera für Internetanrufe
 settings-internet-camera-none = Keine Kamera gefunden, daher senden Internetanrufe kein Bild.
 settings-internet-microphone = Mikrofon für Internetanrufe
+settings-internet-service = Anrufdienst
+settings-internet-service-note = Der Dienst, über den deine Anruflinks klingeln, der von foon oder einer, den du selbst betreibst. Anrufe klingeln nur zwischen Computern, die denselben angeben.
 settings-microphone-default = Systemstandard
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

@@ -156,6 +156,8 @@ settings-internet-calls-note = Piga na upokee simu kwa viungo vya simu, kupitia 
 settings-internet-camera = Kamera kwa simu za intaneti
 settings-internet-camera-none = Hakuna kamera iliyopatikana, kwa hivyo simu za intaneti hazitumi picha.
 settings-internet-microphone = Maikrofoni kwa simu za intaneti
+settings-internet-service = Huduma ya simu
+settings-internet-service-note = Huduma ambayo viungo vyako vya simu huita kupitia kwayo, ya foon yenyewe au unayoiendesha wewe. Simu huita tu kati ya kompyuta zinazotaja huduma ileile.
 settings-microphone-default = Chaguomsingi la mfumo
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.

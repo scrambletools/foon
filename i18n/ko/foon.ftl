@@ -153,6 +153,8 @@ settings-internet-calls-note = foon의 통화 서비스를 거쳐, 인터넷을 
 settings-internet-camera = 인터넷 통화에 쓸 카메라
 settings-internet-camera-none = 카메라를 찾을 수 없으므로 인터넷 통화에서 영상을 보내지 않습니다.
 settings-internet-microphone = 인터넷 통화에 쓸 마이크
+settings-internet-service = 통화 서비스
+settings-internet-service-note = 통화 링크의 호출이 거쳐 가는 서비스로, foon의 서비스나 직접 운영하는 서비스입니다. 같은 서비스를 지정한 컴퓨터끼리만 전화가 울립니다.
 settings-microphone-default = 시스템 기본값
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
