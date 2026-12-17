@@ -68,6 +68,8 @@ code {
   padding: 0.1em 0.4em;
   border-radius: 6px;
   overflow-wrap: anywhere;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 
 .top {
@@ -269,7 +271,7 @@ td a { white-space: nowrap; }
 .guide h3 { margin-top: 32px; scroll-margin-top: 80px; }
 .guide figure { margin: 24px 0; }
 .guide .table { margin: 16px 0; }
-.guide pre { background: var(--surface-container-high); border-radius: 12px; padding: 14px 16px; overflow-x: auto; }
+.guide pre { background: var(--surface-container-high); border-radius: 12px; padding: 14px 16px; overflow-x: auto; direction: ltr; }
 .guide pre code { background: none; padding: 0; overflow-wrap: normal; }
 .guide li { margin-bottom: 6px; }
 .guide .gallery { margin: 16px 0; gap: 16px; }
