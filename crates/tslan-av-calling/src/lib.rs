@@ -131,10 +131,18 @@ impl Calling {
 
     /// Sends this side's pictures `latency` after capture in the call
     /// under way, as its camera needs to take, code and send them, and
-    /// has its video output state it (AV Calling §2.4); the call's end
-    /// lets it go.
+    /// has its video output state it (AV Calling §2.4). The first a call
+    /// is told holds until it ends, so the latency is constant for the
+    /// life of the pictures' stream (Basic Video §4).
     pub fn set_picture_latency(&self, latency: Duration) {
-        self.sender.send(Input::PictureLatency(latency));
+        self.sender.send(Input::PictureLatency(latency, false));
+    }
+
+    /// Sends this side's pictures `latency` after capture from now on, in
+    /// place of what the call was told before: for a stream of pictures
+    /// started over in another format, whose life begins again.
+    pub fn restart_picture_latency(&self, latency: Duration) {
+        self.sender.send(Input::PictureLatency(latency, true));
     }
 
     /// Watches the other side's video in a call, its pictures held back as
@@ -153,7 +161,8 @@ enum Input {
     Leave,
     Dismiss,
     Mute(bool),
-    PictureLatency(Duration),
+    /// A latency for the pictures, and whether it starts their stream over.
+    PictureLatency(Duration, bool),
 }
 
 /// The calls on the network's thread.
@@ -367,11 +376,10 @@ impl Extension for Running {
             Input::Dismiss => calls.dismiss(),
             Input::Mute(muted) => self.muted = muted,
             // One told as a call ends is not kept for the next.
-            // Raised only in a call, so its pictures keep one latency unless they would come late.
-            Input::PictureLatency(latency) => {
-                if self.in_call().is_some() {
-                    let kept = self.picture_latency.unwrap_or_default();
-                    self.picture_latency = Some(kept.max(latency));
+            // The first a call is told holds for the call, so its pictures' latency is constant for the life of their stream (BV-15).
+            Input::PictureLatency(latency, again) => {
+                if self.in_call().is_some() && (again || self.picture_latency.is_none()) {
+                    self.picture_latency = Some(latency);
                 }
             }
         }

@@ -29,11 +29,11 @@ pub(crate) struct VideoSending {
     camera: EncodedCamera,
     sending: Sending,
     timing: Arc<Mutex<Timing>>,
-    /// The camera's name and whether its pictures are coded, not raw, which the latency they were timed at is kept by.
-    timed_as: (String, bool),
-    /// The latency the call was last told this side's pictures go with.
+    /// The camera's id and the pictures' coding, which the latency they were timed at is kept by.
+    timed_as: (String, Coding),
+    /// The latency this side's pictures asked to go with.
     latency: Duration,
-    /// The latency the camera's pictures need was timed and kept.
+    /// The latency the camera's pictures need was first timed.
     latency_timed: bool,
 }
 
@@ -82,7 +82,7 @@ pub fn camera_test(seconds: u64) -> bool {
         let Some((coding, size, bits)) = coded_here(format) else {
             continue;
         };
-        let timing = Arc::new(Mutex::new(Timing::default()));
+        let timing = Arc::new(Mutex::new(Timing::new(PICTURE_LATENCY)));
         let picture = {
             let timing = timing.clone();
             move |data: Vec<u8>, at| lock(&timing).coded(at, Instant::now(), data.len())
@@ -96,12 +96,17 @@ pub fn camera_test(seconds: u64) -> bool {
                 std::thread::sleep(Duration::from_secs(seconds));
                 let why = opened.ended_because();
                 drop(opened);
+                let timing = lock(&timing);
+                let latency = timing
+                    .picture_latency(coding != Coding::Raw)
+                    .map(|latency| format!(", {:.1} ms from capture", latency.as_secs_f64() * 1e3))
+                    .unwrap_or_default();
                 eprintln!(
-                    "foon: camera test, {} as {coding:?} at {}x{}: {}{}",
+                    "foon: camera test, {} as {coding:?} at {}x{}{latency}: {}{}",
                     camera.name,
                     size.0,
                     size.1,
-                    lock(&timing).told(),
+                    timing.told(),
                     why.map(|why| format!("; {why}")).unwrap_or_default()
                 );
             }
@@ -122,6 +127,9 @@ impl Foon {
 
     /// Sends the camera while a call is under way, its camera is on and the other side takes it, in the format it chose.
     pub(crate) fn follow_sending(&mut self) {
+        if !self.avb_in_call() {
+            self.sent_format = None;
+        }
         let wanted = (self.avb_in_call() && !self.call_camera_off)
             .then_some(self.avb_snapshot.video_output.as_ref())
             .flatten()
@@ -134,23 +142,24 @@ impl Foon {
         if let Some(sending) = &mut self.video_sending
             && sending.format == format
         {
-            if !sending.latency_timed
-                && let Some(timed) = lock(&sending.timing).picture_latency(sending.timed_as.1)
+            // What the pictures need is kept for the next call; this one keeps the latency it started with (BV-15).
+            let (id, coding) = &sending.timed_as;
+            let timed = lock(&sending.timing).picture_latency(*coding != Coding::Raw);
+            if let Some(timed) = timed
+                && self.picture_latencies.set(id, named(*coding), timed)
             {
-                sending.latency_timed = true;
-                self.picture_latencies
-                    .insert(sending.timed_as.clone(), timed);
-                eprintln!(
-                    "foon: this side's pictures need {:.1} ms from capture, sent with {:.1}",
-                    timed.as_secs_f64() * 1e3,
-                    sending.latency.max(timed).as_secs_f64() * 1e3
-                );
-                // Raised only, so the pictures keep one latency unless they would come late; a lower one waits for the next call.
-                if timed > sending.latency {
-                    sending.latency = timed;
-                    if let Some(calling) = &self.calling {
-                        calling.set_picture_latency(timed);
-                    }
+                if !sending.latency_timed {
+                    sending.latency_timed = true;
+                    eprintln!(
+                        "foon: this side's pictures need {:.1} ms from capture, sent with {:.1}; the next call goes with what they need",
+                        timed.as_secs_f64() * 1e3,
+                        sending.latency.as_secs_f64() * 1e3
+                    );
+                }
+                if let Some(path) = crate::paths::picture_latencies()
+                    && let Err(error) = self.picture_latencies.save_to(&path)
+                {
+                    eprintln!("foon: could not keep the pictures' latency: {error}");
                 }
             }
             return;
@@ -178,9 +187,22 @@ impl Foon {
             Coding::H264 => Some(LiveCodec::H264),
             Coding::Raw => None,
         };
+        // The latency this camera's pictures were last timed at, or the usual one, told before the camera starts so its first picture goes with it (BV-15).
+        let timed_as = (camera.id.clone(), coding);
+        let latency = self.picture_latencies.get(&timed_as.0, named(coding));
+        // The call keeps the first it is told while its pictures' stream lasts, the camera turned off and on included; a stream in another format starts over.
+        let again = self.sent_format.is_some_and(|sent| sent != format);
+        self.sent_format = Some(format);
+        if let Some(calling) = &self.calling {
+            if again {
+                calling.restart_picture_latency(latency);
+            } else {
+                calling.set_picture_latency(latency);
+            }
+        }
         // The camera shows its own pictures as it takes them, in place of those it sends, once it does.
         let shows = Arc::new(AtomicBool::new(false));
-        let timing = Arc::new(Mutex::new(Timing::default()));
+        let timing = Arc::new(Mutex::new(Timing::new(latency)));
         let picture = {
             let (previews, shows, timing) = (previews.clone(), shows.clone(), timing.clone());
             move |data: Vec<u8>, at| {
@@ -212,16 +234,6 @@ impl Foon {
         };
         match EncodedCamera::open_showing(&camera, coding, size, MOST_RATE, bits, picture, shown) {
             Ok(opened) => {
-                // The latency this camera's pictures were last timed at, or the usual one before any were.
-                let timed_as = (camera.name.clone(), coding != Coding::Raw);
-                let latency = self
-                    .picture_latencies
-                    .get(&timed_as)
-                    .copied()
-                    .unwrap_or(PICTURE_LATENCY);
-                if let Some(calling) = &self.calling {
-                    calling.set_picture_latency(latency);
-                }
                 eprintln!(
                     "foon: sending {} as {coding:?} at {}x{}, {MOST_RATE} a second, {:.1} ms from capture",
                     camera.name,
@@ -249,6 +261,15 @@ impl Foon {
         let (previews, taken) = sync_channel(2);
         self.show_own(taken);
         previews
+    }
+}
+
+/// The name a coding's latencies are kept by.
+fn named(coding: Coding) -> &'static str {
+    match coding {
+        Coding::H264 => "h264",
+        Coding::Mjpeg => "mjpeg",
+        Coding::Raw => "raw",
     }
 }
 

@@ -129,9 +129,12 @@ pub struct Foon {
     pub(crate) self_view_looked: Option<std::time::Instant>,
     #[cfg(target_os = "macos")]
     pub(crate) video_sending: Option<send::VideoSending>,
-    /// The latency each camera's pictures were last timed at, coded or raw, for the next call to start from.
+    /// The latency each camera's pictures were last timed at, coded or raw, for the next call to start from, kept between runs.
     #[cfg(target_os = "macos")]
-    pub(crate) picture_latencies: std::collections::HashMap<(String, bool), std::time::Duration>,
+    pub(crate) picture_latencies: timing::Latencies,
+    /// The format the call's pictures last went in, while it lasts.
+    #[cfg(target_os = "macos")]
+    pub(crate) sent_format: Option<avb_media::StreamFormat>,
     /// A development build's test call, until it is over.
     pub(crate) testing: Option<test_call::Testing>,
     /// Calls over the internet, while Settings have them on, or why they couldn't start.
@@ -215,7 +218,11 @@ impl Foon {
             #[cfg(target_os = "macos")]
             video_sending: None,
             #[cfg(target_os = "macos")]
-            picture_latencies: std::collections::HashMap::new(),
+            picture_latencies: crate::paths::picture_latencies()
+                .map(|path| timing::Latencies::load(&path))
+                .unwrap_or_default(),
+            #[cfg(target_os = "macos")]
+            sent_format: None,
             testing: test_call.map(|call| test_call::Testing::new(call, std::time::Instant::now())),
             internet: None,
             internet_error: None,

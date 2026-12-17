@@ -75,6 +75,12 @@ pub fn data_dir() -> Option<PathBuf> {
     }
 }
 
+/// The file a Mac keeps the latency each camera's call pictures were last timed at in.
+#[cfg(target_os = "macos")]
+pub fn picture_latencies() -> Option<PathBuf> {
+    data_dir().map(|dir| dir.join("picture-latencies.toml"))
+}
+
 /// The file internet calls keep their mailbox's key and their links' secrets in, beside the settings.
 pub fn internet_store() -> Option<PathBuf> {
     config_file().map(|file| file.with_file_name(format!("{APP_DIR}-links.json")))
