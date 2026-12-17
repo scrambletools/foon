@@ -24,7 +24,7 @@ use std::time::Duration;
 use atdecc::descriptor::DescriptorType;
 use atdecc::stream_format::StreamFormat;
 use atdecc::{EntityId, MacAddress};
-use avb_media::extension::{Context, End, Extension, LiveCall, Ringing};
+use avb_media::extension::{Context, End, Extension, Latency, LiveCall, Ringing};
 use avb_media::{CALL_STREAM, Config, Network, Watching};
 
 pub use call::{Call, Callable, Ended, Media, NAME_MOST, Phase, Rung, mac_of, name_shown};
@@ -129,10 +129,12 @@ impl Calling {
         self.sender.send(Input::Mute(muted));
     }
 
-    /// Sends this side's pictures due `lag` later in the call under way, as
-    /// its camera needs to take and code them; the call's end lets it go.
-    pub fn set_camera_lag(&self, lag: Duration) {
-        self.sender.send(Input::CameraLag(lag));
+    /// Sends this side's pictures `latency` after capture in the call
+    /// under way, as its camera needs to take, code and send them, and
+    /// has its video output state it (AV Calling §2.4); the call's end
+    /// lets it go.
+    pub fn set_picture_latency(&self, latency: Duration) {
+        self.sender.send(Input::PictureLatency(latency));
     }
 
     /// Watches the other side's video in a call, its pictures held back as
@@ -151,7 +153,7 @@ enum Input {
     Leave,
     Dismiss,
     Mute(bool),
-    CameraLag(Duration),
+    PictureLatency(Duration),
 }
 
 /// The calls on the network's thread.
@@ -178,10 +180,12 @@ struct Running {
     muted: bool,
     /// The call this computer's streams were last told is under way.
     live: Option<LiveCall>,
-    /// How the call's sound and pictures line up at this end, and the lag
-    /// this side's pictures were last sent due with.
+    /// How the call's sound and pictures line up at this end.
     lining: Lining,
-    sent_lag: Option<Duration>,
+    /// The latency this side's pictures go with in the call, as the app
+    /// asked, and the offset this computer's video output was last told.
+    picture_latency: Option<Duration>,
+    offset: Option<Duration>,
 }
 
 impl Running {
@@ -199,7 +203,8 @@ impl Running {
             muted: false,
             live: None,
             lining,
-            sent_lag: None,
+            picture_latency: None,
+            offset: None,
         }
     }
 
@@ -297,19 +302,31 @@ impl Running {
         }
     }
 
-    /// Lines the call's sound and pictures up at this end once its sound
-    /// settles, this side's pictures sent as late as its sound's stamps
-    /// leave it, and lets it go as the call ends.
+    /// Lines the call's sound and pictures up at this end, by the delays
+    /// the other side states, once its sound settles; sends this side's
+    /// pictures at the latency the app asked; and lets both go as the
+    /// call ends.
     fn line_up(&mut self, cx: &mut Context<'_>) {
-        let in_call = self.in_call().is_some();
-        let (unstamped, playout) = cx.call_sound_timing();
-        if let Some(least) = self.lining.turn(cx.since(), in_call, unstamped, playout) {
+        let peer = self.in_call().map(|call| call.peer);
+        let in_call = peer.is_some();
+        let peer = peer.flatten();
+        let (_, playout) = cx.call_sound_timing();
+        let showing = peer
+            .and_then(|peer| peer.video)
+            .map_or(sync::SHOWING, |(_, format)| sync::showing(format));
+        let stated = peer.and_then(|peer| stated(cx, peer));
+        if let Some(least) = self
+            .lining
+            .turn(cx.since(), in_call, playout, stated, showing)
+        {
             cx.set_call_least_delay(least);
         }
-        let lag = self.lining.sent_lag();
-        if lag != self.sent_lag {
-            self.sent_lag = lag;
-            cx.set_sent_video_lag(lag);
+        if !in_call {
+            self.picture_latency = None;
+        }
+        if self.picture_latency != self.offset {
+            self.offset = self.picture_latency;
+            cx.set_video_offset(self.offset);
         }
     }
 }
@@ -350,9 +367,11 @@ impl Extension for Running {
             Input::Dismiss => calls.dismiss(),
             Input::Mute(muted) => self.muted = muted,
             // One told as a call ends is not kept for the next.
-            Input::CameraLag(lag) => {
+            // Raised only in a call, so its pictures keep one latency unless they would come late.
+            Input::PictureLatency(latency) => {
                 if self.in_call().is_some() {
-                    self.lining.set_camera_lag(lag);
+                    let kept = self.picture_latency.unwrap_or_default();
+                    self.picture_latency = Some(kept.max(latency));
                 }
             }
         }
@@ -474,6 +493,26 @@ fn own_media(cx: &Context<'_>) -> Option<Media> {
     })
 }
 
+/// The delays from capture `peer` states for its Call sound and its video,
+/// once both are read: an output it has none of, or states nothing for,
+/// counts as none (AV Calling §2.4).
+fn stated(cx: &mut Context<'_>, peer: Media) -> Option<sync::Stated> {
+    let mut read = |output: Option<(u16, StreamFormat)>| match output {
+        None => Some(Duration::ZERO),
+        Some((index, _)) => match cx.path_latency((peer.entity, index)) {
+            Latency::Reading => None,
+            Latency::Stated(latency) => Some(latency),
+            Latency::NotStated => Some(Duration::ZERO),
+        },
+    };
+    let sound = read(peer.audio);
+    let pictures = read(peer.video);
+    Some(sync::Stated {
+        sound: sound?,
+        pictures: pictures?,
+    })
+}
+
 /// Whether a call's pictures may go in `format`: MJPEG, H.264 or raw video.
 fn call_video(format: StreamFormat) -> bool {
     avb_media::video_format(format).is_some() || avb_media::raw_format(format).is_some()
@@ -555,7 +594,11 @@ mod tests {
         use avb_media::video::{cvf, rvf};
         assert!(call_video(cvf::mjpeg_format(1, 1280, 720)));
         assert!(call_video(cvf::h264_format()));
-        assert!(call_video(rvf::basic_format(320, 240, 30)));
+        assert!(call_video(rvf::basic_format(
+            320,
+            240,
+            rvf::rate_code(30).expect("30 a second has a code")
+        )));
         assert!(!call_video(StreamFormat(0x0205_0222_0060_0000)));
     }
 }

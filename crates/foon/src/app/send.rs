@@ -7,12 +7,12 @@ use std::time::{Duration, Instant};
 
 use avb_media::StreamFormat;
 use avb_media::video::send::{Picture, Sending};
-use avb_media::video::{Codec, Packing, raw_format, video_format};
+use avb_media::video::{Codec, Packing, raw_format, rvf, video_format};
 use scramble_media::coded::{Coding, EncodedCamera};
 use scramble_media::{LiveCodec, LiveItem, LivePicture, LiveRaw, Matrix, Sampling};
 
 use super::Foon;
-use super::timing::Timing;
+use super::timing::{PICTURE_LATENCY, Timing};
 
 /// The most pictures a second sent.
 const MOST_RATE: u32 = 30;
@@ -29,8 +29,12 @@ pub(crate) struct VideoSending {
     camera: EncodedCamera,
     sending: Sending,
     timing: Arc<Mutex<Timing>>,
-    /// The call was told how much later its camera needs pictures due.
-    lag_told: bool,
+    /// The camera's name and whether its pictures are coded, not raw, which the latency they were timed at is kept by.
+    timed_as: (String, bool),
+    /// The latency the call was last told this side's pictures go with.
+    latency: Duration,
+    /// The latency the camera's pictures need was timed and kept.
+    latency_timed: bool,
 }
 
 impl Drop for VideoSending {
@@ -72,9 +76,9 @@ pub fn camera_test(seconds: u64) -> bool {
     let formats = [
         avb_media::video::cvf::h264_format(),
         avb_media::video::cvf::mjpeg_format(MJPEG_HERE_KIND, MJPEG_HERE.0.0, MJPEG_HERE.0.1),
-        avb_media::video::rvf::basic_format(320, 240, 30),
     ];
-    for format in formats {
+    let raw = rvf::rate_code(30).map(|rate| rvf::basic_format(320, 240, rate));
+    for format in formats.into_iter().chain(raw) {
         let Some((coding, size, bits)) = coded_here(format) else {
             continue;
         };
@@ -130,16 +134,23 @@ impl Foon {
         if let Some(sending) = &mut self.video_sending
             && sending.format == format
         {
-            if !sending.lag_told
-                && let Some(lag) = lock(&sending.timing).camera_lag()
+            if !sending.latency_timed
+                && let Some(timed) = lock(&sending.timing).picture_latency(sending.timed_as.1)
             {
-                sending.lag_told = true;
+                sending.latency_timed = true;
+                self.picture_latencies
+                    .insert(sending.timed_as.clone(), timed);
                 eprintln!(
-                    "foon: this side's pictures go {:.1} ms later, as its camera needs",
-                    lag.as_secs_f64() * 1e3
+                    "foon: this side's pictures need {:.1} ms from capture, sent with {:.1}",
+                    timed.as_secs_f64() * 1e3,
+                    sending.latency.max(timed).as_secs_f64() * 1e3
                 );
-                if let Some(calling) = &self.calling {
-                    calling.set_camera_lag(lag);
+                // Raised only, so the pictures keep one latency unless they would come late; a lower one waits for the next call.
+                if timed > sending.latency {
+                    sending.latency = timed;
+                    if let Some(calling) = &self.calling {
+                        calling.set_picture_latency(timed);
+                    }
                 }
             }
             return;
@@ -201,16 +212,31 @@ impl Foon {
         };
         match EncodedCamera::open_showing(&camera, coding, size, MOST_RATE, bits, picture, shown) {
             Ok(opened) => {
+                // The latency this camera's pictures were last timed at, or the usual one before any were.
+                let timed_as = (camera.name.clone(), coding != Coding::Raw);
+                let latency = self
+                    .picture_latencies
+                    .get(&timed_as)
+                    .copied()
+                    .unwrap_or(PICTURE_LATENCY);
+                if let Some(calling) = &self.calling {
+                    calling.set_picture_latency(latency);
+                }
                 eprintln!(
-                    "foon: sending {} as {coding:?} at {}x{}, {MOST_RATE} a second",
-                    camera.name, size.0, size.1
+                    "foon: sending {} as {coding:?} at {}x{}, {MOST_RATE} a second, {:.1} ms from capture",
+                    camera.name,
+                    size.0,
+                    size.1,
+                    latency.as_secs_f64() * 1e3
                 );
                 self.video_sending = Some(VideoSending {
                     format,
                     camera: opened,
                     sending,
                     timing,
-                    lag_told: false,
+                    timed_as,
+                    latency,
+                    latency_timed: false,
                 });
                 self.follow_call_media();
             }
@@ -309,7 +335,11 @@ mod tests {
         );
         assert_eq!(coded_here(cvf::mjpeg_format(0, 1280, 720)), None);
         assert_eq!(
-            coded_here(avb_media::video::rvf::basic_format(320, 240, 30)),
+            coded_here(rvf::basic_format(
+                320,
+                240,
+                rvf::rate_code(30).expect("30 a second has a code")
+            )),
             Some((Coding::Raw, (320, 240), 0))
         );
         assert_eq!(mjpeg_kind(cvf::mjpeg_format(0, 1280, 720)), 0);

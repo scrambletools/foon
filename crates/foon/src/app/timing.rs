@@ -1,4 +1,4 @@
-//! How long after it was taken each picture a Mac's camera sends has left, in stages: to the camera's callback, which shows it here first, then through the coder, then out in its frames. From that, how much later than the transit its pictures go.
+//! How long after it was taken each picture a Mac's camera sends has left, in stages: to the camera's callback, which shows it here first, then through the coder, then out in its frames. From that, the latency its pictures go with and the video output states.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
 
 use std::collections::VecDeque;
@@ -23,6 +23,10 @@ const ON_TIME: f64 = 0.98;
 const SENT_A_SECOND: u64 = 5_850_000;
 /// The most later pictures go, whatever a camera needs.
 const MOST_LAG: Duration = Duration::from_millis(100);
+/// A frame period at the most pictures foon sends a second, 30.
+const FRAME: Duration = Duration::from_nanos(33_333_334);
+/// The delay from taking a picture to its last frame leaving, stated before any are timed: as long as avb-media gave them before calls stated it.
+pub(crate) const PICTURE_LATENCY: Duration = BUDGET;
 
 /// Times counted by the millisecond, with the longest.
 struct Spread {
@@ -127,13 +131,19 @@ impl Timing {
         }
     }
 
-    /// How much later than the transit pictures must be due for nearly all to leave in time, once enough are timed.
-    pub(crate) fn camera_lag(&self) -> Option<Duration> {
+    /// The delay from taking a picture to its last frame leaving that nearly all keep to, for the video output to state (Basic Video §4, §5), once enough are timed: for `coded` pictures never less than coding one and a frame period (BV-15); for raw ones, timed to when they are ready, the delay to their first line, which goes as they are.
+    pub(crate) fn picture_latency(&self, coded: bool) -> Option<Duration> {
         if self.learned.total() < LEARNING {
             return None;
         }
-        let sent = Duration::from_millis(u64::try_from(self.learned.within(ON_TIME)).ok()?);
-        Some(sent.saturating_sub(BUDGET).min(MOST_LAG))
+        let ms = |spread: &Spread| u64::try_from(spread.within(ON_TIME)).map(Duration::from_millis);
+        let sent = ms(&self.learned).ok()?;
+        let least = if coded {
+            ms(&self.coding).unwrap_or_default() + FRAME
+        } else {
+            Duration::ZERO
+        };
+        Some(sent.max(least).min(PICTURE_LATENCY + MOST_LAG))
     }
 
     pub(crate) fn told(&self) -> String {
@@ -175,33 +185,42 @@ mod tests {
     }
 
     #[test]
-    fn a_slow_camera_sends_as_late_as_it_needs_once_it_warmed_up() {
-        // Pictures each 5 ms of frames.
-        fn timed(pictures: &[(u32, u64)]) -> Timing {
+    fn the_latency_stated_covers_nearly_all_pictures_and_a_frame_past_coding() {
+        fn timed(count: u32, to_callback: u32, coding: u32) -> Timing {
             let start = Instant::now();
             let mut timing = Timing::default();
-            for (count, ms) in pictures {
-                for _ in 0..*count {
-                    timing.coded(start, start + MS * u32::try_from(*ms).unwrap(), 29_250);
-                }
+            for _ in 0..count {
+                timing.shown(start + MS * to_callback);
+                timing.coded(start, start + MS * (to_callback + coding), 29_250);
             }
             timing
         }
-        let warmed = (WARMING, 300);
-        assert_eq!(timed(&[warmed, (LEARNING - 1, 70)]).camera_lag(), None);
-        // 70 ms coded and 5 to send, past the 49.5 the transit leaves.
         assert_eq!(
-            timed(&[warmed, (LEARNING, 70)]).camera_lag(),
-            Some(Duration::from_micros(26_500))
+            timed(WARMING + LEARNING - 1, 30, 20).picture_latency(true),
+            None
+        );
+        // 30 ms to the callback, 20 to code and 5 to send.
+        assert_eq!(
+            timed(WARMING + LEARNING, 30, 20).picture_latency(true),
+            Some(MS * 56)
+        );
+        // Quick to take and send, but coding and a frame come first.
+        assert_eq!(
+            timed(WARMING + LEARNING, 1, 10).picture_latency(true),
+            Some(MS * 11 + FRAME)
         );
         assert_eq!(
-            timed(&[(WARMING + LEARNING, 240)]).camera_lag(),
-            Some(MOST_LAG)
+            timed(WARMING + LEARNING, 200, 40).picture_latency(true),
+            Some(PICTURE_LATENCY + MOST_LAG)
         );
-        assert_eq!(
-            timed(&[(WARMING + LEARNING, 20)]).camera_lag(),
-            Some(Duration::ZERO)
-        );
+        // Raw pictures, ready in 11 ms, go as soon as that.
+        let start = Instant::now();
+        let mut raw = Timing::default();
+        for _ in 0..WARMING + LEARNING {
+            raw.shown(start + MS);
+            raw.coded(start, start + MS * 11, 0);
+        }
+        assert_eq!(raw.picture_latency(false), Some(MS * 12));
     }
 
     #[test]

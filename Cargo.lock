@@ -364,9 +364,9 @@ dependencies = [
 
 [[package]]
 name = "atdecc"
-version = "0.5.1"
+version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8ca98ea3c256678ea1becfc08f4f2ea593552cd66caf107d428a5f28b7f1cf3"
+checksum = "5b0a5b86e02d5bdd2e69097f894c16fa6bb875bef0987c10ae9ef392feca31ec"
 dependencies = [
  "avb-mrp",
  "avb-net",
@@ -389,8 +389,8 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "avb-endpointd"
-version = "0.7.0"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=8b83d171e856c773266229d04d6999577ce6b319#8b83d171e856c773266229d04d6999577ce6b319"
+version = "0.7.2"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=e52fffdc3ec944deb98d9bfe1c14cbbcfab130c5#e52fffdc3ec944deb98d9bfe1c14cbbcfab130c5"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -401,7 +401,7 @@ dependencies = [
 [[package]]
 name = "avb-media"
 version = "0.7.1"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=8b83d171e856c773266229d04d6999577ce6b319#8b83d171e856c773266229d04d6999577ce6b319"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=e52fffdc3ec944deb98d9bfe1c14cbbcfab130c5#e52fffdc3ec944deb98d9bfe1c14cbbcfab130c5"
 dependencies = [
  "atdecc",
  "avb-endpointd",
