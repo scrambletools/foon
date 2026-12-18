@@ -57,6 +57,7 @@ impl Foon {
         };
         match tslan_av_calling::start(config, || crate::post(External::Avb)) {
             Ok((network, calling)) => {
+                calling.preview_from(self.previewed_computers());
                 self.avb = Some(network);
                 self.calling = Some(calling);
             }
@@ -105,6 +106,7 @@ impl Foon {
                     CallOffer::Offer {
                         name: self.call_name(),
                         wake,
+                        previews: true,
                     },
                 );
                 let device = self.settings.camera.clone();

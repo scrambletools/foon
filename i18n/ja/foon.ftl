@@ -32,6 +32,9 @@ call-decline = 拒否
 call-hang-up = 通話を終了
 call-camera = カメラ
 call-camera-off = カメラはオフです
+call-preview-switch = 呼び出し中に自分の映像と音声を相手に送る
+call-previewing = 相手に映像と音声が届いています
+call-preview-incoming = 応答するまで相手に映像と音声は届きません
 call-interrupted = 接続が途切れています…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = 取り消すまで
 home-link-copy = リンクをコピー
 home-link-copied = コピーしました
 home-link-withdraw = リンクを取り消す
+home-link-previews = 応答する前に発信者の映像と音声を確認する
+home-computer-previews = 応答する前に発信者の映像と音声を確認する
 home-link-ends-minutes = { $count ->
    *[other] { $count } 分後に終了
 }

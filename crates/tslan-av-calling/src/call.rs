@@ -12,10 +12,14 @@
 //!   up and Alive pass between the two plaas' controllers. The callee's
 //!   Ringing tells the caller where it is; Alive every couple of seconds
 //!   tells each that the other is still there.
+//! - **Preview:** a caller whose ring lets it, and a callee that previews
+//!   its computer, run a preview while it rings (AV Calling §4.8): the
+//!   callee asks with Preview, and sees and hears the caller once the
+//!   caller says yes, sending nothing itself until it accepts.
 //!
 //! Nothing is sent but these messages: the streams come later.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::hash::{BuildHasher, Hasher};
 use std::time::Duration;
 
@@ -116,6 +120,17 @@ pub struct Media {
     pub audio: Option<(u16, StreamFormat)>,
 }
 
+/// How a call's preview stands, while it rings (AV Calling §4.8).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Preview {
+    #[default]
+    Off,
+    /// The callee asked, and waits for the caller's answer.
+    Asked,
+    /// The caller sends its sound and pictures, and the callee shows and plays them.
+    Running,
+}
+
 /// A call, as the app shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Call {
@@ -132,6 +147,11 @@ pub struct Call {
     /// In the call, the other side has gone unheard a while, as when the
     /// connection is interrupted; unheard for longer, the call is lost.
     pub quiet: bool,
+    pub preview: Preview,
+    /// The caller: the person lets the callee see and hear it while it rings.
+    pub permits: bool,
+    /// The caller: its ring let a preview, so the person may still change that.
+    pub may_permit: bool,
 }
 
 /// A call message, after its `u` bit and message number.
@@ -146,6 +166,7 @@ pub(crate) enum Kind {
     Cancel = 7,
     HangUp = 8,
     Alive = 9,
+    Preview = 10,
 }
 
 impl Kind {
@@ -160,6 +181,7 @@ impl Kind {
             7 => Kind::Cancel,
             8 => Kind::HangUp,
             9 => Kind::Alive,
+            10 => Kind::Preview,
             _ => return None,
         })
     }
@@ -170,7 +192,7 @@ pub(crate) mod wire {
     use atdecc::aecp::{AecpHeader, VendorUniquePdu};
     use atdecc::call::{
         CALL_PROTOCOL_ID, COMMON_LEN, CallFlags, CallMessage, CallMessageType, CallStatus,
-        CallStream, CallStreams, ProbeAnswer, Ring,
+        CallStream, CallStreams, ProbeAnswer, Ring, RingFlags,
     };
     use atdecc::{AecpMessageType, EntityId};
 
@@ -183,6 +205,10 @@ pub(crate) mod wire {
     pub const NOT_IMPLEMENTED: u8 = CallStatus::NOT_IMPLEMENTED.0;
     pub const BAD_ARGUMENTS: u8 = CallStatus::BAD_ARGUMENTS.0;
     pub const NO_RESOURCES: u8 = CallStatus::NO_RESOURCES.0;
+    pub const NOT_SUPPORTED: u8 = CallStatus::NOT_SUPPORTED.0;
+
+    /// A Ring's flag that lets the callee preview the call.
+    pub const PREVIEW_OK: u8 = RingFlags::PREVIEW_OK.0;
 
     /// A Probe response's flags.
     pub const TAKES_CALLS: u8 = CallFlags::TAKES_CALLS.0;
@@ -193,7 +219,7 @@ pub(crate) mod wire {
     pub struct Payload {
         pub kind: Kind,
         pub call: u64,
-        /// A Probe response's flags.
+        /// A Probe response's flags, or a Ring command's.
         pub flags: u8,
         /// A Ring command's caller, or a Probe response's computer.
         pub name: Option<String>,
@@ -256,18 +282,22 @@ pub(crate) mod wire {
     /// Accept.
     pub fn command(kind: Kind, call: u64, name: Option<&str>, media: Option<Media>) -> Vec<u8> {
         match kind {
-            Kind::Ring => {
-                let mut fields = [0; Ring::MAX_LEN];
-                let length = Ring {
-                    name: cut(name.unwrap_or_default()),
-                }
-                .encode(&mut fields)
-                .unwrap_or(0);
-                payload(kind, call, &fields[..length])
-            }
+            Kind::Ring => ring(call, name.unwrap_or_default(), 0),
             Kind::Accept => payload(kind, call, &media_fields(media)),
             _ => payload(kind, call, &[]),
         }
+    }
+
+    /// A Ring's payload, with the caller's name and its flags.
+    pub fn ring(call: u64, name: &str, flags: u8) -> Vec<u8> {
+        let mut fields = [0; Ring::MAX_LEN];
+        let length = Ring {
+            name: cut(name),
+            flags: RingFlags(flags),
+        }
+        .encode(&mut fields)
+        .unwrap_or(0);
+        payload(Kind::Ring, call, &fields[..length])
     }
 
     /// A response's payload: flags and the name for a Probe's, the
@@ -333,7 +363,10 @@ pub(crate) mod wire {
         let message = CallMessage::from_pdu(&pdu_of(payload)).ok()?;
         let kind = Kind::from_number(message.message.0)?;
         let (flags, name) = match (kind, response) {
-            (Kind::Ring, false) => (0, Some(Ring::decode(message.data).ok()?.name.to_owned())),
+            (Kind::Ring, false) => {
+                let ring = Ring::decode(message.data).ok()?;
+                (ring.flags.0, Some(ring.name.to_owned()))
+            }
             // A Probe answered with a refusal carries no fields.
             (Kind::Probe, true) if message.data.is_empty() => (0, None),
             (Kind::Probe, true) => {
@@ -392,6 +425,29 @@ struct Current {
     since: Duration,
     heard: Duration,
     alive: Option<Duration>,
+    /// The callee: the ring let a preview, and one was asked for.
+    preview_ok: bool,
+    asked: bool,
+    /// The callee: the person accepted while the caller had not yet answered Preview.
+    accept_held: bool,
+    /// The caller: whether it last answered Preview yes.
+    answered: Option<bool>,
+}
+
+impl Current {
+    fn new(call: Call, peer: Option<(EntityId, MacAddress)>, now: Duration) -> Self {
+        Current {
+            call,
+            peer,
+            since: now,
+            heard: now,
+            alive: None,
+            preview_ok: false,
+            asked: false,
+            accept_held: false,
+            answered: None,
+        }
+    }
 }
 
 /// A frame to send, to an address.
@@ -410,6 +466,8 @@ pub(crate) struct Calls {
     current: Option<Current>,
     /// This side's streams, which a call tells the other side.
     own: Option<Media>,
+    /// The computers, by their entities, whose calls this side previews.
+    previewed: HashSet<EntityId>,
     sent: HashMap<u16, Sent>,
     out: Vec<Out>,
     seed: std::collections::hash_map::RandomState,
@@ -425,6 +483,7 @@ impl Calls {
             probed: HashMap::new(),
             current: None,
             own: None,
+            previewed: HashSet::new(),
             sent: HashMap::new(),
             out: Vec::new(),
             seed: std::collections::hash_map::RandomState::new(),
@@ -434,6 +493,11 @@ impl Calls {
     /// This side's streams, as this computer's entity has them now.
     pub(crate) fn set_own(&mut self, own: Option<Media>) {
         self.own = own;
+    }
+
+    /// The computers whose calls this side previews, as the person chose them.
+    pub(crate) fn set_previewed(&mut self, previewed: impl IntoIterator<Item = EntityId>) {
+        self.previewed = previewed.into_iter().collect();
     }
 
     /// Whether calls are on.
@@ -535,6 +599,18 @@ impl Calls {
     ) {
         let media = (kind == Kind::Accept).then_some(self.own).flatten();
         let payload = wire::command(kind, call, name, media);
+        self.send(now, to, kind, call, payload);
+    }
+
+    /// Sends a command of `payload`, kept until it is answered or given up on.
+    fn send(
+        &mut self,
+        now: Duration,
+        to: (EntityId, MacAddress),
+        kind: Kind,
+        call: u64,
+        payload: Vec<u8>,
+    ) {
         let sequence = self.next_sequence();
         let frame = self.frame(
             AecpMessageType::VENDOR_UNIQUE_COMMAND,
@@ -559,9 +635,10 @@ impl Calls {
         );
     }
 
-    /// Rings `entity`, at `mac`, as `name` lists it: a call starts, unless
-    /// one is under way or calls are off.
-    pub(crate) fn ring(&mut self, now: Duration, entity: EntityId, mac: MacAddress) {
+    /// Rings `entity`, at `mac`, as `name` lists it, letting the callee
+    /// preview the call where `preview`: a call starts, unless one is
+    /// under way or calls are off.
+    pub(crate) fn ring(&mut self, now: Duration, entity: EntityId, mac: MacAddress, preview: bool) {
         if self.busy() {
             return;
         }
@@ -575,26 +652,49 @@ impl Calls {
             .map(|(_, name, _)| name.clone())
             .unwrap_or_default();
         let id = self.new_call_id(now);
-        self.current = Some(Current {
-            call: Call {
-                id,
-                name,
-                outgoing: true,
-                phase: Phase::Calling,
-                peer: None,
-                quiet: false,
-            },
+        let call = Call {
+            id,
+            name,
+            outgoing: true,
+            phase: Phase::Calling,
             peer: None,
-            since: now,
-            heard: now,
-            alive: None,
-        });
-        self.command(now, (entity, mac), Kind::Ring, id, Some(own.as_str()));
+            quiet: false,
+            preview: Preview::Off,
+            permits: preview,
+            may_permit: preview,
+        };
+        self.current = Some(Current::new(call, None, now));
+        let flags = if preview { wire::PREVIEW_OK } else { 0 };
+        let payload = wire::ring(id, &own, flags);
+        self.send(now, (entity, mac), Kind::Ring, id, payload);
+    }
+
+    /// The person lets the callee see and hear this side while the call rings, or no longer: only where the ring let a preview.
+    pub(crate) fn permit_preview(&mut self, permit: bool) {
+        let Some(current) = &mut self.current else {
+            return;
+        };
+        let call = &mut current.call;
+        if !call.outgoing
+            || !call.may_permit
+            || !matches!(call.phase, Phase::Calling | Phase::Ringing)
+        {
+            return;
+        }
+        call.permits = permit;
+        // A callee told yes has bound this side's streams, so they carry it again.
+        if current.answered == Some(true) {
+            call.preview = if permit {
+                Preview::Running
+            } else {
+                Preview::Off
+            };
+        }
     }
 
     /// avb-endpointd woke plaa for a ring: `caller`'s controller, at
-    /// `mac`, rings for call `id` as `name`. It rings here, unless a call
-    /// is under way, which the caller is told.
+    /// `mac`, rings for call `id` as `name`, with the Ring's `flags`. It
+    /// rings here, unless a call is under way, which the caller is told.
     pub(crate) fn rung(
         &mut self,
         now: Duration,
@@ -602,6 +702,7 @@ impl Calls {
         mac: MacAddress,
         id: u64,
         name: &str,
+        flags: u8,
     ) {
         if !self.on() {
             return;
@@ -617,20 +718,21 @@ impl Calls {
             self.command(now, (caller, mac), Kind::Busy, id, None);
             return;
         }
-        self.current = Some(Current {
-            call: Call {
-                id,
-                name: name.to_owned(),
-                outgoing: false,
-                phase: Phase::Incoming,
-                peer: None,
-                quiet: false,
-            },
-            peer: Some((caller, mac)),
-            since: now,
-            heard: now,
-            alive: Some(now),
-        });
+        let call = Call {
+            id,
+            name: name.to_owned(),
+            outgoing: false,
+            phase: Phase::Incoming,
+            peer: None,
+            quiet: false,
+            preview: Preview::Off,
+            permits: false,
+            may_permit: false,
+        };
+        let mut current = Current::new(call, Some((caller, mac)), now);
+        current.alive = Some(now);
+        current.preview_ok = flags & wire::PREVIEW_OK != 0;
+        self.current = Some(current);
         self.command(now, (caller, mac), Kind::Ringing, id, None);
     }
 
@@ -641,16 +743,23 @@ impl Calls {
             .is_some_and(|current| !matches!(current.call.phase, Phase::Ended(_)))
     }
 
-    /// Answers the call ringing here.
+    /// Answers the call ringing here. An accept waits while the caller
+    /// has yet to answer Preview.
     pub(crate) fn answer(&mut self, now: Duration, accept: bool) {
-        let Some(current) = &self.current else {
+        let Some(current) = &mut self.current else {
             return;
         };
         let (Phase::Incoming, Some(peer)) = (current.call.phase, current.peer) else {
             return;
         };
         let id = current.call.id;
+        if accept && current.call.preview == Preview::Asked {
+            current.accept_held = true;
+            return;
+        }
         if accept {
+            // The inputs bound for the preview stay for the call.
+            current.call.preview = Preview::Off;
             self.command(now, peer, Kind::Accept, id, None);
             self.enter(now, Phase::InCall);
         } else {
@@ -706,7 +815,79 @@ impl Calls {
     }
 
     fn end(&mut self, now: Duration, why: Ended) {
+        if let Some(current) = &mut self.current {
+            current.call.preview = Preview::Off;
+            current.call.may_permit = false;
+        }
         self.enter(now, Phase::Ended(why));
+    }
+
+    /// The callee asks for a preview, once the caller's answer to Ringing
+    /// told it the caller's streams: where the ring let one and the
+    /// person previews the caller's computer.
+    fn ask_preview(&mut self, now: Duration) {
+        let Some(current) = &mut self.current else {
+            return;
+        };
+        let wanted = !current.call.outgoing
+            && current.call.phase == Phase::Incoming
+            && current.preview_ok
+            && !current.asked
+            && current
+                .call
+                .peer
+                .is_some_and(|media| self.previewed.contains(&media.entity));
+        let (true, Some(peer)) = (wanted, current.peer) else {
+            return;
+        };
+        current.asked = true;
+        current.call.preview = Preview::Asked;
+        let id = current.call.id;
+        self.command(now, peer, Kind::Preview, id, None);
+    }
+
+    /// The caller's answer to Preview, or none after the last try: the
+    /// preview runs on a yes, and an accept held meanwhile goes out.
+    fn preview_answered(&mut self, now: Duration, yes: bool) {
+        let Some(current) = &mut self.current else {
+            return;
+        };
+        if current.call.preview == Preview::Asked {
+            current.call.preview = if yes && current.call.phase == Phase::Incoming {
+                Preview::Running
+            } else {
+                Preview::Off
+            };
+        }
+        if std::mem::take(&mut current.accept_held) {
+            self.answer(now, true);
+        }
+    }
+
+    /// The caller's status for a callee's Preview of `call`: yes while the
+    /// person lets it, or once the call is answered, and no otherwise.
+    fn answer_preview(&mut self, call: u64) -> u8 {
+        let Some(current) = self.current.as_mut().filter(|current| {
+            current.call.id == call && !matches!(current.call.phase, Phase::Ended(_))
+        }) else {
+            return wire::NOT_SUPPORTED;
+        };
+        let call = &mut current.call;
+        match call.phase {
+            _ if !call.outgoing => wire::NOT_SUPPORTED,
+            Phase::InCall => wire::SUCCESS,
+            Phase::Calling | Phase::Ringing => {
+                current.answered = Some(call.permits);
+                if call.permits {
+                    call.preview = Preview::Running;
+                    wire::SUCCESS
+                } else {
+                    call.preview = Preview::Off;
+                    wire::NOT_SUPPORTED
+                }
+            }
+            _ => wire::NOT_SUPPORTED,
+        }
     }
 
     /// The current call, where it is `id` and not over.
@@ -761,6 +942,7 @@ impl Calls {
             // Only the computer's entity takes Probe and Ring.
             Some(read) if matches!(read.kind, Kind::Probe | Kind::Ring) => wire::NOT_IMPLEMENTED,
             Some(_) if !self.on() => wire::NOT_IMPLEMENTED,
+            Some(read) if read.kind == Kind::Preview => self.answer_preview(read.call),
             Some(_) => wire::SUCCESS,
         };
         // The caller's answer to Ringing tells the callee its streams.
@@ -785,10 +967,19 @@ impl Calls {
             &answer,
         );
         self.out.push((source, frame));
+        let from = (header.controller_entity_id, source);
+        // A Preview of a call over, or never known here, is answered no and the call called off.
+        if let Some(read) = read
+            .as_ref()
+            .filter(|read| read.kind == Kind::Preview && self.on())
+            && self.live(read.call).is_none()
+        {
+            self.command(now, from, Kind::Cancel, read.call, None);
+            return;
+        }
         let Some(read) = read.filter(|_| status == wire::SUCCESS) else {
             return;
         };
-        let from = (header.controller_entity_id, source);
         let id = read.call;
         let Some(current) = self.live(id) else {
             // A call over, or never known here, that the other side still
@@ -818,6 +1009,8 @@ impl Calls {
                 if let Some(current) = &mut self.current {
                     current.peer = Some(from);
                     current.call.peer = read.media;
+                    current.call.preview = Preview::Off;
+                    current.call.may_permit = false;
                 }
                 self.enter(now, Phase::InCall);
             }
@@ -864,15 +1057,17 @@ impl Calls {
             current.heard = now;
             current.call.quiet = false;
         }
-        // The caller's answer to Ringing says its streams.
+        // The caller's answer to Ringing says its streams, which a preview binds.
         if sent.kind == Kind::Ringing
             && status == wire::SUCCESS
             && let Some(media) = read.as_ref().and_then(|read| read.media)
             && let Some(current) = &mut self.current
         {
             current.call.peer = Some(media);
+            self.ask_preview(now);
         }
         match (sent.kind, status) {
+            (Kind::Preview, status) => self.preview_answered(now, status == wire::SUCCESS),
             (Kind::Ring, wire::SUCCESS) => {}
             (Kind::Ring, wire::NO_RESOURCES) => self.end(now, Ended::Busy),
             (Kind::Ring, _) => self.end(now, Ended::Unavailable),
@@ -941,6 +1136,8 @@ impl Calls {
             Kind::Ring => self.end(now, Ended::Unreachable),
             Kind::Ringing => self.end(now, Ended::Missed),
             Kind::Accept => self.end(now, Ended::Lost),
+            // No preview, and the call rings on.
+            Kind::Preview => self.preview_answered(now, false),
             _ => {}
         }
     }
@@ -1059,7 +1256,7 @@ pub fn name_shown(typed: &str) -> String {
 
 /// What avb-endpointd's wake for a ring says, its parameter read:
 /// `<interface>:<controller>:<call>:<mac>:<name>`, in hex but the
-/// interface and the name.
+/// interface and the name; and the Ring's flags, which come beside it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Rung {
     pub interface: String,
@@ -1067,6 +1264,7 @@ pub struct Rung {
     pub call: u64,
     pub mac: MacAddress,
     pub name: String,
+    pub flags: u8,
 }
 
 impl Rung {
@@ -1091,6 +1289,7 @@ impl Rung {
             call,
             mac: MacAddress([mac[2], mac[3], mac[4], mac[5], mac[6], mac[7]]),
             name: name.to_owned(),
+            flags: 0,
         })
     }
 }

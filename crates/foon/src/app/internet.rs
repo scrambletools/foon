@@ -9,10 +9,12 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use iced::Task;
 use internet_calling::{
-    CallId, CallLink, Frame, InternetCalling, Kind, LinkId, Media, MediaState, Phase, Sending,
-    Snapshot,
+    CallId, CallLink, Frame, InternetCalling, Kind, LinkId, Media, MediaState, Phase, Preview,
+    Sending, Snapshot,
 };
-use scramble_media::call::{CodedPicture, Hearing, LEAST_BITS, SOUND_BITS, Showing, Speaking};
+use scramble_media::call::{
+    CodedPicture, FarEnd, Hearing, LEAST_BITS, SOUND_BITS, Showing, Speaking,
+};
 use scramble_media::capture::Camera;
 use scramble_media::{LiveCodec, LiveItem, LivePicture, LiveVideo};
 
@@ -85,6 +87,10 @@ pub enum LinkAction {
     /// The link pasted or typed to call, as it now reads.
     Typed(String),
     Open,
+    /// Whether the next call lets the other side see and hear this side while it rings.
+    Preview(bool),
+    /// Whether this side asks the callers of a link to let it see and hear them while their calls ring.
+    Previews(LinkId, bool),
 }
 
 /// The home window's internet part, as it was left.
@@ -96,6 +102,8 @@ pub(crate) struct LinkForm {
     pub(crate) unreadable: bool,
     /// The link last copied, to say so.
     pub(crate) copied: Option<LinkId>,
+    /// The next call lets the other side see and hear this side while it rings: off again once it is made.
+    pub(crate) preview: bool,
 }
 
 /// Internet calls while Settings have them on.
@@ -115,7 +123,8 @@ pub(crate) struct Internet {
 struct Sides {
     call: CallId,
     start: Instant,
-    microphone: CallMicrophone,
+    /// None while this side only sees and hears a caller's preview.
+    microphone: Option<CallMicrophone>,
     showing: Option<Showing>,
     /// What the pictures may take of the network, as it last said.
     bits: u64,
@@ -425,6 +434,13 @@ pub(crate) fn as_shown(call: &internet_calling::Call) -> tslan_av_calling::Call 
         // Its sound and pictures not getting through reads as the other
         // side unheard.
         quiet: call.quiet || matches!(call.media, MediaState::Interrupted | MediaState::Failed),
+        preview: match call.preview {
+            Preview::Off => tslan_av_calling::Preview::Off,
+            Preview::Asked => tslan_av_calling::Preview::Asked,
+            Preview::Running => tslan_av_calling::Preview::Running,
+        },
+        permits: call.permits,
+        may_permit: call.may_permit,
     }
 }
 
@@ -579,14 +595,17 @@ impl Foon {
                 return iced::clipboard::write(link.to_string());
             }
             LinkAction::Withdraw(link) => internet.calling.withdraw(link),
+            LinkAction::Preview(on) => self.link_form.preview = on,
+            LinkAction::Previews(link, on) => internet.calling.previews(link, on),
             LinkAction::Typed(typed) => {
                 self.link_form.typed = typed;
                 self.link_form.unreadable = false;
             }
             LinkAction::Open => match CallLink::parse(&self.link_form.typed) {
                 Some(link) if self.call_free() => {
-                    internet.calling.open(link);
+                    internet.calling.open(link, self.link_form.preview);
                     self.link_form.typed.clear();
+                    self.link_form.preview = false;
                 }
                 Some(_) => {}
                 None => self.link_form.unreadable = true,
@@ -604,10 +623,15 @@ impl Foon {
             CallAction::Accept => internet.calling.answer(true),
             CallAction::Decline => internet.calling.answer(false),
             CallAction::Leave => internet.calling.leave(),
+            CallAction::PermitPreview(permit) => internet.calling.permit_preview(permit),
             CallAction::ToggleMute => {
                 self.call_muted = !self.call_muted;
-                if let Some(sides) = &internet.sides {
-                    sides.microphone.set_muted(self.call_muted);
+                if let Some(microphone) = internet
+                    .sides
+                    .as_ref()
+                    .and_then(|sides| sides.microphone.as_ref())
+                {
+                    microphone.set_muted(self.call_muted);
                 }
             }
             CallAction::ToggleCamera => {
@@ -662,7 +686,7 @@ impl Foon {
             .and_then(|internet| internet.sides.as_ref())
             .map(|sides| {
                 let mut notices = sides.problems.clone();
-                if let Some(error) = sides.microphone.problem() {
+                if let Some(error) = sides.microphone.as_ref().and_then(CallMicrophone::problem) {
                     notices.insert(0, crate::fl!("call-microphone-error", error = error));
                 }
                 notices
@@ -699,6 +723,23 @@ impl Foon {
         )
     }
 
+    /// How many sound frames and pictures came in the call so far.
+    pub(crate) fn preview_carried(&self) -> (u64, u64) {
+        self.internet
+            .as_ref()
+            .and_then(|internet| {
+                let route = internet
+                    .route
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner);
+                route.as_ref().map(|route| {
+                    let shown = route.pictures.as_ref().map_or(0, |pictures| pictures.shown);
+                    (route.sounds, shown)
+                })
+            })
+            .unwrap_or_default()
+    }
+
     /// The other side's pictures for the call's window, once: the window
     /// shows them from then on.
     pub(crate) fn take_internet_pictures(
@@ -720,12 +761,24 @@ impl Foon {
     }
 
     /// Opens the camera, microphone and speaker as an internet call
-    /// starts, and lets them go as it ends.
+    /// starts, and lets them go as it ends. A caller's preview opens
+    /// them as it runs, and on the other side only the speaker and the
+    /// pictures until it answers.
     fn follow_internet_sides(&mut self) {
-        let in_call = self
+        let wanted = self
             .internet_call()
-            .filter(|call| call.phase == Phase::InCall && self.calls.call.is_none())
-            .map(|call| call.id);
+            .filter(|_| self.calls.call.is_none())
+            .and_then(|call| {
+                let previewing = call.preview == Preview::Running;
+                match call.phase {
+                    Phase::InCall => Some((call.id, true)),
+                    Phase::Ringing if previewing => Some((call.id, true)),
+                    Phase::Incoming if previewing => Some((call.id, false)),
+                    _ => None,
+                }
+            });
+        let in_call = wanted.map(|(call, _)| call);
+        let sends = wanted.is_some_and(|(_, sends)| sends);
         let connected = self
             .internet_call()
             .is_some_and(|call| matches!(call.media, MediaState::Connected));
@@ -735,6 +788,26 @@ impl Foon {
         if let Some(sides) = &mut internet.sides
             && Some(sides.call) == in_call
         {
+            // Answered after its preview: the microphone and camera join what it already heard and showed.
+            if sends && sides.microphone.is_none() {
+                let far = internet
+                    .route
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .as_ref()
+                    .map(|route| route.hearing.far_end());
+                sides.microphone = Some(open_microphone(
+                    &internet.calling,
+                    self.settings.microphone.clone(),
+                    (sides.start, self.call_muted),
+                    far,
+                    sides.sent.clone(),
+                ));
+                if !self.call_camera_off {
+                    self.start_showing();
+                }
+                return;
+            }
             // The key picture sent before the media connected was lost, so another goes as it connects.
             if connected
                 && !sides.connected
@@ -763,20 +836,15 @@ impl Foon {
             self.settings.volume,
             false,
         ));
-        let sending = internet.calling.sending();
         let sent = Arc::new(Sent::default());
-        let counted = sent.clone();
-        let device = self.settings.microphone.clone();
-        let far = hearing.far_end();
-        let microphone = CallMicrophone::open(self.call_muted, move |muted| {
-            Speaking::start(device.as_deref(), start, (muted, Some(far)), move |sound| {
-                counted.sounds.fetch_add(1, Ordering::Relaxed);
-                sending.send(Frame {
-                    kind: Kind::Sound,
-                    time: sound.time,
-                    data: sound.data.into(),
-                });
-            })
+        let microphone = sends.then(|| {
+            open_microphone(
+                &internet.calling,
+                self.settings.microphone.clone(),
+                (start, self.call_muted),
+                Some(hearing.far_end()),
+                sent.clone(),
+            )
         });
         *internet
             .route
@@ -796,7 +864,7 @@ impl Foon {
             sent,
             connected,
         });
-        if !self.call_camera_off {
+        if sends && !self.call_camera_off {
             self.start_showing();
         }
     }
@@ -812,7 +880,11 @@ impl Foon {
         let Some(internet) = &mut self.internet else {
             return;
         };
-        let Some(sides) = &mut internet.sides else {
+        let Some(sides) = internet
+            .sides
+            .as_mut()
+            .filter(|sides| sides.microphone.is_some())
+        else {
             return;
         };
         let Some(camera) = camera else {
@@ -856,6 +928,27 @@ impl Foon {
                 .push(crate::fl!("call-camera-error", error = error)),
         }
     }
+}
+
+/// Sends the microphone named by its input device id, or the system's default, to the call from `start`, muted as `muted`, cancelling the echo of `far` where there is one, and counting its frames in `sent`.
+fn open_microphone(
+    calling: &InternetCalling,
+    device: Option<String>,
+    (start, muted): (Instant, bool),
+    far: Option<FarEnd>,
+    sent: Arc<Sent>,
+) -> CallMicrophone {
+    let sending = calling.sending();
+    CallMicrophone::open(muted, move |muted| {
+        Speaking::start(device.as_deref(), start, (muted, far), move |sound| {
+            sent.sounds.fetch_add(1, Ordering::Relaxed);
+            sending.send(Frame {
+                kind: Kind::Sound,
+                time: sound.time,
+                data: sound.data.into(),
+            });
+        })
+    })
 }
 
 /// The camera named by its capture id, or the first the system lists.

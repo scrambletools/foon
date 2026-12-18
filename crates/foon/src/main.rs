@@ -52,8 +52,8 @@ pub enum External {
     InternetRate(u64),
     /// The other side of an internet call lost a picture, and asks for a key one.
     InternetKeyframe,
-    /// avb-endpointd woke foon for a call ringing here, as its parameter says it.
-    Call(String),
+    /// avb-endpointd woke foon for a call ringing here, as its parameter and the Ring's flags say it.
+    Call(String, u8),
     /// The ended call of this number has shown long enough.
     CallEndedShown(u64),
     /// What a player in the call's window says.
@@ -209,6 +209,7 @@ fn main() -> iced::Result {
     let mut answer = None;
     let mut hang_up_after = None;
     let mut routing = internet_calling::Routing::Every;
+    let mut preview = None;
     let mut link_test = None;
     let mut arguments = std::env::args().skip(1);
     while let Some(argument) = arguments.next() {
@@ -259,6 +260,13 @@ fn main() -> iced::Result {
             "--relay-only-tls" if !paths::PRODUCTION => {
                 routing = internet_calling::Routing::RelayedOverTls;
             }
+            "--preview" if !paths::PRODUCTION => {
+                let text = value(&mut arguments, "--preview");
+                preview = Some(app::seconds(&text).unwrap_or_else(|| {
+                    eprintln!("foon: --preview takes whole seconds, not {text:?}");
+                    std::process::exit(2);
+                }));
+            }
             "--hang-up-after" if !paths::PRODUCTION => {
                 let text = value(&mut arguments, "--hang-up-after");
                 hang_up_after = Some(app::seconds(&text).unwrap_or_else(|| {
@@ -289,7 +297,11 @@ fn main() -> iced::Result {
         eprintln!("foon: --relay-only and --relay-only-tls go with --make-link or --call-link");
         std::process::exit(2);
     }
-    let link_test = link_test.map(|test| (test, hang_up_after, routing));
+    if preview.is_some() && link_test.is_none() {
+        eprintln!("foon: --preview goes with --make-link or --call-link");
+        std::process::exit(2);
+    }
+    let link_test = link_test.map(|test| (test, hang_up_after, routing, preview));
     let test_call = call
         .map(|name| (name, false))
         .or(answer.map(|name| (name, true)))
@@ -354,7 +366,7 @@ fn main() -> iced::Result {
     let _ = ACTIVATION.set(activation::start(|asked| {
         post(match asked {
             activation::Asked::Activate => External::Activate,
-            activation::Asked::Call(parameter) => External::Call(parameter),
+            activation::Asked::Call(parameter, flags) => External::Call(parameter, flags),
         });
     }));
     if woken {

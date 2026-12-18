@@ -32,6 +32,9 @@ call-decline = Kataa
 call-hang-up = Kata simu
 call-camera = Kamera
 call-camera-off = Kamera imezimwa
+call-preview-switch = Waruhusu wanione na kunisikia simu ikilia
+call-previewing = Wanaweza kukuona na kukusikia
+call-preview-incoming = Hawawezi kukuona wala kukusikia hadi upokee
 call-interrupted = Muunganisho umekatizwa…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = Hadi kiondolewe
 home-link-copy = Nakili kiungo
 home-link-copied = Kimenakiliwa
 home-link-withdraw = Ondoa kiungo
+home-link-previews = Mwone na umsikie anayepiga kabla ya kujibu
+home-computer-previews = Mwone na umsikie anayepiga kabla ya kujibu
 home-link-ends-minutes = { $count ->
     [one] Kinaisha baada ya dakika moja
    *[other] Kinaisha baada ya dakika { $count }

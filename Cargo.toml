@@ -14,10 +14,10 @@ tslan-av-calling = { path = "crates/tslan-av-calling", version = "0.7.0" }
 call-mailbox = { path = "crates/call-mailbox", version = "0.7.0" }
 mailbox-server = { path = "crates/mailbox-server", version = "0.7.0" }
 internet-calling = { path = "crates/internet-calling", version = "0.7.0" }
-atdecc = "0.5.3"
-avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "9b12bb837e49def7ba4d8b114910deec706b8ca6", version = "0.7.1" }
+atdecc = "0.6.0"
+avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "a94a4ae4cff8af4e848d6c87b927dc7afcf72cfc", version = "0.7.1" }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "9b12bb837e49def7ba4d8b114910deec706b8ca6", version = "0.7.4" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "a94a4ae4cff8af4e848d6c87b927dc7afcf72cfc", version = "0.7.4" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
 scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "6fe8a3aecdb3054dfda7449d6b540733b3cbefb3", version = "0.1.0" }
@@ -41,3 +41,8 @@ strip = true
 iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
 iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
 winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
+# atdecc 0.6.0 and its crates, until they are on crates.io.
+atdecc = { git = "https://github.com/scrambletools/avb", rev = "cedf7c3f7e02a7371e3dac81948165e3ec511ef4" }
+avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "cedf7c3f7e02a7371e3dac81948165e3ec511ef4" }
+avb-net = { git = "https://github.com/scrambletools/avb", rev = "cedf7c3f7e02a7371e3dac81948165e3ec511ef4" }
+avb-stream = { git = "https://github.com/scrambletools/avb", rev = "cedf7c3f7e02a7371e3dac81948165e3ec511ef4" }

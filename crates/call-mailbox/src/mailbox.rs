@@ -122,7 +122,15 @@ impl Mailbox {
     /// The caller said something.
     pub fn from_caller(&mut self, message: FromCaller) -> Vec<Effect> {
         match (self.caller, message) {
-            (Some(Caller::Knocked(link)), FromCaller::Ring { call, name, proof }) => {
+            (
+                Some(Caller::Knocked(link)),
+                FromCaller::Ring {
+                    call,
+                    name,
+                    proof,
+                    preview,
+                },
+            ) => {
                 if name.len() > NAME_MOST || proof.len() > PROOF_MOST {
                     self.caller = None;
                     return vec![Effect::CloseCaller];
@@ -144,6 +152,7 @@ impl Mailbox {
                         link,
                         name,
                         proof,
+                        preview,
                     }),
                 ]
             }

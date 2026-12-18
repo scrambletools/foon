@@ -39,6 +39,8 @@ pub enum CallAction {
     ToggleMute,
     /// Turns this side's camera off, or on again.
     ToggleCamera,
+    /// For a call made here, lets the other side see and hear this side while it rings, or stops it.
+    PermitPreview(bool),
     /// This side's picture is grabbed, moved to a point in the window, or
     /// let go, to settle in the corner nearest.
     DragStart,
@@ -190,24 +192,37 @@ impl Foon {
         tslan_av_calling::name_shown(&self.settings.call_name)
     }
 
-    /// Rings the computer of `entity`, as the Call menu lists it.
+    /// Rings the computer of `entity`, as the Call menu lists it, with a
+    /// preview where the switch lets one; the switch is off again for the
+    /// next call.
     pub(crate) fn ring_computer(&mut self, entity: EntityId) {
+        let preview = std::mem::take(&mut self.avb_preview);
         if let Some(calling) = &self.calling {
-            calling.ring(entity);
+            calling.ring(entity, preview);
         }
     }
 
+    /// The computers whose AVB calls show and play their caller here while they ring.
+    pub(crate) fn previewed_computers(&self) -> Vec<EntityId> {
+        self.settings
+            .previewed()
+            .into_iter()
+            .map(EntityId)
+            .collect()
+    }
+
     /// avb-endpointd woke foon for a ring, saying who rings as the bus's
-    /// parameter does.
-    pub(crate) fn rung(&mut self, parameter: &str) {
+    /// parameter does, with the Ring's `flags`.
+    pub(crate) fn rung(&mut self, parameter: &str, flags: u8) {
         // One call at a time: an internet call under way keeps the AVB ring out.
         if !self.settings.calls || self.internet_under_way() {
             return;
         }
-        let Some(rung) = Rung::parse(parameter) else {
+        let Some(mut rung) = Rung::parse(parameter) else {
             eprintln!("foon: a ring foon could not read: {parameter:?}");
             return;
         };
+        rung.flags = flags;
         if let Some(calling) = &self.calling {
             calling.rung(rung);
         }
@@ -264,6 +279,7 @@ impl Foon {
                 }
                 self.follow_call_media();
             }
+            CallAction::PermitPreview(permit) => calling.permit_preview(permit),
             CallAction::Close
             | CallAction::DragStart
             | CallAction::DragMove(_)
@@ -317,29 +333,67 @@ impl Foon {
         self.calls.call.is_none() && self.internet_call().is_none()
     }
 
+    /// Whether the call rings with a preview running: the caller sends its camera and sound, and the other side shows and plays them.
+    pub(crate) fn previewing(&self) -> bool {
+        if let Some(call) = &self.calls.call {
+            return call.preview == tslan_av_calling::Preview::Running
+                && matches!(call.phase, Phase::Ringing | Phase::Incoming);
+        }
+        self.on_internet()
+            && self.internet_call().is_some_and(|call| {
+                call.preview == internet_calling::Preview::Running
+                    && matches!(
+                        call.phase,
+                        internet_calling::Phase::Ringing | internet_calling::Phase::Incoming
+                    )
+            })
+    }
+
+    /// How the preview of the call the window shows stands.
+    pub(crate) fn shown_preview(&self) -> crate::call_view::Preview {
+        let (outgoing, may_permit, permits, ringing) = if let Some(call) = &self.calls.call {
+            let ringing = matches!(call.phase, Phase::Calling | Phase::Ringing);
+            (call.outgoing, call.may_permit, call.permits, ringing)
+        } else if let Some(call) = self.internet_call().filter(|_| self.on_internet()) {
+            let ringing = matches!(
+                call.phase,
+                internet_calling::Phase::Calling | internet_calling::Phase::Ringing
+            );
+            (call.outgoing, call.may_permit, call.permits, ringing)
+        } else {
+            return crate::call_view::Preview::default();
+        };
+        crate::call_view::Preview {
+            switch: (outgoing && may_permit && ringing).then_some(permits),
+            running: self.previewing(),
+        }
+    }
+
     /// Whether a call is answered and under way.
     pub(crate) fn in_call(&self) -> bool {
         self.shown_call()
             .is_some_and(|call| call.phase == Phase::InCall)
     }
 
-    /// Whether an AVB call is answered and under way, as the camera's sending follows.
+    /// Whether this side sends in an AVB call, answered and under way or rung from here with its preview running, as the camera's sending follows.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
-    pub(crate) fn avb_in_call(&self) -> bool {
-        self.calls
-            .call
-            .as_ref()
-            .is_some_and(|call| call.phase == Phase::InCall)
+    pub(crate) fn avb_sends(&self) -> bool {
+        self.calls.call.as_ref().is_some_and(|call| {
+            call.phase == Phase::InCall
+                || (call.outgoing
+                    && call.phase == Phase::Ringing
+                    && call.preview == tslan_av_calling::Preview::Running)
+        })
     }
 
-    /// The other side's video output, where the call is under way and it
-    /// sends one.
+    /// The other side's video output, where the call is under way, or its
+    /// preview runs here, and it sends one.
     pub(crate) fn call_peer_video(&self) -> Option<(EntityId, u16)> {
-        let call = self
-            .calls
-            .call
-            .as_ref()
-            .filter(|call| call.phase == Phase::InCall)?;
+        let call = self.calls.call.as_ref().filter(|call| {
+            call.phase == Phase::InCall
+                || (call.phase == Phase::Incoming
+                    && call.preview == tslan_av_calling::Preview::Running)
+        })?;
         let peer = call.peer?;
         Some((peer.entity, peer.video?.0))
     }
@@ -417,7 +471,7 @@ impl Foon {
         if self.call_window().is_none() {
             return;
         }
-        if !self.in_call() {
+        if !self.in_call() && !self.previewing() {
             if self.call_muted
                 && let Some(calling) = &self.calling
             {
@@ -549,9 +603,11 @@ impl Foon {
     /// sounds while it rings here.
     pub(crate) fn follow_call(&mut self) -> Task<Message> {
         let call = self.shown_call();
+        // The caller's own sound takes the ring's place once its preview runs.
         let ringing = call
             .as_ref()
-            .is_some_and(|call| call.phase == Phase::Incoming);
+            .is_some_and(|call| call.phase == Phase::Incoming)
+            && !self.previewing();
         if !ringing {
             self.ringer = None;
         } else if self.ringer.is_none() {

@@ -32,6 +32,9 @@ call-decline = 거절
 call-hang-up = 끊기
 call-camera = 카메라
 call-camera-off = 카메라 꺼짐
+call-preview-switch = 벨이 울리는 동안 상대방이 나를 보고 듣게 하기
+call-previewing = 상대방에게 영상과 음성이 전송되고 있습니다
+call-preview-incoming = 받기 전까지는 상대방에게 영상과 음성이 전송되지 않습니다
 call-interrupted = 연결이 불안정합니다…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = 철회할 때까지
 home-link-copy = 링크 복사
 home-link-copied = 복사됨
 home-link-withdraw = 링크 철회
+home-link-previews = 받기 전에 발신자 보고 듣기
+home-computer-previews = 받기 전에 발신자 보고 듣기
 home-link-ends-minutes = { $count ->
    *[other] { $count }분 후 만료
 }

@@ -212,6 +212,9 @@ mod tests {
                 phase,
                 peer: None,
                 quiet: false,
+                preview: tslan_av_calling::Preview::Off,
+                permits: false,
+                may_permit: false,
             }),
         }
     }

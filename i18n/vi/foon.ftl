@@ -32,6 +32,9 @@ call-decline = Từ chối
 call-hang-up = Gác máy
 call-camera = Camera
 call-camera-off = Camera đang tắt
+call-preview-switch = Cho họ thấy và nghe tôi khi đang đổ chuông
+call-previewing = Họ có thể thấy và nghe bạn
+call-preview-incoming = Họ không thấy hay nghe được bạn cho đến khi bạn nhận cuộc gọi
 call-interrupted = Kết nối bị gián đoạn…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = Đến khi thu hồi
 home-link-copy = Sao chép liên kết
 home-link-copied = Đã sao chép
 home-link-withdraw = Thu hồi liên kết
+home-link-previews = Xem và nghe người gọi trước khi trả lời
+home-computer-previews = Xem và nghe người gọi trước khi trả lời
 home-link-ends-minutes = { $count ->
    *[other] Hết hạn sau { $count } phút
 }

@@ -18,7 +18,7 @@ struct Daemon {
     entity: EntityId,
     name: Option<String>,
     ring_status: u8,
-    woken: Vec<(EntityId, MacAddress, u64, String)>,
+    woken: Vec<(EntityId, MacAddress, u64, String, u8)>,
 }
 
 impl Daemon {
@@ -39,8 +39,13 @@ impl Daemon {
             (Kind::Ring, Some(_)) => {
                 if self.ring_status == wire::SUCCESS {
                     let name = read.name.unwrap_or_default();
-                    self.woken
-                        .push((pdu.header.controller_entity_id, source, read.call, name));
+                    self.woken.push((
+                        pdu.header.controller_entity_id,
+                        source,
+                        read.call,
+                        name,
+                        read.flags,
+                    ));
                 }
                 (
                     self.ring_status,
@@ -80,6 +85,8 @@ struct Net {
     now: Duration,
     /// Frames to and from this computer are lost.
     cut: Option<usize>,
+    /// Commands of this kind are lost.
+    lose: Option<Kind>,
 }
 
 impl Net {
@@ -102,6 +109,7 @@ impl Net {
             computers,
             now: Duration::from_secs(1),
             cut: None,
+            lose: None,
         }
     }
 
@@ -134,12 +142,12 @@ impl Net {
             let mut woke = false;
             for index in 0..self.computers.len() {
                 let woken = std::mem::take(&mut self.computers[index].daemon.woken);
-                for (caller, mac, call, name) in woken {
+                for (caller, mac, call, name, flags) in woken {
                     woke = true;
                     let now = self.now;
                     self.computers[index]
                         .calls
-                        .rung(now, caller, mac, call, &name);
+                        .rung(now, caller, mac, call, &name, flags);
                 }
             }
             if frames.is_empty() && !woke {
@@ -150,6 +158,9 @@ impl Net {
                     continue;
                 };
                 if self.cut.is_some_and(|cut| cut == from || cut == target) {
+                    continue;
+                }
+                if self.lose.is_some() && command_kind(&bytes) == self.lose {
                     continue;
                 }
                 let source = self.computers[from].mac;
@@ -190,11 +201,29 @@ impl Net {
     }
 
     fn ring(&mut self, from: usize, to: usize) {
+        self.ring_with(from, to, false);
+    }
+
+    /// Rings, letting a preview where `preview`.
+    fn ring_with(&mut self, from: usize, to: usize, preview: bool) {
         let (entity, mac) = (self.entity(to), self.computers[to].mac);
         let now = self.now;
-        self.calls_mut(from).ring(now, entity, mac);
+        self.calls_mut(from).ring(now, entity, mac, preview);
         self.deliver();
     }
+
+    fn preview(&self, index: usize) -> Option<Preview> {
+        self.calls(index).call().map(|call| call.preview)
+    }
+}
+
+/// The kind of a call command, where `bytes` is one.
+fn command_kind(bytes: &[u8]) -> Option<Kind> {
+    let pdu = VendorUniquePdu::decode(bytes).ok()?;
+    (pdu.header.message_type == AecpMessageType::VENDOR_UNIQUE_COMMAND)
+        .then(|| wire::read(pdu.payload, false))
+        .flatten()
+        .map(|read| read.kind)
 }
 
 #[test]
@@ -347,7 +376,7 @@ fn a_cancel_before_the_callee_speaks_still_stops_its_ring() {
     let mut net = Net::new(&[Some("desk"), Some("pi")]);
     let (entity, mac) = (net.entity(1), MACS[1]);
     let now = net.now;
-    net.calls_mut(0).ring(now, entity, mac);
+    net.calls_mut(0).ring(now, entity, mac, false);
     // The caller gives up while the callee's plaa starts: its Ringing
     // then comes for a call over.
     let frames = net.calls_mut(0).drain();
@@ -492,10 +521,10 @@ fn answer_to(calls: &mut Calls, payload: &[u8]) -> (u8, Vec<u8>) {
 fn a_message_not_known_here_is_not_implemented() {
     let mut calls = Calls::new(with_instance(MACS[0], 0xfc), Some("desk".into()));
     let mut payload = wire::command(Kind::Alive, 5, None, None);
-    payload[1] = 10;
+    payload[1] = 0x40;
     let (status, answer) = answer_to(&mut calls, &payload);
     assert_eq!(status, wire::NOT_IMPLEMENTED);
-    assert_eq!(wire::common(&answer), Some((10, 5)));
+    assert_eq!(wire::common(&answer), Some((0x40, 5)));
     assert_eq!(answer.len(), atdecc::call::COMMON_LEN);
 }
 
@@ -523,8 +552,14 @@ fn a_second_wake_for_one_call_rings_once() {
     net.ring(0, 1);
     let call = net.calls(1).call().unwrap();
     let now = net.now;
-    net.calls_mut(1)
-        .rung(now, with_instance(MACS[0], 0xfc), MACS[0], call.id, "desk");
+    net.calls_mut(1).rung(
+        now,
+        with_instance(MACS[0], 0xfc),
+        MACS[0],
+        call.id,
+        "desk",
+        0,
+    );
     assert!(net.calls_mut(1).drain().is_empty());
     assert_eq!(net.calls(1).call(), Some(call));
 }
@@ -582,4 +617,157 @@ fn streams_read_back() {
     assert_eq!(read.media, Some(media(1)));
     let payload = wire::response(Kind::Ringing, 9, None, Some(media(0)));
     assert_eq!(wire::read(&payload, true).unwrap().media, Some(media(0)));
+}
+
+/// Two computers with their streams, the callee previewing the caller's
+/// computer where `previewed`.
+fn previewing(previewed: bool) -> Net {
+    let mut net = Net::new(&[Some("desk"), Some("pi")]);
+    net.calls_mut(0).set_own(Some(media(0)));
+    net.calls_mut(1).set_own(Some(media(1)));
+    if previewed {
+        net.calls_mut(1).set_previewed([media(0).entity]);
+    }
+    net
+}
+
+#[test]
+fn a_ring_says_whether_it_lets_a_preview() {
+    let read = wire::read(&wire::ring(5, "desk", wire::PREVIEW_OK), false).unwrap();
+    assert_eq!(
+        (read.flags, read.name.as_deref()),
+        (wire::PREVIEW_OK, Some("desk"))
+    );
+    let plain = wire::read(&wire::command(Kind::Ring, 5, Some("desk"), None), false).unwrap();
+    assert_eq!(plain.flags, 0);
+    let mut net = previewing(false);
+    net.ring_with(0, 1, true);
+    let call = net.calls(0).call().unwrap();
+    assert!(call.permits && call.may_permit);
+    let mut net = previewing(false);
+    net.ring(0, 1);
+    let call = net.calls(0).call().unwrap();
+    assert!(!call.permits && !call.may_permit);
+}
+
+#[test]
+fn a_chosen_caller_is_seen_and_heard_before_the_answer() {
+    let mut net = previewing(true);
+    net.ring_with(0, 1, true);
+    assert_eq!(net.phase(0), Some(Phase::Ringing));
+    assert_eq!(net.phase(1), Some(Phase::Incoming));
+    assert_eq!(net.preview(0), Some(Preview::Running));
+    assert_eq!(net.preview(1), Some(Preview::Running));
+    // Only the caller is seen: the callee states its streams as it accepts.
+    assert_eq!(net.calls(1).call().unwrap().peer, Some(media(0)));
+    assert_eq!(net.calls(0).call().unwrap().peer, None);
+    net.wait(Duration::from_secs(5));
+    assert_eq!(net.preview(1), Some(Preview::Running));
+    let now = net.now;
+    net.calls_mut(1).answer(now, true);
+    net.deliver();
+    assert_eq!(net.phase(0), Some(Phase::InCall));
+    assert_eq!(net.phase(1), Some(Phase::InCall));
+    assert_eq!(net.preview(0), Some(Preview::Off));
+    assert_eq!(net.preview(1), Some(Preview::Off));
+    assert_eq!(net.calls(0).call().unwrap().peer, Some(media(1)));
+    assert!(!net.calls(0).call().unwrap().may_permit);
+}
+
+#[test]
+fn a_callee_asks_only_for_a_computer_chosen_and_a_ring_that_lets_it() {
+    let mut net = previewing(false);
+    net.ring_with(0, 1, true);
+    assert_eq!(net.preview(0), Some(Preview::Off));
+    assert_eq!(net.preview(1), Some(Preview::Off));
+    let mut net = previewing(true);
+    net.ring(0, 1);
+    assert_eq!(net.preview(0), Some(Preview::Off));
+    assert_eq!(net.preview(1), Some(Preview::Off));
+}
+
+#[test]
+fn the_caller_can_stop_a_preview_and_let_it_run_again() {
+    let mut net = previewing(true);
+    net.ring_with(0, 1, true);
+    net.calls_mut(0).permit_preview(false);
+    let call = net.calls(0).call().unwrap();
+    assert_eq!((call.preview, call.permits), (Preview::Off, false));
+    // The callee keeps its inputs bound, and nothing comes.
+    assert_eq!(net.preview(1), Some(Preview::Running));
+    net.calls_mut(0).permit_preview(true);
+    assert_eq!(net.preview(0), Some(Preview::Running));
+    // The callee never changes it.
+    net.calls_mut(1).permit_preview(false);
+    assert_eq!(net.preview(1), Some(Preview::Running));
+}
+
+#[test]
+fn a_preview_withdrawn_before_the_callee_asks_is_refused_for_good() {
+    let mut net = previewing(true);
+    let (entity, mac) = (net.entity(1), MACS[1]);
+    let now = net.now;
+    net.calls_mut(0).ring(now, entity, mac, true);
+    net.calls_mut(0).permit_preview(false);
+    net.deliver();
+    assert_eq!(net.preview(0), Some(Preview::Off));
+    assert_eq!(net.preview(1), Some(Preview::Off));
+    assert_eq!(net.phase(1), Some(Phase::Incoming));
+    // The callee bound nothing, so letting it again sends nothing.
+    net.calls_mut(0).permit_preview(true);
+    let call = net.calls(0).call().unwrap();
+    assert_eq!((call.preview, call.permits), (Preview::Off, true));
+}
+
+#[test]
+fn an_accept_waits_for_the_callers_answer_to_preview() {
+    let mut net = previewing(true);
+    net.lose = Some(Kind::Preview);
+    net.ring_with(0, 1, true);
+    assert_eq!(net.preview(1), Some(Preview::Asked));
+    let now = net.now;
+    net.calls_mut(1).answer(now, true);
+    net.deliver();
+    assert_eq!(net.phase(1), Some(Phase::Incoming));
+    assert_eq!(net.phase(0), Some(Phase::Ringing));
+    // Preview goes again, answered this time, and the accept follows.
+    net.lose = None;
+    net.wait(Duration::from_secs(1));
+    assert_eq!(net.phase(0), Some(Phase::InCall));
+    assert_eq!(net.phase(1), Some(Phase::InCall));
+}
+
+#[test]
+fn a_preview_never_answered_lets_the_call_ring_on() {
+    let mut net = previewing(true);
+    net.lose = Some(Kind::Preview);
+    net.ring_with(0, 1, true);
+    net.wait(Duration::from_secs(2));
+    assert_eq!(net.preview(1), Some(Preview::Off));
+    assert_eq!(net.phase(1), Some(Phase::Incoming));
+    assert_eq!(net.preview(0), Some(Preview::Off));
+    let now = net.now;
+    net.calls_mut(1).answer(now, true);
+    net.deliver();
+    assert_eq!(net.phase(0), Some(Phase::InCall));
+}
+
+#[test]
+fn a_preview_of_a_call_not_known_is_refused_and_called_off() {
+    let mut calls = Calls::new(with_instance(MACS[0], 0xfc), Some("desk".into()));
+    let payload = wire::command(Kind::Preview, 5, None, None);
+    let command = calls.frame(
+        AecpMessageType::VENDOR_UNIQUE_COMMAND,
+        wire::SUCCESS,
+        calls.controller,
+        with_instance(MACS[1], 0xfc),
+        9,
+        &payload,
+    );
+    assert!(calls.heard(Duration::from_secs(1), MACS[1], &command));
+    let sent = calls.drain();
+    assert_eq!(sent.len(), 2, "a response, then Cancel");
+    let response = VendorUniquePdu::decode(&sent[0].1).unwrap();
+    assert_eq!(response.header.status, wire::NOT_SUPPORTED);
+    assert_eq!(command_kind(&sent[1].1), Some(Kind::Cancel));
 }

@@ -21,6 +21,7 @@ fn ring() -> FromCaller {
         call: CALL,
         name: "Linux Desktop".into(),
         proof: "proof".into(),
+        preview: true,
     }
 }
 
@@ -90,6 +91,7 @@ fn a_ring_reaches_the_owner_and_the_call_passes_both_ways() {
                 link: LINK,
                 name: "Linux Desktop".into(),
                 proof: "proof".into(),
+                preview: true,
             }),
         ]
     );
@@ -226,6 +228,7 @@ fn a_long_name_or_proof_closes_the_caller() {
         call: CALL,
         name: "x".repeat(NAME_MOST + 1),
         proof: String::new(),
+        preview: false,
     };
     assert_eq!(mailbox.from_caller(long), vec![Effect::CloseCaller]);
     assert_eq!(mailbox.caller(), None);

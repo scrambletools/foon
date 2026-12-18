@@ -6,9 +6,10 @@
 //!
 //! The calls run as an extension on avb-media's network thread
 //! ([`start`]). They find the computers that take calls and ring one, or
-//! are rung (`call`); once a call is answered they bind this computer's
-//! video and Call inputs to the other side's outputs, and tell this
-//! computer's call streams that a call is under way, muted or not; and
+//! are rung (`call`); once a call is answered, or a callee's preview of it
+//! runs, they bind this computer's video and Call inputs to the other
+//! side's outputs, and tell this computer's call streams that a call is
+//! under way, muted or not, as a caller's preview does too; and
 //! they line the call's sound and pictures up at this end (`sync`). The
 //! app follows them through [`Calling`].
 
@@ -27,7 +28,7 @@ use atdecc::{EntityId, MacAddress};
 use avb_media::extension::{Context, End, Extension, Latency, LiveCall, Ringing};
 use avb_media::{CALL_STREAM, Config, Network, Watching};
 
-pub use call::{Call, Callable, Ended, Media, NAME_MOST, Phase, Rung, mac_of, name_shown};
+pub use call::{Call, Callable, Ended, Media, NAME_MOST, Phase, Preview, Rung, mac_of, name_shown};
 
 use call::Calls;
 use sync::Lining;
@@ -94,9 +95,21 @@ impl Calling {
         self.sender.send(Input::List(listing));
     }
 
-    /// Rings the computer of this entity, as the snapshot lists it.
-    pub fn ring(&self, entity: EntityId) {
-        self.sender.send(Input::Ring(entity));
+    /// Rings the computer of this entity, as the snapshot lists it,
+    /// letting the callee see and hear this side while it rings where
+    /// `preview`.
+    pub fn ring(&self, entity: EntityId, preview: bool) {
+        self.sender.send(Input::Ring(entity, preview));
+    }
+
+    /// The person lets the callee of the call rung from here see and hear this side while it rings, or no longer.
+    pub fn permit_preview(&self, permit: bool) {
+        self.sender.send(Input::PermitPreview(permit));
+    }
+
+    /// The computers, by their entities, whose calls show and play their caller here while they ring.
+    pub fn preview_from(&self, computers: Vec<EntityId>) {
+        self.sender.send(Input::PreviewFrom(computers));
     }
 
     /// avb-endpointd woke the app for a ring: it rings here, where it came
@@ -155,7 +168,9 @@ impl Calling {
 /// What the app asks.
 enum Input {
     List(bool),
-    Ring(EntityId),
+    Ring(EntityId, bool),
+    PermitPreview(bool),
+    PreviewFrom(Vec<EntityId>),
     Rung(Rung),
     Answer(bool),
     Leave,
@@ -217,21 +232,42 @@ impl Running {
         }
     }
 
-    /// The call under way, as the calls have it now.
-    fn in_call(&self) -> Option<Call> {
-        self.calls
-            .as_ref()?
-            .call()
-            .filter(|call| call.phase == Phase::InCall)
+    /// The call whose other side this side hears and sees: under way, or
+    /// ringing here with its preview running.
+    fn heard_call(&self) -> Option<Call> {
+        self.calls.as_ref()?.call().filter(|call| {
+            call.phase == Phase::InCall
+                || (call.phase == Phase::Incoming && call.preview == Preview::Running)
+        })
+    }
+
+    /// The call this side sends in: under way, or rung from here with its
+    /// preview running.
+    fn sent_call(&self) -> Option<Call> {
+        self.calls.as_ref()?.call().filter(|call| {
+            call.phase == Phase::InCall
+                || (call.outgoing
+                    && call.phase == Phase::Ringing
+                    && call.preview == Preview::Running)
+        })
     }
 
     /// Tells this computer's call streams how the call stands, where that
-    /// changed.
+    /// changed. A callee's preview holds it muted, as it sends nothing yet,
+    /// while its Call input takes the caller's sound.
     fn follow_live(&mut self, cx: &mut Context<'_>) {
-        let live = self.in_call().map(|call| LiveCall {
-            id: call.id,
-            muted: self.muted,
-        });
+        let live = self
+            .sent_call()
+            .map(|call| LiveCall {
+                id: call.id,
+                muted: self.muted,
+            })
+            .or_else(|| {
+                self.heard_call().map(|call| LiveCall {
+                    id: call.id,
+                    muted: true,
+                })
+            });
         if live != self.live {
             self.live = live;
             cx.set_call(live);
@@ -239,11 +275,14 @@ impl Running {
     }
 
     /// Binds this computer's Call and video inputs to the other side's
-    /// outputs once a call is answered, each in the format the other side
-    /// sends, and unbinds them as the call ends. The Call input goes
-    /// first, as it tells the video apart as the call's.
+    /// outputs once a call is answered, or its preview runs here, each in
+    /// the format the other side sends, and unbinds them as the call
+    /// ends. The Call input goes first, as it tells the video apart as the
+    /// call's.
     fn follow_call(&mut self, cx: &mut Context<'_>) {
-        let live = self.in_call().and_then(|call| Some((call.id, call.peer?)));
+        let live = self
+            .heard_call()
+            .and_then(|call| Some((call.id, call.peer?)));
         if let Some((bound_for, _)) = &self.bound
             && live.is_none_or(|(id, _)| id != *bound_for)
             && let Some((_, inputs)) = self.bound.take()
@@ -316,7 +355,7 @@ impl Running {
     /// pictures at the latency the app asked; and lets both go as the
     /// call ends.
     fn line_up(&mut self, cx: &mut Context<'_>) {
-        let peer = self.in_call().map(|call| call.peer);
+        let peer = self.heard_call().map(|call| call.peer);
         let in_call = peer.is_some();
         let peer = peer.flatten();
         let (_, playout) = cx.call_sound_timing();
@@ -330,7 +369,7 @@ impl Running {
         {
             cx.set_call_least_delay(least);
         }
-        if !in_call {
+        if self.sent_call().is_none() {
             self.picture_latency = None;
         }
         if self.picture_latency != self.offset {
@@ -341,6 +380,10 @@ impl Running {
 }
 
 impl Extension for Running {
+    fn previews(&self) -> bool {
+        true
+    }
+
     fn start(&mut self, cx: &mut Context<'_>) {
         self.calls = Some(Calls::new(cx.controller_id(), self.name.clone()));
     }
@@ -365,12 +408,21 @@ impl Extension for Running {
         let since = cx.since();
         match *input {
             Input::List(listing) => calls.list(listing),
-            Input::Ring(entity) => {
+            Input::Ring(entity, preview) => {
                 if let Some(mac) = cx.controller().entity(entity).map(|found| found.mac) {
-                    calls.ring(since, entity, mac);
+                    calls.ring(since, entity, mac, preview);
                 }
             }
-            Input::Rung(rung) => calls.rung(since, rung.caller, rung.mac, rung.call, &rung.name),
+            Input::PermitPreview(permit) => calls.permit_preview(permit),
+            Input::PreviewFrom(computers) => calls.set_previewed(computers),
+            Input::Rung(rung) => calls.rung(
+                since,
+                rung.caller,
+                rung.mac,
+                rung.call,
+                &rung.name,
+                rung.flags,
+            ),
             Input::Answer(accept) => calls.answer(since, accept),
             Input::Leave => calls.leave(since),
             Input::Dismiss => calls.dismiss(),
@@ -378,7 +430,7 @@ impl Extension for Running {
             // One told as a call ends is not kept for the next.
             // The first a call is told holds for the call, so its pictures' latency is constant for the life of their stream (BV-15).
             Input::PictureLatency(latency, again) => {
-                if self.in_call().is_some() && (again || self.picture_latency.is_none()) {
+                if self.sent_call().is_some() && (again || self.picture_latency.is_none()) {
                     self.picture_latency = Some(latency);
                 }
             }
@@ -397,6 +449,7 @@ impl Extension for Running {
             ringing.mac,
             ringing.call,
             &ringing.name,
+            ringing.flags.0,
         );
         self.follow_live(cx);
     }

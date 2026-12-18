@@ -42,11 +42,17 @@ pub enum CallMessage {
         sdp: String,
         proof: String,
     },
-    /// The maker's session description, answering the offer once the call is accepted, with its proof.
+    /// The maker's session description, answering the offer once the call is accepted, or once the caller lets a preview run, with its proof.
     Answer {
         sdp: String,
         proof: String,
     },
+    /// The maker's app asks to see and hear the caller while it rings, for a ring that let it.
+    Preview,
+    /// The caller lets the preview run: its sound and pictures go once the maker answers the offer, and the maker's go only once it accepts.
+    Previewing,
+    /// The caller doesn't let a preview run, or no longer does.
+    NoPreview,
 }
 
 impl CallMessage {
@@ -115,6 +121,9 @@ pub enum ToOwner {
         link: LinkId,
         name: String,
         proof: String,
+        /// The caller lets this side see and hear it while it rings, if asked.
+        #[serde(default, skip_serializing_if = "is_false")]
+        preview: bool,
     },
     Call {
         call: CallId,
@@ -139,6 +148,9 @@ pub enum FromCaller {
         call: CallId,
         name: String,
         proof: String,
+        /// The caller lets the maker's app see and hear it while it rings, if asked.
+        #[serde(default, skip_serializing_if = "is_false")]
+        preview: bool,
     },
     Call {
         call: CallId,
@@ -179,6 +191,11 @@ pub enum Refusal {
     Busy,
     /// The maker's app is not connected.
     Away,
+}
+
+/// Leaves a flag that is off out of a message, so one without it reads as before.
+fn is_false(flag: &bool) -> bool {
+    !flag
 }
 
 /// A message as the text a WebSocket carries.
@@ -237,8 +254,14 @@ mod tests {
             link: LinkId([4; 10]),
             name: "Desk".into(),
             proof: "proof".into(),
+            preview: true,
         };
         assert_eq!(from_text::<ToOwner>(&to_text(&rung)), Some(rung));
+        let asked = FromOwner::Call {
+            call: CallId(1),
+            message: CallMessage::Preview,
+        };
+        assert_eq!(from_text::<FromOwner>(&to_text(&asked)), Some(asked));
         let links = ToOwner::Links {
             links: vec![Link {
                 id: LinkId([5; 10]),
@@ -287,6 +310,34 @@ mod tests {
             }
             .ends()
         );
+    }
+
+    #[test]
+    fn a_ring_says_it_lets_a_preview_only_when_it_does() {
+        let ring = |preview| FromCaller::Ring {
+            call: CallId(3),
+            name: "Desk".into(),
+            proof: "p".into(),
+            preview,
+        };
+        // A ring without a preview reads as it did before there were any.
+        let plain = r#"{"type":"ring","call":"0000000000000003","name":"Desk","proof":"p"}"#;
+        assert_eq!(to_text(&ring(false)), plain);
+        assert_eq!(from_text::<FromCaller>(plain), Some(ring(false)));
+        assert_eq!(
+            to_text(&ring(true)),
+            r#"{"type":"ring","call":"0000000000000003","name":"Desk","proof":"p","preview":true}"#
+        );
+        assert_eq!(
+            to_text(&ToCaller::Call {
+                call: CallId(3),
+                message: CallMessage::NoPreview
+            }),
+            r#"{"type":"call","call":"0000000000000003","message":"no-preview"}"#
+        );
+        assert!(!CallMessage::Preview.ends());
+        assert!(!CallMessage::Previewing.ends());
+        assert!(!CallMessage::NoPreview.ends());
     }
 
     #[test]

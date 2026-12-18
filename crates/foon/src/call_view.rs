@@ -5,8 +5,11 @@
 //! and Mute, Camera and Hang up float at the bottom, or stay in a bar
 //! there when Settings keep them from floating. What keeps the call's
 //! sound from this computer's microphone or speakers shows at the top.
+//! While a call rings with a preview running, the caller sees its own
+//! picture under a sign that the other side sees and hears it, and the
+//! other side sees the caller's picture before it answers.
 
-use iced::widget::{container, mouse_area, opaque, space, stack};
+use iced::widget::{container, mouse_area, opaque, space, stack, toggler};
 use iced::{Center, Color, Element, Fill, Size, Theme, border, mouse};
 use scramble_media::edit::Transform;
 use scramble_ui::component;
@@ -30,14 +33,26 @@ pub struct Controls {
     pub transparency: f32,
 }
 
+/// How a ringing call's preview stands, as the window shows it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Preview {
+    /// For a call made here, whether the person lets the other side see and hear them, while they may still change it.
+    pub switch: Option<bool>,
+    /// The other side sees and hears the caller.
+    pub running: bool,
+}
+
 /// The window's body for `call`, its pictures in `media`, this side
-/// muted or its camera off as `(muted, camera_off)`, saying `notices` of
-/// its sound, in a window `size` big, its buttons as `controls` say, with
-/// a close button where the window manager draws none.
+/// muted or its camera off as `(muted, camera_off)`, its `preview` as it
+/// rings, saying `notices` of its sound, in a window `size` big, its
+/// buttons as `controls` say, with a close button where the window
+/// manager draws none.
+#[allow(clippy::too_many_arguments)]
 pub fn view<'a>(
     call: Option<&Call>,
     media: &'a CallMedia,
     (muted, camera_off): (bool, bool),
+    preview: Preview,
     notices: Vec<String>,
     size: Size,
     controls: Controls,
@@ -47,7 +62,7 @@ pub fn view<'a>(
     let body = if in_call {
         in_call_view(call, media, (muted, camera_off), size, controls)
     } else {
-        status_view(call, false)
+        ringing_view(call, media, preview)
     };
     let body = match notices_view(notices) {
         Some(notices) => stack![body, notices].into(),
@@ -84,7 +99,7 @@ fn in_call_view<'a>(
     let other: Element<'a, CallAction> = match &media.remote {
         // Unheard, the other side may be gone: said so, not its last
         // picture or a camera gone off.
-        _ if quiet => status_view(call, false),
+        _ if quiet => status_view(call, false, Preview::default()),
         Some(shown) => match shown.pictures() {
             Pictures::Coming => container(picture(shown, false))
                 .width(Fill)
@@ -95,10 +110,10 @@ fn in_call_view<'a>(
                 })
                 .into(),
             // Its camera went off: its name, not its last picture.
-            Pictures::Stopped => status_view(call, true),
-            Pictures::Awaited => status_view(call, false),
+            Pictures::Stopped => status_view(call, true, Preview::default()),
+            Pictures::Awaited => status_view(call, false, Preview::default()),
         },
-        None => status_view(call, false),
+        None => status_view(call, false, Preview::default()),
     };
     let own: Element<'a, CallAction> = match &media.own {
         Some(shown) => {
@@ -270,10 +285,105 @@ fn picture(shown: &Shown, mirrored: bool) -> Element<'_, CallAction> {
     )
 }
 
+/// The call before it is answered, or once it ended. With a `preview`
+/// running, the caller's own picture fills its window and the caller's
+/// fills the other side's, under how the call stands.
+fn ringing_view<'a>(
+    call: Option<&Call>,
+    media: &'a CallMedia,
+    preview: Preview,
+) -> Element<'a, CallAction> {
+    let outgoing = call.is_some_and(|call| call.outgoing);
+    let shown = if !preview.running {
+        None
+    } else if outgoing {
+        media.own.as_ref()
+    } else {
+        media
+            .remote
+            .as_ref()
+            .filter(|shown| shown.pictures() == Pictures::Coming)
+    };
+    let Some(shown) = shown else {
+        return status_view(call, false, preview);
+    };
+    let backdrop = container(picture(shown, outgoing))
+        .width(Fill)
+        .height(Fill)
+        .style(|_theme: &Theme| container::Style {
+            background: Some(Color::BLACK.into()),
+            ..container::Style::default()
+        });
+    // Narrow enough for both buttons in the narrowest window.
+    let card = container(status_column(call, false, preview, false))
+        .padding([16, 12])
+        .max_width(560)
+        .style(|theme: &Theme| {
+            let scheme = Scheme::of(theme);
+            container::Style {
+                background: Some(scheme.chrome.into()),
+                text_color: Some(scheme.on_surface),
+                border: border::rounded(scramble_ui::shape::surface()),
+                shadow: scramble_ui::elevation::shadow(&scheme, 3),
+                ..container::Style::default()
+            }
+        });
+    let placed = container(card)
+        .width(Fill)
+        .height(Fill)
+        .align_x(Center)
+        .align_bottom(Fill)
+        .padding(8);
+    stack![backdrop, placed].into()
+}
+
 /// The call as it rings, as it waits for the other side's camera or
 /// that camera is off, `camera_off`, as the other side goes unheard, or
 /// as it ended: the name, how it stands, and what can be done.
-fn status_view<'a>(call: Option<&Call>, camera_off: bool) -> Element<'a, CallAction> {
+fn status_view<'a>(
+    call: Option<&Call>,
+    camera_off: bool,
+    preview: Preview,
+) -> Element<'a, CallAction> {
+    container(status_column(call, camera_off, preview, true))
+        .center(Fill)
+        .padding(24)
+        .into()
+}
+
+/// The sign on the caller's side that the other side sees and hears it
+/// as the call rings, in the colors of a warning so it can't be missed.
+fn previewing_sign<'a>() -> Element<'a, CallAction> {
+    container(
+        scramble_ui::dir::row(vec![
+            icon::filled(Icon::Videocam, 20).into(),
+            icon::filled(Icon::Mic, 20).into(),
+            scramble_ui::styled(crate::fl!("call-previewing"), Type::LabelLarge).into(),
+        ])
+        .spacing(8)
+        .align_y(Center),
+    )
+    .padding([6, 14])
+    .style(|theme: &Theme| {
+        let scheme = Scheme::of(theme);
+        container::Style {
+            background: Some(scheme.error_container.into()),
+            text_color: Some(scheme.on_error_container),
+            border: border::rounded(16),
+            ..container::Style::default()
+        }
+    })
+    .into()
+}
+
+/// The name, how the call stands, what its preview does, and what can
+/// be done, under a large camera glyph where `glyph` says.
+fn status_column<'a>(
+    call: Option<&Call>,
+    camera_off: bool,
+    preview: Preview,
+    glyph: bool,
+) -> iced::widget::Column<'a, CallAction> {
     let name = call.map(|call| call.name.clone()).unwrap_or_default();
     let phase = call.map(|call| call.phase);
     let quiet = call.is_some_and(|call| call.quiet);
@@ -323,24 +433,42 @@ fn status_view<'a>(call: Option<&Call>, camera_off: bool) -> Element<'a, CallAct
             CallAction::Close,
         )],
     };
-    let glyph = if camera_off {
-        Icon::VideocamOff
-    } else {
-        Icon::Videocam
-    };
-    container(
-        column![
-            icon::filled(glyph, 56).style(style::primary_text),
-            scramble_ui::styled(name, Type::HeadlineMedium),
-            scramble_ui::styled(status, Type::BodyLarge).style(style::on_surface_variant),
-            scramble_ui::dir::row(actions).spacing(12),
-        ]
-        .spacing(16)
-        .align_x(Center),
-    )
-    .center(Fill)
-    .padding(24)
-    .into()
+    let outgoing = call.is_some_and(|call| call.outgoing);
+    let mut column = column![].spacing(16).align_x(Center);
+    if glyph {
+        let glyph = if camera_off {
+            Icon::VideocamOff
+        } else {
+            Icon::Videocam
+        };
+        column = column.push(icon::filled(glyph, 56).style(style::primary_text));
+    }
+    column = column
+        .push(scramble_ui::styled(name, Type::HeadlineMedium))
+        .push(scramble_ui::styled(status, Type::BodyLarge).style(style::on_surface_variant));
+    if preview.running && outgoing {
+        column = column.push(previewing_sign());
+    } else if preview.running {
+        column = column.push(
+            scramble_ui::styled(crate::fl!("call-preview-incoming"), Type::BodyMedium)
+                .style(style::on_surface_variant),
+        );
+    }
+    if let Some(on) = preview.switch {
+        column = column.push(
+            scramble_ui::dir::row(vec![
+                toggler(on)
+                    .on_toggle(CallAction::PermitPreview)
+                    .size(24)
+                    .style(style::switch)
+                    .into(),
+                scramble_ui::styled(crate::fl!("call-preview-switch"), Type::BodyMedium).into(),
+            ])
+            .spacing(12)
+            .align_y(Center),
+        );
+    }
+    column.push(scramble_ui::dir::row(actions).spacing(12))
 }
 
 /// How the call ended, as its window says it.

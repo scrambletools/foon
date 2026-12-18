@@ -89,13 +89,31 @@ pub struct Call {
     pub quiet: bool,
     /// How the call's sound and picture get through.
     pub media: MediaState,
+    /// Whether the maker's app sees and hears the caller while it rings.
+    pub preview: Preview,
+    /// For a call made here, whether the person lets the maker's app see and hear them while it rings, and whether they may still change it: until the ring goes, and after only if it let one.
+    pub permits: bool,
+    pub may_permit: bool,
 }
 
-/// A link this computer made, and when it expires in seconds since 1970, if it does.
+/// How a preview stands: while the call rings, the maker's app sees and hears the caller, who has let it, and sends nothing back until it answers.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Preview {
+    /// None runs: the ring didn't let one, the maker's app didn't ask, the caller said no, or the call was answered.
+    #[default]
+    Off,
+    /// The maker's app asked, and waits for the caller's answer.
+    Asked,
+    /// The caller lets it run.
+    Running,
+}
+
+/// A link this computer made, when it expires in seconds since 1970, if it does, and whether this side asks its callers to let it see and hear them while their calls ring.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MadeLink {
     pub link: CallLink,
     pub expires: Option<u64>,
+    pub previews: bool,
 }
 
 /// How this computer's own mailbox stands.
@@ -211,9 +229,19 @@ impl InternetCalling {
         self.send(Input::Withdraw(link));
     }
 
-    /// Rings the maker of `link`.
-    pub fn open(&self, link: CallLink) {
-        self.send(Input::Open(link));
+    /// Rings the maker of `link`, letting its app see and hear this side while it rings if `preview`.
+    pub fn open(&self, link: CallLink, preview: bool) {
+        self.send(Input::Open(link, preview));
+    }
+
+    /// For the call this side made, whether the person still lets the maker's app see and hear them while it rings.
+    pub fn permit_preview(&self, permit: bool) {
+        self.send(Input::PermitPreview(permit));
+    }
+
+    /// Whether this side asks the callers of `link` to let it see and hear them while their calls ring.
+    pub fn previews(&self, link: LinkId, previews: bool) {
+        self.send(Input::Previews(link, previews));
     }
 
     /// Answers the call that rings here.

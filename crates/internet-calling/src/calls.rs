@@ -9,7 +9,7 @@ use call_mailbox::{
 
 use crate::peer::MediaState;
 use crate::proof::{self, PROOF_AGE, Purpose};
-use crate::{Call, Ended, Phase, name_shown};
+use crate::{Call, Ended, Phase, Preview, name_shown};
 
 /// How long a ring waits for the maker's app to say it rings before the maker counts as unreachable.
 const RINGING_WAIT: Duration = Duration::from_secs(20);
@@ -61,6 +61,8 @@ struct Current {
     peer: bool,
     described: bool,
     answered: bool,
+    /// The maker's app asked to see and hear the caller while it rings.
+    asked: bool,
 }
 
 pub(crate) struct Calls {
@@ -137,6 +139,9 @@ impl Calls {
                 phase: Phase::Calling,
                 quiet: false,
                 media: MediaState::Waiting,
+                preview: Preview::Off,
+                permits: false,
+                may_permit: true,
             },
             secret: link.secret,
             line: false,
@@ -146,6 +151,7 @@ impl Calls {
             offer: None,
             peer: false,
             described: false,
+            asked: false,
             answered: false,
         });
         self.out.push(Out::Dial(call, link));
@@ -176,9 +182,16 @@ impl Calls {
         };
         current.line = true;
         current.since = now;
+        // A ring that doesn't let a preview can't let one later.
+        let preview = current.call.permits;
+        current.call.may_permit = preview;
         let proof = proof::make(&current.secret, Purpose::Ring, call, &name, unix);
-        self.out
-            .push(Out::Caller(FromCaller::Ring { call, name, proof }));
+        self.out.push(Out::Caller(FromCaller::Ring {
+            call,
+            name,
+            proof,
+            preview,
+        }));
     }
 
     /// The other side's mailbox said something on this side's line to it.
@@ -233,8 +246,21 @@ impl Calls {
             }
             CallMessage::Accept if phase == Phase::Ringing => {
                 current.call.phase = Phase::InCall;
+                current.call.preview = Preview::Off;
+                current.call.may_permit = false;
                 current.since = now;
                 current.heard = now;
+            }
+            // The maker asks for a preview only after it says it rings, and once the call is answered there is none to ask for.
+            CallMessage::Preview if phase == Phase::Ringing => {
+                current.asked = true;
+                let reply = if current.call.permits {
+                    current.call.preview = Preview::Running;
+                    CallMessage::Previewing
+                } else {
+                    CallMessage::NoPreview
+                };
+                self.say(reply);
             }
             CallMessage::Alive => current.heard = now,
             CallMessage::Decline => self.end(Ended::Declined),
@@ -242,7 +268,11 @@ impl Calls {
             CallMessage::HangUp => self.end(Ended::HungUp),
             CallMessage::Cancel if phase == Phase::InCall => self.end(Ended::Lost),
             CallMessage::Cancel => self.end(Ended::Unreachable),
-            CallMessage::Accept | CallMessage::Offer { .. } => {}
+            CallMessage::Accept
+            | CallMessage::Offer { .. }
+            | CallMessage::Preview
+            | CallMessage::Previewing
+            | CallMessage::NoPreview => {}
         }
     }
 
@@ -298,6 +328,9 @@ impl Calls {
                 phase: Phase::Incoming,
                 quiet: false,
                 media: MediaState::Waiting,
+                preview: Preview::Off,
+                permits: false,
+                may_permit: false,
             },
             secret,
             line: false,
@@ -307,6 +340,7 @@ impl Calls {
             offer: None,
             peer: false,
             described: false,
+            asked: false,
             answered: false,
         });
         let proof = proof::make(&secret, Purpose::Ringing, call, &self.name, unix);
@@ -340,12 +374,23 @@ impl Calls {
                 {
                     return;
                 }
-                if incoming {
+                // While it rings the offer waits for the call to be answered, unless a preview runs.
+                if incoming && current.call.preview != Preview::Running {
                     current.offer = Some(sdp);
                 } else {
                     current.peer = true;
                     self.out.push(Out::StartPeer(call, Some(sdp)));
                 }
+            }
+            CallMessage::Previewing if incoming && current.asked => {
+                current.call.preview = Preview::Running;
+                if let Some(offer) = current.offer.take() {
+                    current.peer = true;
+                    self.out.push(Out::StartPeer(call, Some(offer)));
+                }
+            }
+            CallMessage::NoPreview if incoming && current.asked => {
+                current.call.preview = Preview::Off;
             }
             CallMessage::Cancel if incoming => self.end(Ended::Missed),
             CallMessage::Cancel => self.end(Ended::Lost),
@@ -373,6 +418,7 @@ impl Calls {
         }
         if accept {
             current.call.phase = Phase::InCall;
+            current.call.preview = Preview::Off;
             current.since = now;
             current.heard = now;
             let (call, offer) = (current.call.id, current.offer.take());
@@ -385,6 +431,58 @@ impl Calls {
             self.say(CallMessage::Decline);
             self.end(Ended::Left);
         }
+    }
+
+    /// For a call made here, whether the person lets the maker see and hear them while it rings: said in the ring if it has not gone yet, and to the maker at once if it asked.
+    pub(crate) fn permit_preview(&mut self, permit: bool) {
+        let Some(current) = self.current.as_mut().filter(|current| {
+            current.call.outgoing
+                && current.call.may_permit
+                && matches!(current.call.phase, Phase::Calling | Phase::Ringing)
+        }) else {
+            return;
+        };
+        if current.call.permits == permit {
+            return;
+        }
+        current.call.permits = permit;
+        if !current.asked {
+            return;
+        }
+        let running = current.call.preview == Preview::Running;
+        if permit && !running {
+            current.call.preview = Preview::Running;
+            self.say(CallMessage::Previewing);
+        } else if !permit && running {
+            current.call.preview = Preview::Off;
+            self.say(CallMessage::NoPreview);
+        }
+    }
+
+    /// For `call`, which rings here, asks the caller to let this side see and hear it while it rings: only once, for a ring that let it.
+    pub(crate) fn ask_preview(&mut self, call: CallId) {
+        let Some(current) = self.current.as_mut().filter(|current| {
+            current.call.id == call
+                && !current.call.outgoing
+                && current.call.phase == Phase::Incoming
+                && !current.asked
+        }) else {
+            return;
+        };
+        current.asked = true;
+        current.call.preview = Preview::Asked;
+        self.say(CallMessage::Preview);
+    }
+
+    /// Whether this side's sound and pictures may go to the call now: once it is answered, and for the caller during a preview it lets run.
+    pub(crate) fn may_send(&self) -> bool {
+        self.current
+            .as_ref()
+            .is_some_and(|current| match current.call.phase {
+                Phase::InCall => true,
+                Phase::Ringing => current.call.outgoing && current.call.preview == Preview::Running,
+                _ => false,
+            })
     }
 
     /// Cancels the ring, declines it, or hangs up.
@@ -499,6 +597,8 @@ impl Calls {
         };
         current.call.phase = Phase::Ended(ended);
         current.call.quiet = false;
+        current.call.preview = Preview::Off;
+        current.call.may_permit = false;
         let peer = std::mem::take(&mut current.peer);
         if current.call.outgoing && current.line {
             current.line = false;

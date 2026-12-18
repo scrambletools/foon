@@ -32,6 +32,9 @@ call-decline = مسترد کریں
 call-hang-up = کال ختم کریں
 call-camera = کیمرا
 call-camera-off = کیمرا بند ہے
+call-preview-switch = گھنٹی بجنے کے دوران انہیں مجھے دیکھنے اور سننے دیں
+call-previewing = وہ آپ کو دیکھ اور سن سکتے ہیں
+call-preview-incoming = جب تک آپ قبول نہ کریں، وہ آپ کو نہ دیکھ سکتے ہیں نہ سن سکتے ہیں
 call-interrupted = رابطے میں خلل…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = واپس لینے تک
 home-link-copy = لنک کاپی کریں
 home-link-copied = کاپی ہو گیا
 home-link-withdraw = لنک واپس لیں
+home-link-previews = جواب دینے سے پہلے کال کرنے والے کو دیکھیں اور سنیں
+home-computer-previews = جواب دینے سے پہلے کال کرنے والے کو دیکھیں اور سنیں
 home-link-ends-minutes = { $count ->
     [one] ایک منٹ میں ختم ہوتا ہے
    *[other] { $count } منٹ میں ختم ہوتا ہے

@@ -41,7 +41,9 @@ const QUIT_WAIT: Duration = Duration::from_millis(500);
 pub(crate) enum Input {
     MakeLink(Option<Duration>),
     Withdraw(LinkId),
-    Open(CallLink),
+    Open(CallLink, bool),
+    PermitPreview(bool),
+    Previews(LinkId, bool),
     Answer(bool),
     Leave,
     Dismiss,
@@ -187,9 +189,13 @@ impl Running {
         match input {
             Input::MakeLink(lasts) => self.make_link(lasts),
             Input::Withdraw(link) => self.withdraw(link),
-            Input::Open(link) => self
-                .calls
-                .open(link, CallId(u64::from_be_bytes(random())), now),
+            Input::Open(link, preview) => {
+                self.calls
+                    .open(link, CallId(u64::from_be_bytes(random())), now);
+                self.calls.permit_preview(preview);
+            }
+            Input::PermitPreview(permit) => self.calls.permit_preview(permit),
+            Input::Previews(link, previews) => self.previews(link, previews),
             Input::Answer(accept) => self.calls.answer(accept, now),
             Input::Leave => self.calls.leave(),
             Input::Dismiss => self.calls.dismiss(),
@@ -263,11 +269,24 @@ impl Running {
     }
 
     fn secret_of(&self, link: LinkId) -> Option<Secret> {
-        let kept = self.kept()?;
-        kept.links
-            .iter()
-            .find(|kept| kept.id == link)
-            .map(|kept| kept.secret)
+        self.kept_link(link).map(|kept| kept.secret)
+    }
+
+    fn kept_link(&self, link: LinkId) -> Option<&KeptLink> {
+        self.kept()?.links.iter().find(|kept| kept.id == link)
+    }
+
+    fn previews(&mut self, link: LinkId, previews: bool) {
+        let Some(kept) = self
+            .kept_mut()
+            .and_then(|kept| kept.links.iter_mut().find(|kept| kept.id == link))
+        else {
+            return;
+        };
+        if kept.previews != previews {
+            kept.previews = previews;
+            self.save();
+        }
     }
 
     /// Says `message` to the own mailbox, or keeps it until its line is up.
@@ -449,6 +468,7 @@ impl Running {
                         id: link.id,
                         secret,
                         expires: link.expires,
+                        previews: false,
                     });
                     self.save();
                 }
@@ -473,9 +493,13 @@ impl Running {
                 link,
                 name,
                 proof,
+                preview,
             } => {
                 let secret = self.secret_of(link);
                 self.calls.rung(call, secret, &name, &proof, now, unix);
+                if preview && self.kept_link(link).is_some_and(|kept| kept.previews) {
+                    self.calls.ask_preview(call);
+                }
             }
             ToOwner::Call { call, message } => {
                 self.calls.heard_from_caller(call, message, now, unix);
@@ -641,10 +665,13 @@ impl Running {
                             secret: made.secret,
                         },
                         expires: made.expires,
+                        previews: made.previews,
                     })
                     .collect()
             })
             .unwrap_or_default();
+        // The app learns of a phase that lets this side send only once the frames it sends may go.
+        self.sending.allow(self.calls.may_send());
         let snapshot = Snapshot {
             mailbox: self.state,
             links,

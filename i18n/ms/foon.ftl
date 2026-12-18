@@ -32,6 +32,9 @@ call-decline = Tolak
 call-hang-up = Letak
 call-camera = Kamera
 call-camera-off = Kamera dimatikan
+call-preview-switch = Benarkan mereka melihat dan mendengar saya semasa berdering
+call-previewing = Mereka boleh melihat dan mendengar anda
+call-preview-incoming = Mereka tidak dapat melihat atau mendengar anda sehingga anda menerima
 call-interrupted = Sambungan tergendala…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = Sehingga ditarik balik
 home-link-copy = Salin pautan
 home-link-copied = Disalin
 home-link-withdraw = Tarik balik pautan
+home-link-previews = Lihat dan dengar pemanggil sebelum menjawab
+home-computer-previews = Lihat dan dengar pemanggil sebelum menjawab
 home-link-ends-minutes = { $count ->
    *[other] Tamat dalam { $count } minit
 }

@@ -81,7 +81,15 @@ fn a_call_out_dials_rings_and_proves_itself() {
     assert!(calls.wants_line(CALL));
     calls.dialled(CALL, true, secs(0), UNIX);
     let out = calls.drain();
-    let [Out::Caller(FromCaller::Ring { call, name, proof })] = out.as_slice() else {
+    let [
+        Out::Caller(FromCaller::Ring {
+            call,
+            name,
+            proof,
+            preview: false,
+        }),
+    ] = out.as_slice()
+    else {
         panic!("{out:?}");
     };
     assert_eq!((*call, name.as_str()), (CALL, "Linux Desktop"));
@@ -516,4 +524,157 @@ fn an_offer_after_the_call_is_taken_starts_at_once_and_a_declined_one_never() {
     calls.heard_from_caller(CALL, offer_with(&SECRET), secs(1), UNIX);
     calls.answer(false, secs(2));
     assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Decline)]);
+}
+
+fn preview(calls: &Calls) -> Preview {
+    calls.call().unwrap().preview
+}
+
+#[test]
+fn a_ring_lets_a_preview_only_when_the_person_does() {
+    for permit in [false, true] {
+        let mut calls = Calls::new("Linux Desktop".into());
+        calls.open(link(), CALL, secs(0));
+        calls.permit_preview(permit);
+        assert_eq!(calls.drain(), vec![Out::Dial(CALL, link())]);
+        calls.dialled(CALL, true, secs(0), UNIX);
+        let out = calls.drain();
+        let [Out::Caller(FromCaller::Ring { preview, .. })] = out.as_slice() else {
+            panic!("{out:?}");
+        };
+        assert_eq!(*preview, permit);
+    }
+}
+
+#[test]
+fn a_caller_answers_a_preview_as_the_person_lets_it() {
+    let mut calls = calling_out();
+    calls.their_mailbox_said(from_maker(CallMessage::Preview), secs(2), UNIX);
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::NoPreview)]);
+    assert_eq!(preview(&calls), Preview::Off);
+    assert!(!calls.may_send());
+
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.permit_preview(true);
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.their_mailbox_said(ringing_from("Mac mini", &SECRET), secs(1), UNIX);
+    calls.drain();
+    assert!(!calls.may_send());
+    calls.their_mailbox_said(from_maker(CallMessage::Preview), secs(2), UNIX);
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::Previewing)]);
+    assert_eq!(preview(&calls), Preview::Running);
+    assert!(calls.may_send());
+    calls.their_mailbox_said(from_maker(CallMessage::Accept), secs(3), UNIX);
+    assert_eq!(phase(&calls), Some(Phase::InCall));
+    assert_eq!(preview(&calls), Preview::Off);
+    assert!(calls.may_send());
+    // Answered, there is no preview left to ask for.
+    calls.their_mailbox_said(from_maker(CallMessage::Preview), secs(4), UNIX);
+    assert_eq!(calls.drain(), vec![]);
+}
+
+#[test]
+fn the_person_can_stop_a_preview_and_let_it_run_again() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.permit_preview(true);
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.their_mailbox_said(ringing_from("Mac mini", &SECRET), secs(1), UNIX);
+    calls.their_mailbox_said(from_maker(CallMessage::Preview), secs(2), UNIX);
+    calls.drain();
+    calls.permit_preview(false);
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::NoPreview)]);
+    assert_eq!(preview(&calls), Preview::Off);
+    assert!(!calls.may_send());
+    calls.permit_preview(true);
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::Previewing)]);
+    assert!(calls.may_send());
+    // A ring that went without it can't let one later.
+    let mut calls = calling_out();
+    assert!(!calls.call().unwrap().may_permit);
+    calls.permit_preview(true);
+    assert_eq!(calls.drain(), vec![]);
+    assert!(!calls.call().unwrap().permits);
+}
+
+#[test]
+fn a_preview_turned_off_before_the_maker_asks_is_refused_then_let_run() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.permit_preview(true);
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.their_mailbox_said(ringing_from("Mac mini", &SECRET), secs(1), UNIX);
+    calls.permit_preview(false);
+    calls.drain();
+    calls.their_mailbox_said(from_maker(CallMessage::Preview), secs(2), UNIX);
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::NoPreview)]);
+    calls.permit_preview(true);
+    assert_eq!(calls.drain(), vec![to_maker(CallMessage::Previewing)]);
+    assert_eq!(preview(&calls), Preview::Running);
+    calls.leave();
+    calls.drain();
+    let call = calls.call().unwrap();
+    assert_eq!((call.preview, call.may_permit), (Preview::Off, false));
+    assert!(!calls.may_send());
+}
+
+#[test]
+fn the_maker_asks_once_and_answers_the_offer_as_the_preview_starts() {
+    let mut calls = rung_here();
+    calls.ask_preview(CallId(1));
+    assert_eq!(calls.drain(), vec![]);
+    calls.ask_preview(CALL);
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Preview)]);
+    assert_eq!(preview(&calls), Preview::Asked);
+    calls.ask_preview(CALL);
+    assert_eq!(calls.drain(), vec![]);
+    calls.heard_from_caller(CALL, offer_with(&SECRET), secs(1), UNIX);
+    assert_eq!(calls.drain(), vec![]);
+    calls.heard_from_caller(CALL, CallMessage::Previewing, secs(1), UNIX);
+    assert_eq!(
+        calls.drain(),
+        vec![Out::StartPeer(CALL, Some("offer".into()))]
+    );
+    assert_eq!(preview(&calls), Preview::Running);
+    // The maker sends nothing until it answers.
+    assert!(!calls.may_send());
+    calls.answer(true, secs(2));
+    assert_eq!(calls.drain(), vec![to_caller(CALL, CallMessage::Accept)]);
+    assert_eq!(preview(&calls), Preview::Off);
+    assert!(calls.may_send());
+}
+
+#[test]
+fn an_offer_after_the_preview_starts_is_answered_at_once() {
+    let mut calls = rung_here();
+    calls.ask_preview(CALL);
+    calls.heard_from_caller(CALL, CallMessage::Previewing, secs(1), UNIX);
+    calls.drain();
+    calls.heard_from_caller(CALL, offer_with(&SECRET), secs(1), UNIX);
+    assert_eq!(
+        calls.drain(),
+        vec![Out::StartPeer(CALL, Some("offer".into()))]
+    );
+    // The caller stops it: the maker no longer shows it, and keeps the call ringing.
+    calls.heard_from_caller(CALL, CallMessage::NoPreview, secs(2), UNIX);
+    assert_eq!(preview(&calls), Preview::Off);
+    assert_eq!(phase(&calls), Some(Phase::Incoming));
+}
+
+#[test]
+fn a_preview_not_asked_for_is_not_taken() {
+    let mut calls = rung_here();
+    calls.heard_from_caller(CALL, offer_with(&SECRET), secs(1), UNIX);
+    calls.heard_from_caller(CALL, CallMessage::Previewing, secs(1), UNIX);
+    assert_eq!(calls.drain(), vec![]);
+    assert_eq!(preview(&calls), Preview::Off);
+    calls.answer(true, secs(2));
+    assert_eq!(
+        calls.drain(),
+        vec![
+            to_caller(CALL, CallMessage::Accept),
+            Out::StartPeer(CALL, Some("offer".into()))
+        ]
+    );
 }

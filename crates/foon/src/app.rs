@@ -114,6 +114,8 @@ pub struct Foon {
     pub(crate) ringer: Option<scramble_media::ring::Ringer>,
     pub(crate) call_muted: bool,
     pub(crate) call_camera_off: bool,
+    /// The next AVB call rung from here lets its callee see and hear this side while it rings.
+    pub(crate) avb_preview: bool,
     pub(crate) call_ended: Option<u64>,
     pub(crate) call_preview: Option<std::sync::mpsc::Receiver<scramble_media::LiveItem>>,
     pub(crate) next_surface: u64,
@@ -156,7 +158,12 @@ impl Foon {
         omarchy_dir: Option<PathBuf>,
         background: bool,
         test_call: Option<TestCall>,
-        link_test: Option<(LinkTest, Option<Duration>, internet_calling::Routing)>,
+        link_test: Option<(
+            LinkTest,
+            Option<Duration>,
+            internet_calling::Routing,
+            Option<Duration>,
+        )>,
     ) -> (Foon, Task<Message>) {
         crate::i18n::label_components();
         let settings_path = crate::paths::config_file();
@@ -204,6 +211,7 @@ impl Foon {
             ringer: None,
             call_muted: false,
             call_camera_off: false,
+            avb_preview: false,
             call_ended: None,
             call_preview: None,
             next_surface: 0,
@@ -230,8 +238,8 @@ impl Foon {
             internet_cameras: Vec::new(),
             microphones: Vec::new(),
             openh264: crate::openh264::State::Off,
-            link_testing: link_test.map(|(test, hang_up_after, routing)| {
-                link_test::LinkTesting::new(test, hang_up_after, routing)
+            link_testing: link_test.map(|(test, hang_up_after, routing, preview)| {
+                link_test::LinkTesting::new(test, hang_up_after, routing, preview)
             }),
         };
         foon.apply_looks();
@@ -450,7 +458,7 @@ impl Foon {
         self.list_callable();
         #[cfg(target_os = "linux")]
         {
-            let in_call = self.avb_in_call();
+            let in_call = self.avb_sends();
             let on = in_call && !self.call_camera_off;
             if let Some(camera) = &mut self.camera {
                 // In a call foon wins, so its camera off and mute hold sharing off too, held first so the camera never opens between.
@@ -483,8 +491,8 @@ impl Foon {
                 self.internet_keyframe();
                 Task::none()
             }
-            Message::External(External::Call(parameter)) => {
-                self.rung(&parameter);
+            Message::External(External::Call(parameter, flags)) => {
+                self.rung(&parameter, flags);
                 Task::none()
             }
             Message::External(External::CallEndedShown(id)) => self.call_ended_shown(id),
@@ -517,6 +525,18 @@ impl Foon {
             Message::Call(action) => self.call_action(action),
             Message::Home(HomeAction::Ring(entity)) => {
                 self.ring_computer(entity);
+                Task::none()
+            }
+            Message::Home(HomeAction::Preview(on)) => {
+                self.avb_preview = on;
+                Task::none()
+            }
+            Message::Home(HomeAction::PreviewFrom(entity, on)) => {
+                self.settings.preview_from(entity.0, on);
+                self.save_settings();
+                if let Some(calling) = &self.calling {
+                    calling.preview_from(self.previewed_computers());
+                }
                 Task::none()
             }
             Message::Home(HomeAction::OpenSettings) => self.show_settings(),
@@ -617,6 +637,7 @@ impl Foon {
                 self.shown_call().as_ref(),
                 media,
                 (self.call_muted, self.call_camera_off),
+                self.shown_preview(),
                 self.call_sound_notices(),
                 window.size,
                 crate::call_view::Controls {

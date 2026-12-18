@@ -32,6 +32,9 @@ call-decline = Отклонить
 call-hang-up = Завершить
 call-camera = Камера
 call-camera-off = Камера выключена
+call-preview-switch = Разрешить видеть и слышать меня во время вызова
+call-previewing = Вас видят и слышат
+call-preview-incoming = Вас не видят и не слышат, пока вы не примете вызов
 call-interrupted = Связь прерывается…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = До отзыва
 home-link-copy = Копировать ссылку
 home-link-copied = Скопировано
 home-link-withdraw = Отозвать ссылку
+home-link-previews = Видеть и слышать звонящего до ответа
+home-computer-previews = Видеть и слышать звонящего до ответа
 home-link-ends-minutes = { $count ->
     [1] Истекает через минуту
     [one] Истекает через { $count } минуту

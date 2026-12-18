@@ -139,16 +139,22 @@ pub(crate) enum ToPeer {
     Stop,
 }
 
-/// Where the app's frames go: to the call's peer, while a call has one.
+/// Where the app's frames go: to the call's peer, while a call has one and this side may send.
 #[derive(Clone, Default)]
 pub struct Sending {
     pub(crate) peer: Arc<Mutex<Option<Sender<ToPeer>>>>,
+    /// Whether the call lets this side's sound and pictures go: once answered, or for a caller during a preview it lets run.
+    allowed: Arc<AtomicBool>,
 }
 
 impl Sending {
-    /// Sends a frame of this side's sound or picture; false when no call carries them.
+    /// Sends a frame of this side's sound or picture; false when no call carries them, or the call doesn't let them go yet.
     pub fn send(&self, frame: Frame) -> bool {
-        self.tell(ToPeer::Frame(frame))
+        self.allowed.load(Ordering::Acquire) && self.tell(ToPeer::Frame(frame))
+    }
+
+    pub(crate) fn allow(&self, allowed: bool) {
+        self.allowed.store(allowed, Ordering::Release);
     }
 
     /// Asks the other side for a keyframe, as when the picture can't be decoded.

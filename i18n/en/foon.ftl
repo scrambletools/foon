@@ -36,6 +36,9 @@ call-decline = Decline
 call-hang-up = Hang up
 call-camera = Camera
 call-camera-off = Camera off
+call-preview-switch = Let them see and hear me while it rings
+call-previewing = They can see and hear you
+call-preview-incoming = They can’t see or hear you until you accept
 # In a call, while the other side has gone unheard a few seconds;
 # unheard for longer, the call is lost.
 call-interrupted = Connection interrupted…
@@ -140,6 +143,8 @@ home-link-lasting-always = Until withdrawn
 home-link-copy = Copy link
 home-link-copied = Copied
 home-link-withdraw = Withdraw link
+home-link-previews = See and hear callers before you answer
+home-computer-previews = See and hear callers before you answer
 home-link-ends-minutes = { $count ->
     [one] Ends in a minute
    *[other] Ends in { $count } minutes

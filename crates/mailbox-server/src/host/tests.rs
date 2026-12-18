@@ -118,6 +118,7 @@ fn a_ring_reaches_the_owner_and_a_hang_up_closes_the_caller() {
         call,
         name: "Desk".into(),
         proof: "p".into(),
+        preview: true,
     });
     assert_eq!(hosts.hear(MAILBOX, Role::Caller, 2, &ring), Heard::Kept);
     // Both sides hear of the call's relays, none here, before the owner hears it rings.
@@ -133,6 +134,7 @@ fn a_ring_reaches_the_owner_and_a_hang_up_closes_the_caller() {
         from_text::<ToOwner>(&owner_told[1]),
         Some(ToOwner::Rung {
             call: CallId(7),
+            preview: true,
             ..
         })
     ));
@@ -175,6 +177,7 @@ fn a_caller_leaving_mid_call_tells_the_owner() {
         call: CallId(8),
         name: "Desk".into(),
         proof: "p".into(),
+        preview: false,
     });
     hosts.hear(MAILBOX, Role::Caller, 2, &ring);
     told(&mut owner);

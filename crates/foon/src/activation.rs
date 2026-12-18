@@ -21,10 +21,14 @@ const PATH: &str = if PRODUCTION {
 /// What avb-endpointd asks for as a call rings, with who rings as its parameter.
 pub const CALL: &str = "avb-call";
 
+/// The platform data's key for the Ring's flags, a byte, which a daemon without it leaves out.
+const RING_FLAGS: &str = "avb-ring-flags";
+
 pub enum Asked {
     /// Show foon, as a launcher starting it does.
     Activate,
-    Call(String),
+    /// A ring, by the parameter and the Ring's flags.
+    Call(String, u8),
 }
 
 /// foon's name on the bus, until dropped.
@@ -68,14 +72,18 @@ impl Application {
         &self,
         action_name: String,
         parameter: Vec<OwnedValue>,
-        _platform_data: HashMap<String, OwnedValue>,
+        platform_data: HashMap<String, OwnedValue>,
     ) {
         if action_name == CALL
             && let Some(text) = parameter
                 .first()
                 .and_then(|value| String::try_from(value.clone()).ok())
         {
-            (self.asked)(Asked::Call(text));
+            let flags = platform_data
+                .get(RING_FLAGS)
+                .and_then(|value| u8::try_from(value.clone()).ok())
+                .unwrap_or(0);
+            (self.asked)(Asked::Call(text, flags));
         }
     }
 }

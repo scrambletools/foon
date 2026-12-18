@@ -32,6 +32,9 @@ call-decline = Elutasítás
 call-hang-up = Bontás
 call-camera = Kamera
 call-camera-off = Kamera kikapcsolva
+call-preview-switch = Hadd lássanak és halljanak, amíg cseng
+call-previewing = Látnak és hallanak téged
+call-preview-incoming = Amíg nem fogadod a hívást, nem látnak és nem hallanak
 call-interrupted = Akadozik a kapcsolat…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = Visszavonásig
 home-link-copy = Link másolása
 home-link-copied = Másolva
 home-link-withdraw = Link visszavonása
+home-link-previews = Lásd és halld a hívót, mielőtt fogadod
+home-computer-previews = Lásd és halld a hívót, mielőtt fogadod
 home-link-ends-minutes = { $count ->
     [one] Egy perc múlva lejár
    *[other] { $count } perc múlva lejár

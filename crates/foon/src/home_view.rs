@@ -1,9 +1,9 @@
 //! The home window: the computers here that take calls, each with a Call
-//! button, a field to call a call link, the links this computer made,
-//! and Settings.
+//! button and a choice to preview its calls, a field to call a call link,
+//! the links this computer made, and Settings.
 
 use avb_media::EntityId;
-use iced::widget::{container, scrollable};
+use iced::widget::{container, scrollable, toggler};
 use iced::{Center, Element, Fill, Theme};
 use internet_calling::{MailboxState, Problem};
 use scramble_ui::component::{self, Backdrop};
@@ -15,6 +15,10 @@ use crate::app::internet::{self, Lasting, LinkAction};
 #[derive(Debug, Clone)]
 pub enum HomeAction {
     Ring(EntityId),
+    /// The switch that lets the next AVB call's callee see and hear this side while it rings.
+    Preview(bool),
+    /// Previews the calls of this computer here, or no longer.
+    PreviewFrom(EntityId, bool),
     OpenSettings,
     Close,
     Link(LinkAction),
@@ -86,8 +90,29 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
         .into()
 }
 
-/// The computers here that take calls, filling the window where `fill`,
-/// else as a part of it.
+/// A switch that lets the next call's other side see and hear this side while it rings.
+fn preview_switch<'a>(
+    on: bool,
+    toggled: impl Fn(bool) -> HomeAction + 'a,
+) -> Element<'a, HomeAction> {
+    scramble_ui::dir::row(vec![
+        toggler(on)
+            .on_toggle(toggled)
+            .size(24)
+            .style(style::switch)
+            .into(),
+        scramble_ui::styled(crate::fl!("call-preview-switch"), Type::BodyMedium)
+            .style(style::on_surface_variant)
+            .into(),
+    ])
+    .spacing(12)
+    .align_y(Center)
+    .into()
+}
+
+/// The computers here that take calls, each with a choice to see and hear
+/// its callers before answering, and the next call's preview switch,
+/// filling the window where `fill`, else as a part of it.
 fn avb_body(foon: &Foon, fill: bool) -> Element<'_, HomeAction> {
     let empty = |glyph, headline: String, supporting: String| {
         if fill {
@@ -133,10 +158,17 @@ fn avb_body(foon: &Foon, fill: bool) -> Element<'_, HomeAction> {
         )
         .size(button::Size::Small)
         .on_press_maybe(free.then_some(HomeAction::Ring(callable.entity)));
+        let previews = foon.settings.previews(callable.entity.0);
         card(
             row![
                 icon::filled(Icon::Computer, 24).style(style::on_surface_variant),
                 scramble_ui::aligned(scramble_ui::styled(callable.name.clone(), Type::BodyLarge)),
+                component::toggle_tool(
+                    Icon::Videocam,
+                    crate::fl!("home-computer-previews"),
+                    previews,
+                    HomeAction::PreviewFrom(callable.entity, !previews),
+                ),
                 call,
             ]
             .spacing(12)
@@ -144,15 +176,20 @@ fn avb_body(foon: &Foon, fill: bool) -> Element<'_, HomeAction> {
         )
     });
     let list = iced::widget::Column::with_children(rows).spacing(8);
+    let preview = preview_switch(foon.avb_preview, HomeAction::Preview);
     if fill {
-        scrollable(list).height(Fill).into()
+        column![scrollable(list).height(Fill), preview]
+            .spacing(8)
+            .into()
     } else {
-        list.into()
+        column![list, preview].spacing(8).into()
     }
 }
 
-/// A field to call a link, how the mailbox stands, and the links this
-/// computer made, each to copy or withdraw, with a button for another.
+/// A field to call a link, with a switch that lets the next call's other
+/// side see and hear this one while it rings, how the mailbox stands,
+/// and the links this computer made, each to preview callers of, copy or
+/// withdraw, with a button for another.
 fn internet_body(foon: &Foon) -> Element<'_, HomeAction> {
     let link = |action| HomeAction::Link(action);
     if let Some(said) = &foon.internet_error {
@@ -180,7 +217,8 @@ fn internet_body(foon: &Foon) -> Element<'_, HomeAction> {
     )
     .size(button::Size::Small)
     .on_press_maybe((free && !form.typed.trim().is_empty()).then_some(link(LinkAction::Open)));
-    let mut body = column![row![field, call].spacing(8).align_y(Center)].spacing(8);
+    let preview = preview_switch(form.preview, move |on| link(LinkAction::Preview(on)));
+    let mut body = column![row![field, call].spacing(8).align_y(Center), preview].spacing(8);
     if form.unreadable {
         body = body.push(error(crate::fl!("home-link-unreadable")));
     }
@@ -228,6 +266,12 @@ fn internet_body(foon: &Foon) -> Element<'_, HomeAction> {
                 ]
                 .spacing(2)
                 .width(Fill),
+                component::toggle_tool(
+                    Icon::Videocam,
+                    crate::fl!("home-link-previews"),
+                    made.previews,
+                    link(LinkAction::Previews(made.link.link, !made.previews)),
+                ),
                 component::tool(
                     copy_glyph,
                     copy_label,

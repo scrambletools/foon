@@ -32,6 +32,9 @@ call-decline = Respinge
 call-hang-up = Închide
 call-camera = Cameră
 call-camera-off = Cameră oprită
+call-preview-switch = Lasă-i să mă vadă și să mă audă cât sună
+call-previewing = Te pot vedea și auzi
+call-preview-incoming = Nu te pot vedea sau auzi până nu răspunzi
 call-interrupted = Conexiune întreruptă…
 # $error is the sound device's own words, as avb-endpointd gives them,
 # often in English.
@@ -132,6 +135,8 @@ home-link-lasting-always = Până la revocare
 home-link-copy = Copiază linkul
 home-link-copied = Copiat
 home-link-withdraw = Revocă linkul
+home-link-previews = Vezi și auzi cine sună înainte să răspunzi
+home-computer-previews = Vezi și auzi cine sună înainte să răspunzi
 home-link-ends-minutes = { $count ->
     [one] Expiră într-un minut
     [few] Expiră în { $count } minute

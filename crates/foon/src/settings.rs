@@ -13,6 +13,8 @@ pub struct Settings {
     /// Empty for the computer's own name.
     pub call_name: String,
     pub interface: Option<String>,
+    /// The computers whose AVB calls show and play their caller here while they ring, by entity ID in hex; none until the person picks them.
+    pub previewed_computers: Vec<String>,
     /// The camera calls send, by its /dev/v4l/by-id path on Linux or capture id on a Mac; none for the first listed.
     pub camera: Option<String>,
     /// The ring's output device by id, none for the system's default.
@@ -67,6 +69,7 @@ impl Default for Settings {
             calls: false,
             call_name: String::new(),
             interface: None,
+            previewed_computers: Vec::new(),
             camera: None,
             audio_device: None,
             volume: 1.0,
@@ -120,6 +123,28 @@ impl Settings {
         partial.push(".partial");
         std::fs::write(&partial, text)?;
         std::fs::rename(&partial, path)
+    }
+
+    /// The computers whose AVB calls are previewed here, by entity ID.
+    pub fn previewed(&self) -> Vec<u64> {
+        self.previewed_computers
+            .iter()
+            .filter_map(|kept| u64::from_str_radix(kept.trim(), 16).ok())
+            .collect()
+    }
+
+    /// Whether the AVB calls of the computer of `entity` are previewed here.
+    pub fn previews(&self, entity: u64) -> bool {
+        self.previewed().contains(&entity)
+    }
+
+    /// Previews the AVB calls of the computer of `entity` here, or no longer.
+    pub fn preview_from(&mut self, entity: u64, on: bool) {
+        self.previewed_computers
+            .retain(|kept| u64::from_str_radix(kept.trim(), 16).ok() != Some(entity));
+        if on {
+            self.previewed_computers.push(format!("{entity:016x}"));
+        }
     }
 
     /// The mailbox service internet calls ring through: the one Settings name, or foon's own where none is named.
@@ -222,6 +247,20 @@ mod tests {
             settings.overlay_delay().as_secs_f32(),
             DEFAULT_OVERLAY_DELAY
         );
+    }
+
+    #[test]
+    fn computers_are_previewed_only_once_picked() {
+        let mut settings = Settings::default();
+        assert!(settings.previewed().is_empty());
+        settings.preview_from(0xd011_e5ff_7097_f544, true);
+        settings.preview_from(0xd011_e5ff_7097_f544, true);
+        assert_eq!(settings.previewed_computers, ["d011e5ff7097f544"]);
+        let text = toml::to_string(&settings).unwrap();
+        let read: Settings = toml::from_str(&text).unwrap();
+        assert!(read.previews(0xd011_e5ff_7097_f544));
+        settings.preview_from(0xd011_e5ff_7097_f544, false);
+        assert!(!settings.previews(0xd011_e5ff_7097_f544));
     }
 
     #[test]

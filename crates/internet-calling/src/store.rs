@@ -24,12 +24,14 @@ pub(crate) struct Kept {
     pub(crate) links: Vec<KeptLink>,
 }
 
-/// A link this computer made, with its secret and when it expires, if it does.
+/// A link this computer made, with its secret, when it expires, if it does, and whether its callers are asked to let a preview run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct KeptLink {
     pub(crate) id: LinkId,
     pub(crate) secret: Secret,
     pub(crate) expires: Option<u64>,
+    #[serde(default)]
+    pub(crate) previews: bool,
 }
 
 impl Store {
@@ -90,6 +92,7 @@ mod tests {
                     id: LinkId([3; 10]),
                     secret: Secret([4; 16]),
                     expires: Some(1_800_000_000),
+                    previews: true,
                 }],
             }],
         }

@@ -8,8 +8,8 @@ use std::time::{Duration, Instant};
 
 use call_mailbox::Secret;
 use internet_calling::{
-    CallLink, Ended, Frame, InternetCalling, Kind, MailboxState, Media, MediaState, Phase, Routing,
-    Settings, Snapshot, start,
+    CallLink, Ended, Frame, InternetCalling, Kind, MailboxState, Media, MediaState, Phase, Preview,
+    Routing, Settings, Snapshot, start,
 };
 use mailbox_server::Server;
 
@@ -132,7 +132,7 @@ fn a_link_rings_its_maker_who_answers_and_the_call_ends() {
     assert!(link.to_string().starts_with("https://call.foon.run/"));
     assert!(maker.snapshot().links[0].expires.is_some());
 
-    caller.open(link);
+    caller.open(link, false);
     let rung = wait_for(&maker, "the ring", in_phase(Phase::Incoming));
     assert_eq!(rung.call.unwrap().name, "Linux Desktop");
     let ringing = wait_for(&caller, "ringing", in_phase(Phase::Ringing));
@@ -161,7 +161,7 @@ fn a_declined_link_rings_again() {
     let caller = app(&server, &folder, "Linux Desktop");
     let link = made_link(&maker);
 
-    caller.open(link);
+    caller.open(link, false);
     wait_for(&maker, "the ring", in_phase(Phase::Incoming));
     maker.answer(false);
     wait_for(&caller, "declined", in_phase(Phase::Ended(Ended::Declined)));
@@ -170,7 +170,7 @@ fn a_declined_link_rings_again() {
     caller.dismiss();
     wait_for(&caller, "no call", |snapshot| snapshot.call.is_none());
 
-    caller.open(link);
+    caller.open(link, false);
     wait_for(&maker, "the second ring", in_phase(Phase::Incoming));
     caller.leave();
     wait_for(
@@ -199,7 +199,7 @@ fn a_withdrawn_link_is_unavailable() {
     wait_for(&maker, "no links", |snapshot| snapshot.links.is_empty());
     std::thread::sleep(Duration::from_millis(200));
 
-    caller.open(link);
+    caller.open(link, false);
     wait_for(
         &caller,
         "unavailable",
@@ -220,7 +220,7 @@ fn a_link_without_its_secret_rings_nobody() {
         ..link
     };
 
-    caller.open(forged);
+    caller.open(forged, false);
     wait_for(
         &caller,
         "unreachable",
@@ -238,12 +238,12 @@ fn a_maker_in_a_call_is_busy() {
     let third = app(&server, &folder, "Pi");
     let link = made_link(&maker);
 
-    caller.open(link);
+    caller.open(link, false);
     wait_for(&maker, "the ring", in_phase(Phase::Incoming));
     maker.answer(true);
     wait_for(&caller, "the call", in_phase(Phase::InCall));
 
-    third.open(link);
+    third.open(link, false);
     wait_for(&third, "busy", in_phase(Phase::Ended(Ended::Busy)));
     assert_eq!(phase(&maker.snapshot()), Some(Phase::InCall));
 }
@@ -258,7 +258,7 @@ fn a_maker_away_is_unreachable_and_its_links_outlast_a_restart() {
     drop(maker);
     std::thread::sleep(Duration::from_millis(200));
 
-    caller.open(link);
+    caller.open(link, false);
     wait_for(
         &caller,
         "unreachable",
@@ -271,7 +271,7 @@ fn a_maker_away_is_unreachable_and_its_links_outlast_a_restart() {
         snapshot.mailbox == MailboxState::Connected && snapshot.links.len() == 1
     });
     assert_eq!(snapshot.links[0].link, link);
-    caller.open(link);
+    caller.open(link, false);
     wait_for(&maker, "the ring", in_phase(Phase::Incoming));
 }
 
@@ -297,13 +297,13 @@ fn a_link_asked_for_as_the_line_drops_is_asked_for_again() {
     let second = snapshot.links[1];
     assert_eq!(second.expires, None);
 
-    caller.open(second.link);
+    caller.open(second.link, false);
     wait_for(&maker, "the ring", in_phase(Phase::Incoming));
 }
 
 /// Answers a call from `caller` to `maker`'s link.
 fn in_call(maker: &InternetCalling, caller: &InternetCalling, link: CallLink) {
-    caller.open(link);
+    caller.open(link, false);
     wait_for(maker, "the ring", in_phase(Phase::Incoming));
     maker.answer(true);
     wait_for(maker, "the call", in_phase(Phase::InCall));
@@ -463,6 +463,84 @@ fn a_call_carries_sound_and_picture_both_ways() {
     assert!(!maker.sending().send(sound(Duration::ZERO)));
 }
 
+fn preview_is(preview: Preview) -> impl Fn(&Snapshot) -> bool {
+    move |snapshot| {
+        snapshot
+            .call
+            .as_ref()
+            .is_some_and(|call| call.preview == preview)
+    }
+}
+
+#[test]
+fn a_preview_carries_the_caller_before_the_maker_answers() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("preview");
+    let maker = app(&server, &folder, "Mac mini");
+    let caller = app(&server, &folder, "Linux Desktop");
+    let (maker_media, caller_media) = (maker.media(), caller.media());
+    let link = made_link(&maker);
+    maker.previews(link.link, true);
+    wait_for(&maker, "the link to ask for previews", |snapshot| {
+        snapshot
+            .links
+            .iter()
+            .any(|made| made.link.link == link.link && made.previews)
+    });
+
+    caller.open(link, true);
+    for side in [&maker, &caller] {
+        wait_for(side, "the preview's sound and picture", |snapshot| {
+            preview_is(Preview::Running)(snapshot)
+                && media_state(snapshot) == Some(MediaState::Connected)
+        });
+    }
+    assert_eq!(phase(&maker.snapshot()), Some(Phase::Incoming));
+    assert_eq!(phase(&caller.snapshot()), Some(Phase::Ringing));
+    // The maker sends nothing until it answers.
+    assert!(!maker.sending().send(sound(Duration::ZERO)));
+    let mut at_maker = Heard::default();
+    carries(&caller, &maker_media, &mut at_maker);
+
+    // Stopped, the caller's sound and pictures stop with it, and the call rings on.
+    caller.permit_preview(false);
+    wait_for(&caller, "the preview to stop", preview_is(Preview::Off));
+    wait_for(&maker, "the preview to stop", preview_is(Preview::Off));
+    assert!(!caller.sending().send(sound(Duration::ZERO)));
+    assert_eq!(phase(&maker.snapshot()), Some(Phase::Incoming));
+
+    // Answered, the media the preview connected carries both ways.
+    maker.answer(true);
+    wait_for(&caller, "the answer", in_phase(Phase::InCall));
+    let (mut at_maker, mut at_caller) = (Heard::default(), Heard::default());
+    carries(&caller, &maker_media, &mut at_maker);
+    carries(&maker, &caller_media, &mut at_caller);
+    caller.leave();
+    wait_for(&maker, "the hang up", in_phase(Phase::Ended(Ended::HungUp)));
+}
+
+#[test]
+fn a_ring_without_a_preview_is_not_asked_for_one() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("no-preview");
+    let maker = app(&server, &folder, "Mac mini");
+    let caller = app(&server, &folder, "Linux Desktop");
+    let link = made_link(&maker);
+    maker.previews(link.link, true);
+    caller.open(link, false);
+    wait_for(&caller, "the ring", in_phase(Phase::Ringing));
+    wait_for(&maker, "the ring", in_phase(Phase::Incoming));
+    std::thread::sleep(Duration::from_millis(300));
+    for side in [&maker, &caller] {
+        assert!(preview_is(Preview::Off)(&side.snapshot()));
+    }
+    assert!(!caller.sending().send(sound(Duration::ZERO)));
+    caller.leave();
+    wait_for(&maker, "the cancel", |snapshot| {
+        matches!(phase(snapshot), Some(Phase::Ended(_)))
+    });
+}
+
 #[test]
 fn quitting_during_a_call_ends_it_on_the_other_side_at_once() {
     let server = Mailboxes::start();
@@ -504,14 +582,14 @@ fn a_link_expires_and_an_idle_mailbox_still_rings() {
     assert_eq!(snapshot.mailbox, MailboxState::Connected);
     assert_eq!(snapshot.links.len(), 1, "{snapshot:?}");
 
-    caller.open(short);
+    caller.open(short, false);
     wait_for(
         &caller,
         "unavailable",
         in_phase(Phase::Ended(Ended::Unavailable)),
     );
     caller.dismiss();
-    caller.open(long);
+    caller.open(long, false);
     wait_for(&maker, "a ring", in_phase(Phase::Incoming));
     caller.leave();
     wait_for(&maker, "the ring over", |snapshot| {

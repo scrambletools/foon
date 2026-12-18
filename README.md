@@ -12,7 +12,8 @@ which made them until now.
 ## Crates
 
 - `foon`: the app. Its window lists the computers on the AVB network
-  that take calls, each with a Call button, then the call links this
+  that take calls, each with a Call button and a choice to preview its
+  calls, then the call links this
   computer made and a field to call someone else's. Settings turns each
   kind of call on and picks the wired port, the name calls show, the
   camera on Linux, the camera and microphone internet calls send, and
@@ -21,7 +22,11 @@ which made them until now.
 - `tslan-av-calling`: calls between computers on an AVB network, as
   tsLAN's AV Calling Profile describes them. It finds the computers that
   take calls, rings one or is rung, binds the other side's streams once
-  a call is answered, and lines the call's sound and pictures up. It
+  a call is answered, and lines the call's sound and pictures up. A
+  caller can let the callee preview the call (§4.8) by turning on the
+  switch under the computers before it rings. A callee that previews the
+  caller's computer then binds the caller's streams while it rings, and
+  sends nothing until it answers. It
   runs as an extension on the network thread of avb-media, the AVB media
   crate in [Linux-AVB-Endpoint](https://github.com/scrambletools/Linux-AVB-Endpoint),
   which carries each computer's call streams: avb-endpointd's on Linux,
@@ -37,7 +42,11 @@ which made them until now.
   ringing to hanging up. Once the maker's app rings, the caller offers a
   WebRTC session (str0m) for the call's sound and pictures, and the maker
   answers it when it takes the call; the link's secret vouches for both
-  descriptions, so the service can't slip its own keys in. A call then
+  descriptions, so the service can't slip its own keys in. Where the
+  caller turned on its preview switch and the maker's link asks for
+  previews, the maker answers the offer as it rings instead: it sees and
+  hears the caller, who sees a sign saying so, and sends nothing until
+  it takes the call. A call then
   carries the Opus and H.264 frames the app codes, over UDP between the
   two computers, or through the TURN relays the mailbox gives both sides
   as the call rings, where neither can reach the other: one over UDP,
