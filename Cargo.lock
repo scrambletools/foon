@@ -365,7 +365,8 @@ dependencies = [
 [[package]]
 name = "atdecc"
 version = "0.6.0"
-source = "git+https://github.com/scrambletools/avb?rev=cedf7c3f7e02a7371e3dac81948165e3ec511ef4#cedf7c3f7e02a7371e3dac81948165e3ec511ef4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0ff3999004b46140573593250442a4175d2d3dfba72e62e5ea901eef9457fa68"
 dependencies = [
  "avb-mrp",
  "avb-net",
@@ -389,7 +390,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "avb-endpointd"
 version = "0.7.4"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=a94a4ae4cff8af4e848d6c87b927dc7afcf72cfc#a94a4ae4cff8af4e848d6c87b927dc7afcf72cfc"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=6d1ac0176e446f6782eb5f4d47445cc1074ab0b0#6d1ac0176e446f6782eb5f4d47445cc1074ab0b0"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -400,7 +401,7 @@ dependencies = [
 [[package]]
 name = "avb-media"
 version = "0.7.1"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=a94a4ae4cff8af4e848d6c87b927dc7afcf72cfc#a94a4ae4cff8af4e848d6c87b927dc7afcf72cfc"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=6d1ac0176e446f6782eb5f4d47445cc1074ab0b0#6d1ac0176e446f6782eb5f4d47445cc1074ab0b0"
 dependencies = [
  "atdecc",
  "avb-endpointd",
@@ -416,7 +417,8 @@ dependencies = [
 [[package]]
 name = "avb-mrp"
 version = "0.2.0"
-source = "git+https://github.com/scrambletools/avb?rev=cedf7c3f7e02a7371e3dac81948165e3ec511ef4#cedf7c3f7e02a7371e3dac81948165e3ec511ef4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "543940f2a082d99f5e9f57e2315a54f494047a549ed4d9b11e79187a817ae0ab"
 dependencies = [
  "avb-net",
 ]
@@ -424,7 +426,8 @@ dependencies = [
 [[package]]
 name = "avb-net"
 version = "0.1.7"
-source = "git+https://github.com/scrambletools/avb?rev=cedf7c3f7e02a7371e3dac81948165e3ec511ef4#cedf7c3f7e02a7371e3dac81948165e3ec511ef4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8ebdf8cab45b586d99b1c02d925112bb635382117efca87323505810c6208749"
 dependencies = [
  "libc",
  "raw-ether",
@@ -433,7 +436,8 @@ dependencies = [
 [[package]]
 name = "avb-stream"
 version = "0.8.0"
-source = "git+https://github.com/scrambletools/avb?rev=cedf7c3f7e02a7371e3dac81948165e3ec511ef4#cedf7c3f7e02a7371e3dac81948165e3ec511ef4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7dae20382cab19aebd69b365784d3cdd260c062748dd1ffcaf3df808cd6b223c"
 dependencies = [
  "atdecc",
  "avb-mrp",
@@ -1450,7 +1454,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4145,7 +4149,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4202,7 +4206,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4954,7 +4958,7 @@ dependencies = [
  "getrandom 0.4.4",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5863,7 +5867,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
