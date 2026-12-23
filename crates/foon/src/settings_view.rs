@@ -17,6 +17,10 @@ use crate::settings::Settings;
 const DIALOG_WIDTH: f32 = 520.0;
 const DIALOG_HEIGHT: f32 = 600.0;
 
+/// The area under the tabs that scrolls, sent back to its top when another tab opens.
+const SETTINGS_SCROLL: iced::advanced::widget::Id =
+    iced::advanced::widget::Id::new("settings-scroll");
+
 /// The tabs Settings shows one at a time, as plaa's do.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SettingsTab {
@@ -282,12 +286,15 @@ impl Foon {
                 bottom: 0.0,
                 left: 24.0,
             }),
-            container(component::scroll(container(content).padding(Padding {
-                top: 16.0,
-                right: 24.0,
-                bottom: 8.0,
-                left: 24.0,
-            })))
+            container(
+                component::scroll(container(content).padding(Padding {
+                    top: 16.0,
+                    right: 24.0,
+                    bottom: 8.0,
+                    left: 24.0,
+                }))
+                .id(SETTINGS_SCROLL),
+            )
             .height(Fill),
             footer,
         ])
@@ -825,7 +832,14 @@ impl Foon {
     pub(crate) fn settings_update(&mut self, message: SettingsMessage) -> Task<Message> {
         match message {
             SettingsMessage::Close => self.close_settings(),
-            SettingsMessage::Tab(tab) => self.settings_tab = tab,
+            SettingsMessage::Tab(tab) => {
+                self.settings_tab = tab;
+                // The area keeps its place otherwise, so a tab could open partway down.
+                return iced_runtime::widget::operation::snap_to(
+                    SETTINGS_SCROLL,
+                    iced_runtime::widget::operation::RelativeOffset::START,
+                );
+            }
             SettingsMessage::RingTone(tone) => {
                 self.settings.ring_tone = tone.id().to_owned();
                 self.save_settings();
