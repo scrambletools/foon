@@ -127,9 +127,9 @@
   "page": "index.html",
   "text": "Links for an hour, a day, a week or until withdrawn"
  },
- "e89cbb74d073": {
+ "f442d2b41f52": {
   "page": "index.html",
-  "text": "The camera and microphone for internet calls"
+  "text": "Internet calls, and the camera they send"
  },
  "ad3edae34bf7": {
   "page": "index.html",
@@ -360,9 +360,9 @@
   "text": "Make a link's menu open, offering For an hour, For a day, For a week and Until withdrawn",
   "attribute": true
  },
- "8abc9b2917a8": {
+ "af81ab84fd4e": {
   "page": "index.html",
-  "text": "Settings at Internet calls, turned on, with USB Camera as their camera, the system's default microphone, and the OpenH264 Video Codec provided by Cisco Systems, Inc. turned off",
+  "text": "Settings at its Internet tab: Internet calls turned on, with USB Camera as their camera, and the OpenH264 Video Codec provided by Cisco Systems, Inc. turned off",
   "attribute": true
  },
  "2223855864dc": {
@@ -505,29 +505,29 @@
   "page": "tour.html",
   "text": "Settings"
  },
- "e5e41c2f1a34": {
+ "a297c9128468": {
   "page": "tour.html",
-  "text": "Settings opens over the window and closes with its close button or Escape. It has:"
+  "text": "Settings opens over the window and closes with its close button or Escape. Its five tabs show as icons, with their names when you point at them:"
  },
- "2fb42847f16b": {
+ "8a5346fe8dd2": {
   "page": "tour.html",
-  "text": "Video calls, for calls on the network, with Name in calls, the name the other computers list this one as, the wired port, and on Linux and macOS the camera those calls send."
+  "text": "General has Name in calls, the name the other computers list this one as. It also has Tray icon, or Menu bar item on a Mac, and foon's version with Check for Updates."
  },
- "d2bde8116922": {
+ "d21c44edd9bd": {
   "page": "tour.html",
-  "text": "Tray icon, or Menu bar item on a Mac."
+  "text": "Sound has the ring tone, with a button that plays it, and the ring's volume. It also picks the speaker that calls ring on and internet calls play through, and the microphone internet calls send."
  },
- "8ed69d6fa950": {
+ "2601ace4cf87": {
   "page": "tour.html",
-  "text": "Internet calls, with the camera and microphone they send, and the call service they ring through."
+  "text": "Network has Video calls, for calls on the network, with the wired port and, on Linux and macOS, the camera those calls send. Windows has no Network tab."
  },
- "67e307fbe544": {
+ "65da07a8d6eb": {
   "page": "tour.html",
-  "text": "OpenH264 Video Codec provided by Cisco Systems, Inc., which foon downloads from Cisco when you turn it on, for computers with no hardware video encoder. Turning it off stops foon using it."
+  "text": "Internet has Internet calls, with the camera they send and the call service they ring through. It also has the OpenH264 Video Codec provided by Cisco Systems, Inc., which foon downloads from Cisco when you turn it on, for computers with no hardware video encoder. Turning it off stops foon using it."
  },
- "368fff5c479d": {
+ "22e24d836bba": {
   "page": "tour.html",
-  "text": "foon's version, and Check for Updates."
+  "text": "Appearance sets light or dark, the colors, and how a call's controls look."
  },
  "600a01fbbc2e": {
   "page": "tour.html",
@@ -711,14 +711,19 @@
   "text": "A call in foon: the other side, a smiling woman in a striped top, fills the window, with your own picture, a woman with earphones, in a corner and the mute, camera and Hang up buttons below",
   "attribute": true
  },
- "da2e0d604f67": {
+ "47bb520eb317": {
   "page": "tour.html",
-  "text": "Settings over foon's window: Video calls turned on, and Name in calls set to Studio, above the AVB interface",
+  "text": "Settings at its Network tab: Video calls turned on, above the AVB interface, set to enp5s0",
   "attribute": true
  },
- "4e2bb3e0d750": {
+ "24ac167b207f": {
   "page": "tour.html",
-  "text": "The end of Settings: foon {v} under Updates, with Check for Updates, and a note that nothing about you or this computer is sent",
+  "text": "Settings at its Sound tab: the Chime ring tone with a play button, Ring volume at 80%, and the system's default as the speaker",
+  "attribute": true
+ },
+ "de168bcb154d": {
+  "page": "tour.html",
+  "text": "Settings at its General tab: Name in calls set to Studio, Tray icon turned on, and foon {v} under Updates, with Check for Updates and a note that nothing about you or this computer is sent",
   "attribute": true
  },
  "68c05e1bea19": {

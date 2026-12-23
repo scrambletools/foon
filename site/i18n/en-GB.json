@@ -5,6 +5,7 @@
  "adb4574276e8": "<strong>Committers and reviewers:</strong> the members of the <a1>scrambletools</a1> GitHub organisation, who review every outside contribution before it is merged.",
  "2105694538c0": "<strong>Approvers:</strong> the owner of the <a1>scrambletools</a1> GitHub organisation, who alone can run the release workflow, which signs, and publish a release.",
  "70dadfad726e": "Calls on the network have no echo cancelling. Without headphones, the other side may hear itself.",
+ "22e24d836bba": "Appearance sets light or dark, the colours, and how a call's controls look.",
  "ca9f059b4152": "<a1>Licence and privacy</a1>",
  "19b94d043d74": "Material Design 3, light or dark, in the system's accent colour",
  "d62e573e3170": "Opus at 32 kbit/s, with echo cancelling and noise suppression, and a jitter buffer for what arrives",

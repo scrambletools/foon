@@ -137,22 +137,30 @@ foon starts at login. A link rings only a running foon.</p>
 
 <h2 id="settings">Settings</h2>
 <p>Settings opens over the window and closes with its close button or
-Escape. It has:</p>
+Escape. Its five tabs show as icons, with their names when you point at
+them:</p>
 <ul>
-<li>Video calls, for calls on the network, with Name in calls, the name
-the other computers list this one as, the wired port, and on Linux and
-macOS the camera those calls send.</li>
-<li>Tray icon, or Menu bar item on a Mac.</li>
-<li>Internet calls, with the camera and microphone they send, and the
-call service they ring through.</li>
-<li>OpenH264 Video Codec provided by Cisco Systems, Inc., which foon
-downloads from Cisco when you turn it on, for computers with no hardware
-video encoder. Turning it off stops foon using it.</li>
-<li>foon's version, and Check for Updates.</li>
+<li>General has Name in calls, the name the other computers list this one
+as. It also has Tray icon, or Menu bar item on a Mac, and foon's version
+with Check for Updates.</li>
+<li>Sound has the ring tone, with a button that plays it, and the ring's
+volume. It also picks the speaker that calls ring on and internet calls
+play through, and the microphone internet calls send.</li>
+<li>Network has Video calls, for calls on the network, with the wired port
+and, on Linux and macOS, the camera those calls send. Windows has no
+Network tab.</li>
+<li>Internet has Internet calls, with the camera they send and the call
+service they ring through. It also has the OpenH264 Video Codec provided
+by Cisco Systems, Inc., which foon downloads from Cisco when you turn it
+on, for computers with no hardware video encoder. Turning it off stops
+foon using it.</li>
+<li>Appearance sets light or dark, the colors, and how a call's controls
+look.</li>
 </ul>
-<div class="gallery">
-<figure><img class="shot" src="screenshots/settings.webp" alt="Settings over foon's window: Video calls turned on, and Name in calls set to Studio, above the AVB interface" width="1050" height="1400" loading="lazy"></figure>
-<figure><img class="shot" src="screenshots/settings-internet.webp" alt="Settings at Internet calls, turned on, with USB Camera as their camera, the system's default microphone, and the OpenH264 Video Codec provided by Cisco Systems, Inc. turned off" width="1050" height="1400" loading="lazy"></figure>
+<div class="gallery three">
+<figure><img class="shot" src="screenshots/settings.webp" alt="Settings at its Network tab: Video calls turned on, above the AVB interface, set to enp5s0" width="1050" height="1400" loading="lazy"></figure>
+<figure><img class="shot" src="screenshots/settings-sound.webp" alt="Settings at its Sound tab: the Chime ring tone with a play button, Ring volume at 80%, and the system's default as the speaker" width="1050" height="1400" loading="lazy"></figure>
+<figure><img class="shot" src="screenshots/settings-internet.webp" alt="Settings at its Internet tab: Internet calls turned on, with USB Camera as their camera, and the OpenH264 Video Codec provided by Cisco Systems, Inc. turned off" width="1050" height="1400" loading="lazy"></figure>
 </div>
 <p>foon keeps its settings in <code>~/.config/foon.toml</code> on Linux,
 <code>%APPDATA%\foon\foon.toml</code> on Windows and
@@ -182,7 +190,7 @@ closing the window quits it.</p>
 Settings, asks GitHub for foon's latest release and sends nothing about
 you or your computer. If there is a newer one, Update and Restart
 downloads it, installs it and starts foon again.</p>
-<figure class="portrait"><img class="shot" src="screenshots/settings-updates.webp" alt="The end of Settings: foon 0.7.0 under Updates, with Check for Updates, and a note that nothing about you or this computer is sent" width="1050" height="1400" loading="lazy"></figure>
+<figure class="portrait"><img class="shot" src="screenshots/settings-updates.webp" alt="Settings at its General tab: Name in calls set to Studio, Tray icon turned on, and foon 0.7.0 under Updates, with Check for Updates and a note that nothing about you or this computer is sent" width="1050" height="1400" loading="lazy"></figure>
 <p>foon installs the update the same way it was installed: from the
 Windows installer, the Mac disk image, or the Linux .deb or .rpm, with
 the avb-endpointd and gptpd packages it needs, for which Linux asks for
