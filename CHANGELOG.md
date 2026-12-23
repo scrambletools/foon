@@ -4,6 +4,20 @@
 
 ### Added
 
+- Call previews, for AVB calls and internet calls. A switch beside
+  Call, and in the calling window, lets the person you call see and
+  hear you while it rings. Their foon shows a preview only from the
+  computers and links they chose, and sends nothing until they answer.
+  The calling window says when they can see and hear you. AVB calls do
+  it as AV Calling 4.8 describes; older foons and call services ring
+  without it.
+- Raw video in AVB calls. A Mac's camera sends raw 4:2:2 pictures when
+  the other side asks for tsLAN Basic Video's raw format, and raw
+  pictures from the other side show whole once their last line is due.
+- AVB calls line up sound and picture by the delays each side states,
+  as Basic Video asks. foon times each camera, keeps its delay in
+  picture-latencies.toml in its data folder, and keeps the same delay
+  for a whole call, with the camera turned off and on again.
 - Settings can name another call service for internet calls, such as
   one you run yourself: the Cloudflare Worker on your own Cloudflare
   account, or foon-mailbox on a server of yours. foon.run's tour shows
@@ -15,8 +29,27 @@
 - Settings is split into tabs, as plaa's is: General, Sound, Network,
   Internet and Appearance.
 
+### Changed
+
+- AVB calls send a key picture at least once a second, at most 195,000
+  octets a picture, and H.264 at no higher a level than the pictures
+  need, as Basic Video asks. A picture that would be too late or too
+  big is left out whole, and the next one is a key picture.
+- An AVB stream that brings no picture for a second shows the other
+  side's camera as off.
+- The Linux packages need avb-endpointd 0.8.0, and the release carries
+  it.
+
 ### Fixed
 
+- foon times the H.264 pictures of AVB calls by their AVTP timestamps
+  alone, so pictures from a talker that writes RFC 6184's 90 kHz H.264
+  timestamps show at the right time.
+- Sound devices that take 24-bit samples, as many USB headsets do, were
+  silent. They now play the ring and a call's sound, and record the
+  microphone.
+- A Name in calls typed without pressing Enter wasn't saved. Closing
+  Settings now saves what was typed in its fields.
 - A ring could stay silent when the sound device asked for sound before
   the ring had any ready.
 
