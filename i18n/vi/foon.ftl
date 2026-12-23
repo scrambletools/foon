@@ -55,6 +55,12 @@ call-lost = Mất kết nối
 ## Settings
 
 settings-title = Cài đặt
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Chung
+settings-tab-sound = Âm thanh
+settings-tab-network = Mạng
+settings-tab-internet = Internet
+settings-tab-appearance = Giao diện
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (bản phát triển, { $build })
 settings-avb-interface = Giao diện AVB
@@ -161,6 +167,18 @@ settings-internet-microphone = Micrô cho cuộc gọi qua Internet
 settings-internet-service = Dịch vụ cuộc gọi
 settings-internet-service-note = Dịch vụ mà các liên kết cuộc gọi của bạn đổ chuông qua đó, của chính foon hoặc do bạn tự chạy. Cuộc gọi chỉ đổ chuông giữa các máy tính chỉ định cùng một dịch vụ.
 settings-microphone-default = Mặc định của hệ thống
+settings-ring-tone = Nhạc chuông
+# The ring tones' names.
+settings-ring-tone-chime = Leng keng
+settings-ring-tone-bell = Chuông
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Bíp
+settings-ring-tone-soft = Êm dịu
+settings-ring-play = Phát nhạc chuông
+settings-ring-volume = Âm lượng chuông
+settings-ring-volume-note = Độ to khi cuộc gọi đổ chuông.
+settings-speaker = Loa
+settings-speaker-note = Nơi cuộc gọi đổ chuông, và nơi bạn nghe thấy bên kia trong cuộc gọi qua Internet.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Mã hóa hình từ camera của bạn khi máy tính này không có bộ mã hóa video phần cứng. foon tải nó về từ Cisco khi bạn bật.

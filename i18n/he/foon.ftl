@@ -55,6 +55,12 @@ call-lost = החיבור אבד
 ## Settings
 
 settings-title = הגדרות
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = כללי
+settings-tab-sound = קול
+settings-tab-network = רשת
+settings-tab-internet = אינטרנט
+settings-tab-appearance = מראה
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (גרסת פיתוח, { $build })
 settings-avb-interface = ממשק AVB
@@ -167,6 +173,18 @@ settings-internet-microphone = מיקרופון לשיחות אינטרנט
 settings-internet-service = שירות שיחות
 settings-internet-service-note = השירות שדרכו הקישורים שלך לשיחה מצלצלים, השירות של foon עצמו או שירות משלך. שיחות מצלצלות רק בין מחשבים שמציינים את אותו שירות.
 settings-microphone-default = ברירת המחדל של המערכת
+settings-ring-tone = צלצול
+# The ring tones' names.
+settings-ring-tone-chime = פעמונים
+settings-ring-tone-bell = פעמון
+settings-ring-tone-marimba = מרימבה
+settings-ring-tone-beeps = צפצופים
+settings-ring-tone-soft = רך
+settings-ring-play = השמעת הצלצול
+settings-ring-volume = עוצמת הצלצול
+settings-ring-volume-note = באיזו עוצמה שיחות מצלצלות.
+settings-speaker = רמקול
+settings-speaker-note = איפה שיחות מצלצלות, ואיפה שומעים את הצד השני בשיחות אינטרנט.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = מקודד את התמונות מהמצלמה שלך כשאין במחשב הזה מקודד וידאו בחומרה. foon מוריד אותו מ־Cisco כשמפעילים אותו.

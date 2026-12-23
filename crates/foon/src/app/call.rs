@@ -611,9 +611,11 @@ impl Foon {
         if !ringing {
             self.ringer = None;
         } else if self.ringer.is_none() {
+            self.ring_sample = None;
             self.ringer = Some(scramble_media::ring::Ringer::start(
                 self.settings.audio_device.clone(),
-                self.settings.volume,
+                self.settings.ring_volume(),
+                self.settings.ring_tone(),
             ));
         }
         let shown = self.call_window();

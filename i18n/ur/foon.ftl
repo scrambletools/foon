@@ -55,6 +55,12 @@ call-lost = رابطہ ٹوٹ گیا
 ## Settings
 
 settings-title = ترتیبات
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = عمومی
+settings-tab-sound = آواز
+settings-tab-network = نیٹ ورک
+settings-tab-internet = انٹرنیٹ
+settings-tab-appearance = ظاہری شکل
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (ڈیولپمنٹ بلڈ، { $build })
 settings-avb-interface = AVB انٹرفیس
@@ -164,6 +170,18 @@ settings-internet-microphone = انٹرنیٹ کالوں کے لیے مائیک�
 settings-internet-service = کال سروس
 settings-internet-service-note = وہ سروس جس کے ذریعے آپ کے کال لنکس گھنٹی بجاتے ہیں، foon کی اپنی یا آپ کی چلائی ہوئی۔ کالوں کی گھنٹی صرف ان کمپیوٹرز کے درمیان بجتی ہے جن میں ایک ہی سروس درج ہو۔
 settings-microphone-default = سسٹم کا ڈیفالٹ
+settings-ring-tone = رنگ ٹون
+# The ring tones' names.
+settings-ring-tone-chime = جھنکار
+settings-ring-tone-bell = گھنٹی
+settings-ring-tone-marimba = مرمبا
+settings-ring-tone-beeps = بیپ
+settings-ring-tone-soft = دھیمی
+settings-ring-play = رنگ ٹون چلائیں
+settings-ring-volume = گھنٹی کا والیوم
+settings-ring-volume-note = کالوں کی گھنٹی کتنی اونچی بجتی ہے۔
+settings-speaker = اسپیکر
+settings-speaker-note = جہاں کالوں کی گھنٹی بجتی ہے، اور جہاں آپ انٹرنیٹ کالوں میں دوسری طرف کو سنتے ہیں۔
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = جب اس کمپیوٹر میں ہارڈویئر ویڈیو انکوڈر نہ ہو تو آپ کے کیمرے کی تصویریں انکوڈ کرتا ہے۔ آپ کے آن کرنے پر foon اسے Cisco سے ڈاؤن لوڈ کرتا ہے۔

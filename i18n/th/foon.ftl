@@ -55,6 +55,12 @@ call-lost = การเชื่อมต่อขาดหาย
 ## Settings
 
 settings-title = การตั้งค่า
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = ทั่วไป
+settings-tab-sound = เสียง
+settings-tab-network = เครือข่าย
+settings-tab-internet = อินเทอร์เน็ต
+settings-tab-appearance = ลักษณะที่ปรากฏ
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (บิลด์สำหรับการพัฒนา, { $build })
 settings-avb-interface = อินเทอร์เฟซ AVB
@@ -161,6 +167,18 @@ settings-internet-microphone = ไมโครโฟนสำหรับกา�
 settings-internet-service = บริการการโทร
 settings-internet-service-note = บริการที่ลิงก์การโทรของคุณใช้เรียกสาย จะเป็นของ foon เองหรือบริการที่คุณรันเองก็ได้ การโทรจะเรียกสายได้เฉพาะระหว่างคอมพิวเตอร์ที่ระบุบริการเดียวกัน
 settings-microphone-default = ค่าเริ่มต้นของระบบ
+settings-ring-tone = เสียงเรียกเข้า
+# The ring tones' names.
+settings-ring-tone-chime = ระฆัง
+settings-ring-tone-bell = กริ่ง
+settings-ring-tone-marimba = มาริมบา
+settings-ring-tone-beeps = บี๊บ
+settings-ring-tone-soft = นุ่มนวล
+settings-ring-play = เล่นเสียงเรียกเข้า
+settings-ring-volume = ระดับเสียงเรียกเข้า
+settings-ring-volume-note = สายเรียกเข้าดังแค่ไหน
+settings-speaker = ลำโพง
+settings-speaker-note = ลำโพงที่สายเรียกเข้าดัง และที่คุณได้ยินเสียงอีกฝ่ายในการโทรผ่านอินเทอร์เน็ต
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = เข้ารหัสภาพจากกล้องของคุณเมื่อคอมพิวเตอร์เครื่องนี้ไม่มีตัวเข้ารหัสวิดีโอแบบฮาร์ดแวร์ foon จะดาวน์โหลดจาก Cisco เมื่อคุณเปิดใช้

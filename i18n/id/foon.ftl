@@ -55,6 +55,12 @@ call-lost = Sambungan terputus
 ## Settings
 
 settings-title = Pengaturan
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Umum
+settings-tab-sound = Suara
+settings-tab-network = Jaringan
+settings-tab-internet = Internet
+settings-tab-appearance = Tampilan
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (versi pengembangan, { $build })
 settings-avb-interface = Antarmuka AVB
@@ -161,6 +167,18 @@ settings-internet-microphone = Mikrofon untuk panggilan internet
 settings-internet-service = Layanan panggilan
 settings-internet-service-note = Layanan yang dilalui tautan panggilan Anda saat berdering, milik foon sendiri atau yang Anda jalankan. Panggilan hanya berdering di antara komputer yang menentukan layanan yang sama.
 settings-microphone-default = Bawaan sistem
+settings-ring-tone = Nada dering
+# The ring tones' names.
+settings-ring-tone-chime = Denting
+settings-ring-tone-bell = Bel
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Bip
+settings-ring-tone-soft = Lembut
+settings-ring-play = Putar nada dering
+settings-ring-volume = Volume dering
+settings-ring-volume-note = Seberapa keras panggilan berdering.
+settings-speaker = Speaker
+settings-speaker-note = Tempat panggilan berdering dan tempat Anda mendengar lawan bicara dalam panggilan internet.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Mengodekan gambar kamera Anda saat komputer ini tidak memiliki enkoder video perangkat keras. foon mengunduhnya dari Cisco saat Anda mengaktifkannya.

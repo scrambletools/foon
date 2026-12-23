@@ -55,6 +55,12 @@ call-lost = S’ha perdut la connexió
 ## Settings
 
 settings-title = Configuració
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = General
+settings-tab-sound = So
+settings-tab-network = Xarxa
+settings-tab-internet = Internet
+settings-tab-appearance = Aparença
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (versió de desenvolupament, { $build })
 settings-avb-interface = Interfície AVB
@@ -164,6 +170,18 @@ settings-internet-microphone = Micròfon de les trucades per internet
 settings-internet-service = Servei de trucades
 settings-internet-service-note = El servei a través del qual sonen els teus enllaços de trucada, el del foon o un que gestionis tu. Les trucades només sonen entre ordinadors que indiquen el mateix.
 settings-microphone-default = El predeterminat del sistema
+settings-ring-tone = To de trucada
+# The ring tones' names.
+settings-ring-tone-chime = Carilló
+settings-ring-tone-bell = Campana
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Bips
+settings-ring-tone-soft = Suau
+settings-ring-play = Reprodueix el to de trucada
+settings-ring-volume = Volum del to
+settings-ring-volume-note = Com de fort sonen les trucades.
+settings-speaker = Altaveu
+settings-speaker-note = On sonen les trucades, i on sents l’altra banda a les trucades per internet.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Codifica les imatges de la càmera quan aquest ordinador no té codificador de vídeo de maquinari. El foon el baixa de Cisco quan l’actives.

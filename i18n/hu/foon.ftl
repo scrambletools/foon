@@ -55,6 +55,12 @@ call-lost = Megszakadt a kapcsolat
 ## Settings
 
 settings-title = Beállítások
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Általános
+settings-tab-sound = Hang
+settings-tab-network = Hálózat
+settings-tab-internet = Internet
+settings-tab-appearance = Megjelenés
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (fejlesztői változat, { $build })
 settings-avb-interface = AVB-csatoló
@@ -164,6 +170,18 @@ settings-internet-microphone = Mikrofon az internetes hívásokhoz
 settings-internet-service = Hívásszolgáltatás
 settings-internet-service-note = A szolgáltatás, amelyen keresztül a hívási linkjeid csengetnek: a foon saját szolgáltatása vagy egy általad futtatott. Hívás csak olyan számítógépek között cseng, amelyeken ugyanaz a szolgáltatás van megadva.
 settings-microphone-default = A rendszer alapértelmezett mikrofonja
+settings-ring-tone = Csengőhang
+# The ring tones' names.
+settings-ring-tone-chime = Csilingelés
+settings-ring-tone-bell = Csengő
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Pittyegés
+settings-ring-tone-soft = Lágy
+settings-ring-play = A csengőhang lejátszása
+settings-ring-volume = Csengetés hangereje
+settings-ring-volume-note = Milyen hangosan csengenek a hívások.
+settings-speaker = Hangszóró
+settings-speaker-note = Hol csengenek a hívások, és hol hallod a másik felet az internetes hívásokban.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Kódolja a kamerád képét, ha ennek a számítógépnek nincs hardveres videokódolója. A foon letölti a Ciscótól, amikor bekapcsolod.

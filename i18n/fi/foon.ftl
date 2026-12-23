@@ -55,6 +55,12 @@ call-lost = Yhteys katkesi
 ## Settings
 
 settings-title = Asetukset
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Yleiset
+settings-tab-sound = Ääni
+settings-tab-network = Verkko
+settings-tab-internet = Internet
+settings-tab-appearance = Ulkoasu
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (kehitysversio, { $build })
 settings-avb-interface = AVB-liitäntä
@@ -164,6 +170,18 @@ settings-internet-microphone = Internetpuheluiden mikrofoni
 settings-internet-service = Puhelupalvelu
 settings-internet-service-note = Palvelu, jonka kautta puhelulinkkisi hälyttävät: foonin oma tai itse ylläpitämäsi. Puhelut hälyttävät vain tietokoneiden välillä, joissa on määritetty sama palvelu.
 settings-microphone-default = Järjestelmän oletus
+settings-ring-tone = Soittoääni
+# The ring tones' names.
+settings-ring-tone-chime = Kellopeli
+settings-ring-tone-bell = Kello
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Piippaus
+settings-ring-tone-soft = Pehmeä
+settings-ring-play = Toista soittoääni
+settings-ring-volume = Soittoäänen voimakkuus
+settings-ring-volume-note = Kuinka kovaa puhelut hälyttävät.
+settings-speaker = Kaiutin
+settings-speaker-note = Missä puhelut hälyttävät ja missä kuulet toisen puolen internetpuheluissa.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Koodaa kamerasi kuvan, kun tässä tietokoneessa ei ole laitteistopohjaista videokooderia. foon lataa sen Ciscolta, kun otat sen käyttöön.

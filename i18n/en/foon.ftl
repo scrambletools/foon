@@ -63,6 +63,12 @@ call-lost = The connection was lost
 ## Settings
 
 settings-title = Settings
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = General
+settings-tab-sound = Sound
+settings-tab-network = Network
+settings-tab-internet = Internet
+settings-tab-appearance = Appearance
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (dev build, { $build })
 settings-avb-interface = AVB interface
@@ -172,6 +178,18 @@ settings-internet-microphone = Microphone for internet calls
 settings-internet-service = Call service
 settings-internet-service-note = The service your call links ring through, foon’s own or one you run. Calls ring only between computers that name the same one.
 settings-microphone-default = The system’s default
+settings-ring-tone = Ring tone
+# The ring tones' names.
+settings-ring-tone-chime = Chime
+settings-ring-tone-bell = Bell
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Beeps
+settings-ring-tone-soft = Soft
+settings-ring-play = Play the ring tone
+settings-ring-volume = Ring volume
+settings-ring-volume-note = How loud calls ring.
+settings-speaker = Speaker
+settings-speaker-note = Where calls ring, and where you hear the other side in internet calls.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Codes your camera’s pictures when this computer has no hardware video encoder. foon downloads it from Cisco when you turn it on.

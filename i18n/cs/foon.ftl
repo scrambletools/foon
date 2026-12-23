@@ -55,6 +55,12 @@ call-lost = Spojení se přerušilo
 ## Settings
 
 settings-title = Nastavení
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Obecné
+settings-tab-sound = Zvuk
+settings-tab-network = Síť
+settings-tab-internet = Internet
+settings-tab-appearance = Vzhled
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (vývojové sestavení, { $build })
 settings-avb-interface = Rozhraní AVB
@@ -170,6 +176,18 @@ settings-internet-microphone = Mikrofon pro internetové hovory
 settings-internet-service = Služba hovorů
 settings-internet-service-note = Služba, přes kterou zvoní vaše odkazy na hovor, buď služba foon, nebo ta, kterou provozujete vy. Hovory zvoní jen mezi počítači, které uvádějí stejnou službu.
 settings-microphone-default = Výchozí mikrofon systému
+settings-ring-tone = Vyzváněcí tón
+# The ring tones' names.
+settings-ring-tone-chime = Zvonkohra
+settings-ring-tone-bell = Zvonek
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Pípání
+settings-ring-tone-soft = Jemný
+settings-ring-play = Přehrát vyzváněcí tón
+settings-ring-volume = Hlasitost vyzvánění
+settings-ring-volume-note = Jak hlasitě hovory zvoní.
+settings-speaker = Reproduktor
+settings-speaker-note = Kde hovory zvoní a kde v internetových hovorech slyšíte druhou stranu.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Kóduje obraz z vaší kamery, když tento počítač nemá hardwarový kodér videa. foon ho stáhne od Cisco, když ho zapnete.

@@ -55,6 +55,12 @@ call-lost = 连接已断开
 ## Settings
 
 settings-title = 设置
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = 通用
+settings-tab-sound = 声音
+settings-tab-network = 网络
+settings-tab-internet = 互联网
+settings-tab-appearance = 外观
 settings-version = foon { $version }（{ $build }）
 settings-version-development = foon { $version }（开发版，{ $build }）
 settings-avb-interface = AVB 接口
@@ -161,6 +167,18 @@ settings-internet-microphone = 互联网通话的麦克风
 settings-internet-service = 通话服务
 settings-internet-service-note = 你的通话链接响铃所经由的服务，可以是 foon 自己的，也可以是你自己运行的。通话只会在指定了同一服务的电脑之间响铃。
 settings-microphone-default = 系统默认
+settings-ring-tone = 铃声
+# The ring tones' names.
+settings-ring-tone-chime = 叮咚
+settings-ring-tone-bell = 电话铃
+settings-ring-tone-marimba = 马林巴
+settings-ring-tone-beeps = 哔哔
+settings-ring-tone-soft = 柔和
+settings-ring-play = 试听铃声
+settings-ring-volume = 铃声音量
+settings-ring-volume-note = 来电响铃的音量。
+settings-speaker = 扬声器
+settings-speaker-note = 来电在这里响铃，互联网通话中也在这里听到对方。
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = 在这台电脑没有硬件视频编码器时，为你的摄像头画面编码。打开后 foon 会从 Cisco 下载它。

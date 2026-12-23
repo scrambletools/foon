@@ -55,6 +55,12 @@ call-lost = Die Verbindung ist abgebrochen
 ## Settings
 
 settings-title = Einstellungen
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Allgemein
+settings-tab-sound = Ton
+settings-tab-network = Netzwerk
+settings-tab-internet = Internet
+settings-tab-appearance = Erscheinungsbild
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (Entwicklungsversion, { $build })
 settings-avb-interface = AVB-Schnittstelle
@@ -165,6 +171,18 @@ settings-internet-microphone = Mikrofon für Internetanrufe
 settings-internet-service = Anrufdienst
 settings-internet-service-note = Der Dienst, über den deine Anruflinks klingeln, der von foon oder einer, den du selbst betreibst. Anrufe klingeln nur zwischen Computern, die denselben angeben.
 settings-microphone-default = Systemstandard
+settings-ring-tone = Klingelton
+# The ring tones' names.
+settings-ring-tone-chime = Glockenspiel
+settings-ring-tone-bell = Klingel
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Pieptöne
+settings-ring-tone-soft = Sanft
+settings-ring-play = Klingelton abspielen
+settings-ring-volume = Klingellautstärke
+settings-ring-volume-note = Wie laut Anrufe klingeln.
+settings-speaker = Lautsprecher
+settings-speaker-note = Wo Anrufe klingeln und wo du bei Internetanrufen die andere Seite hörst.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Codiert die Bilder deiner Kamera, wenn dieser Computer keinen Hardware-Videoencoder hat. foon lädt es von Cisco herunter, wenn du es einschaltest.

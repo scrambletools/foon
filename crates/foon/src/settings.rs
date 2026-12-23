@@ -3,6 +3,7 @@
 use std::io;
 use std::path::Path;
 
+use scramble_media::ring::Tone;
 use scramble_ui::appearance::Appearance;
 use serde::{Deserialize, Serialize};
 
@@ -17,9 +18,14 @@ pub struct Settings {
     pub previewed_computers: Vec<String>,
     /// The camera calls send, by its /dev/v4l/by-id path on Linux or capture id on a Mac; none for the first listed.
     pub camera: Option<String>,
-    /// The ring's output device by id, none for the system's default.
+    /// Where calls ring and internet calls play the other side: an output device by id, none for the system's default.
     pub audio_device: Option<String>,
+    /// How loud internet calls play the other side, from 0 to 1.
     pub volume: f32,
+    /// The tone calls ring with, by its name in scramble-media's ring.
+    pub ring_tone: String,
+    /// How loud calls ring, from 0 to 1; none rings at `volume`, as foon did before the ring had its own.
+    pub ring_volume: Option<f32>,
     pub hardware_decoding: bool,
     /// A tray icon, or a menu bar item on a Mac, keeps foon running with its windows closed.
     pub tray: bool,
@@ -73,6 +79,8 @@ impl Default for Settings {
             camera: None,
             audio_device: None,
             volume: 1.0,
+            ring_tone: Tone::default().id().to_owned(),
+            ring_volume: None,
             hardware_decoding: true,
             tray: true,
             from_plaa: false,
@@ -156,6 +164,21 @@ impl Settings {
             named
         }
         .to_owned()
+    }
+
+    /// The tone calls ring with, the first where the file names none foon knows.
+    pub fn ring_tone(&self) -> Tone {
+        Tone::from_id(&self.ring_tone).unwrap_or_default()
+    }
+
+    /// How loud calls ring, from 0 to 1, whatever the file says.
+    pub fn ring_volume(&self) -> f32 {
+        let volume = self.ring_volume.unwrap_or(self.volume);
+        if volume.is_finite() {
+            volume.clamp(0.0, 1.0)
+        } else {
+            1.0
+        }
     }
 
     /// The floating buttons' delay, kept in its range whatever the file says.
@@ -261,6 +284,29 @@ mod tests {
         assert!(read.previews(0xd011_e5ff_7097_f544));
         settings.preview_from(0xd011_e5ff_7097_f544, false);
         assert!(!settings.previews(0xd011_e5ff_7097_f544));
+    }
+
+    #[test]
+    fn the_ring_keeps_its_tone_and_volume() {
+        let settings = Settings::default();
+        assert_eq!(settings.ring_tone(), Tone::Chime);
+        assert_eq!(settings.ring_volume(), 1.0);
+        // A file from before the ring had its own volume rings at the call volume.
+        let settings: Settings = toml::from_str("volume = 0.5\n").unwrap();
+        assert_eq!(settings.ring_volume(), 0.5);
+        let settings: Settings =
+            toml::from_str("volume = 0.5\nring-tone = \"bell\"\nring-volume = 0.25\n").unwrap();
+        assert_eq!(settings.ring_tone(), Tone::Bell);
+        assert_eq!(settings.ring_volume(), 0.25);
+        let settings: Settings =
+            toml::from_str("ring-tone = \"trumpet\"\nring-volume = 3.0\n").unwrap();
+        assert_eq!(
+            settings.ring_tone(),
+            Tone::Chime,
+            "an unknown tone rings the first"
+        );
+        assert_eq!(settings.ring_volume(), 1.0);
+        assert_eq!(settings.ring_tone, "trumpet", "and stays in the file");
     }
 
     #[test]

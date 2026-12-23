@@ -9,6 +9,16 @@
   account, or foon-mailbox on a server of yours. foon.run's tour shows
   how to set up either. Calls ring only between computers that name the
   same service.
+- Calls ring with the tone picked in Settings: Chime, Bell, Marimba,
+  Beeps or Soft. The ring has a volume of its own, and a button plays
+  the tone. Settings also names the speaker calls ring on.
+- Settings is split into tabs, as plaa's is: General, Sound, Network,
+  Internet and Appearance.
+
+### Fixed
+
+- A ring could stay silent when the sound device asked for sound before
+  the ring had any ready.
 
 ## [0.7.0] - 2026-12-16
 

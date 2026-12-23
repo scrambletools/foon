@@ -55,6 +55,12 @@ call-lost = Bağlantı koptu
 ## Settings
 
 settings-title = Ayarlar
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Genel
+settings-tab-sound = Ses
+settings-tab-network = Ağ
+settings-tab-internet = İnternet
+settings-tab-appearance = Görünüm
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (geliştirme sürümü, { $build })
 settings-avb-interface = AVB arabirimi
@@ -164,6 +170,18 @@ settings-internet-microphone = İnternet aramaları için mikrofon
 settings-internet-service = Arama hizmeti
 settings-internet-service-note = Arama bağlantılarınızın üzerinden çaldığı hizmet: foon’un kendi hizmeti ya da sizin çalıştırdığınız bir hizmet. Aramalar yalnızca aynı hizmeti belirten bilgisayarlar arasında çalar.
 settings-microphone-default = Sistem varsayılanı
+settings-ring-tone = Zil sesi
+# The ring tones' names.
+settings-ring-tone-chime = Çınlama
+settings-ring-tone-bell = Zil
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Bip
+settings-ring-tone-soft = Yumuşak
+settings-ring-play = Zil sesini çal
+settings-ring-volume = Zil sesi düzeyi
+settings-ring-volume-note = Aramaların ne kadar yüksek sesle çaldığı.
+settings-speaker = Hoparlör
+settings-speaker-note = Aramaların çaldığı ve internet aramalarında karşı tarafı duyduğunuz yer.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Bu bilgisayarda donanım video kodlayıcısı olmadığında kameranızın görüntülerini kodlar. Siz açtığınızda foon onu Cisco’dan indirir.

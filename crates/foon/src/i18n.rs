@@ -1,6 +1,7 @@
 //! The interface's text in the user's language, from `i18n/<language>/foon.ftl`.
 
-use std::sync::LazyLock;
+use std::collections::BTreeSet;
+use std::sync::{LazyLock, Mutex, PoisonError};
 
 use i18n_embed::fluent::{FluentLanguageLoader, fluent_language_loader};
 use i18n_embed::unic_langid::{CharacterDirection, LanguageIdentifier};
@@ -59,6 +60,18 @@ pub fn label_components() {
         keep_toolbar_shown: crate::fl!("overlay-keep-shown"),
         auto_hide_toolbar: crate::fl!("overlay-auto-hide"),
     });
+}
+
+/// Text that must outlive the view showing it, such as a tab's name iced borrows; each distinct text is kept once while foon runs.
+pub fn lasting(text: String) -> &'static str {
+    static KEPT: Mutex<BTreeSet<&'static str>> = Mutex::new(BTreeSet::new());
+    let mut kept = KEPT.lock().unwrap_or_else(PoisonError::into_inner);
+    if let Some(found) = kept.get(text.as_str()) {
+        return found;
+    }
+    let text: &'static str = Box::leak(text.into_boxed_str());
+    kept.insert(text);
+    text
 }
 
 /// `fl!("key")` or `fl!("key", name = value)`, checked against the English file at compile time.

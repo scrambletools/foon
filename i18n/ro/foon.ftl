@@ -55,6 +55,12 @@ call-lost = Conexiunea s-a pierdut
 ## Settings
 
 settings-title = Configurări
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = General
+settings-tab-sound = Sunet
+settings-tab-network = Rețea
+settings-tab-internet = Internet
+settings-tab-appearance = Aspect
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (versiune de dezvoltare, { $build })
 settings-avb-interface = Interfață AVB
@@ -167,6 +173,18 @@ settings-internet-microphone = Microfon pentru apelurile prin internet
 settings-internet-service = Serviciu de apeluri
 settings-internet-service-note = Serviciul prin care sună linkurile tale de apel, cel al foon sau unul pe care îl rulezi tu. Apelurile sună doar între computere care indică același serviciu.
 settings-microphone-default = Microfonul implicit al sistemului
+settings-ring-tone = Ton de apel
+# The ring tones' names.
+settings-ring-tone-chime = Clinchet
+settings-ring-tone-bell = Clopoțel
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Bipuri
+settings-ring-tone-soft = Blând
+settings-ring-play = Redă tonul de apel
+settings-ring-volume = Volumul soneriei
+settings-ring-volume-note = Cât de tare sună apelurile.
+settings-speaker = Difuzor
+settings-speaker-note = Unde sună apelurile și unde auzi cealaltă parte în apelurile prin internet.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Codifică imaginile camerei tale când acest computer nu are encoder video hardware. foon îl descarcă de la Cisco când îl activezi.

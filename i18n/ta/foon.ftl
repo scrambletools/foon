@@ -55,6 +55,12 @@ call-lost = இணைப்பு துண்டிக்கப்பட்ட�
 ## Settings
 
 settings-title = அமைப்புகள்
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = பொது
+settings-tab-sound = ஒலி
+settings-tab-network = நெட்வொர்க்
+settings-tab-internet = இணையம்
+settings-tab-appearance = தோற்றம்
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (மேம்பாட்டுப் பதிப்பு, { $build })
 settings-avb-interface = AVB interface
@@ -165,6 +171,18 @@ settings-internet-microphone = இணைய அழைப்புகளுக்
 settings-internet-service = அழைப்புச் சேவை
 settings-internet-service-note = உங்கள் அழைப்பு இணைப்புகள் ஒலிக்கப் பயன்படும் சேவை, foon-இன் சொந்தச் சேவையோ நீங்கள் இயக்கும் சேவையோ. ஒரே சேவையைக் குறிப்பிடும் கணினிகளுக்கு இடையே மட்டுமே அழைப்புகள் ஒலிக்கும்.
 settings-microphone-default = கணினியின் இயல்புநிலை
+settings-ring-tone = ரிங்டோன்
+# The ring tones' names.
+settings-ring-tone-chime = மணியோசை
+settings-ring-tone-bell = மணி
+settings-ring-tone-marimba = மரிம்பா
+settings-ring-tone-beeps = பீப் ஒலிகள்
+settings-ring-tone-soft = மென்மை
+settings-ring-play = ரிங்டோனை இயக்கு
+settings-ring-volume = ரிங்டோன் ஒலி அளவு
+settings-ring-volume-note = அழைப்புகள் எவ்வளவு சத்தமாக ஒலிக்கும்.
+settings-speaker = ஸ்பீக்கர்
+settings-speaker-note = அழைப்புகள் எங்கே ஒலிக்கும், இணைய அழைப்புகளில் மறுபக்கத்தை எங்கே கேட்பீர்கள்.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = இந்தக் கணினியில் வன்பொருள் வீடியோ குறியாக்கி இல்லாதபோது உங்கள் கேமராவின் படங்களைக் குறியாக்கும். நீங்கள் இதை இயக்கும்போது foon இதை Cisco-விடமிருந்து பதிவிறக்கும்.

@@ -1,4 +1,4 @@
-//! The Settings window: calls on or off, the name they show, the interface, internet calls and their camera, the tray icon, and how foon looks.
+//! The Settings window, a tab at a time: the name calls show and the tray icon, the ring and call sound, AVB calls on the network, internet calls, and how foon looks.
 
 use iced::widget::{container, mouse_area, opaque, space, toggler};
 use iced::{Center, Color, Element, Fill, Length, Padding, Size, Task, Theme};
@@ -6,6 +6,8 @@ use scramble_ui::appearance::Appearance;
 use scramble_ui::button::{self, Kind};
 use scramble_ui::component::{self, Backdrop};
 use scramble_ui::{Icon, Scheme, Type, column, dropdown, row, style};
+
+use scramble_media::ring::Tone;
 
 use crate::app::{FOON_SEED, Foon, Message};
 use crate::paths::PRODUCTION;
@@ -15,8 +17,30 @@ use crate::settings::Settings;
 const DIALOG_WIDTH: f32 = 520.0;
 const DIALOG_HEIGHT: f32 = 600.0;
 
+/// The tabs Settings shows one at a time, as plaa's do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum SettingsTab {
+    /// The name calls show, the tray icon and updates.
+    #[default]
+    General,
+    /// The ring, and where call sound plays and comes from.
+    Sound,
+    /// AVB calls on this network; Windows has none yet.
+    Network,
+    Internet,
+    Appearance,
+}
+
 #[derive(Debug, Clone)]
 pub enum SettingsMessage {
+    Tab(SettingsTab),
+    RingTone(Tone),
+    /// How loud calls ring, in percent.
+    RingVolume(f32),
+    /// Plays the ring tone once, as calls would ring.
+    PlayRing,
+    /// The speaker's id, empty for the system's default.
+    Speaker(String),
     Calls(bool),
     CallName(String),
     CallNameDone,
@@ -164,34 +188,67 @@ fn accent_swatch<'a>(color: Color, selected: bool) -> Element<'a, SettingsMessag
 impl Foon {
     /// Settings, a card over the home window of `size` with its own title and close button, dimmed around it, where a click closes it too, as plaa's Settings are.
     pub(crate) fn settings_dialog(&self, size: Size) -> Element<'_, SettingsMessage> {
-        let header = row![
-            scramble_ui::aligned(scramble_ui::styled(
-                crate::fl!("settings-title"),
-                Type::HeadlineSmall
-            )),
-            component::tip(
-                scramble_ui::icon_button(Icon::Close).on_press(SettingsMessage::Close),
-                crate::fl!("common-close")
+        // Icons, named in their tooltips, as five names don't fit foon's narrow window.
+        let tab = |icon: Icon, label: String, which: SettingsTab| component::Tab {
+            label: crate::i18n::lasting(label),
+            icon: Some(icon),
+            selected: self.settings_tab == which,
+            on_press: SettingsMessage::Tab(which),
+        };
+        let mut tabs = vec![
+            tab(
+                Icon::Tune,
+                crate::fl!("settings-tab-general"),
+                SettingsTab::General,
             ),
-        ]
-        .align_y(Center);
-        let mut content = column![].spacing(16);
-        // Windows has no AVB and no tray icon yet.
+            tab(
+                Icon::VolumeUp,
+                crate::fl!("settings-tab-sound"),
+                SettingsTab::Sound,
+            ),
+        ];
+        // Windows has no AVB yet, so no Network tab.
         if !cfg!(windows) {
-            content = self.avb_settings(content);
+            tabs.push(tab(
+                Icon::Lan,
+                crate::fl!("settings-tab-network"),
+                SettingsTab::Network,
+            ));
         }
-        content = self.internet_settings(content);
-        content = content.push(self.appearance_settings());
-        // Production builds only: a dev build would install the release over itself.
-        if self.updater.shown() {
-            content = content.push(
-                column![
-                    component::section(self.updater.title()),
-                    self.updater.view(SettingsMessage::Update),
-                ]
-                .spacing(12),
-            );
-        }
+        tabs.extend([
+            tab(
+                Icon::Language,
+                crate::fl!("settings-tab-internet"),
+                SettingsTab::Internet,
+            ),
+            tab(
+                Icon::DarkMode,
+                crate::fl!("settings-tab-appearance"),
+                SettingsTab::Appearance,
+            ),
+        ]);
+        let header = column![
+            row![
+                scramble_ui::aligned(scramble_ui::styled(
+                    crate::fl!("settings-title"),
+                    Type::HeadlineSmall
+                )),
+                component::tip(
+                    scramble_ui::icon_button(Icon::Close).on_press(SettingsMessage::Close),
+                    crate::fl!("common-close")
+                ),
+            ]
+            .align_y(Center),
+            component::tabs(tabs),
+        ]
+        .spacing(12);
+        let mut content = match self.settings_tab {
+            SettingsTab::General => self.general_settings(),
+            SettingsTab::Sound => self.sound_settings(),
+            SettingsTab::Network => self.network_settings(),
+            SettingsTab::Internet => self.internet_settings(),
+            SettingsTab::Appearance => self.appearance_settings(),
+        };
         if let Some(said) = &self.settings_error {
             content = content.push(error(said.clone()));
         }
@@ -247,25 +304,141 @@ impl Foon {
         .into()
     }
 
-    /// The calls switch, their name, interface and camera, what keeps them from sound, and the tray icon.
-    fn avb_settings<'a>(
-        &'a self,
-        mut content: iced::widget::Column<'a, SettingsMessage>,
-    ) -> iced::widget::Column<'a, SettingsMessage> {
+    /// The name calls show, the tray icon, and foon's updates.
+    fn general_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
         let mac = cfg!(target_os = "macos");
-        content = content.push(switch_row(
+        let mut content = column![self.call_name_row()].spacing(16);
+        // Windows has no tray icon yet.
+        if !cfg!(windows) {
+            content = content.push(switch_row(
+                if mac {
+                    crate::fl!("settings-tray-mac")
+                } else {
+                    crate::fl!("settings-tray")
+                },
+                if mac {
+                    crate::fl!("settings-tray-note-mac")
+                } else {
+                    crate::fl!("settings-tray-note")
+                },
+                self.settings.tray,
+                SettingsMessage::Tray,
+            ));
+        }
+        // Production builds only: a dev build would install the release over itself.
+        if self.updater.shown() {
+            content = content.push(
+                column![
+                    component::section(self.updater.title()),
+                    self.updater.view(SettingsMessage::Update),
+                ]
+                .spacing(12),
+            );
+        }
+        content
+    }
+
+    /// The ring's tone and volume, the speaker calls play on, and the microphone internet calls send.
+    fn sound_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
+        let volume = self.settings.ring_volume() * 100.0;
+        let mut content = column![
+            self.ring_tone_row(),
+            slider_row(
+                crate::fl!("settings-ring-volume"),
+                crate::fl!("settings-ring-volume-note"),
+                crate::fl!("settings-percent", percent = format!("{volume:.0}")),
+                0.0..=100.0,
+                volume,
+                5.0,
+                SettingsMessage::RingVolume,
+            ),
+            self.speaker_row(),
+        ]
+        .spacing(16);
+        if self.settings.internet_calls {
+            content = content.push(self.microphone_row());
+        }
+        content
+    }
+
+    fn ring_tone_row(&self) -> Element<'_, SettingsMessage> {
+        let tones: Vec<(Tone, String)> = Tone::ALL
+            .into_iter()
+            .map(|tone| (tone, tone_name(tone)))
+            .collect();
+        let labels: Vec<String> = tones.iter().map(|(_, label)| label.clone()).collect();
+        let pick = dropdown::pick(
+            labels,
+            Some(tone_name(self.settings.ring_tone())),
+            move |picked| {
+                SettingsMessage::RingTone(
+                    tones
+                        .iter()
+                        .find(|(_, label)| *label == picked)
+                        .map_or_else(Tone::default, |(tone, _)| *tone),
+                )
+            },
+        )
+        .width(Fill);
+        column![
+            scramble_ui::styled(crate::fl!("settings-ring-tone"), Type::BodyLarge),
+            row![
+                pick,
+                component::tip(
+                    scramble_ui::icon_button(Icon::PlayArrow).on_press(SettingsMessage::PlayRing),
+                    crate::fl!("settings-ring-play")
+                ),
+            ]
+            .spacing(8)
+            .align_y(Center),
+        ]
+        .spacing(8)
+        .into()
+    }
+
+    fn speaker_row(&self) -> Element<'_, SettingsMessage> {
+        let default = crate::fl!("settings-microphone-default");
+        let mut names = vec![default.clone()];
+        names.extend(self.speakers.iter().map(|output| output.name.clone()));
+        let selected = self.settings.audio_device.as_ref().map_or(default, |id| {
+            self.speakers
+                .iter()
+                .find(|output| &output.id == id)
+                .map_or_else(|| id.clone(), |output| output.name.clone())
+        });
+        let speakers = self.speakers.clone();
+        let pick = dropdown::pick(names, Some(selected), move |picked| {
+            SettingsMessage::Speaker(
+                speakers
+                    .iter()
+                    .find(|output| output.name == picked)
+                    .map(|output| output.id.clone())
+                    .unwrap_or_default(),
+            )
+        })
+        .width(Fill);
+        column![
+            scramble_ui::styled(crate::fl!("settings-speaker"), Type::BodyLarge),
+            note(crate::fl!("settings-speaker-note")),
+            pick,
+        ]
+        .spacing(8)
+        .into()
+    }
+
+    /// The AVB calls switch, their interface and camera, and what keeps them from sound.
+    fn network_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
+        let mut content = column![switch_row(
             crate::fl!("settings-avb-calls"),
-            if mac {
+            if cfg!(target_os = "macos") {
                 crate::fl!("settings-avb-calls-note-mac")
             } else {
                 crate::fl!("settings-avb-calls-note")
             },
             self.settings.calls,
             SettingsMessage::Calls,
-        ));
-        if self.settings.calls {
-            content = content.push(self.call_name_row());
-        }
+        )]
+        .spacing(16);
         content = content.push(self.interface_row());
         if self.settings.calls && self.settings.interface.is_some() {
             content = content.push(self.camera_row());
@@ -293,45 +466,25 @@ impl Foon {
         if !snapshot.audio_errors.is_empty() && snapshot.pipewire_alsa_missing {
             content = content.push(note(crate::fl!("avb-pipewire-alsa")));
         }
-        content.push(switch_row(
-            if mac {
-                crate::fl!("settings-tray-mac")
-            } else {
-                crate::fl!("settings-tray")
-            },
-            if mac {
-                crate::fl!("settings-tray-note-mac")
-            } else {
-                crate::fl!("settings-tray-note")
-            },
-            self.settings.tray,
-            SettingsMessage::Tray,
-        ))
+        content
     }
 
-    /// The internet calls switch, the name they show where the AVB calls don't already, their camera and microphone, and the service they ring through.
-    fn internet_settings<'a>(
-        &'a self,
-        mut content: iced::widget::Column<'a, SettingsMessage>,
-    ) -> iced::widget::Column<'a, SettingsMessage> {
-        content = content.push(switch_row(
+    /// The internet calls switch, their camera and codec, and the service they ring through.
+    fn internet_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
+        let mut content = column![switch_row(
             crate::fl!("settings-internet-calls"),
             crate::fl!("settings-internet-calls-note"),
             self.settings.internet_calls,
             SettingsMessage::InternetCalls,
-        ));
+        )]
+        .spacing(16);
         if let Some(said) = &self.internet_error {
             content = content.push(error(said.clone()));
         }
         if !self.settings.internet_calls {
             return content;
         }
-        if cfg!(windows) || !self.settings.calls {
-            content = content.push(self.call_name_row());
-        }
-        content = content
-            .push(self.internet_camera_row())
-            .push(self.microphone_row());
+        content = content.push(self.internet_camera_row());
         if crate::openh264::offered() {
             content = content.push(switch_row(
                 crate::fl!("settings-openh264"),
@@ -554,7 +707,7 @@ impl Foon {
     }
 
     /// Light or dark, colors, and how a call's buttons float and move, as plaa's Appearance are.
-    fn appearance_settings(&self) -> Element<'_, SettingsMessage> {
+    fn appearance_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
         // A drop-down, as three buttons side by side don't fit foon's narrow window in every language.
         let looks = [
             (Appearance::System, crate::fl!("settings-appearance-system")),
@@ -667,12 +820,28 @@ impl Foon {
             ),
         ]
         .spacing(12)
-        .into()
     }
 
     pub(crate) fn settings_update(&mut self, message: SettingsMessage) -> Task<Message> {
         match message {
             SettingsMessage::Close => self.close_settings(),
+            SettingsMessage::Tab(tab) => self.settings_tab = tab,
+            SettingsMessage::RingTone(tone) => {
+                self.settings.ring_tone = tone.id().to_owned();
+                self.save_settings();
+                self.play_ring_once();
+            }
+            // Saved, and heard, once the slider is let go.
+            SettingsMessage::RingVolume(percent) => {
+                self.settings.ring_volume = Some(percent / 100.0);
+                self.ring_volume_moved = true;
+            }
+            SettingsMessage::PlayRing => self.play_ring_once(),
+            SettingsMessage::Speaker(id) => {
+                self.settings.audio_device = Some(id).filter(|id| !id.is_empty());
+                self.save_settings();
+                self.play_ring_once();
+            }
             SettingsMessage::Update(event) => {
                 return match self.updater.update(event) {
                     scramble_ui::update::Effect::Task(task) => {
@@ -776,8 +945,36 @@ impl Foon {
                 self.settings.corner_radius = radius;
                 self.apply_looks();
             }
-            SettingsMessage::SliderReleased => self.save_settings(),
+            SettingsMessage::SliderReleased => {
+                self.save_settings();
+                if std::mem::take(&mut self.ring_volume_moved) {
+                    self.play_ring_once();
+                }
+            }
         }
         Task::none()
+    }
+
+    /// Plays the ring tone once, where and as loud as calls ring, unless a call already rings.
+    fn play_ring_once(&mut self) {
+        self.ring_sample = None;
+        if self.ringer.is_none() {
+            self.ring_sample = Some(scramble_media::ring::Ringer::once(
+                self.settings.audio_device.clone(),
+                self.settings.ring_volume(),
+                self.settings.ring_tone(),
+            ));
+        }
+    }
+}
+
+/// A ring tone's name in Settings.
+fn tone_name(tone: Tone) -> String {
+    match tone {
+        Tone::Chime => crate::fl!("settings-ring-tone-chime"),
+        Tone::Bell => crate::fl!("settings-ring-tone-bell"),
+        Tone::Marimba => crate::fl!("settings-ring-tone-marimba"),
+        Tone::Beeps => crate::fl!("settings-ring-tone-beeps"),
+        Tone::Soft => crate::fl!("settings-ring-tone-soft"),
     }
 }

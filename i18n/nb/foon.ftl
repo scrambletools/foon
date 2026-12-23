@@ -55,6 +55,12 @@ call-lost = Forbindelsen ble brutt
 ## Settings
 
 settings-title = Innstillinger
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Generelt
+settings-tab-sound = Lyd
+settings-tab-network = Nettverk
+settings-tab-internet = Internett
+settings-tab-appearance = Utseende
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (utviklerversjon, { $build })
 settings-avb-interface = AVB-grensesnitt
@@ -164,6 +170,18 @@ settings-internet-microphone = Mikrofon for internettsamtaler
 settings-internet-service = Anropstjeneste
 settings-internet-service-note = Tjenesten anropslenkene dine ringer gjennom, foons egen eller en du kjører selv. Anrop ringer bare mellom datamaskiner som angir den samme.
 settings-microphone-default = Systemets standard
+settings-ring-tone = Ringetone
+# The ring tones' names.
+settings-ring-tone-chime = Klokkespill
+settings-ring-tone-bell = Ringeklokke
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Pip
+settings-ring-tone-soft = Myk
+settings-ring-play = Spill av ringetonen
+settings-ring-volume = Ringevolum
+settings-ring-volume-note = Hvor høyt anrop ringer.
+settings-speaker = Høyttaler
+settings-speaker-note = Hvor anrop ringer, og hvor du hører den andre siden i internettsamtaler.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Koder bildene fra kameraet ditt når denne datamaskinen ikke har noen maskinvarebasert videokoder. foon laster det ned fra Cisco når du slår det på.

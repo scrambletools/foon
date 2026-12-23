@@ -55,6 +55,12 @@ call-lost = La connexion a été perdue
 ## Settings
 
 settings-title = Réglages
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Général
+settings-tab-sound = Son
+settings-tab-network = Réseau
+settings-tab-internet = Internet
+settings-tab-appearance = Apparence
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (version de développement, { $build })
 settings-avb-interface = Interface AVB
@@ -167,6 +173,18 @@ settings-internet-microphone = Micro pour les appels par Internet
 settings-internet-service = Service d’appel
 settings-internet-service-note = Le service via lequel sonnent vos liens d’appel, celui de foon ou un service que vous hébergez. Les appels ne sonnent qu’entre des ordinateurs qui indiquent le même.
 settings-microphone-default = Celui par défaut du système
+settings-ring-tone = Sonnerie
+# The ring tones' names.
+settings-ring-tone-chime = Carillon
+settings-ring-tone-bell = Cloche
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Bips
+settings-ring-tone-soft = Douce
+settings-ring-play = Écouter la sonnerie
+settings-ring-volume = Volume de la sonnerie
+settings-ring-volume-note = Le volume auquel sonnent les appels.
+settings-speaker = Haut-parleur
+settings-speaker-note = Où sonnent les appels, et où vous entendez l’autre côté dans les appels par Internet.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Encode les images de votre caméra quand cet ordinateur n’a pas d’encodeur vidéo matériel. foon le télécharge depuis Cisco quand vous l’activez.

@@ -55,6 +55,12 @@ call-lost = Зв’язок втрачено
 ## Settings
 
 settings-title = Параметри
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Загальні
+settings-tab-sound = Звук
+settings-tab-network = Мережа
+settings-tab-internet = Інтернет
+settings-tab-appearance = Оформлення
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (збірка для розробки, { $build })
 settings-avb-interface = Інтерфейс AVB
@@ -173,6 +179,18 @@ settings-internet-microphone = Мікрофон для дзвінків чере
 settings-internet-service = Служба дзвінків
 settings-internet-service-note = Служба, через яку ваші посилання для дзвінків викликають цей комп’ютер: власна служба foon або та, яку запускаєте ви. Дзвінки надходять лише між комп’ютерами, у яких указано ту саму службу.
 settings-microphone-default = Системний за замовчуванням
+settings-ring-tone = Мелодія дзвінка
+# The ring tones' names.
+settings-ring-tone-chime = Передзвін
+settings-ring-tone-bell = Дзвоник
+settings-ring-tone-marimba = Маримба
+settings-ring-tone-beeps = Пікання
+settings-ring-tone-soft = М’яка
+settings-ring-play = Прослухати мелодію дзвінка
+settings-ring-volume = Гучність дзвінка
+settings-ring-volume-note = Наскільки гучно звучить сигнал, коли надходить дзвінок.
+settings-speaker = Динамік
+settings-speaker-note = Де звучить сигнал, коли надходить дзвінок, і де ви чуєте іншу сторону в дзвінках через інтернет.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Кодує зображення з вашої камери, якщо цей комп’ютер не має апаратного відеокодувальника. foon завантажує його з Cisco, коли ви його вмикаєте.

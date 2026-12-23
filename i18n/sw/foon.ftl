@@ -55,6 +55,12 @@ call-lost = Muunganisho umepotea
 ## Settings
 
 settings-title = Mipangilio
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Jumla
+settings-tab-sound = Sauti
+settings-tab-network = Mtandao
+settings-tab-internet = Intaneti
+settings-tab-appearance = Mwonekano
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (toleo la usanidi, { $build })
 settings-avb-interface = Kiolesura cha AVB
@@ -164,6 +170,18 @@ settings-internet-microphone = Maikrofoni kwa simu za intaneti
 settings-internet-service = Huduma ya simu
 settings-internet-service-note = Huduma ambayo viungo vyako vya simu huita kupitia kwayo, ya foon yenyewe au unayoiendesha wewe. Simu huita tu kati ya kompyuta zinazotaja huduma ileile.
 settings-microphone-default = Chaguomsingi la mfumo
+settings-ring-tone = Mlio wa simu
+# The ring tones' names.
+settings-ring-tone-chime = Kengele ndogo
+settings-ring-tone-bell = Kengele
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Milio mifupi
+settings-ring-tone-soft = Laini
+settings-ring-play = Cheza mlio wa simu
+settings-ring-volume = Sauti ya mlio
+settings-ring-volume-note = Simu huita kwa sauti kubwa kiasi gani.
+settings-speaker = Spika
+settings-speaker-note = Mahali simu huita, na mahali unaposikia upande mwingine katika simu za intaneti.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Husimba picha za kamera yako wakati kompyuta hii haina kisimbaji cha video cha maunzi. foon huipakua kutoka Cisco unapoiwasha.

@@ -55,6 +55,12 @@ call-lost = ارتباط قطع شد
 ## Settings
 
 settings-title = تنظیمات
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = عمومی
+settings-tab-sound = صدا
+settings-tab-network = شبکه
+settings-tab-internet = اینترنت
+settings-tab-appearance = ظاهر
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (نسخهٔ توسعه، { $build })
 settings-avb-interface = رابط AVB
@@ -164,6 +170,18 @@ settings-internet-microphone = میکروفون تماس‌های اینترنت
 settings-internet-service = سرویس تماس
 settings-internet-service-note = سرویسی که پیوندهای تماس شما از راه آن زنگ می‌زنند، سرویس خود foon یا سرویسی که خودتان اجرا می‌کنید. تماس‌ها فقط میان رایانه‌هایی زنگ می‌خورند که سرویس یکسانی را مشخص کرده باشند.
 settings-microphone-default = پیش‌فرض سیستم
+settings-ring-tone = آهنگ زنگ
+# The ring tones' names.
+settings-ring-tone-chime = زنگوله
+settings-ring-tone-bell = زنگ
+settings-ring-tone-marimba = ماریمبا
+settings-ring-tone-beeps = بیپ
+settings-ring-tone-soft = ملایم
+settings-ring-play = پخش آهنگ زنگ
+settings-ring-volume = بلندی صدای زنگ
+settings-ring-volume-note = تماس‌ها چقدر بلند زنگ بخورند.
+settings-speaker = بلندگو
+settings-speaker-note = جایی که تماس‌ها زنگ می‌خورند و جایی که در تماس‌های اینترنتی صدای طرف مقابل را می‌شنوید.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = وقتی این رایانه کدگذار سخت‌افزاری ویدیو ندارد، تصویر دوربین شما را کدگذاری می‌کند. foon وقتی آن را روشن کنید، آن را از Cisco بارگیری می‌کند.

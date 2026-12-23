@@ -14,11 +14,12 @@ which made them until now.
 - `foon`: the app. Its window lists the computers on the AVB network
   that take calls, each with a Call button and a choice to preview its
   calls, then the call links this
-  computer made and a field to call someone else's. Settings turns each
-  kind of call on and picks the wired port, the name calls show, the
-  camera on Linux, the camera and microphone internet calls send, and
-  the tray icon, which keeps foon running with its window closed. A
-  call opens a window of its own.
+  computer made and a field to call someone else's. Settings, in five
+  tabs, turns each kind of call on and picks the wired port, the name
+  calls show, the camera on Linux, the camera and microphone internet
+  calls send, the ring's tone and volume, the speaker, and the tray
+  icon, which keeps foon running with its window closed. A call opens a
+  window of its own.
 - `tslan-av-calling`: calls between computers on an AVB network, as
   tsLAN's AV Calling Profile describes them. It finds the computers that
   take calls, rings one or is rung, binds the other side's streams once

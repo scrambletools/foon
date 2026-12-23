@@ -76,6 +76,7 @@ pub enum Message {
     Cameras(Vec<crate::camera::Local>),
     InternetCameras(Vec<scramble_media::capture::Camera>),
     Microphones(Vec<scramble_media::record::InputDevice>),
+    Speakers(Vec<scramble_media::OutputDevice>),
     /// Cisco's OpenH264 was downloaded, or why not.
     OpenH264(Result<std::path::PathBuf, String>),
 }
@@ -94,8 +95,9 @@ pub struct Foon {
     pub(crate) system_animations: bool,
     /// Started for a ring or at login: foon goes once its windows close.
     background: bool,
-    /// Whether Settings shows over the home window.
+    /// Whether Settings shows over the home window, and which of its tabs.
     pub(crate) settings_open: bool,
+    pub(crate) settings_tab: crate::settings_view::SettingsTab,
     /// Checks for, downloads and installs foon's releases, from Settings.
     pub(crate) updater: scramble_ui::update::Updater,
     /// Whether Update and Restart waits for a call, as last told to the updater.
@@ -112,6 +114,12 @@ pub struct Foon {
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     pub(crate) offered_on: Option<String>,
     pub(crate) ringer: Option<scramble_media::ring::Ringer>,
+    /// The ring tone playing once from Settings, so it can be heard.
+    pub(crate) ring_sample: Option<scramble_media::ring::Ringer>,
+    /// Whether the ring volume slider moved since it was last let go.
+    pub(crate) ring_volume_moved: bool,
+    /// The sound outputs calls can ring and play on.
+    pub(crate) speakers: Vec<scramble_media::OutputDevice>,
     pub(crate) call_muted: bool,
     pub(crate) call_camera_off: bool,
     /// The next AVB call rung from here lets its callee see and hear this side while it rings.
@@ -197,6 +205,7 @@ impl Foon {
             system_animations: true,
             background,
             settings_open: false,
+            settings_tab: crate::settings_view::SettingsTab::default(),
             updater: scramble_ui::update::Updater::new(crate::update::APP),
             updates_held: false,
             avb: None,
@@ -209,6 +218,9 @@ impl Foon {
             call_listing: false,
             offered_on,
             ringer: None,
+            ring_sample: None,
+            ring_volume_moved: false,
+            speakers: Vec::new(),
             call_muted: false,
             call_camera_off: false,
             avb_preview: false,
@@ -319,6 +331,7 @@ impl Foon {
             self.refresh_cameras(),
             refresh_internet_cameras(),
             refresh_microphones(),
+            refresh_speakers(),
         ])
     }
 
@@ -604,6 +617,10 @@ impl Foon {
                 self.microphones = microphones;
                 Task::none()
             }
+            Message::Speakers(speakers) => {
+                self.speakers = speakers;
+                Task::none()
+            }
             Message::OpenH264(result) => {
                 if self.settings.openh264 {
                     self.openh264 = match result {
@@ -731,6 +748,20 @@ fn refresh_microphones() -> Task<Message> {
             receiver.await.unwrap_or_default()
         },
         Message::Microphones,
+    )
+}
+
+/// The sound outputs calls can ring and play on, found off the interface's thread.
+fn refresh_speakers() -> Task<Message> {
+    Task::perform(
+        async {
+            let (sender, receiver) = iced::futures::channel::oneshot::channel();
+            std::thread::spawn(move || {
+                let _ = sender.send(scramble_media::output_devices());
+            });
+            receiver.await.unwrap_or_default()
+        },
+        Message::Speakers,
     )
 }
 

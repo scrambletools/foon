@@ -55,6 +55,12 @@ call-lost = De verbinding is verbroken
 ## Settings
 
 settings-title = Instellingen
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Algemeen
+settings-tab-sound = Geluid
+settings-tab-network = Netwerk
+settings-tab-internet = Internet
+settings-tab-appearance = Weergave
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (ontwikkelversie, { $build })
 settings-avb-interface = AVB-interface
@@ -164,6 +170,18 @@ settings-internet-microphone = Microfoon voor internetgesprekken
 settings-internet-service = Gespreksdienst
 settings-internet-service-note = De dienst waarlangs je gesprekslinks overgaan, die van foon of een die je zelf draait. Gesprekken gaan alleen over tussen computers die dezelfde opgeven.
 settings-microphone-default = Standaard van het systeem
+settings-ring-tone = Beltoon
+# The ring tones' names.
+settings-ring-tone-chime = Klokkenspel
+settings-ring-tone-bell = Bel
+settings-ring-tone-marimba = Marimba
+settings-ring-tone-beeps = Piepjes
+settings-ring-tone-soft = Zacht
+settings-ring-play = Beltoon afspelen
+settings-ring-volume = Belvolume
+settings-ring-volume-note = Hoe hard gesprekken overgaan.
+settings-speaker = Luidspreker
+settings-speaker-note = Waar gesprekken overgaan en waar je de ander hoort bij internetgesprekken.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Codeert het beeld van je camera als deze computer geen hardwarematige video-encoder heeft. foon downloadt het bij Cisco wanneer je het aanzet.

@@ -55,6 +55,12 @@ call-lost = 接続が切れました
 ## Settings
 
 settings-title = 設定
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = 一般
+settings-tab-sound = サウンド
+settings-tab-network = ネットワーク
+settings-tab-internet = インターネット
+settings-tab-appearance = 外観
 settings-version = foon { $version }（{ $build }）
 settings-version-development = foon { $version }（開発版、{ $build }）
 settings-avb-interface = AVBインターフェイス
@@ -161,6 +167,18 @@ settings-internet-microphone = インターネット通話のマイク
 settings-internet-service = 通話サービス
 settings-internet-service-note = 通話リンクの呼び出しが経由するサービスです。foon のサービスか、自分で運用するサービスを使えます。同じサービスを指定しているコンピュータ同士でのみ呼び出せます。
 settings-microphone-default = システムのデフォルト
+settings-ring-tone = 着信音
+# The ring tones' names.
+settings-ring-tone-chime = チャイム
+settings-ring-tone-bell = ベル
+settings-ring-tone-marimba = マリンバ
+settings-ring-tone-beeps = ビープ
+settings-ring-tone-soft = ソフト
+settings-ring-play = 着信音を再生
+settings-ring-volume = 着信音量
+settings-ring-volume-note = 着信が鳴るときの音量です。
+settings-speaker = スピーカー
+settings-speaker-note = 着信が鳴り、インターネット通話では相手の声が聞こえる出力先です。
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = このコンピュータにハードウェアのビデオエンコーダがないときに、カメラの映像をエンコードします。オンにすると foon が Cisco からダウンロードします。

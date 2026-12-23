@@ -55,6 +55,12 @@ call-lost = Η σύνδεση χάθηκε
 ## Settings
 
 settings-title = Ρυθμίσεις
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = Γενικά
+settings-tab-sound = Ήχος
+settings-tab-network = Δίκτυο
+settings-tab-internet = Διαδίκτυο
+settings-tab-appearance = Εμφάνιση
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (έκδοση ανάπτυξης, { $build })
 settings-avb-interface = Διεπαφή AVB
@@ -164,6 +170,18 @@ settings-internet-microphone = Μικρόφωνο για κλήσεις μέσω
 settings-internet-service = Υπηρεσία κλήσεων
 settings-internet-service-note = Η υπηρεσία μέσω της οποίας καλούν οι σύνδεσμοι κλήσης σας, του ίδιου του foon ή μια που εκτελείτε εσείς. Οι κλήσεις χτυπούν μόνο ανάμεσα σε υπολογιστές που ορίζουν την ίδια.
 settings-microphone-default = Η προεπιλογή του συστήματος
+settings-ring-tone = Ήχος κλήσης
+# The ring tones' names.
+settings-ring-tone-chime = Καμπανάκι
+settings-ring-tone-bell = Κουδούνι
+settings-ring-tone-marimba = Μαρίμπα
+settings-ring-tone-beeps = Μπιπ
+settings-ring-tone-soft = Απαλό
+settings-ring-play = Αναπαραγωγή ήχου κλήσης
+settings-ring-volume = Ένταση ήχου κλήσης
+settings-ring-volume-note = Πόσο δυνατά χτυπούν οι κλήσεις.
+settings-speaker = Ηχείο
+settings-speaker-note = Πού χτυπούν οι κλήσεις και πού ακούτε την άλλη πλευρά στις κλήσεις μέσω διαδικτύου.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = Κωδικοποιεί τις εικόνες της κάμεράς σας όταν αυτός ο υπολογιστής δεν έχει κωδικοποιητή βίντεο υλικού. Το foon το κατεβάζει από τη Cisco όταν το ενεργοποιήσετε.

@@ -55,6 +55,12 @@ call-lost = সংযোগ বিচ্ছিন্ন হয়েছে
 ## Settings
 
 settings-title = সেটিংস
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = সাধারণ
+settings-tab-sound = শব্দ
+settings-tab-network = নেটওয়ার্ক
+settings-tab-internet = ইন্টারনেট
+settings-tab-appearance = চেহারা
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (ডেভেলপমেন্ট বিল্ড, { $build })
 settings-avb-interface = AVB interface
@@ -164,6 +170,18 @@ settings-internet-microphone = ইন্টারনেট কলের মা�
 settings-internet-service = কল পরিষেবা
 settings-internet-service-note = যে পরিষেবার মাধ্যমে আপনার কল লিংক রিং করে, foon-এর নিজেরটি বা আপনার চালানো কোনোটি। কেবল একই পরিষেবা দেওয়া কম্পিউটারগুলোর মধ্যেই কল রিং করে।
 settings-microphone-default = সিস্টেমের ডিফল্ট
+settings-ring-tone = রিংটোন
+# The ring tones' names.
+settings-ring-tone-chime = টুংটাং
+settings-ring-tone-bell = ঘণ্টা
+settings-ring-tone-marimba = মারিম্বা
+settings-ring-tone-beeps = বিপ
+settings-ring-tone-soft = মৃদু
+settings-ring-play = রিংটোন বাজান
+settings-ring-volume = রিংয়ের ভলিউম
+settings-ring-volume-note = কল কত জোরে রিং হবে।
+settings-speaker = স্পিকার
+settings-speaker-note = কল কোথায় রিং হবে, আর ইন্টারনেট কলে অন্য পাশকে কোথায় শুনবেন।
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = এই কম্পিউটারে হার্ডওয়্যার ভিডিও এনকোডার না থাকলে আপনার ক্যামেরার ছবি এনকোড করে। আপনি চালু করলে foon এটি Cisco থেকে ডাউনলোড করে।

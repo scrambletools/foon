@@ -55,6 +55,12 @@ call-lost = 연결이 끊어졌습니다
 ## Settings
 
 settings-title = 설정
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = 일반
+settings-tab-sound = 소리
+settings-tab-network = 네트워크
+settings-tab-internet = 인터넷
+settings-tab-appearance = 모양
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (개발 빌드, { $build })
 settings-avb-interface = AVB 인터페이스
@@ -161,6 +167,18 @@ settings-internet-microphone = 인터넷 통화에 쓸 마이크
 settings-internet-service = 통화 서비스
 settings-internet-service-note = 통화 링크의 호출이 거쳐 가는 서비스로, foon의 서비스나 직접 운영하는 서비스입니다. 같은 서비스를 지정한 컴퓨터끼리만 전화가 울립니다.
 settings-microphone-default = 시스템 기본값
+settings-ring-tone = 벨소리
+# The ring tones' names.
+settings-ring-tone-chime = 차임
+settings-ring-tone-bell = 벨
+settings-ring-tone-marimba = 마림바
+settings-ring-tone-beeps = 비프음
+settings-ring-tone-soft = 소프트
+settings-ring-play = 벨소리 재생
+settings-ring-volume = 벨소리 음량
+settings-ring-volume-note = 전화가 울리는 소리의 크기입니다.
+settings-speaker = 스피커
+settings-speaker-note = 전화가 울리고, 인터넷 통화에서 상대방 목소리가 들리는 곳입니다.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = 이 컴퓨터에 하드웨어 비디오 인코더가 없을 때 카메라 영상을 인코딩합니다. 켜면 foon이 Cisco에서 내려받습니다.

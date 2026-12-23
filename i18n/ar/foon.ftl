@@ -55,6 +55,12 @@ call-lost = انقطع الاتصال
 ## Settings
 
 settings-title = الإعدادات
+# Settings' tabs, shown as icons with these names as tooltips.
+settings-tab-general = عام
+settings-tab-sound = الصوت
+settings-tab-network = الشبكة
+settings-tab-internet = الإنترنت
+settings-tab-appearance = المظهر
 settings-version = foon { $version } ({ $build })
 settings-version-development = foon { $version } (إصدار تطويري، { $build })
 settings-avb-interface = واجهة AVB
@@ -176,6 +182,18 @@ settings-internet-microphone = ميكروفون مكالمات الإنترنت
 settings-internet-service = خدمة المكالمات
 settings-internet-service-note = الخدمة التي ترنّ عبرها روابط مكالماتك، خدمة foon نفسها أو خدمة تشغّلها أنت. لا ترنّ المكالمات إلا بين الحواسيب التي تحدّد الخدمة نفسها.
 settings-microphone-default = الافتراضي للنظام
+settings-ring-tone = نغمة الرنين
+# The ring tones' names.
+settings-ring-tone-chime = رنّة
+settings-ring-tone-bell = جرس
+settings-ring-tone-marimba = ماريمبا
+settings-ring-tone-beeps = صفير
+settings-ring-tone-soft = هادئة
+settings-ring-play = تشغيل نغمة الرنين
+settings-ring-volume = مستوى صوت الرنين
+settings-ring-volume-note = مدى ارتفاع صوت المكالمات عندما ترنّ.
+settings-speaker = مكبر الصوت
+settings-speaker-note = حيث ترنّ المكالمات، وحيث تسمع الطرف الآخر في مكالمات الإنترنت.
 # Cisco's license asks for these exact words: keep them in English in every language.
 settings-openh264 = OpenH264 Video Codec provided by Cisco Systems, Inc.
 settings-openh264-note = يرمّز صور كاميرتك عندما لا يملك هذا الحاسوب مرمّز فيديو في العتاد. ينزّله foon من Cisco عندما تفعّله.
