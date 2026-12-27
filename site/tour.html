@@ -29,6 +29,7 @@
 <li><a href="#network-calls">Calls on the network</a></li>
 <li><a href="#links">Call links</a></li>
 <li><a href="#calling-a-link">Calling a link</a></li>
+<li><a href="#previews">Call previews</a></li>
 <li><a href="#in-a-call">In a call</a></li>
 <li><a href="#ringing">Ringing with the window closed</a></li>
 <li><a href="#settings">Settings</a></li>
@@ -73,6 +74,10 @@ MJPEG at 720p or as the camera's own H.264, and shows foon what it sends,
 for your own picture in the call. On a Mac, foon codes the camera as
 H.264 itself, allowing for how long the camera takes to deliver each
 picture, so it arrives in step with the sound.</p>
+<p>Calls on the network can also carry raw video, the uncompressed pictures
+of tsLAN's Basic Video profile. foon shows it when the other side sends
+it, and on a Mac sends the camera that way when the other side asks for
+it.</p>
 <p>Calls on the network have no echo canceling. Without headphones, the
 other side may hear itself.</p>
 
@@ -110,6 +115,18 @@ one can: NVENC, VA-API, AMF, Quick Sync, Media Foundation or
 VideoToolbox. Where none can, they use Cisco's OpenH264, once you turn it
 on in Settings. The microphone goes as Opus, with echo and noise taken
 out, and the picture's quality follows what the network carries.</p>
+
+<h2 id="previews">Call previews</h2>
+<p>A call preview lets the person you call see and hear you while it rings.
+To offer one, turn on Let them see and hear me while it rings before you
+press Call, or in the calling window. The switch is off again for the
+next call.</p>
+<p>The other side gets a preview only if it chose to. See and hear callers
+before you answer, the camera button beside a computer or one of your
+call links, turns previews on for calls from that computer or through
+that link. While a preview runs, your window says They can see and hear
+you. You don't see or hear the other side until it accepts. If its foon
+or the call service doesn't have previews, the call just rings.</p>
 
 <h2 id="in-a-call">In a call</h2>
 <p>A call opens a window of its own, with the other side's picture and

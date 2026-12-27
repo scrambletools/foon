@@ -60,9 +60,11 @@
 <tr><th>Protocol</th><td>tsLAN's AV Calling Profile over ATDECC, between the computers' AVB entities: avb-endpointd's on Linux, one of foon's own on a Mac</td></tr>
 <tr><th>Finding</th><td>The computers on the network with calls on, by the name each gives calls</td></tr>
 <tr><th>Video</th><td>On Linux, the camera avb-endpointd sends, as MJPEG at 720p or the camera's own H.264; on a Mac, foon's H.264 at 720p; the other side's decoded on the graphics card where it can be</td></tr>
+<tr><th>Raw video</th><td>Uncompressed 4:2:2, as tsLAN's Basic Video profile describes: received at 240p, at 720p on a 1 Gbit/s link and at 1080p on 2.5 Gbit/s; sent from a Mac's camera at 240p when the other side asks for it</td></tr>
 <tr><th>Sound</th><td>Each side's microphone and speakers, which avb-endpointd opens on Linux</td></tr>
 <tr><th>Time</th><td>Sound and pictures lined up on gPTP time: from gptpd on Linux, on an interface with a PTP hardware clock such as Intel's I210; the Mac's own on macOS</td></tr>
 <tr><th>Ringing</th><td>On Linux, avb-endpointd starts foon over D-Bus when a call rings, and mutes the call as soon as foon goes away; on a Mac, foon starts at login with calls and the menu bar item on</td></tr>
+<tr><th>Call previews</th><td>The caller's camera and sound while the call rings, if the caller offers them and the other side chose to get them from that computer or link; the other side sends nothing until it accepts</td></tr>
 <tr><th>Beside plaa</th><td>Camera off and Mute in a call hold off plaa's Camera Sharing and Mic Sharing until the camera is back on, the microphone unmuted or the call over</td></tr>
 </tbody></table>
 
@@ -83,6 +85,7 @@
 <table class="spec"><tbody>
 <tr><th>Links</th><td>Addresses on <code>call.foon.run</code> with a secret after <code>#</code>, lasting an hour, a day, a week or until withdrawn; up to 100 per computer</td></tr>
 <tr><th>Ringing</th><td>Through foon's call service over WebSockets and TLS, which passes a call's messages between the two computers; the caller proves it holds the link's secret with an HMAC</td></tr>
+<tr><th>Call previews</th><td>The caller's camera and sound while the call rings, if the caller offers them and the other side chose to get them from that computer or link; the other side sends nothing until it accepts</td></tr>
 <tr><th>Media</th><td>WebRTC through str0m, encrypted with DTLS-SRTP; the link's secret vouches for both sides' session descriptions</td></tr>
 <tr><th>Video</th><td>H.264, starting at 1 Mbit/s and up to 2.5 Mbit/s as the network allows, coded on the graphics card through FFmpeg (NVENC, VA-API, AMF, Quick Sync, Media Foundation or VideoToolbox), or with Cisco's OpenH264 2.7, which foon downloads from Cisco and checks against Cisco's checksum, once you turn it on</td></tr>
 <tr><th>Sound</th><td>Opus at 32 kbit/s, with echo canceling and noise suppression, and a jitter buffer for what arrives</td></tr>

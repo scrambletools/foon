@@ -385,6 +385,10 @@
   "page": "tour.html",
   "text": "<a1>Calling a link</a1>"
  },
+ "52ae01f2f304": {
+  "page": "tour.html",
+  "text": "<a1>Call previews</a1>"
+ },
  "5a67fdb9525c": {
   "page": "tour.html",
   "text": "<a1>In a call</a1>"
@@ -449,6 +453,10 @@
   "page": "tour.html",
   "text": "On Linux, avb-endpointd sends the camera you choose in Settings, as MJPEG at 720p or as the camera's own H.264, and shows foon what it sends, for your own picture in the call. On a Mac, foon codes the camera as H.264 itself, allowing for how long the camera takes to deliver each picture, so it arrives in step with the sound."
  },
+ "ad58f2001efb": {
+  "page": "tour.html",
+  "text": "Calls on the network can also carry raw video, the uncompressed pictures of tsLAN's Basic Video profile. foon shows it when the other side sends it, and on a Mac sends the camera that way when the other side asks for it."
+ },
  "70dadfad726e": {
   "page": "tour.html",
   "text": "Calls on the network have no echo canceling. Without headphones, the other side may hear itself."
@@ -476,6 +484,18 @@
  "f8528d6624b5": {
   "page": "tour.html",
   "text": "Internet calls code your camera as H.264 on the graphics card where one can: NVENC, VA-API, AMF, Quick Sync, Media Foundation or VideoToolbox. Where none can, they use Cisco's OpenH264, once you turn it on in Settings. The microphone goes as Opus, with echo and noise taken out, and the picture's quality follows what the network carries."
+ },
+ "b8e40e7d71ce": {
+  "page": "tour.html",
+  "text": "Call previews"
+ },
+ "c55a9c91cb08": {
+  "page": "tour.html",
+  "text": "A call preview lets the person you call see and hear you while it rings. To offer one, turn on Let them see and hear me while it rings before you press Call, or in the calling window. The switch is off again for the next call."
+ },
+ "d8dcd70b3cac": {
+  "page": "tour.html",
+  "text": "The other side gets a preview only if it chose to. See and hear callers before you answer, the camera button beside a computer or one of your call links, turns previews on for calls from that computer or through that link. While a preview runs, your window says They can see and hear you. You don't see or hear the other side until it accepts. If its foon or the call service doesn't have previews, the call just rings."
  },
  "a629a43e4190": {
   "page": "tour.html",
@@ -894,6 +914,14 @@
   "page": "specs.html",
   "text": "On Linux, the camera avb-endpointd sends, as MJPEG at 720p or the camera's own H.264; on a Mac, foon's H.264 at 720p; the other side's decoded on the graphics card where it can be"
  },
+ "ff4660159010": {
+  "page": "specs.html",
+  "text": "Raw video"
+ },
+ "486a79872fc2": {
+  "page": "specs.html",
+  "text": "Uncompressed 4:2:2, as tsLAN's Basic Video profile describes: received at 240p, at 720p on a 1 Gbit/s link and at 1080p on 2.5 Gbit/s; sent from a Mac's camera at 240p when the other side asks for it"
+ },
  "b4e3efeba10e": {
   "page": "specs.html",
   "text": "Sound"
@@ -913,6 +941,10 @@
  "90ce1a222e46": {
   "page": "specs.html",
   "text": "On Linux, avb-endpointd starts foon over D-Bus when a call rings, and mutes the call as soon as foon goes away; on a Mac, foon starts at login with calls and the menu bar item on"
+ },
+ "6be141935981": {
+  "page": "specs.html",
+  "text": "The caller's camera and sound while the call rings, if the caller offers them and the other side chose to get them from that computer or link; the other side sends nothing until it accepts"
  },
  "89c8a48b7fcb": {
   "page": "specs.html",
