@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.8.0] - 2026-12-27
 
 ### Added
 
@@ -53,6 +53,8 @@
   Settings now saves what was typed in its fields.
 - A ring could stay silent when the sound device asked for sound before
   the ring had any ready.
+- AVB calls to and from a computer went without sound once a controller
+  had renamed its Call streams. foon now finds them whatever their names.
 
 ## [0.7.0] - 2026-12-16
 

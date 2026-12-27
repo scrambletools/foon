@@ -3,17 +3,17 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.7.0"
+version = "0.8.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/scrambletools/foon"
 
 [workspace.dependencies]
-tslan-av-calling = { path = "crates/tslan-av-calling", version = "0.7.0" }
-call-mailbox = { path = "crates/call-mailbox", version = "0.7.0" }
-mailbox-server = { path = "crates/mailbox-server", version = "0.7.0" }
-internet-calling = { path = "crates/internet-calling", version = "0.7.0" }
+tslan-av-calling = { path = "crates/tslan-av-calling", version = "0.8.0" }
+call-mailbox = { path = "crates/call-mailbox", version = "0.8.0" }
+mailbox-server = { path = "crates/mailbox-server", version = "0.8.0" }
+internet-calling = { path = "crates/internet-calling", version = "0.8.0" }
 atdecc = "0.6.0"
 avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "e5f7da35203b81fd7aa82eb5eaa4d6c4656cc2f1", version = "0.7.1" }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
