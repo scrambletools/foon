@@ -303,7 +303,7 @@ impl Running {
             return;
         };
         let video_input = own_video_input(cx);
-        let audio_input = own_stream(cx, true, |name, _, _| name == CALL_STREAM);
+        let audio_input = own_stream(cx, true, |name, _, formats| call_sound(name, formats));
         let mut inputs = Vec::new();
         for (talker, input) in [(peer.audio, audio_input), (peer.video, video_input)] {
             if let (Some((output, format)), Some((input, _))) = (talker, input) {
@@ -325,7 +325,7 @@ impl Running {
         }
         let (Some(own), Some((call_input, _))) = (
             cx.call_entity(),
-            own_stream(cx, true, |name, _, _| name == CALL_STREAM),
+            own_stream(cx, true, |name, _, formats| call_sound(name, formats)),
         ) else {
             return;
         };
@@ -546,7 +546,7 @@ fn own_stream(
 fn own_media(cx: &Context<'_>) -> Option<Media> {
     let entity = cx.call_entity()?;
     let video = own_stream(cx, false, |_, format, _| call_video(format));
-    let audio = own_stream(cx, false, |name, _, _| name == CALL_STREAM);
+    let audio = own_stream(cx, false, |name, _, formats| call_sound(name, formats));
     Some(Media {
         entity,
         video,
@@ -572,6 +572,12 @@ fn stated(cx: &mut Context<'_>, peer: Media) -> Option<sync::Stated> {
         sound: sound?,
         pictures: pictures?,
     })
+}
+
+/// Whether one of this computer's streams, named `name` and offering `formats`, is its Call sound: by the name it starts with, or, where a controller gave it another, as the one that offers sound in SR class B alone.
+fn call_sound(name: &str, formats: &[StreamFormat]) -> bool {
+    let class_b_sound = |format: &StreamFormat| format.is_class_b() && !format.is_video();
+    name == CALL_STREAM || (!formats.is_empty() && formats.iter().all(class_b_sound))
 }
 
 /// Whether a call's pictures may go in `format`: MJPEG, H.264 or raw video.
@@ -648,6 +654,27 @@ mod tests {
             Some(vec![2])
         );
         assert_eq!(left_by_call((2, Some(Some((mac, 1)))), None), Some(vec![2]));
+    }
+
+    /// A Call stream a controller renamed is still a call's, and no other stream is, as avb-endpointd's and a Mac's entity offer them.
+    #[test]
+    fn the_call_sound_is_found_whatever_its_name() {
+        // AAF at 48 kHz in stereo, a frame each 250 and each 125 microseconds.
+        let class_b = [
+            StreamFormat(0x0205_0220_0080_c000),
+            StreamFormat(0x0205_0318_0080_c000),
+        ];
+        let class_a = StreamFormat(0x0205_0220_0080_6000);
+        assert!(class_b.iter().all(|format| format.is_class_b()) && !class_a.is_class_b());
+        assert!(call_sound(CALL_STREAM, &[]), "by name, its formats unread");
+        assert!(call_sound("Front desk", &class_b));
+        // A stream in class B that offers class A too, as Playback.
+        assert!(!call_sound("Playback", &[class_b[0], class_a]));
+        assert!(!call_sound("Playback", &[]));
+        assert!(!call_sound(
+            "Video",
+            &[avb_media::video::cvf::h264_format()]
+        ));
     }
 
     #[test]
