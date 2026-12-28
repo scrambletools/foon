@@ -207,7 +207,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>foon sends the microphone to the computer you're in a call with.</string>
     <key>NSCameraUsageDescription</key><string>foon sends the camera to the computer you're in a call with, while the call's camera is on.</string>
-    <key>NSHumanReadableCopyright</key><string>MIT OR Apache-2.0</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Scramble Tools LLC. MIT OR Apache-2.0</string>
 </dict>
 </plist>
 PLIST

@@ -39,6 +39,7 @@
   side's camera as off.
 - The Linux packages need avb-endpointd 0.8.0, and the release carries
   it.
+- About foon on macOS names Scramble Tools LLC.
 
 ### Fixed
 
