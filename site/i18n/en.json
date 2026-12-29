@@ -433,6 +433,10 @@
   "page": "tour.html",
   "text": "foon's window lists the calls you can make. On this network comes first, with the computers here that take calls, each with a Call button. Over the internet follows, with the call links this computer made and a field to paste someone else's. The Settings button sits at the top. There is one running foon: starting it again brings its window forward."
  },
+ "f8670a93f044": {
+  "page": "tour.html",
+  "text": "Check how you look, beside Settings, opens a live view of your camera, mirrored and seen by you alone. It closes when you make or accept a call."
+ },
  "4ee4c895de70": {
   "page": "tour.html",
   "text": "Until calls are on, the network part says so and points to Settings, and until a wired port is chosen there, it asks for one. Internet calls are on from the start."
