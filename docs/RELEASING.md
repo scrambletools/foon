@@ -49,6 +49,53 @@ repository secret; its public half is `KEY` in `crates/foon/src/update.rs`.
    drafts the release. Check the draft and publish it. The manifest is
    signed when the draft is made, so the draft's files must not be
    swapped afterwards.
+5. Check that the winget and Microsoft Store workflows, which publishing
+   starts, went through (see
+   [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
+
+## winget and the Microsoft Store
+
+Publishing the release also sends it to winget and the Microsoft Store,
+each through a workflow of its own. Both point at the release's signed
+MSIs, the same ones foon.run's download table links to. Both listings
+start with a submission made by hand; until then each workflow does
+nothing. Prereleases go to neither.
+
+**winget**: `.github/workflows/winget.yml` has Microsoft's `wingetcreate`
+write the manifests of `ScrambleTools.foon` and open a pull request with
+them in `microsoft/winget-pkgs`, as prev's does. The description and
+other details are carried over from the version winget has. It submits
+with `WINGET_TOKEN`, a secret of the environment `release`: a classic
+GitHub token with only the scope `public_repo`, as winget-pkgs takes no
+pull requests from fine-grained ones. When it expires the workflow
+fails; set a new one and submit the release again.
+
+**Microsoft Store**: `.github/workflows/microsoft-store.yml` has
+Microsoft's `msstore` submit the release, through
+`packaging/windows/store-update.ps1`, which changes only the addresses of
+the packages in the Store's listing. Microsoft then certifies it. The
+Store doesn't update a foon that is already installed: foon's own updater
+does. To set it up:
+
+1. In Partner Center, reserve the name as an MSI or EXE app and make the
+   first submission by hand, with the release's x64 and arm64 MSIs as two
+   packages of type MSI.
+2. In Partner Center's account settings, link the Microsoft Entra
+   directory `AZURE_TENANT_ID` names, then under User management,
+   Microsoft Entra applications, add foon's app registration, the one
+   `AZURE_CLIENT_ID` names, with the role Manager. The workflow signs in
+   as it with GitHub's OpenID Connect token, as the code signing does, so
+   there is no secret to keep.
+3. Once the first submission is live, set the repository variables
+   `MSSTORE_SELLER_ID`, from the account's legal info, and
+   `MSSTORE_PRODUCT_ID`, the app's Partner Center ID, a GUID. The second
+   turns the workflow on.
+
+To see what either would send, without sending it, run
+`gh workflow run winget.yml -f tag=vX.Y.Z` or
+`gh workflow run microsoft-store.yml -f tag=vX.Y.Z`, and look at the
+run's artifact. With `-f submit=true` it is sent, such as after a
+failure.
 
 ## Windows code signing
 

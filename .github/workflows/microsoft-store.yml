@@ -1,0 +1,66 @@
+name: Microsoft Store
+
+# Sends a published release to the Microsoft Store: a submission that
+# points foon's listing at the release's signed MSIs, through Microsoft's
+# Store command line. Everything else, such as the description and the
+# languages, stays as Partner Center has it. foon's first submission is
+# made there by hand, and this does nothing until the repository variable
+# MSSTORE_PRODUCT_ID is set after it. Running it by hand writes the
+# packages it would send as an artifact, or submits them too, such as
+# after a failure. See docs/RELEASING.md.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to use, such as v0.8.0
+        required: true
+      submit:
+        description: Submit the packages to the Store
+        type: boolean
+        default: false
+
+# The job signs in to Microsoft with GitHub's OpenID Connect token, as the
+# release's code signing does, so no secret is kept.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  store:
+    if: vars.MSSTORE_PRODUCT_ID != '' && (github.event_name != 'release' || !github.event.release.prerelease)
+    # The command line keeps its settings in Windows' credential store; on
+    # Linux it needs a keyring, which runners lack.
+    runs-on: windows-latest
+    # The environment Microsoft trusts.
+    environment: release
+    env:
+      MSSTORE_VERSION: 0.4.5
+      MSSTORE_SHA256: a47aac4fc8e48ea7a46d9ac6e99988a881000eb9750ecdc9632b90cd05389060
+      PRODUCT: ${{ vars.MSSTORE_PRODUCT_ID }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      SUBMIT: ${{ github.event_name == 'release' || inputs.submit }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Microsoft's Store command line
+        run: |
+          $url = "https://github.com/microsoft/msstore-cli/releases/download/v$env:MSSTORE_VERSION/MSStoreCLI-win-x64.zip"
+          Invoke-WebRequest $url -OutFile msstore.zip
+          if ((Get-FileHash msstore.zip -Algorithm SHA256).Hash -ne $env:MSSTORE_SHA256) {
+            throw 'msstore.zip does not match its checksum'
+          }
+          Expand-Archive msstore.zip -DestinationPath "$env:RUNNER_TEMP\msstore"
+          "$env:RUNNER_TEMP\msstore" >> $env:GITHUB_PATH
+      - name: Submit the packages
+        run: packaging\windows\store-update.ps1 -Tag $env:TAG -Product $env:PRODUCT -Out store -Submit:($env:SUBMIT -eq 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          SELLER_ID: ${{ vars.MSSTORE_SELLER_ID }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: microsoft-store
+          path: store
