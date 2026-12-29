@@ -40,7 +40,7 @@ for arch in arm64 x86_64; do
     [ -e "$ffmpeg/licenses/libraries.txt" ] || "$here/app-store-ffmpeg.sh" "$arch" "$ffmpeg"
     FOON_PRODUCTION=1 FOON_APP_STORE=1 FFMPEG_DIR="$ffmpeg" \
         RUSTFLAGS="-C link-arg=-Wl,-rpath,@executable_path/../Frameworks" \
-        cargo build --release --locked -p foon --target "$target" \
+        cargo build --release --locked -p foon --no-default-features --features app-store --target "$target" \
         --target-dir "$root/target/app-store-build" --manifest-path "$root/Cargo.toml"
     binaries+=("$root/target/app-store-build/$target/release/foon")
 done
@@ -61,7 +61,7 @@ for file in "$app/Contents/MacOS/foon" "$frameworks"/*.dylib; do
             *) echo "$file links $library, outside macOS and the app" >&2; exit 1 ;;
         esac
     done
-    if { nm -u "$file"; strings -a "$file"; } | grep -E '^_(CGS[A-Z]|SLS[A-Z])|PrivateFrameworks'; then
+    if { nm -u "$file"; strings -a "$file"; } | grep -E '^_(CGS[A-Z]|SLS[A-Z])|PrivateFrameworks|_wantsKeyDownForEvent|_(help|zoomIn|zoomOut|windowResize[A-Za-z]+)Cursor|busyButClickableCursor'; then
         echo "$file uses private parts of macOS, which the store refuses" >&2
         exit 1
     fi

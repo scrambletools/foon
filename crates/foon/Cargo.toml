@@ -11,6 +11,11 @@ publish = false
 [lints]
 workspace = true
 
+[features]
+default = ["network-clock"]
+network-clock = ["avb-media/timesync"]
+app-store = ["winit/macos-public-api"]
+
 [dependencies]
 avb-media.workspace = true
 # Unpacks Cisco's OpenH264 as it's downloaded.
@@ -60,6 +65,7 @@ windows-sys = { version = "0.61", features = ["Win32_System_Console", "Win32_UI_
 metal = "0.32"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSBundle", "NSString"] }
+winit = { version = "0.30", default-features = false }
 
 [dev-dependencies]
 tempfile = "3"
