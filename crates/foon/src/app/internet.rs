@@ -872,6 +872,8 @@ impl Foon {
     /// Sends the camera Settings name for internet calls, or the first,
     /// in the call under way, and shows it in the call's window.
     fn start_showing(&mut self) {
+        // The mirror may still have the camera.
+        self.release_mirror();
         let camera = internet_camera(self.settings.internet_camera.as_deref());
         let openh264 = match &self.openh264 {
             crate::openh264::State::Ready(path) => Some(path.clone()),

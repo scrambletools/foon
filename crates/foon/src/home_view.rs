@@ -1,6 +1,6 @@
 //! The home window: the computers here that take calls, each with a Call
 //! button and a choice to preview its calls, a field to call a call link,
-//! the links this computer made, and Settings.
+//! the links this computer made, the mirror, and Settings.
 
 use avb_media::EntityId;
 use iced::widget::{container, scrollable, toggler};
@@ -19,6 +19,8 @@ pub enum HomeAction {
     Preview(bool),
     /// Previews the calls of this computer here, or no longer.
     PreviewFrom(EntityId, bool),
+    /// Shows this computer's camera to the person here alone.
+    OpenMirror,
     OpenSettings,
     Close,
     Link(LinkAction),
@@ -52,6 +54,11 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
             crate::fl!("home-title"),
             Type::HeadlineSmall
         )),
+        component::tool(
+            Icon::Photo,
+            crate::fl!("mirror-title"),
+            foon.mirror_free().then_some(HomeAction::OpenMirror)
+        ),
         component::tool(
             Icon::Settings,
             crate::fl!("settings-title"),

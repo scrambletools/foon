@@ -398,8 +398,8 @@ impl Foon {
         Some((peer.entity, peer.video?.0))
     }
 
-    /// A player for the call's window of live pictures, named `name`.
-    fn call_player(&mut self, id: String, name: String, pictures: LiveVideo) -> Shown {
+    /// A player for the call's window, or the mirror, of live pictures, named `name`.
+    pub(super) fn call_player(&mut self, id: String, name: String, pictures: LiveVideo) -> Shown {
         let options = Options {
             hardware: self.settings.hardware_decoding,
             live_video: Some(pictures),

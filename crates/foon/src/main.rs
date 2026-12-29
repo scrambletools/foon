@@ -19,6 +19,7 @@ mod instance;
 mod login_macos;
 #[cfg(target_os = "macos")]
 mod menu_macos;
+mod mirror_view;
 #[cfg(target_os = "macos")]
 mod open_macos;
 mod openh264;
@@ -58,6 +59,8 @@ pub enum External {
     CallEndedShown(u64),
     /// What a player in the call's window says.
     CallPlayer(scramble_media::Event),
+    /// The mirror's camera shows its first picture, or failed.
+    Mirror,
     /// Another launch of foon, or a launcher through the bus, asked it to show itself.
     Activate,
     /// The system asked foon to quit, as at logout or shutdown, or the Mac's app menu did.

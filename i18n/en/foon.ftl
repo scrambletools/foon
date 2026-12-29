@@ -104,6 +104,12 @@ usage-help =
 settings-call-interface-note = The wired port foon finds the other computers on. Calls need a port with a PTP hardware clock, such as an Intel I210's.
 settings-call-interface-note-mac = The wired port foon finds the other computers on. Calls go through this Mac's own AVB entity, which needs AVB turned on for the port in Audio MIDI Setup's Network Device Browser.
 home-title = Calls
+# The mirror: a button's name, and the title of the window it opens,
+# which shows this computer's camera to the person here alone.
+mirror-title = Check how you look
+mirror-none = No camera found.
+# $error is the system's own words, often in English.
+mirror-error = Couldn’t open the camera: { $error }
 home-calls-off = Calls are off. Turn them on in Settings to call the other computers here and take their calls.
 home-no-interface = Choose the wired port the other computers are on in Settings.
 settings-tray = Tray icon

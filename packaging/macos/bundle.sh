@@ -206,7 +206,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>$minimum</string>
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>foon sends the microphone to the computer you're in a call with.</string>
-    <key>NSCameraUsageDescription</key><string>foon sends the camera to the computer you're in a call with, while the call's camera is on.</string>
+    <key>NSCameraUsageDescription</key><string>foon sends the camera to the computer you're in a call with, while the call's camera is on, and shows it to you alone when you check how you look.</string>
     <key>NSHumanReadableCopyright</key><string>© 2026 Scramble Tools LLC. MIT OR Apache-2.0</string>
 </dict>
 </plist>

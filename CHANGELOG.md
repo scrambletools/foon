@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Check how you look before a call. The camera button at the top of
+  foon's window opens a live, mirrored view of your camera that only you
+  see. It shows the camera Settings name for calls, or the first one,
+  and closes when you make or accept a call, which then has the camera.
+
 ## [0.8.0] - 2026-12-27
 
 ### Added

@@ -11,6 +11,7 @@ use scramble_ui::omarchy;
 
 use crate::External;
 use crate::home_view::HomeAction;
+use crate::mirror_view::MirrorAction;
 use crate::paths::PRODUCTION;
 use crate::settings::Settings;
 use crate::settings_view::SettingsMessage;
@@ -19,6 +20,7 @@ use crate::tray::{Asked, Tray};
 pub(crate) mod call;
 pub(crate) mod internet;
 mod link_test;
+pub(crate) mod mirror;
 mod network;
 #[cfg(target_os = "macos")]
 mod send;
@@ -54,6 +56,8 @@ pub(crate) struct Window {
 pub(crate) enum Content {
     Home,
     Call(Box<call::CallMedia>),
+    /// This computer's camera, shown to the person here alone.
+    Mirror(Box<mirror::Mirror>),
 }
 
 #[derive(Debug, Clone)]
@@ -61,12 +65,13 @@ pub enum Message {
     External(External),
     Call(call::CallAction),
     Home(HomeAction),
+    Mirror(MirrorAction),
     Settings(SettingsMessage),
     WindowClosed(window::Id),
     CloseRequested(window::Id),
     Resized(window::Id, Size),
-    /// Escape, where nothing in the window took it: it closes Settings, as in plaa and prev.
-    Escape,
+    /// Escape, where nothing in the window took it: it closes the mirror, or Settings, as in plaa and prev.
+    Escape(window::Id),
     Tick,
     SystemTheme(iced::theme::Mode),
     SystemAccent(Option<(u8, u8, u8)>),
@@ -464,6 +469,8 @@ impl Foon {
 
     pub fn update(&mut self, message: Message) -> Task<Message> {
         let task = self.handle(message);
+        // Before a call's camera opens below.
+        let mirror = self.follow_mirror();
         self.hold_updates();
         self.refresh_tray();
         self.follow_test_call();
@@ -482,7 +489,7 @@ impl Foon {
         }
         #[cfg(target_os = "macos")]
         self.follow_sending();
-        task
+        Task::batch([task, mirror])
     }
 
     fn handle(&mut self, message: Message) -> Task<Message> {
@@ -509,8 +516,8 @@ impl Foon {
                 Task::none()
             }
             Message::External(External::CallEndedShown(id)) => self.call_ended_shown(id),
-            // The call's pictures need nothing but drawing.
-            Message::External(External::CallPlayer(_)) => Task::none(),
+            // The call's pictures need nothing but drawing, and the mirror's window says how its camera stands as it is drawn.
+            Message::External(External::CallPlayer(_) | External::Mirror) => Task::none(),
             Message::External(External::Activate) => {
                 self.background = false;
                 self.show_home()
@@ -552,11 +559,16 @@ impl Foon {
                 }
                 Task::none()
             }
+            Message::Home(HomeAction::OpenMirror) => self.show_mirror(),
             Message::Home(HomeAction::OpenSettings) => self.show_settings(),
             Message::Home(HomeAction::Close) => {
                 self.close_showing(|content| matches!(content, Content::Home))
             }
             Message::Home(HomeAction::Link(action)) => self.link_action(action),
+            Message::Mirror(MirrorAction::Close) => {
+                self.close_showing(|content| matches!(content, Content::Mirror(_)))
+            }
+            Message::Mirror(MirrorAction::Nothing) => Task::none(),
             Message::Settings(message) => self.settings_update(message),
             Message::CloseRequested(id) => window::close(id),
             Message::WindowClosed(id) => {
@@ -566,10 +578,19 @@ impl Foon {
                 match closed.content {
                     Content::Call(_) => self.call_window_closed(),
                     Content::Home => self.close_settings(),
+                    // Its camera closes as it drops.
+                    Content::Mirror(_) => {}
                 }
                 self.quit_if_unseen()
             }
-            Message::Escape => {
+            Message::Escape(id) => {
+                let mirror = self
+                    .windows
+                    .get(&id)
+                    .is_some_and(|window| matches!(window.content, Content::Mirror(_)));
+                if mirror {
+                    return window::close(id);
+                }
                 self.close_settings();
                 Task::none()
             }
@@ -665,6 +686,10 @@ impl Foon {
                 false,
             )
             .map(Message::Call),
+            Content::Mirror(mirror) => {
+                crate::mirror_view::view(mirror, !scramble_ui::desktop::draws_title_bars())
+                    .map(Message::Mirror)
+            }
         }
     }
 
@@ -673,6 +698,7 @@ impl Foon {
             Some(Content::Call(_)) => self
                 .shown_call()
                 .map_or_else(|| crate::fl!("action-call"), |call| call.name),
+            Some(Content::Mirror(_)) => crate::fl!("mirror-title"),
             _ => crate::fl!("app-name"),
         };
         if PRODUCTION {
@@ -707,7 +733,7 @@ impl Foon {
                 Event::Keyboard(iced::keyboard::Event::KeyPressed {
                     key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
                     ..
-                }) if status == event::Status::Ignored => Some(Message::Escape),
+                }) if status == event::Status::Ignored => Some(Message::Escape(id)),
                 _ => None,
             }),
         ])
