@@ -40,4 +40,4 @@ strip = true
 [patch.crates-io]
 iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
 iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "ccc437c5238a1331278dba28af6aa1282d33b77a" }

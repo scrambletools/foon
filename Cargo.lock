@@ -6167,7 +6167,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=df874663b32f306b79db42eca7054966acc64e6b#df874663b32f306b79db42eca7054966acc64e6b"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=ccc437c5238a1331278dba28af6aa1282d33b77a#ccc437c5238a1331278dba28af6aa1282d33b77a"
 dependencies = [
  "ahash",
  "android-activity",
