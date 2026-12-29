@@ -1,15 +1,6 @@
 # Changelog
 
-## [Unreleased]
-
-### Added
-
-- Check how you look before a call. The camera button at the top of
-  foon's window opens a live, mirrored view of your camera that only you
-  see. It shows the camera Settings name for calls, or the first one,
-  and closes when you make or accept a call, which then has the camera.
-
-## [0.8.0] - 2026-12-27
+## [0.8.0] - 2026-12-29
 
 ### Added
 
@@ -20,6 +11,10 @@
   The calling window says when they can see and hear you. AVB calls do
   it as AV Calling 4.8 describes; older foons and call services ring
   without it.
+- Check how you look before a call. The camera button at the top of
+  foon's window opens a live, mirrored view of your camera that only you
+  see. It shows the camera Settings name for calls, or the first one,
+  and closes when you make or accept a call, which then has the camera.
 - Raw video in AVB calls. A Mac's camera sends raw 4:2:2 pictures when
   the other side asks for tsLAN Basic Video's raw format, and raw
   pictures from the other side show whole once their last line is due.
