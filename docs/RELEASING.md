@@ -49,33 +49,49 @@ repository secret; its public half is `KEY` in `crates/foon/src/update.rs`.
    drafts the release. Check the draft and publish it. The manifest is
    signed when the draft is made, so the draft's files must not be
    swapped afterwards.
-5. Check that the winget and Microsoft Store workflows, which publishing
-   starts, went through (see
+5. Approve the winget and Microsoft Store updates, which publishing
+   prepares, and check that they went through (see
    [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
 
 ## winget and the Microsoft Store
 
-Publishing the release also sends it to winget and the Microsoft Store,
-each through a workflow of its own. Both point at the release's signed
-MSIs, the same ones foon.run's download table links to. Both listings
-start with a submission made by hand; until then each workflow does
-nothing. Prereleases go to neither.
+Publishing the release starts a workflow each for winget and the
+Microsoft Store. Both prepare an update that points at the release's
+signed MSIs, the same ones foon.run's download table links to, then wait
+for the owner's approval before anything is sent. Both listings start
+with a submission made by hand; until then each workflow does nothing.
+Prereleases go to neither.
+
+**Approval**: nothing goes to a store until the owner approves it.
+`.github/workflows/store-approval.yml` is that stop, which every store's
+workflow calls: the run waits in the GitHub environment `store-publish`,
+and GitHub asks its reviewer. The run's artifact holds exactly what would
+be sent. To approve it, open the run, Review deployments, and approve
+`store-publish`; to send nothing, reject it. Only the owner, in person,
+approves: no script or helper does it for them. To set it up, in the
+repository's Settings, Environments, make `store-publish` with
+`scrambletoolsdev` as its one required reviewer, and leave "Prevent
+self-review" off, as the owner also publishes the releases. Without that
+reviewer the workflows fail before sending anything. Run the Store
+approval workflow by hand to try it; it sends nothing.
 
 **winget**: `.github/workflows/winget.yml` has Microsoft's `wingetcreate`
-write the manifests of `ScrambleTools.foon` and open a pull request with
-them in `microsoft/winget-pkgs`, as prev's does. The description and
-other details are carried over from the version winget has. It submits
-with `WINGET_TOKEN`, a secret of the environment `release`: a classic
+write the manifests of `ScrambleTools.foon` and, once approved, open a
+pull request with them in `microsoft/winget-pkgs`. winget publishes it
+once its own checks and reviewers pass it, with no other stop here. The
+description and other details are carried over from the version winget
+has. It submits with `WINGET_TOKEN`, a secret of the environment `release`: a classic
 GitHub token with only the scope `public_repo`, as winget-pkgs takes no
 pull requests from fine-grained ones. When it expires the workflow
 fails; set a new one and submit the release again.
 
 **Microsoft Store**: `.github/workflows/microsoft-store.yml` has
-Microsoft's `msstore` submit the release, through
+Microsoft's `msstore` submit the release once approved, through
 `packaging/windows/store-update.ps1`, which changes only the addresses of
-the packages in the Store's listing. Microsoft then certifies it. The
-Store doesn't update a foon that is already installed: foon's own updater
-does. To set it up:
+the packages in the Store's listing. Until then it only reads the Store.
+Microsoft then certifies the submission and publishes it. The Store
+doesn't update a foon that is already installed: foon's own updater does.
+To set it up:
 
 1. In Partner Center, reserve the name as an MSI or EXE app and make the
    first submission by hand, with the release's x64 and arm64 MSIs as two
@@ -94,8 +110,8 @@ does. To set it up:
 To see what either would send, without sending it, run
 `gh workflow run winget.yml -f tag=vX.Y.Z` or
 `gh workflow run microsoft-store.yml -f tag=vX.Y.Z`, and look at the
-run's artifact. With `-f submit=true` it is sent, such as after a
-failure.
+run's artifact. With `-f submit=true` it goes on to the approval, such as
+after a failure.
 
 ## Windows code signing
 
