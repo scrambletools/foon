@@ -66,9 +66,9 @@ fn library() -> Option<(&'static str, &'static str)> {
     library_for(std::env::consts::OS, std::env::consts::ARCH)
 }
 
-/// Whether Cisco builds OpenH264 for this computer.
+/// The App Store lets no app load code it downloads.
 pub fn offered() -> bool {
-    library().is_some()
+    !crate::paths::APP_STORE && library().is_some()
 }
 
 /// Where the library is kept.

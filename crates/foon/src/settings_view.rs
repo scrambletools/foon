@@ -223,8 +223,7 @@ impl Foon {
                 SettingsTab::Sound,
             ),
         ];
-        // Windows has no AVB yet, so no Network tab.
-        if !cfg!(windows) {
+        if crate::paths::AVB {
             tabs.push(tab(
                 Icon::Lan,
                 crate::fl!("settings-tab-network"),

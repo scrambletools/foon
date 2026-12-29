@@ -243,3 +243,51 @@ The check doesn't stop a merge by itself. It stays failed on an outside
 pull request with a commit you made on GitHub's website, such as Update
 branch or a suggestion you applied, as GitHub's signature there doesn't
 prove who the author is. Look at that commit yourself before merging.
+
+## Mac App Store
+
+`.github/workflows/mac-app-store.yml` sends a published release to the
+Mac App Store, beside the disk images, which stay as they are. It builds
+foon again with `packaging/macos/app-store.sh`, for Apple Silicon and
+Intel in one app, uploads it, drafts the version on App Store Connect,
+waits for the owner's approval (see Approval above) and submits it to App
+Review. Apple publishes it as soon as it passes, so that approval is the
+last stop. Prereleases don't go. Run by hand without `send`, the workflow
+builds an unsigned package to try and sends nothing.
+
+The store takes only an app in App Sandbox, so its version differs from
+the disk image's:
+
+- It makes internet calls only. The sandbox has no entitlement for the
+  Mac's BPF devices, which calls on the AVB network need.
+- It has no updater, as the store updates it.
+- It doesn't offer Cisco's OpenH264, as the store lets no app load code
+  it downloads. VideoToolbox codes a Mac's calls.
+- It carries its own FFmpeg under the LGPL
+  (`packaging/macos/app-store-ffmpeg.sh`), as the terms of the GPL, which
+  Homebrew's build is under, conflict with the store's.
+- Its settings are its own, in `~/Library/Containers/run.foon`.
+
+What's New shows `packaging/macos/whats-new/X.Y.Z.txt`, or "Improvements
+and fixes." without one. Leave other systems and AVB calls out of it.
+
+It reads these from the environment `release`; until
+`APP_STORE_APP_IDENTITY` is set, a release sends nothing:
+
+| Name | Kind | What |
+|---|---|---|
+| `APP_STORE_APP_IDENTITY` | variable | The Apple Distribution certificate's name |
+| `APP_STORE_INSTALLER_IDENTITY` | variable | The Mac Installer Distribution certificate's name |
+| `APP_STORE_API_KEY_ID`, `APP_STORE_API_ISSUER` | variables | The App Store Connect API key's ID and issuer |
+| `APP_STORE_P12`, `APP_STORE_P12_PASSWORD` | secrets | Both certificates with their keys in one .p12, in base64, and its password |
+| `APP_STORE_PROFILE` | secret | The Mac App Store provisioning profile for `run.foon`, in base64 |
+| `APP_STORE_API_KEY` | secret | The API key's .p8, in base64; it needs the App Manager role |
+
+The certificates and the API key are the team's, so its other apps can use
+the same ones; the profile is foon's alone.
+
+The first version goes by hand: add foon to App Store Connect as a macOS
+app with the ID `run.foon`, run the workflow with `send` to upload a
+build, then fill in the listing, the privacy answers and the encryption
+question there and submit it. The workflow drafts and submits updates once
+the store has a released version.

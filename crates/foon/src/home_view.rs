@@ -82,8 +82,7 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
             .into();
     }
     let mut sections = column![].spacing(8);
-    // Windows has no AVB, so no computers here to find.
-    if !cfg!(windows) {
+    if crate::paths::AVB {
         sections = sections
             .push(component::section(crate::fl!("home-avb-section")))
             .push(avb_body(foon, false));
@@ -133,15 +132,14 @@ fn avb_body(foon: &Foon, fill: bool) -> Element<'_, HomeAction> {
     if let Some(said) = foon.avb_unavailable() {
         return empty(Icon::VideocamOff, crate::fl!("settings-avb-calls"), said);
     }
-    // Windows has no AVB, so no settings to point at, and it finds no one.
-    if !foon.settings.calls && !cfg!(windows) {
+    if !foon.settings.calls && crate::paths::AVB {
         return empty(
             Icon::VideocamOff,
             crate::fl!("settings-avb-calls"),
             crate::fl!("home-calls-off"),
         );
     }
-    if foon.settings.interface.is_none() && !cfg!(windows) {
+    if foon.settings.interface.is_none() && crate::paths::AVB {
         return empty(
             Icon::Lan,
             crate::fl!("settings-avb-interface"),
