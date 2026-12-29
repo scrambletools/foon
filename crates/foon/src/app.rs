@@ -215,7 +215,7 @@ impl Foon {
             background,
             settings_open: false,
             settings_tab: crate::settings_view::SettingsTab::default(),
-            updater: scramble_ui::update::Updater::new(crate::update::APP),
+            updater: scramble_ui::update::Updater::new(crate::update::app()),
             updates_held: false,
             avb: None,
             calling: None,
