@@ -22,7 +22,7 @@ pub const APP: App = App {
     arch: Some(ARCH),
 };
 
-/// foon's updates for the copy that runs: none for the Microsoft Store's, which the Store updates.
+/// None for the Microsoft Store's copy, which the Store updates.
 pub fn app() -> App {
     App {
         production: APP.production && !packaged(),
@@ -30,7 +30,6 @@ pub fn app() -> App {
     }
 }
 
-/// Whether this copy was installed as an MSIX package, as the Microsoft Store does.
 fn packaged() -> bool {
     #[cfg(windows)]
     {

@@ -1,10 +1,4 @@
-# Installs foon's MSIX bundle as the Microsoft Store would, starts foon
-# from it and removes it. It signs a copy with a certificate made for the
-# run, which it has this Windows trust until it is done, as the Store's own
-# signature comes only from the Store. For a throwaway Windows, as an
-# administrator:
-#
-#   packaging\windows\msix-test.ps1 -Bundle foon-0.8.0.msixbundle -Version 0.8.0
+# For a throwaway Windows only: it trusts a certificate made for the run.
 param(
     [Parameter(Mandatory)] [string] $Bundle,
     [Parameter(Mandatory)] [string] $Version
@@ -15,7 +9,6 @@ $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\sign
 $copy = Join-Path ([System.IO.Path]::GetTempPath()) 'foon-try.msixbundle'
 Copy-Item $Bundle $copy
 
-# The certificate has to name the package's own publisher.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $copy).Path)
 try {
@@ -36,14 +29,12 @@ try {
     & $sdk.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint $copy
     if ($LASTEXITCODE) { throw "signtool failed with $LASTEXITCODE" }
 
-    # Windows PowerShell has the Appx commands on every runner.
     powershell -NoProfile -Command "`$ErrorActionPreference = 'Stop'; Add-AppxPackage '$copy'"
     if ($LASTEXITCODE) { throw 'Installing the package failed' }
     $installed = powershell -NoProfile -Command "Get-AppxPackage '$($identity.Name)' | ConvertTo-Json -Depth 1" | ConvertFrom-Json
     if (-not $installed) { throw 'The package is not installed' }
     Write-Host "Installed $($installed.PackageFullName)"
 
-    # Through its alias, so it runs as the package, not as a plain program.
     $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\foon.exe'
     $out = Join-Path ([System.IO.Path]::GetTempPath()) 'foon-version.txt'
     $run = Start-Process $alias -ArgumentList '--version' -Wait -PassThru -NoNewWindow -RedirectStandardOutput $out

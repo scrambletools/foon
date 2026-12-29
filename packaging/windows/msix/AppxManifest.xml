@@ -1,11 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  foon's package for the Microsoft Store, which packaging/windows/msix.ps1
-  fills in: its identity, which Partner Center gives, its version, its
-  processor and its languages. foon runs as it does from the MSI, with the
-  person's own rights (runFullTrust), and Windows asks before it uses the
-  camera and the microphone.
--->
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
@@ -29,7 +22,6 @@
       <uap:VisualElements DisplayName="foon" Description="Video calls between computers" BackgroundColor="transparent"
                           Square150x150Logo="msix\Square150x150Logo.png" Square44x44Logo="msix\Square44x44Logo.png" />
       <Extensions>
-        <!-- foon in a terminal, as from the MSI's folder. -->
         <uap3:Extension Category="windows.appExecutionAlias" Executable="foon.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
             <desktop:ExecutionAlias Alias="foon.exe" />

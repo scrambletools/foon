@@ -37,8 +37,6 @@ for size in 16 20 24 32 40 48 64 96 128 256; do
 done
 magick "${ico[@]}" "$root/packaging/windows/foon.ico"
 
-# The Microsoft Store package's: the Start tile and the Store's logo at 100
-# and 200 percent, and the taskbar's at its own sizes, without a plate.
 assets=$root/packaging/windows/msix
 mkdir -p "$assets"
 for scale in 100 200; do

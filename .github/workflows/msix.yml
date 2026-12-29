@@ -1,9 +1,5 @@
 name: MSIX
 
-# Packages a release's MSIs again as the MSIX bundle the Microsoft Store
-# takes, and tries it: installs it on Windows, starts foon and removes it.
-# It sends nothing anywhere. A change to the packaging runs it on the
-# latest release. See docs/RELEASING.md.
 on:
   workflow_dispatch:
     inputs:
@@ -39,7 +35,6 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
-      # The identity Partner Center gives foon, once it has one.
       - name: Package
         shell: pwsh
         run: |
