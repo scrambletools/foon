@@ -52,6 +52,9 @@ repository secret; its public half is `KEY` in `crates/foon/src/update.rs`.
 5. Approve the winget and Microsoft Store updates, which publishing
    prepares, and check that they went through (see
    [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
+6. Omarchy: once it is set up, publishing the release prepares it, and
+   the owner opens the pull request from the link in the run's summary.
+   See [Omarchy](#omarchy).
 
 ## winget and the Microsoft Store
 
@@ -93,12 +96,9 @@ Microsoft then certifies the submission and publishes it. The Store
 doesn't update a foon that is already installed: foon's own updater does.
 To set it up:
 
-1. Settle the kind of app first, as this workflow only updates an MSI
-   one. foon is to cost $4.99 in the Store and stay free from foon.run,
-   but the Store takes no payment for MSI and EXE apps; only an MSIX one
-   can be sold there. An MSI app in Partner Center is reserved as an MSI
-   or EXE app, and its first submission made by hand, with the release's
-   x64 and arm64 MSIs as two packages of type MSI.
+1. In Partner Center, reserve the name as an MSI or EXE app and make the
+   first submission by hand, with the release's x64 and arm64 MSIs as two
+   packages of type MSI.
 2. In Partner Center's account settings, link the Microsoft Entra
    directory `AZURE_TENANT_ID` names, then under User management,
    Microsoft Entra applications, add foon's app registration, the one
@@ -115,6 +115,43 @@ To see what either would send, without sending it, run
 `gh workflow run microsoft-store.yml -f tag=vX.Y.Z`, and look at the
 run's artifact. With `-f submit=true` it goes on to the approval, such as
 after a failure.
+
+## Omarchy
+
+Omarchy installs apps from its own package repository, whose recipes are
+in [omarchy-pkgs](https://github.com/omacom/omarchy-pkgs). An app gets
+in, and is updated, by a pull request there, which one of its maintainers
+has to merge. `.github/workflows/omarchy.yml`, which follows triib's,
+prepares that pull request for each release and stops:
+
+1. It takes the release's own `PKGBUILD`, for x86_64 and ARM64, into a
+   copy of omarchy-pkgs (`scripts/omarchy-recipe.py`).
+2. It runs Omarchy's checks of a recipe, builds the package with
+   Omarchy's tools on both architectures, foon's tests included, and
+   installs, runs and removes the x86_64 one.
+3. It pushes the branch `foon-X.Y.Z` to our fork of omarchy-pkgs, and the
+   run's summary links the filled-in form of the pull request.
+
+**The owner opens the pull request, which is the approval to publish that
+version**, so this does not go through `store-approval.yml` too. The
+workflow has no credentials to open one. Omarchy's bot could follow
+foon's releases and merge them by itself; the recipe turns that off
+(`"sync": false`), as every version would go out without that approval.
+
+foon depends on avb-endpointd, which depends on gptpd. Until Omarchy has
+both, the workflow only builds them with foon, to try it, and offers
+nothing: they go in first, gptpd before avb-endpointd, each with a pull
+request of its own, from the recipes in the run's `omarchy-recipe`
+artifact. Later versions of the two are sent the same way, before a foon
+that needs them.
+
+It needs the variable `OMARCHY_FORK`, our fork as `owner/omarchy-pkgs`,
+and the secret `OMARCHY_FORK_KEY`, the private half of an SSH key which
+that fork has as a deploy key with write access. One fork and its key
+serve every app of ours, so both are kept on the GitHub organization.
+Without the variable, publishing a release prepares nothing. By hand,
+`gh workflow run omarchy.yml -f tag=vX.Y.Z` tries any release, and leaves
+the recipe as a patch in the run's artifacts.
 
 ## Windows code signing
 
