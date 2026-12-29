@@ -25,8 +25,7 @@ impl Foon {
         self.call_listing = false;
         self.ringer = None;
         self.avb_missing = crate::avb_helpers::missing();
-        // Windows has no AVB, whatever the settings file says.
-        if cfg!(windows) {
+        if !crate::paths::AVB {
             self.call_name_applied = None;
             return;
         }

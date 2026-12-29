@@ -697,7 +697,7 @@ impl Foon {
     /// Has Cisco's OpenH264 ready while Settings turn it on: the one downloaded before, or downloaded now.
     pub(crate) fn follow_openh264(&mut self) -> Task<Message> {
         use crate::openh264::State;
-        if !self.settings.openh264 {
+        if !self.settings.openh264 || !crate::openh264::offered() {
             self.openh264 = State::Off;
             return Task::none();
         }

@@ -34,7 +34,7 @@ jobs:
       - run: python3 scripts/third-party.py --check
       - run: desktop-file-validate data/*.desktop
       - run: >-
-          shellcheck --exclude=SC2231 packaging/macos/bundle.sh packaging/macos/homebrew-cache.sh
+          shellcheck --exclude=SC2231 packaging/macos/*.sh
           packaging/mailbox-server/certbot-deploy-hook packaging/linux/*.sh packaging/arch/build.sh
           packaging/windows/ffmpeg-sources.sh packaging/update-manifest.sh
 
