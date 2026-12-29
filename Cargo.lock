@@ -390,7 +390,7 @@ checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 [[package]]
 name = "avb-endpointd"
 version = "0.8.0"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=e5f7da35203b81fd7aa82eb5eaa4d6c4656cc2f1#e5f7da35203b81fd7aa82eb5eaa4d6c4656cc2f1"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=2771de01980c840016f805b4379835d02025363e#2771de01980c840016f805b4379835d02025363e"
 dependencies = [
  "atdecc",
  "avb-net",
@@ -401,7 +401,7 @@ dependencies = [
 [[package]]
 name = "avb-media"
 version = "0.7.1"
-source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=e5f7da35203b81fd7aa82eb5eaa4d6c4656cc2f1#e5f7da35203b81fd7aa82eb5eaa4d6c4656cc2f1"
+source = "git+https://github.com/scrambletools/Linux-AVB-Endpoint?rev=2771de01980c840016f805b4379835d02025363e#2771de01980c840016f805b4379835d02025363e"
 dependencies = [
  "atdecc",
  "avb-endpointd",
@@ -1684,6 +1684,7 @@ dependencies = [
  "toml 1.2.3+spec-1.1.0",
  "tslan-av-calling",
  "windows-sys 0.61.2",
+ "winit",
  "zbus",
 ]
 
@@ -6167,7 +6168,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=ccc437c5238a1331278dba28af6aa1282d33b77a#ccc437c5238a1331278dba28af6aa1282d33b77a"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=d31fb10789c6793270d124018329e86145b97e2c#d31fb10789c6793270d124018329e86145b97e2c"
 dependencies = [
  "ahash",
  "android-activity",

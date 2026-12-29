@@ -15,9 +15,9 @@ call-mailbox = { path = "crates/call-mailbox", version = "0.8.0" }
 mailbox-server = { path = "crates/mailbox-server", version = "0.8.0" }
 internet-calling = { path = "crates/internet-calling", version = "0.8.0" }
 atdecc = "0.6.0"
-avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "e5f7da35203b81fd7aa82eb5eaa4d6c4656cc2f1", version = "0.7.1" }
+avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.7.1", default-features = false }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "e5f7da35203b81fd7aa82eb5eaa4d6c4656cc2f1", version = "0.8.0" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.8.0" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
 scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "2d91b328ea16c174a8605edc5c42c9579ccbd3b6", version = "0.1.0" }
@@ -40,4 +40,4 @@ strip = true
 [patch.crates-io]
 iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
 iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "df874663b32f306b79db42eca7054966acc64e6b" }
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "ccc437c5238a1331278dba28af6aa1282d33b77a" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "d31fb10789c6793270d124018329e86145b97e2c" }
