@@ -1,15 +1,5 @@
 name: Microsoft Store
 
-# Sends a published release to the Microsoft Store, once the owner
-# approves it: a submission that points foon's listing at the release's
-# signed MSIs, through Microsoft's Store command line. The packages are
-# written first, as an artifact to look at, and those same ones submitted
-# after the approval (store-approval.yml); until then the Store is only
-# read. Everything else, such as the description and the languages, stays
-# as Partner Center has it. foon's first submission is made there by hand,
-# and this does nothing until the repository variable MSSTORE_PRODUCT_ID
-# is set after it. Running it by hand writes the packages, and goes on to
-# the approval if asked to submit. See docs/RELEASING.md.
 on:
   release:
     types: [published]
@@ -35,18 +25,13 @@ env:
   TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
   CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
 
-# Both jobs that reach the Store sign in to Microsoft with GitHub's OpenID
-# Connect token, as the release's code signing does, so no secret is kept.
 jobs:
   prepare:
     if: vars.MSSTORE_PRODUCT_ID != '' && (github.event_name != 'release' || !github.event.release.prerelease)
-    # The command line keeps its settings in Windows' credential store; on
-    # Linux it needs a keyring, which runners lack.
     runs-on: windows-latest
     permissions:
       contents: read
       id-token: write
-    # The environment Microsoft trusts.
     environment: release
     steps:
       - uses: actions/checkout@v4
@@ -77,13 +62,11 @@ jobs:
     uses: ./.github/workflows/store-approval.yml
 
   submit:
-    # Skipped with the approval, and never run without it.
     needs: approve
     runs-on: windows-latest
     permissions:
       contents: read
       id-token: write
-    # The environment Microsoft trusts.
     environment: release
     steps:
       - uses: actions/checkout@v4

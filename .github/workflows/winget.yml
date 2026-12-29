@@ -1,14 +1,5 @@
 name: winget
 
-# Sends a published release to winget, once the owner approves it: its
-# MSIs' new manifests for ScrambleTools.foon, as a pull request to
-# microsoft/winget-pkgs. The manifests are written first, as an artifact to
-# look at, and the pull request opened with those same ones after the
-# approval (store-approval.yml). What the files don't say, such as the
-# description, is carried over from the manifests winget has, so foon's
-# first version goes there by hand, and until winget has it this does
-# nothing. Running it by hand writes the manifests of a release, and goes
-# on to the approval if asked to submit. See docs/RELEASING.md.
 on:
   release:
     types: [published]
@@ -33,7 +24,6 @@ env:
 jobs:
   prepare:
     if: github.event_name != 'release' || !github.event.release.prerelease
-    # wingetcreate runs on Windows alone.
     runs-on: windows-latest
     outputs:
       listed: ${{ steps.listed.outputs.listed }}
@@ -47,7 +37,6 @@ jobs:
             'listed=true' >> $env:GITHUB_OUTPUT
           } elseif ($answer -match 'HTTP 404') {
             Write-Host '::notice::winget has no ScrambleTools.foon yet, so there is nothing to update; see docs/RELEASING.md'
-            # The 404 is an answer, not a failure.
             exit 0
           } else {
             throw "Could not ask GitHub whether winget has foon: $answer"
@@ -82,7 +71,6 @@ jobs:
           Get-ChildItem winget -Recurse -Filter *.yaml | ForEach-Object { Get-Content $_.FullName }
         env:
           GH_TOKEN: ${{ github.token }}
-          # Only for GitHub's rate limit: it can't open pull requests there.
           WINGET_CREATE_GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         if: steps.listed.outputs.listed == 'true'
@@ -99,10 +87,8 @@ jobs:
     uses: ./.github/workflows/store-approval.yml
 
   submit:
-    # Skipped with the approval, and never run without it.
     needs: approve
     runs-on: windows-latest
-    # For WINGET_TOKEN.
     environment: release
     steps:
       - name: Get wingetcreate
@@ -121,7 +107,6 @@ jobs:
           if (!$env:WINGET_CREATE_GITHUB_TOKEN) {
             throw 'The environment "release" has no secret WINGET_TOKEN; see docs/RELEASING.md'
           }
-          # The folder that holds the three manifests.
           $folder = @(Get-ChildItem winget -Recurse -Filter *.yaml | ForEach-Object DirectoryName | Sort-Object -Unique)
           if ($folder.Count -ne 1) { throw "Expected the manifests in one folder, not $($folder.Count)" }
           .\wingetcreate.exe submit --no-open --prtitle "Update: ScrambleTools.foon to $($env:TAG.Substring(1))" $folder[0]

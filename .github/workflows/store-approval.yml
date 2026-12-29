@@ -1,12 +1,6 @@
 name: Store approval
 
-# The stop before anything goes to a store: it waits until the owner
-# approves it on the run's page, in the GitHub environment store-publish.
-# Every store's workflow calls this once what it would send is ready to
-# look at, and sends nothing without it. An environment that is missing or
-# asks for nobody would let everything through, so it is checked first.
-# Running it by hand tries the approval, and sends nothing. See
-# docs/RELEASING.md.
+# A missing environment, or one that asks for nobody, would let everything through.
 on:
   workflow_call:
   workflow_dispatch:
@@ -15,7 +9,6 @@ permissions:
   actions: read
 
 env:
-  # The only one whose approval counts.
   OWNER: scrambletoolsdev
 
 jobs:
