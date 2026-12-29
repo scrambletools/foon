@@ -93,9 +93,12 @@ Microsoft then certifies the submission and publishes it. The Store
 doesn't update a foon that is already installed: foon's own updater does.
 To set it up:
 
-1. In Partner Center, reserve the name as an MSI or EXE app and make the
-   first submission by hand, with the release's x64 and arm64 MSIs as two
-   packages of type MSI.
+1. Settle the kind of app first, as this workflow only updates an MSI
+   one. foon is to cost $4.99 in the Store and stay free from foon.run,
+   but the Store takes no payment for MSI and EXE apps; only an MSIX one
+   can be sold there. An MSI app in Partner Center is reserved as an MSI
+   or EXE app, and its first submission made by hand, with the release's
+   x64 and arm64 MSIs as two packages of type MSI.
 2. In Partner Center's account settings, link the Microsoft Entra
    directory `AZURE_TENANT_ID` names, then under User management,
    Microsoft Entra applications, add foon's app registration, the one
