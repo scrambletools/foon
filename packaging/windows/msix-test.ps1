@@ -30,8 +30,8 @@ $certificate = New-SelfSignedCertificate -Type Custom -Subject $identity.Publish
     -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(1) `
     -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
 $public = Join-Path ([System.IO.Path]::GetTempPath()) 'foon-try.cer'
-Export-Certificate $certificate -FilePath $public | Out-Null
-$trusted = Import-Certificate $public -CertStoreLocation Cert:\LocalMachine\TrustedPeople
+Export-Certificate -Cert $certificate -FilePath $public | Out-Null
+$trusted = Import-Certificate -FilePath $public -CertStoreLocation Cert:\LocalMachine\TrustedPeople
 try {
     & $sdk.FullName sign /fd SHA256 /sha1 $certificate.Thumbprint $copy
     if ($LASTEXITCODE) { throw "signtool failed with $LASTEXITCODE" }
