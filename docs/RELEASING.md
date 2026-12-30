@@ -119,21 +119,43 @@ after a failure.
 
 ## Omarchy
 
-foon is to reach Omarchy through the AUR, from which people add apps
-after installing it (Install, AUR in its menu), and not through
-[omarchy-pkgs](https://github.com/omacom/omarchy-pkgs), the repository
-Omarchy ships its own software from. foon is not submitted to the AUR
-yet, and publishing a release sends nothing there. Each version will wait
-for the owner's approval.
+foon is to go in the Omarchy Package Repository, which Install, Package
+in Omarchy's menu installs apps from. Its recipes are in
+[omarchy-pkgs](https://github.com/omacom/omarchy-pkgs). An app gets in,
+and is updated, by a pull request there, which one of its maintainers has
+to merge. foon is not in it yet.
 
-The release's `PKGBUILD` is the one the AUR is to get. foon depends on
-avb-endpointd, which depends on gptpd, and Arch has neither, so both have
-to be in the AUR before foon.
+`.github/workflows/omarchy.yml` prepares that pull request, but is
+switched off for now: no release starts it, and nothing is to be sent.
+Don't run it by hand either: where `OMARCHY_FORK` is set, it can push a
+branch to our fork of omarchy-pkgs. For a release, it:
 
-`.github/workflows/omarchy.yml`, with `scripts/omarchy-recipe.py` and
-`packaging/omarchy/`, was made for omarchy-pkgs and is on hold: no
-release starts it. Don't run it by hand: where `OMARCHY_FORK` is set, it
-pushes a branch to our fork of omarchy-pkgs.
+1. Takes the release's own `PKGBUILD`, for x86_64 and ARM64, into a copy
+   of omarchy-pkgs (`scripts/omarchy-recipe.py`).
+2. Runs Omarchy's checks of a recipe, builds the package with Omarchy's
+   tools on both architectures, foon's tests included, and installs, runs
+   and removes the x86_64 one.
+3. Pushes the branch `foon-X.Y.Z` to our fork of omarchy-pkgs, and links
+   the filled-in form of the pull request in the run's summary.
+
+**The owner opens the pull request, which is the approval to publish that
+version.** The workflow has no credentials to open one. Omarchy's bot
+could follow foon's releases and merge them by itself; the recipe turns
+that off (`"sync": false`), as every version would go out without that
+approval.
+
+foon depends on avb-endpointd, which depends on gptpd. Until Omarchy has
+both, the workflow only builds them with foon, to try it, and offers
+nothing: they go in first, gptpd before avb-endpointd, each with a pull
+request of its own, from the recipes in the run's `omarchy-recipe`
+artifact. Later versions of the two are sent the same way, before a foon
+that needs them.
+
+Pushing needs the variable `OMARCHY_FORK`, our fork as
+`owner/omarchy-pkgs`, and the secret `OMARCHY_FORK_KEY`, the private half
+of an SSH key which that fork has as a deploy key with write access. One
+fork and its key serve every app of ours, so both are kept on the GitHub
+organization.
 
 ## Windows code signing
 

@@ -1,6 +1,6 @@
 name: Omarchy
 
-# On hold: foon goes to the AUR instead, so no release starts this; see docs/RELEASING.md.
+# Switched off: no release starts this for now; see docs/RELEASING.md.
 on:
   workflow_dispatch:
     inputs:
