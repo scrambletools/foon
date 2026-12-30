@@ -12,6 +12,11 @@
   with foon, avb-endpointd and gptpd in it and a script that installs
   them. It keeps an avb-endpointd or gptpd that is already newer.
 
+### Fixed
+
+- foon stopped as it started on an X11 desktop where a library it needs
+  there was not installed. The .deb and .rpm packages now bring it.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added

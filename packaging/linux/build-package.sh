@@ -209,7 +209,8 @@ if [ $kind = deb ]; then
         echo "  deb:"
         echo "    depends:"
         printf '%s\n' "$linked" libvulkan1 mesa-vulkan-drivers libwayland-client0 \
-            libxkbcommon0 "avb-endpointd (>= $endpointd)" | list
+            libxkbcommon0 libxkbcommon-x11-0 libxcursor1 libxi6 \
+            "avb-endpointd (>= $endpointd)" | list
     } >>"$config"
 else
     linked=$(/usr/lib/rpm/rpmdeps --requires "$program" | grep -v '^rtld(')
@@ -218,7 +219,8 @@ else
         echo "  rpm:"
         echo "    depends:"
         printf '%s\n' "$linked" vulkan-loader mesa-vulkan-drivers libwayland-client \
-            libxkbcommon "avb-endpointd >= $endpointd" | list
+            libxkbcommon libxkbcommon-x11 libXcursor libXi \
+            "avb-endpointd >= $endpointd" | list
     } >>"$config"
 fi
 sed -n '/^overrides:/,$p' "$config"
