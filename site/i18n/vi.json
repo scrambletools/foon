@@ -64,7 +64,7 @@
  "83e56629d8e6": "Ảnh đĩa (.dmg): <span1></span1>",
  "6345669ce966": "Mở tệp và kéo foon vào Ứng dụng",
  "5c2ceb011c6e": ".deb: <span1></span1>",
- "86a6723896b9": "<code>sudo apt install ./gptpd_*.deb ./avb-endpointd_*.deb ./foon_{v}-1.{distro}_*.deb</code>",
+ "3affcf265fc4": "<code>sudo apt install --no-remove ./gptpd_*.deb ./avb-endpointd_*.deb ./foon_{v}-1.{distro}_*.deb</code>",
  "cce5a375a053": ".rpm: <span1></span1>",
  "9dd5d5152441": "<code>sudo dnf install ./gptpd-*.rpm ./avb-endpointd-*.rpm ./foon-{v}-1.{distro}.*.rpm</code>",
  "f96ddf323d80": "Arch",
