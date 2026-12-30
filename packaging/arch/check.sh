@@ -16,3 +16,4 @@ for file in /usr/bin/foon /usr/bin/gptpd /usr/bin/avb-endpointd /usr/lib/avb-end
     if grep 'not found' <<<"$libraries"; then exit 1; fi
     if grep -E '/(libav|libsw)' <<<"$libraries" | grep -v '/usr/lib/foon/'; then exit 1; fi
 done
+"$(dirname "$0")/../linux/check-x11.sh"
