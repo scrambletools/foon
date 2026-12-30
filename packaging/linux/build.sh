@@ -26,6 +26,9 @@ options=(--rm --platform "linux/$(docker version -f '{{.Server.Arch}}')"
 if [ -n "${FOON_CROSS:-}" ]; then
     options+=(-e "FOON_CROSS=$FOON_CROSS")
 fi
+if [ -n "${FOON_PACKAGE:-}" ]; then
+    options+=(-e "FOON_PACKAGE=$FOON_PACKAGE")
+fi
 if [ -n "${FOON_DOCKER_CPUS:-}" ]; then
     options+=(--cpus "$FOON_DOCKER_CPUS")
 fi

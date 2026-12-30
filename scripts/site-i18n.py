@@ -448,6 +448,7 @@ RELEASE_FILES = {
     "dmg": r"foon-{v}-(?P<arch>[^-]+)\.dmg",
     "deb": r"foon_{v}-1\.(?P<distro>[^_]+)_(?P<arch>[^.]+)\.deb",
     "rpm": r"foon-{v}-1\.(?P<distro>[^.]+)\.(?P<arch>[^.]+)\.rpm",
+    "pacman": r"foon-{v}-arch-(?P<arch>[^-.]+)\.tar\.gz",
 }
 # What each processor is called, and in what order, in a row of each kind.
 PROCESSORS = {"x64": "x64", "x86_64": "x86_64", "amd64": "x86_64",
@@ -481,7 +482,8 @@ def page_version():
 def distro_label(name):
     family = re.fullmatch(r"(debian|ubuntu)([\d.]+)", name)
     if family:
-        return f"{family.group(1).title()} {family.group(2)}"
+        label = f"{family.group(1).title()} {family.group(2)}"
+        return f"{label} · Raspberry Pi OS" if name == "debian13" else label
     fedora = re.fullmatch(r"fc(\d+)", name)
     return f"Fedora {fedora.group(1)}" if fedora else name
 

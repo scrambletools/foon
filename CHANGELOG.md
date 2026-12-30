@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added
+
+- Ready-made packages for Arch Linux, Arch Linux ARM and Arch Linux
+  RISC-V, in one download with avb-endpointd and gptpd. They carry
+  foon's own FFmpeg, so a new FFmpeg on Arch doesn't stop foon.
+- Packages for Fedora 45 and Ubuntu 26.10.
+
 ### Changed
 
 - foon runs on Linux without avb-endpointd and gptpd. Internet calls work

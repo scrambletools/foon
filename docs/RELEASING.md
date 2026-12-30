@@ -7,9 +7,10 @@ release workflow, and drafts a GitHub release from a tag.
 
 | System | Package | Notes |
 |---|---|---|
-| Debian 13, Ubuntu 24.04 and 26.04 | `.deb` for x86_64, aarch64 and riscv64 | Built in a container of each release, against its FFmpeg; riscv64 cross-built on x86_64 |
-| Fedora 44 | `.rpm` for x86_64, aarch64 and riscv64 | The same, against Fedora's FFmpeg |
-| Arch Linux | `PKGBUILD` for x86_64, aarch64 and riscv64 | Built from the tag's source with `makepkg -si`; CI builds and runs it from the tree |
+| Debian 13, Ubuntu 24.04, 26.04 and 26.10 | `.deb` for x86_64, aarch64 and riscv64 | Built in a container of each release, against its FFmpeg; riscv64 cross-built on x86_64 |
+| Fedora 44 and 45 | `.rpm` for x86_64, aarch64 and riscv64 | The same, against Fedora's FFmpeg |
+| Arch Linux | `PKGBUILD` for x86_64, aarch64 and riscv64 | Built from the tag's source with `makepkg -si`; the workflow builds and runs it from the tree on each, Arch Linux ARM and Arch Linux RISC-V for the last two |
+| Arch Linux | `.pkg.tar.zst` for x86_64, aarch64 and riscv64 | Ready-made, with foon's own FFmpeg in `/usr/lib/foon`; in one archive with gptpd's and avb-endpointd's |
 | Windows | MSI for x64 and arm64 | With BtbN's GPL FFmpeg DLLs; per-user, into `%LOCALAPPDATA%\Programs\foon` |
 | macOS | Disk image for Apple Silicon and one for Intel | `foon.app` with Homebrew's FFmpeg; AVB needs plaa's installer for the BPF devices |
 
@@ -25,6 +26,41 @@ a newer version (`packaging/linux/archives.sh`). All the apps share
 packages stay on the release for foon's updater. There is
 no plain archive or AppImage: neither could depend on the daemon, and
 either would hold one release's FFmpeg names.
+
+Raspberry Pi OS, 64-bit, has no package of its own: it is Debian 13 with
+some packages replaced, FFmpeg's among them, and takes Debian's `.deb`
+for aarch64. The workflow installs and runs it with Raspberry Pi's
+repository in place (`packaging/linux/check-raspberry-pi.sh`), and
+checks that it suits the Raspberry Pi 5's 16 KB pages.
+
+The Arch package for riscv64 builds through QEMU, for want of RISC-V
+runners, which takes hours. Only a run by hand builds it, as with
+`gh workflow run release.yml -f only=arch`; a tag's does not, so a
+release does not wait for it.
+
+The ready-made Arch packages carry an FFmpeg built from source by
+`packaging/arch/ffmpeg.sh`, with x264 and Opus in it, as Arch moves to
+each new FFmpeg at once and would leave a foon built for the last one
+unable to start. foon and that FFmpeg are built on Debian 13, whose C
+library is older than Arch's; `packaging/arch/package.sh` then takes the
+rest of the package from the `PKGBUILD`, so a package and a foon built
+from the recipe replace each other. `packaging/arch/check.sh` installs
+each without Arch's FFmpeg and runs it. FFmpeg's sources go with the
+release, as `foon-VERSION-arch-library-sources.tar`. A security fix in
+FFmpeg, x264 or Opus needs new commits in `ffmpeg.sh` and a foon
+release. The release carries ready-made packages of gptpd and
+avb-endpointd too, made from the programs in their `.deb`s and their own
+`PKGBUILD`s, as foon's depends on them. The Arch packages are not in
+`update.json` yet, as installed copies may not be able to read the
+updater's kind for them.
+
+There is nothing for 32-bit processors: Windows 11 has no 32-bit
+version, and the Linux packages need avb-endpointd and gptpd, which are
+not built for one.
+
+When Fedora or Ubuntu has a new release, add it to the matrix of the
+`linux` job, for each processor, and to `site/specs.html`; take out what
+its distribution no longer supports.
 
 The Windows and Mac packages carry GPL builds of FFmpeg, so the release
 also carries their sources: `foon-VERSION-windows-ffmpeg-sources.tar`

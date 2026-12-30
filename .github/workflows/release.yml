@@ -13,7 +13,7 @@ on:
       only:
         description: Packages to build
         type: choice
-        options: [all, linux, windows, macos]
+        options: [all, linux, arch, arch-package, windows, macos]
         default: all
 
 env:
@@ -48,7 +48,7 @@ jobs:
       fail-fast: false
       matrix:
         arch: [x86_64, aarch64]
-        image: ['debian:13', 'ubuntu:24.04', 'ubuntu:26.04', 'fedora:44']
+        image: ['debian:13', 'ubuntu:24.04', 'ubuntu:26.04', 'ubuntu:26.10', 'fedora:44', 'fedora:45']
         include:
           - arch: x86_64
             runner: ubuntu-24.04
@@ -71,7 +71,15 @@ jobs:
             runner: ubuntu-24.04
             cross: riscv64
           - arch: riscv64
+            image: 'ubuntu:26.10'
+            runner: ubuntu-24.04
+            cross: riscv64
+          - arch: riscv64
             image: 'fedora:44'
+            runner: ubuntu-24.04
+            cross: riscv64
+          - arch: riscv64
+            image: 'fedora:45'
             runner: ubuntu-24.04
             cross: riscv64
     runs-on: ${{ matrix.runner }}
@@ -487,13 +495,40 @@ jobs:
             dist/*.dmg
             dist/*-library-sources.tar
 
-  arch:
-    # The PKGBUILD, built from this tree in a fresh Arch container as
-    # someone building it would, then installed and run.
-    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' }}
-    runs-on: ubuntu-24.04
+  raspberry-pi:
+    needs: linux
+    if: ${{ !cancelled() && (!inputs.only || inputs.only == 'all' || inputs.only == 'linux') }}
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-debian-13-aarch64
+          path: packages
+      - name: Install and run the package
+        run: |
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D packages -p 'gptpd*_arm64.deb'
+          gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" -R scrambletools/Linux-AVB-Endpoint \
+            -D packages -p 'avb-endpointd*_arm64.deb'
+          docker run --rm -v "$PWD:/work:ro" debian:13 /work/packaging/linux/check-raspberry-pi.sh /work/packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  arch:
+    # RISC-V builds through QEMU, which takes hours, so a tag leaves it out.
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arch' }}
+    name: arch (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ fromJSON(github.ref_type == 'tag' && '["x86_64", "aarch64"]' || '["x86_64", "aarch64", "riscv64"]') }}
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.arch == 'riscv64'
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: ${{ matrix.arch }}
       - name: Build, install and run the package
         run: |
           pkgver=$(sed -n 's/^pkgver=//p' packaging/arch/foon/PKGBUILD)
@@ -503,8 +538,64 @@ jobs:
             exit 1
           fi
           git archive --prefix="foon-$pkgver/" -o "foon-$pkgver.tar.gz" HEAD
-          docker run --rm -v "$PWD:/work" -w /work archlinux:latest \
+          image=$(packaging/arch/image.sh "$ARCH")
+          docker run --rm -v "$PWD:/work" -w /work "$image" \
             packaging/arch/build.sh "foon-$pkgver.tar.gz" dist-arch
+        env:
+          ARCH: ${{ matrix.arch }}
+
+  arch-package:
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'linux' || inputs.only == 'arch-package' }}
+    name: arch-package (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64, riscv64]
+    runs-on: ${{ matrix.arch == 'aarch64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.arch == 'riscv64'
+        uses: docker/setup-qemu-action@v3
+        with:
+          platforms: ${{ matrix.arch }}
+      - name: Build foon with its own FFmpeg
+        run: packaging/linux/build.sh debian:13 stage
+        env:
+          FOON_PACKAGE: arch
+          FOON_CROSS: ${{ matrix.arch == 'riscv64' && matrix.arch || '' }}
+      - name: Package
+        run: |
+          case $ARCH in x86_64) deb=amd64 ;; aarch64) deb=arm64 ;; *) deb=$ARCH ;; esac
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D recipes/gptpd -p PKGBUILD
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D stage -p "gptpd_*_$deb.deb"
+          gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" -R scrambletools/Linux-AVB-Endpoint \
+            -D recipes/avb-endpointd -p PKGBUILD -p avb-endpointd.install
+          gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" -R scrambletools/Linux-AVB-Endpoint \
+            -D stage -p "avb-endpointd_*_$deb.deb"
+          for helper in gptpd avb-endpointd; do
+            dpkg-deb --fsys-tarfile stage/"$helper"_*.deb >"stage/$helper.tar"
+          done
+          image=$(packaging/arch/image.sh "$(uname -m)")
+          docker run --rm -v "$PWD:/work" -w /work "$image" packaging/arch/package.sh "$ARCH" dist \
+            recipes/gptpd=stage/gptpd.tar recipes/avb-endpointd=stage/avb-endpointd.tar \
+            "packaging/arch/foon=$(echo stage/foon-*-stage-"$ARCH".tar)"
+          sudo chown -R "$(id -u):$(id -g)" dist
+          mv stage/*-library-sources.tar dist/
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Install and run
+        run: |
+          mkdir try
+          cp dist/*.pkg.tar.zst try/
+          packaging/linux/archives.sh try "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          docker run --rm -v "$PWD:/work" -w /work "$(packaging/arch/image.sh "$ARCH")" \
+            bash -c 'packaging/arch/check.sh try/*.tar.gz'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-package-${{ matrix.arch }}
+          path: dist/*
 
   aur:
     # The AUR package builds from GitHub's source archive of the tag; its
@@ -527,7 +618,7 @@ jobs:
 
   release:
     if: github.ref_type == 'tag'
-    needs: [linux, arch, aur, windows, windows-ffmpeg-sources, macos]
+    needs: [linux, raspberry-pi, arch, arch-package, aur, windows, windows-ffmpeg-sources, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -539,7 +630,7 @@ jobs:
       - name: Collect files and notes
         run: |
           mkdir -p upload
-          cp artifacts/linux-*/* artifacts/windows-*/* artifacts/macos-*/* upload/
+          cp artifacts/linux-*/* artifacts/arch-package-*/* artifacts/windows-*/* artifacts/macos-*/* upload/
           # The PKGBUILD, to build the Arch package.
           cp artifacts/aur/* upload/
           # avb-endpointd's packages, which the Linux packages depend on,

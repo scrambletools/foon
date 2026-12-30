@@ -275,17 +275,25 @@
   "page": "index.html",
   "text": "Arch"
  },
+ "8f634d5af47a": {
+  "page": "index.html",
+  "text": ".pkg.tar.zst: <span1></span1>"
+ },
+ "935672ae214b": {
+  "page": "index.html",
+  "text": "<code>tar xf foon-{v}-arch-*.tar.gz &amp;&amp; sh foon-{v}-arch-*/install.sh</code>"
+ },
  "8e22316ab7bd": {
   "page": "index.html",
   "text": "<a1>PKGBUILD</a1>: <span1></span1>"
  },
- "8dc159054b3e": {
+ "1188ab1ff25a": {
   "page": "index.html",
-  "text": "<code>makepkg -si</code> in a folder with it. It builds foon from source, as there is no prebuilt package"
+  "text": "<code>makepkg -si</code> in a folder with it. It builds foon from source"
  },
- "033fae6f14e6": {
+ "71f69dfd27bc": {
   "page": "index.html",
-  "text": "On Linux, foon needs avb-endpointd and gptpd, which no distribution carries yet: their packages are on the <a1>release page</a1> beside foon's, and the commands above install all three. On Arch, first build gptpd's <a2>PKGBUILD</a2>, then avb-endpointd's <a3>PKGBUILD</a3> with <a4>avb-endpointd.install</a4>, each with <code>makepkg -si</code>."
+  "text": "On Linux, foon needs avb-endpointd and gptpd, which no distribution carries yet: their packages are on the <a1>release page</a1> beside foon's, and the commands above install all three. To build foon from source on Arch, first build gptpd's <a2>PKGBUILD</a2>, then avb-endpointd's <a3>PKGBUILD</a3> with <a4>avb-endpointd.install</a4>, each with <code>makepkg -si</code>."
  },
  "90beae67117b": {
   "page": "index.html",

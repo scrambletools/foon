@@ -16,10 +16,13 @@
 # does, where no computer of its kind builds: on Debian and Ubuntu with
 # that architecture's libraries installed beside this one's, on Fedora in
 # a root of their own; foon runs here through QEMU, as binfmt_misc lets it.
+# FOON_PACKAGE=arch, on Debian, stages foon with its own FFmpeg for packaging/arch/package.sh.
 set -euo pipefail
 
 out=${1:?usage: build-package.sh OUT}
 cross=${FOON_CROSS:-}
+arch_package=
+[ "${FOON_PACKAGE:-}" != arch ] || arch_package=1
 root=$(cd "$(dirname "$0")/../.." && pwd)
 nfpm_version=${NFPM_VERSION:-2.43.0}
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/target}
@@ -35,6 +38,10 @@ debian | ubuntu)
         libswscale-dev libswresample-dev libpipewire-0.3-dev libasound2-dev
         libfontconfig1-dev libfreetype-dev libxkbcommon-dev libwayland-dev)
     tools=(build-essential clang libclang-dev pkg-config curl ca-certificates git file dpkg-dev)
+    if [ -n "$arch_package" ]; then
+        libraries=(libva-dev libdrm-dev "${libraries[@]:7}")
+        tools+=(cmake nasm patchelf autotools-dev)
+    fi
     if [ -n "$cross" ]; then
         dpkg --add-architecture "$cross"
         if [ "$ID" = ubuntu ]; then
@@ -178,6 +185,17 @@ SCRIPT
     binaries=$CARGO_TARGET_DIR/$target/release
 fi
 
+if [ -n "$arch_package" ]; then
+    ffmpeg=$CARGO_TARGET_DIR/ffmpeg-${cross:-native}
+    rm -rf "$ffmpeg"
+    "$root/packaging/arch/ffmpeg.sh" "$ffmpeg" "$cross"
+    gnu=$(dpkg-architecture ${cross:+-a"$cross"} -qDEB_HOST_GNU_TYPE 2>/dev/null)
+    export PKG_CONFIG_LIBDIR=$ffmpeg/lib/pkgconfig:/usr/lib/$gnu/pkgconfig:/usr/share/pkgconfig
+    export RUSTFLAGS="-C link-arg=-Wl,-rpath,/usr/lib/foon -C link-arg=-Wl,-rpath-link,$ffmpeg/lib"
+    mkdir -p /usr/lib/foon
+    cp -P "$ffmpeg"/lib/*.so.* /usr/lib/foon/
+fi
+
 # The installed copy, with its own settings and bus name, not a dev build.
 FOON_PRODUCTION=1 cargo build --release --locked --manifest-path "$root/Cargo.toml" \
     -p foon --bin foon "${targeting[@]}"
@@ -186,6 +204,16 @@ FOON_PRODUCTION=1 cargo build --release --locked --manifest-path "$root/Cargo.to
 work=$(mktemp -d)
 "$root/scripts/dist-install.sh" "$binaries" "$work/stage" /usr
 program=$work/stage/usr/bin/foon
+if [ -n "$arch_package" ]; then
+    mkdir -p "$work/stage/usr/lib" "$out"
+    cp -a /usr/lib/foon "$work/stage/usr/lib/"
+    cp -R "$ffmpeg/licenses/." "$work/stage/usr/share/licenses/foon/"
+    "${gnu}-strip" --strip-unneeded "$program" "$work"/stage/usr/lib/foon/*.so.*
+    tar -C "$work/stage" --owner=0 --group=0 -cf "$out/foon-$version-stage-$rpm_arch.tar" usr
+    tar -C "$ffmpeg/sources" -cf "$out/foon-$version-arch-library-sources.tar" .
+    ls -l "$out"
+    exit
+fi
 # The daemon at least as new as the library foon is built with.
 endpointd=$(sed -n -e 's/^avb-endpointd = "\([^"]*\)".*/\1/p' \
     -e 's/^avb-endpointd = {.*version = "\([^"]*\)".*/\1/p' "$root/Cargo.toml")
