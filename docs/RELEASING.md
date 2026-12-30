@@ -210,3 +210,24 @@ that the app, every library and the disk image are signed by it, that
 both are notarized with their tickets stapled, and that Gatekeeper
 accepts them. foon's updater installs only a notarized app from Scramble
 Tools' team, so an ad hoc release can't update anyone.
+
+## Outside pull requests
+
+`.github/workflows/cla.yml` asks everyone who wrote a commit in a pull
+request to accept `CLA.md`, records on the branch `cla-signatures` who
+did, and sets the check `cla`. It runs on each comment on a pull request
+and every six hours, or by hand (Actions, Contributor agreement, Run
+workflow).
+
+No outsider has accepted through it yet, so don't rely on the check
+alone. Before merging an outside pull request, also check by hand that:
+
+- each author, and anyone named in a `Co-authored-by` line, which the
+  check doesn't read, posted the sentence at the end of `CLA.md` as a
+  comment;
+- `cla-signatures` holds a file for each of them.
+
+The check doesn't stop a merge by itself. It stays failed on an outside
+pull request with a commit you made on GitHub's website, such as Update
+branch or a suggestion you applied, as GitHub's signature there doesn't
+prove who the author is. Look at that commit yourself before merging.
