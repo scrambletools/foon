@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.8.0] - 2026-12-29
+## [1.0.0] - 2026-12-30
 
 ### Added
 
@@ -42,7 +42,7 @@
 - An AVB stream that brings no picture for a second shows the other
   side's camera as off.
 - The Linux packages need avb-endpointd 0.8.0, and the release carries
-  it.
+  it with gptpd 0.2.5.
 - About foon on macOS names Scramble Tools LLC.
 
 ### Fixed
