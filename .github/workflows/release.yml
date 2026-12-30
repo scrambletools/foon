@@ -31,7 +31,7 @@ env:
   # gptpd's release and avb-endpointd's, whose Debian and RPM packages
   # this release carries too, as no distribution has them: the Linux
   # packages depend on avb-endpointd, which depends on gptpd.
-  GPTPD_VERSION: 0.2.4
+  GPTPD_VERSION: 0.2.5
   AVB_ENDPOINTD_VERSION: 0.8.0
 
 jobs:
