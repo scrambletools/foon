@@ -45,10 +45,6 @@ wildcards = "deny"
 yanked = "deny"
 # Only fail on unmaintained crates foon depends on directly.
 unmaintained = "workspace"
-ignore = [
-    # Another program of the same user can cut foon off from the session bus until foon restarts. Fixed only in zbus 6.9.0, and mundy, which iced uses, needs zbus 5.
-    { id = "RUSTSEC-2026-0724", reason = "fixed only in zbus 6; remove once mundy moves to it" },
-]
 
 [sources]
 unknown-registry = "deny"

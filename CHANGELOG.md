@@ -76,6 +76,9 @@
   the ring had any ready.
 - AVB calls to and from a computer went without sound once a controller
   had renamed its Call streams. foon now finds them whatever their names.
+- On Linux, another program of the same user could cut foon off from
+  D-Bus, crash it or use up its memory. foon now has zbus 5.19.2, which
+  fixes that.
 
 ## [0.7.0] - 2026-12-16
 
