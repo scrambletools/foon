@@ -251,8 +251,10 @@ Mac App Store, beside the disk images, which stay as they are. It builds
 foon again with `packaging/macos/app-store.sh`, for Apple Silicon and
 Intel in one app, uploads it, drafts the version on App Store Connect,
 waits for the owner's approval (see Approval above) and submits it to App
-Review. Apple publishes it as soon as it passes, so that approval is the
-last stop. Prereleases don't go. Run by hand without `send`, the workflow
+Review. Every version is set to "Manually release this version", so once
+Apple approves it, it waits in App Store Connect until the owner presses
+Release This Version; nothing here does that. A draft set any other way
+isn't submitted. Prereleases don't go. Run by hand without `send`, the workflow
 builds an unsigned package to try and sends nothing.
 
 The store takes only an app in App Sandbox, so its version differs from
@@ -292,5 +294,5 @@ the same ones; the profile is foon's alone.
 The first version goes by hand: add foon to App Store Connect as a macOS
 app with the ID `run.foon`, run the workflow with `send` to upload a
 build, then fill in the listing, the privacy answers and the encryption
-question there and submit it. The workflow drafts and submits updates once
-the store has a released version.
+question there, choose "Manually release this version" and submit it. The
+workflow drafts and submits updates once the store has a released version.
