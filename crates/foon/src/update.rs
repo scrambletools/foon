@@ -22,12 +22,24 @@ pub const APP: App = App {
     arch: Some(ARCH),
 };
 
-/// None for the Microsoft Store's copy, which the Store updates.
 pub fn app() -> App {
+    for_copy(APP, packaged())
+}
+
+/// The Microsoft Store updates its own copy, so foon's updater is off there.
+fn for_copy(app: App, packaged: bool) -> App {
     App {
-        production: APP.production && !packaged(),
-        ..APP
+        production: app.production && !packaged,
+        ..app
     }
+}
+
+pub fn run_helper() -> Option<i32> {
+    let app = app();
+    if !app.production {
+        return None;
+    }
+    scramble_ui::update::run_helper(&app)
 }
 
 #[allow(unsafe_code)]
@@ -43,4 +55,29 @@ fn packaged() -> bool {
     }
     #[cfg(not(windows))]
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use scramble_ui::update::{Error, Install, Updater, check};
+
+    use super::*;
+
+    const RELEASED: App = App {
+        production: true,
+        ..APP
+    };
+
+    #[test]
+    fn the_store_copy_never_updates_itself() {
+        let app = for_copy(RELEASED, true);
+        assert!(!Updater::new(app).shown());
+        assert_eq!(check(&app, &Install::Unknown), Err(Error::DevBuild));
+    }
+
+    #[test]
+    fn other_copies_keep_the_updater() {
+        assert!(!packaged());
+        assert!(for_copy(RELEASED, false).production);
+    }
 }
