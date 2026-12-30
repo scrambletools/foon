@@ -818,9 +818,9 @@
   "page": "specs.html",
   "text": "Linux"
  },
- "6456b5b05b07": {
+ "66a03ba2a8f1": {
   "page": "specs.html",
-  "text": "Debian 13, Ubuntu 24.04 and 26.04, Fedora 44, Arch; Wayland and X11"
+  "text": "Debian 13, Ubuntu 24.04, 26.04 and 26.10, Fedora 44 and 45, Arch; Wayland and X11"
  },
  "ae5ba4af13a1": {
   "page": "specs.html",
