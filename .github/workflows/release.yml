@@ -530,6 +530,7 @@ jobs:
             [ -e "$file" ] || continue
             mv "$file" "${file//'~'/.}"
           done
+          packaging/linux/archives.sh upload "${GITHUB_REF_NAME#v}"
           (cd upload && sha256sum * >SHA256SUMS)
           version=${GITHUB_REF_NAME#v}
           # This version's section of the changelog, without its heading.

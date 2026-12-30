@@ -8,6 +8,9 @@
   as ever, and calls on the AVB network show as unavailable, naming what
   to install. They come on by themselves once both are installed, with
   the settings they had.
+- For Debian, Ubuntu and Fedora there is one download for each system,
+  with foon, avb-endpointd and gptpd in it and a script that installs
+  them. It keeps an avb-endpointd or gptpd that is already newer.
 
 ## [0.8.0] - 2026-12-29
 

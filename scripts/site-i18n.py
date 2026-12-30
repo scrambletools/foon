@@ -530,6 +530,16 @@ def fill_release(out, release, pkgbuild, shown):
             for match, url in sorted(matches, key=rank)
         )
 
+    def with_archives(body, distro, distros):
+        """The row with foon's archives, which hold gptpd and avb-endpointd too, where the release has them."""
+        name = f"foon-{version}-{re.sub('^fc', 'fedora', distro)}-"
+        archives = [(match, files.get(f"{name}{match['arch']}.tar.gz")) for match, _ in distros[distro]]
+        if not all(url for _, url in archives):
+            return body
+        distros[distro] = archives
+        command = f"tar xf {name}*.tar.gz && sh {name}*/install.sh".replace("&", "&amp;")
+        return re.sub("<code>.*?</code>", f"<code>{command}</code>", body)
+
     def row(match):
         kind, body = match.group(1), match.group(2)
         if kind == "arch":
@@ -547,7 +557,8 @@ def fill_release(out, release, pkgbuild, shown):
                 distros.setdefault(entry[0]["distro"], []).append(entry)
             return "\n          ".join(
                 "<tr>"
-                + body.replace("<td data-release-label></td>", f"<td>{distro_label(distro)}</td>")
+                + with_archives(body, distro, distros)
+                .replace("<td data-release-label></td>", f"<td>{distro_label(distro)}</td>")
                 .replace("<span data-release-links></span>", links(distros[distro]))
                 .replace("{distro}", distro)
                 + "</tr>"

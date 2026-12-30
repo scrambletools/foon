@@ -16,7 +16,13 @@ release workflow, and drafts a GitHub release from a tag.
 The Linux packages depend on avb-endpointd, whose `avb-netraw` opens
 foon's raw sockets, and the release carries avb-endpointd's and gptpd's
 packages from their own releases, as no distribution has them
-(`AVB_ENDPOINTD_VERSION` and `GPTPD_VERSION` in the workflow). There is
+(`AVB_ENDPOINTD_VERSION` and `GPTPD_VERSION` in the workflow). The site
+offers one archive for each system and processor, such as
+`foon-X.Y.Z-ubuntu24.04-amd64.tar.gz`, with foon's package, the other two
+and `install.sh`, which installs them but keeps any that is installed in
+a newer version (`packaging/linux/archives.sh`). All the apps share
+`install.sh`, so foon's copy is not changed here alone. The single
+packages stay on the release for foon's updater. There is
 no plain archive or AppImage: neither could depend on the daemon, and
 either would hold one release's FFmpeg names.
 
