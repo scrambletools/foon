@@ -61,13 +61,10 @@ for file in "$app/Contents/MacOS/foon" "$frameworks"/*.dylib; do
             *) echo "$file links $library, outside macOS and the app" >&2; exit 1 ;;
         esac
     done
-    if { nm -u "$file"; strings -a "$file"; } | grep -E '^_(CGS[A-Z]|SLS[A-Z])|PrivateFrameworks|_wantsKeyDownForEvent|_(help|zoomIn|zoomOut|windowResize[A-Za-z]+)Cursor|busyButClickableCursor'; then
-        echo "$file uses private parts of macOS, which the store refuses" >&2
-        exit 1
-    fi
 done
 
 "$here/app-store-licenses.sh" "$app"
+"$here/private-apis.sh" "$app"
 
 cp -R "$out/ffmpeg-arm64/licenses/" "$licenses/"
 cp "$root"/LICENSE* "$root/docs/THIRD-PARTY.md" "$licenses/"
