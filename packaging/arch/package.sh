@@ -17,7 +17,7 @@ for pair in "$@"; do
     cat >>"$build/PKGBUILD" <<'RECIPE'
 if [ "$pkgname" = foon ]; then
     depends=("${depends[@]/#ffmpeg*/libva}" 'libdrm')
-    license=('(MIT OR Apache-2.0) AND GPL-2.0-or-later AND BSD-3-Clause')
+    license=("(${license[0]}) AND GPL-2.0-or-later AND BSD-3-Clause")
 fi
 makedepends=()
 options=('!strip' '!debug')
