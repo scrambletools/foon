@@ -259,9 +259,9 @@
   "page": "index.html",
   "text": ".deb: <span1></span1>"
  },
- "86a6723896b9": {
+ "3affcf265fc4": {
   "page": "index.html",
-  "text": "<code>sudo apt install ./gptpd_*.deb ./avb-endpointd_*.deb ./foon_{v}-1.{distro}_*.deb</code>"
+  "text": "<code>sudo apt install --no-remove ./gptpd_*.deb ./avb-endpointd_*.deb ./foon_{v}-1.{distro}_*.deb</code>"
  },
  "cce5a375a053": {
   "page": "index.html",
