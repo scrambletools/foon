@@ -127,7 +127,7 @@ def prepare(bundle, version, build, notes_file):
             sys.exit("Apple is still processing the build; run this again later")
         time.sleep(60)
     draft = next((each for each in versions(app) if state(each) in EDITABLE), None)
-    attributes = {"versionString": version, "releaseType": "AFTER_APPROVAL"}
+    attributes = {"versionString": version, "releaseType": "MANUAL", "earliestReleaseDate": None}
     if draft:
         call(
             "PATCH",
@@ -178,6 +178,8 @@ def submit(bundle, version, build):
         ),
         None,
     ) or sys.exit(f"App Store Connect has no draft of {version}")
+    if draft["attributes"]["releaseType"] != "MANUAL":
+        sys.exit(f"The draft of {version} would go on sale by itself after review, so it is not submitted")
     attached = call("GET", f"/v1/appStoreVersions/{draft['id']}/build").get("data")
     if not attached or attached["attributes"]["version"] != build:
         sys.exit(f"The draft of {version} does not hold build {build}, so it is not submitted")
@@ -210,7 +212,7 @@ def submit(bundle, version, build):
         f"/v1/reviewSubmissions/{submission}",
         {"data": {"type": "reviewSubmissions", "id": submission, "attributes": {"submitted": True}}},
     )
-    print(f"Submitted {bundle} {version}, build {build}, to App Review.")
+    print(f"Submitted {bundle} {version}, build {build}, to App Review. Once approved, it waits to be released by hand.")
 
 
 def main():
