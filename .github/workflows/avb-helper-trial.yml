@@ -2,6 +2,7 @@ name: AVB helper trial
 on:
   push:
     branches: [avb-helper-trial]
+    paths: ['trial/**']
 permissions:
   contents: read
 jobs:

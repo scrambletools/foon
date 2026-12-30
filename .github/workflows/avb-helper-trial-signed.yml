@@ -1,0 +1,63 @@
+name: AVB helper trial, signed
+on:
+  push:
+    branches: [avb-helper-trial]
+    paths: ['.github/workflows/avb-helper-trial-signed.yml']
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: macos-26
+    environment: release
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sign
+        env:
+          APP_P12: ${{ secrets.MACOS_APP_P12 }}
+          P12_PASSWORD: ${{ secrets.MACOS_P12_PASSWORD }}
+          IDENTITY: ${{ vars.MACOS_APP_IDENTITY }}
+        run: |
+          [ -n "$IDENTITY" ] && [ -n "$APP_P12" ] || { echo "::error::no signing identity here"; exit 1; }
+          keychain=$RUNNER_TEMP/signing.keychain-db
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          security create-keychain -p "$password" "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$APP_P12" | base64 --decode >"$RUNNER_TEMP/identity.p12"
+          security import "$RUNNER_TEMP/identity.p12" -k "$keychain" -f pkcs12 -P "$P12_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/identity.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" >/dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          team=$(sed -nE 's/.*\(([A-Z0-9]{10})\)$/\1/p' <<<"$IDENTITY")
+          [ -n "$team" ]
+          trial/build.sh "$RUNNER_TEMP/trial" "$team" "$IDENTITY"
+          tar -czf "$RUNNER_TEMP/trial.tar.gz" -C "$RUNNER_TEMP" trial
+      - if: always()
+        name: Remove the signing keychain
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -f "$RUNNER_TEMP/identity.p12"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial
+          path: ${{ runner.temp }}/trial.tar.gz
+          retention-days: 14
+      - run: trial/run.sh "$RUNNER_TEMP/trial" signed
+  run:
+    needs: sign
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: trial
+          path: ${{ runner.temp }}
+      - run: |
+          tar -xzf "$RUNNER_TEMP/trial.tar.gz" -C "$RUNNER_TEMP"
+          trial/run.sh "$RUNNER_TEMP/trial" signed
