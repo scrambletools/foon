@@ -14,7 +14,7 @@ fi
 if command -v apt-get >/dev/null; then
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -q
-    apt-get install -y -q --no-install-recommends xvfb xdotool dbus-daemon
+    apt-get install -y -q --no-install-recommends xvfb xdotool dbus-daemon procps
 elif command -v dnf >/dev/null; then
     dnf install -y -q xorg-x11-server-Xvfb xdotool dbus-daemon procps-ng util-linux
 else
