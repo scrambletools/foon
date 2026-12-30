@@ -52,7 +52,7 @@ app="$out/$name.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources/licenses/fonts"
 cp "$root/target/release/foon" "$app/Contents/MacOS/"
-cp "$root/LICENSE-MIT" "$root/LICENSE-APACHE" "$root/docs/THIRD-PARTY.md" \
+cp "$root/LICENSE" "$root/docs/THIRD-PARTY.md" \
     "$app/Contents/Resources/licenses/"
 cp "$root"/packaging/licenses/* "$app/Contents/Resources/licenses/fonts/"
 
@@ -207,7 +207,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>foon sends the microphone to the computer you're in a call with.</string>
     <key>NSCameraUsageDescription</key><string>foon sends the camera to the computer you're in a call with, while the call's camera is on, and shows it to you alone when you check how you look.</string>
-    <key>NSHumanReadableCopyright</key><string>© 2026 Scramble Tools LLC. MIT OR Apache-2.0</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Scramble Tools LLC. GPL-3.0-or-later</string>
 </dict>
 </plist>
 PLIST

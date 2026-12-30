@@ -35,6 +35,10 @@
 
 ### Changed
 
+- foon is now under the GNU General Public License, version 3 or later,
+  in place of the MIT License or the Apache License 2.0. Scramble Tools
+  also offers a commercial license, which COMMERCIAL.md describes.
+  Earlier versions keep their license.
 - AVB calls send a key picture at least once a second, at most 195,000
   octets a picture, and H.264 at no higher a level than the pictures
   need, as Basic Video asks. A picture that would be too late or too
