@@ -69,6 +69,14 @@
 - On an X11 desktop without libxkbcommon's X11 library, foon crashed as
   it started. Its Linux packages now ask for the X11 libraries it loads.
 
+### Known issues
+
+- On Linux, foon stops as it starts where Mesa's software Vulkan driver
+  draws its window on a processor without half-precision float
+  instructions: most RISC-V ones, and x86-64 ones from before about 2012.
+  Start it with `WGPU_BACKEND=gl foon`. A graphics card with a Vulkan
+  driver of its own shouldn't be affected.
+
 ## [0.7.0] - 2026-12-16
 
 foon's first release. It makes the video calls plaa made before plaa
