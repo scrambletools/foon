@@ -6,7 +6,7 @@ archive=${1:?usage: check.sh ARCHIVE}
 pacman -Syu --noconfirm --needed binutils
 unpacked=$(mktemp -d)
 tar -xf "$archive" -C "$unpacked"
-(set +o pipefail && yes | sh "$unpacked"/*/install.sh)
+(set +o pipefail && yes '' | sh "$unpacked"/*/install.sh)
 foon --version
 gptpd --version
 avb-endpointd --version
