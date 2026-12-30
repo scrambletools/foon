@@ -265,7 +265,10 @@ the disk image's:
   it downloads. VideoToolbox codes a Mac's calls.
 - It carries its own FFmpeg under the LGPL
   (`packaging/macos/app-store-ffmpeg.sh`), as the terms of the GPL, which
-  Homebrew's build is under, conflict with the store's.
+  Homebrew's build is under, conflict with the store's. The build stops
+  if a library with GPL parts, or any library but FFmpeg's, gets into the
+  app, or if FFmpeg lacks a codec calls need: H.264 through VideoToolbox
+  and Opus. x264 and x265 aren't among them.
 - Its settings are its own, in `~/Library/Containers/run.foon`.
 
 What's New shows `packaging/macos/whats-new/X.Y.Z.txt`, or "Improvements
