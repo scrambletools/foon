@@ -17,3 +17,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: trial/build.sh "$RUNNER_TEMP/trial" ADHOC00000 -
       - run: trial/run.sh "$RUNNER_TEMP/trial"
+      - if: always()
+        run: trial/real.sh "$RUNNER_TEMP/trial" "$(route -n get default | awk '/interface:/{print $2}')"

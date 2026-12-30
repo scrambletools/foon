@@ -12,4 +12,5 @@ size_t make_frame(uint8_t *frame, size_t size, const uint8_t *to, uint16_t type,
 int count_frames(int fd, u_int length, const uint8_t *to, double seconds);
 void measure_rate(int out, int in, u_int length, const uint8_t *to, double gigabits, int seconds);
 void hardware_address(const char *name, char *text, size_t size);
+void watch_port(int fd, u_int length, const uint8_t *own, double seconds);
 void report_avb(const char *name);

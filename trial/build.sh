@@ -22,3 +22,12 @@ codesign -f -o runtime "${stamp[@]}" -s "$identity" --entitlements "$out/app.ent
 codesign -f -o runtime "${stamp[@]}" -s "$identity" -i run.scramble.avb-trial.helper --entitlements "$out/helper.entitlements" "$out/helper"
 codesign --verify --strict --verbose=2 "$app" "$out/helper"
 echo "$team" >"$out/team"
+if [ "$identity" = - ]; then
+    allowed=$out/Allowed.app
+    rm -rf "$allowed"
+    cp -R "$app" "$allowed"
+    plutil -replace CFBundleIdentifier -string run.scramble.avb-trial.allowed "$allowed/Contents/Info.plist"
+    sed 's|</dict>|<key>com.apple.security.device.audio-video-bridging</key><true/></dict>|' "$out/app.entitlements" >"$out/allowed.entitlements"
+    codesign -f -o runtime --timestamp=none -s - --entitlements "$out/allowed.entitlements" "$allowed"
+    codesign -d --entitlements - "$allowed"
+fi

@@ -50,6 +50,13 @@ int set_filter(int fd, enum kind kind, const uint8_t *to) {
         BPF_STMT(BPF_RET + BPF_K, (u_int)-1),
         BPF_STMT(BPF_RET + BPF_K, 0),
     };
+    struct bpf_insn streams[] = {
+        BPF_JUMP(BPF_JMP + BPF_JEQ + BPF_K, 0x22f0, 0, 3),
+        BPF_STMT(BPF_LD + BPF_B + BPF_IND, 14),
+        BPF_JUMP(BPF_JMP + BPF_JGE + BPF_K, 0xfa, 1, 0),
+        BPF_STMT(BPF_RET + BPF_K, (u_int)-1),
+        BPF_STMT(BPF_RET + BPF_K, 0),
+    };
     struct bpf_insn nothing[] = {BPF_STMT(BPF_RET + BPF_K, 0)};
     struct bpf_insn program[16];
     u_int count = 0;
@@ -61,7 +68,7 @@ int set_filter(int fd, enum kind kind, const uint8_t *to) {
     switch (kind) {
         case CONTROL: ADD(control); break;
         case TIMING: ADD(timing); break;
-        case RECEIVE: ADD(receive); break;
+        case RECEIVE: if (to) { ADD(receive); } else { ADD(streams); } break;
         default: ADD(nothing); break;
     }
     struct bpf_program filter = {count, program};
@@ -150,6 +157,48 @@ int count_frames(int fd, u_int length, const uint8_t *to, double seconds) {
     }
     free(buffer);
     return count;
+}
+
+void watch_port(int fd, u_int length, const uint8_t *own, double seconds) {
+    static struct seen { uint8_t to[6], subtype, last; uint16_t type; bool mine; uint64_t count, bytes, gaps; } seen[64];
+    uint8_t *buffer = malloc(length);
+    __block int kinds = 0;
+    double end = now() + seconds;
+    while (now() < end) {
+        if (!readable(fd, end - now() > 0 ? end - now() : 0)) break;
+        if (read_frames(fd, buffer, length, ^(const uint8_t *frame, u_int size) {
+                if (size < 22) return;
+                int at = frame[12] == 0x81 && !frame[13] ? 16 : 12, i = 0;
+                uint16_t type = frame[at] << 8 | frame[at + 1];
+                uint8_t subtype = type == 0x22f0 ? frame[at + 2] : 0, number = frame[at + 4];
+                bool mine = !memcmp(frame + 6, own, 6);
+                for (; i < kinds; i++)
+                    if (!memcmp(seen[i].to, frame, 6) && seen[i].type == type && seen[i].subtype == subtype && seen[i].mine == mine) break;
+                if (i == 64) return;
+                if (i == kinds) {
+                    seen[kinds++] = (struct seen){.subtype = subtype, .type = type, .mine = mine, .last = number - 1};
+                    memcpy(seen[i].to, frame, 6);
+                }
+                seen[i].gaps += (uint8_t)(number - seen[i].last - 1);
+                seen[i].last = number;
+                seen[i].count++;
+                seen[i].bytes += size;
+            }) < 0) {
+            printf("  read: %s\n", strerror(errno));
+            break;
+        }
+    }
+    free(buffer);
+    if (!kinds) puts("  nothing came");
+    for (int i = 0; i < kinds; i++) {
+        struct seen *s = &seen[i];
+        printf("  to ");
+        if (s->to[0] & 1) printf("%02x:%02x:%02x:%02x:%02x:%02x", s->to[0], s->to[1], s->to[2], s->to[3], s->to[4], s->to[5]);
+        else printf("one device");
+        printf(", type %04x/%02x, from %s: %llu frames, %.1f Mbit/s", s->type, s->subtype, s->mine ? "this Mac" : "others", s->count, s->bytes * 8 / seconds / 1e6);
+        if (s->type == 0x22f0 && s->subtype < 0xfa) printf(", %llu missing by number", s->gaps);
+        puts("");
+    }
 }
 
 struct sending { int fd; const uint8_t *to; double gigabits; int seconds; uint32_t sent, refused; double took; };

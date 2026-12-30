@@ -104,9 +104,46 @@ static int over_socket(const char *path, const char *name) {
     return fd;
 }
 
+static int real_port(NSString *group, const char *port) {
+    service = [group stringByAppendingString:@".helper"];
+    puts("\n# Apple's AVB framework and Core Audio, from the app");
+    report_avb(port);
+    puts("\n# The helper over XPC");
+    connect_helper();
+    xpc_object_t where = ask("address", ^(xpc_object_t message) { xpc_dictionary_set_string(message, "port", port); });
+    unsigned int read[6] = {0};
+    uint8_t own[6];
+    if (!where || sscanf(xpc_dictionary_get_string(where, "address"), "%x:%x:%x:%x:%x:%x", read, read + 1, read + 2, read + 3, read + 4, read + 5) != 6) {
+        puts("STOP the helper gives no address");
+        return 1;
+    }
+    for (int i = 0; i < 6; i++) own[i] = read[i];
+    struct device control = get(port, CONTROL, NULL), timing_device = get(port, TIMING, NULL), streams = get(port, RECEIVE, NULL);
+    struct device devices[] = {control, timing_device, streams};
+    const char *names[] = {"Control", "Timing", "Streams"};
+    for (int i = 0; i < 3; i++) {
+        printf("\n# %s frames on the port, 12 s\n", names[i]);
+        struct device device = devices[i];
+        if (device.fd < 0) continue;
+        watch_port(device.fd, device.length, own, 12);
+        xpc_object_t lost = ask("lost", ^(xpc_object_t message) { xpc_dictionary_set_uint64(message, "number", device.number); });
+        if (lost) printf("  the helper counts %llu received, %llu lost\n", xpc_dictionary_get_uint64(lost, "received"), xpc_dictionary_get_uint64(lost, "lost"));
+    }
+    puts("\n# The network clock, from the helper");
+    for (int i = 0; i < 3; i++) {
+        xpc_object_t time = ask("clock", nil);
+        if (time) printf("  %s\n", xpc_dictionary_get_string(time, "clock"));
+        sleep(2);
+    }
+    ask("avb", ^(xpc_object_t message) { xpc_dictionary_set_string(message, "port", port); });
+    puts("\nDONE");
+    return 0;
+}
+
 int main(int argc, char **argv) {
     @autoreleasepool {
         setvbuf(stdout, NULL, _IONBF, 0);
+        if (argc == 4 && !strcmp(argv[1], "real")) return real_port(@(argv[2]), argv[3]);
         NSString *group = @(argv[1]);
         const char *a = argv[2], *b = argv[3], *real = argv[4];
         service = [group stringByAppendingString:@".helper"];
