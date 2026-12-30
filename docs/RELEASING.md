@@ -121,28 +121,35 @@ after a failure.
 
 foon is to go in the Omarchy Package Repository, which Install, Package
 in Omarchy's menu installs apps from. Its recipes are in
-[omarchy-pkgs](https://github.com/omacom/omarchy-pkgs). An app gets in,
-and is updated, by a pull request there, which one of its maintainers has
-to merge. foon is not in it yet.
+[omarchy-pkgs](https://github.com/omacom/omarchy-pkgs). An app gets in by
+a pull request there, which one of its maintainers has to merge. foon is
+not in it yet.
 
-`.github/workflows/omarchy.yml` prepares that pull request, but is
-switched off for now: no release starts it, and nothing is to be sent.
-Don't run it by hand either: where `OMARCHY_FORK` is set, it can push a
-branch to our fork of omarchy-pkgs. For a release, it:
+**The owner approves the first request, by opening that pull request.**
+Once Omarchy has foon, updates need no approval: its bot watches foon's
+GitHub releases, and opens and merges a pull request for each new version
+that builds. So publishing a release on GitHub is also what sends it to
+Omarchy. The bot ignores drafts and prereleases, and foon's releases are
+drafts until all their files are in them.
+
+The bot changes only the version and checksums. When a release changes
+the recipe, such as with a new dependency or build step, the owner opens
+a pull request with it, as at first.
+
+`.github/workflows/omarchy.yml` prepares those two kinds of pull request,
+but is switched off for now: no release starts it, and nothing is to be
+sent. Don't run it by hand either: where `OMARCHY_FORK` is set, it can
+push a branch to our fork of omarchy-pkgs. For a release, it:
 
 1. Takes the release's own `PKGBUILD`, for x86_64 and ARM64, into a copy
-   of omarchy-pkgs (`scripts/omarchy-recipe.py`).
+   of omarchy-pkgs (`scripts/omarchy-recipe.py`), the first time with the
+   watch the bot follows. It stops when Omarchy has that recipe already.
 2. Runs Omarchy's checks of a recipe, builds the package with Omarchy's
    tools on both architectures, foon's tests included, and installs, runs
    and removes the x86_64 one.
-3. Pushes the branch `foon-X.Y.Z` to our fork of omarchy-pkgs, and links
-   the filled-in form of the pull request in the run's summary.
-
-**The owner opens the pull request, which is the approval to publish that
-version.** The workflow has no credentials to open one. Omarchy's bot
-could follow foon's releases and merge them by itself; the recipe turns
-that off (`"sync": false`), as every version would go out without that
-approval.
+3. Pushes a branch to our fork of omarchy-pkgs, and links the filled-in
+   form of the pull request in the run's summary. The workflow has no
+   credentials to open it.
 
 foon's own PKGBUILD requires avb-endpointd, which requires gptpd. Omarchy
 has neither, so its recipe only suggests the two (`OPTIONAL` in the

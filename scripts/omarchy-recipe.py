@@ -8,25 +8,26 @@ the filled-in form of the pull request with it.
                           [--optional "PACKAGE: REASON"...]
     omarchy-recipe.py current --package NAME --pkgs CHECKOUT
     omarchy-recipe.py link --package NAME --recipe DIR --about FILE
-                          --head OWNER:REPO:BRANCH [--new] [--tested TEXT]
+                          --head OWNER:REPO:BRANCH --kind KIND [--tested TEXT]
 
 add copies the PKGBUILD in DIR, and the install script it names, to
 pkgbuilds/NAME, for the architectures Omarchy has. The first time it also
-writes .omarchy/package.json, which keeps Omarchy's bot from following
-the app's releases by itself: with "sync": false a version reaches
-Omarchy only by a pull request that a person opens. It names there each
---rebuild-on, whose new versions have Omarchy build the same version of
-the app again. After that Omarchy's own package.json stays. Each
+writes .omarchy/package.json, which has Omarchy's bot follow the app's
+GitHub releases by itself, and names each --rebuild-on, whose new versions
+have Omarchy build the same version of the app again. After that Omarchy's
+own package.json stays, and add is only for what the bot cannot do: a
+changed recipe. Each
 --optional is only suggested by Omarchy's recipe, for that reason, where
-the released one may require it. It stops when Omarchy has this version
-or a later one, and warns when its maintainers changed the recipe since --previous,
-the released recipe of the version they have, as add would undo that.
-It prints "new" or "update".
+the released one may require it. It stops when Omarchy has a later version,
+or this one with the same recipe, and warns when its maintainers changed
+the recipe since --previous, the released recipe of the version they have,
+as add would undo that. It prints "new", "update", or "recipe" where only
+the recipe changed.
 
 current prints the version Omarchy has, or nothing.
 
 link only prints the link: nothing here opens a pull request. The text is
-FILE's for a --new package, then what --tested says.
+FILE's for a new package, KIND being what add printed, then what --tested says.
 """
 
 import argparse
@@ -41,6 +42,7 @@ from pathlib import Path
 UPSTREAM = "omacom/omarchy-pkgs"
 BRANCH = "master"
 ARCHES = ("x86_64", "aarch64")
+TAGS = r"v(?P<version>[0-9]+(?:\.[0-9]+)*)"
 
 
 def field(recipe, name):
@@ -106,12 +108,24 @@ def warn_changes(previous, target, optional):
         path = target / name
         theirs = path.read_text() if path.exists() else ""
         diff = list(difflib.unified_diff(
-            text.splitlines(), theirs.splitlines(), f"released/{name}", f"omarchy/{name}", lineterm=""))
+            without_release(text).splitlines(), without_release(theirs).splitlines(), f"released/{name}", f"omarchy/{name}", lineterm=""))
         if diff:
             print(f"::warning::Omarchy changed {name} since the version they have was "
                   "released. The new recipe undoes that: carry it over first where it matters.",
                   file=sys.stderr)
             print("\n".join(diff), file=sys.stderr)
+
+
+def without_release(recipe):
+    return re.sub(r"^pkgrel=.*$", "", recipe, flags=re.M)
+
+
+def follow(recipe):
+    """The watch by which Omarchy's bot follows the app's releases."""
+    found = re.fullmatch(r"https://github\.com/([\w.-]+/[\w.-]+)", field(recipe, "url") or "")
+    if not found:
+        sys.exit("the PKGBUILD's url is no GitHub repository to follow")
+    return {"watch": {"github": found.group(1), "pattern": TAGS}}
 
 
 def add(args):
@@ -121,8 +135,18 @@ def add(args):
         sys.exit(f"the PKGBUILD is not {args.package}'s")
     version = field(new["PKGBUILD"], "pkgver")
     has = current(args.package, args.pkgs)
-    if has and number(has) >= number(version):
-        sys.exit(f"Omarchy has {args.package} {has}, so {version} is nothing new to it")
+    kind = "update" if has else "new"
+    if has and number(has) > number(version):
+        sys.exit(f"Omarchy has {args.package} {has}, which is later than {version}")
+    if has and number(has) == number(version):
+        kind = "recipe"
+        theirs = (target / "PKGBUILD").read_text()
+        others = all((target / name).exists() and (target / name).read_text() == text
+                     for name, text in new.items() if name != "PKGBUILD")
+        if others and without_release(theirs) == without_release(new["PKGBUILD"]):
+            sys.exit(f"Omarchy has {args.package} {has} with this recipe")
+        release = int(field(theirs, "pkgrel").split(".")[0]) + 1
+        new["PKGBUILD"] = re.sub(r"^pkgrel=.*$", f"pkgrel={release}", new["PKGBUILD"], flags=re.M)
     if has and args.previous:
         warn_changes(args.previous, target, args.optional)
     (target / ".omarchy").mkdir(parents=True, exist_ok=True)
@@ -130,22 +154,28 @@ def add(args):
         (target / name).write_text(text)
     metadata = target / ".omarchy" / "package.json"
     if not metadata.exists():
-        about = {"source": "local", "sync": False}
+        about = {"source": "local", "upstream": follow(new["PKGBUILD"])}
         if args.rebuild_on:
             about["rebuild_on"] = args.rebuild_on
         metadata.write_text(json.dumps(about, indent=2) + "\n")
-    elif json.loads(metadata.read_text()).get("sync") is not False:
-        print("::warning::Omarchy's package.json lets its bot follow releases by itself, "
-              "without anyone's approval of a version", file=sys.stderr)
-    print("update" if has else "new")
+    elif json.loads(metadata.read_text()).get("sync") is False:
+        print("::warning::Omarchy's package.json keeps its bot from following releases",
+              file=sys.stderr)
+    print(kind)
 
 
 def link(args):
     recipe = (args.recipe / "PKGBUILD").read_text()
     version = field(recipe, "pkgver")
-    title = f"Add {args.package} {version}" if args.new else f"{args.package}: update to {version}"
-    parts = [args.about.read_text().strip()] if args.new else [
-        f"Updates {args.package} to [{version}]({field(recipe, 'url')}/releases/tag/v{version})."]
+    release = f"[{version}]({field(recipe, 'url')}/releases/tag/v{version})"
+    title, text = {
+        "new": (f"Add {args.package} {version}", args.about.read_text().strip()),
+        "update": (f"{args.package}: update to {version}",
+                   f"Updates {args.package} to {release}, whose recipe changed."),
+        "recipe": (f"{args.package}: update the recipe of {version}",
+                   f"Brings the recipe to the one released with {release}."),
+    }[args.kind]
+    parts = [text]
     if args.tested:
         parts.append(args.tested)
     query = urllib.parse.urlencode(
@@ -171,7 +201,7 @@ def main():
         if name == "link":
             command.add_argument("--about", type=Path, required=True)
             command.add_argument("--head", required=True)
-            command.add_argument("--new", action="store_true")
+            command.add_argument("--kind", choices=("new", "update", "recipe"), required=True)
             command.add_argument("--tested")
     args = parser.parse_args()
     if args.run:

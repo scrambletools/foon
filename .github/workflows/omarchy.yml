@@ -1,6 +1,6 @@
 name: Omarchy
 
-# Switched off: no release starts this for now; see docs/RELEASING.md.
+# For the first request and changed recipes; switched off for now, see docs/RELEASING.md.
 on:
   workflow_dispatch:
     inputs:
@@ -85,6 +85,7 @@ jobs:
         run: |
           case $KIND in
           new) subject="Add $PACKAGE $VERSION" ;;
+          recipe) subject="$PACKAGE: update the recipe of $VERSION" ;;
           *) subject="$PACKAGE: update to $VERSION" ;;
           esac
           docker run --rm -v "$PWD/pkgs:/pkgs" -w /pkgs -e PACKAGE -e OWNER="$(id -u):$(id -g)" \
@@ -211,6 +212,7 @@ jobs:
             exit 0
           fi
           branch=$PACKAGE-$VERSION
+          [ "$KIND" != recipe ] || branch+=-recipe
           key=$RUNNER_TEMP/omarchy-fork
           trap 'rm -f "$key"' EXIT
           (umask 077 && printf '%s\n' "$FORK_KEY" >"$key")
@@ -232,10 +234,8 @@ jobs:
             git push "$fork" "$branch"
             cd ..
           fi
-          new=()
-          [ "$KIND" != new ] || new=(--new)
           link=$(scripts/omarchy-recipe.py link --package "$PACKAGE" --recipe out/recipe \
-            --about packaging/omarchy/about.md --head "${FORK%%/*}:${FORK#*/}:$branch" "${new[@]}" \
+            --about packaging/omarchy/about.md --head "${FORK%%/*}:${FORK#*/}:$branch" --kind "$KIND" \
             --tested "Tested: \`bin/build\` builds it for x86_64 and aarch64, running its tests, and the x86_64 package installs, runs and uninstalls in a fresh Arch container.")
           {
             echo "## $PACKAGE $VERSION is ready for Omarchy, and waits for you"
