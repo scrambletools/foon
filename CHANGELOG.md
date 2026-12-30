@@ -62,6 +62,8 @@
 - On Linux, another program of the same user could cut foon off from
   D-Bus, crash it or use up its memory. foon now has zbus 5.19.2, which
   fixes that.
+- On an X11 desktop without libxkbcommon's X11 library, foon crashed as
+  it started. Its Linux packages now ask for the X11 libraries it loads.
 
 ## [0.7.0] - 2026-12-16
 
