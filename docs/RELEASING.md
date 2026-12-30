@@ -52,9 +52,7 @@ repository secret; its public half is `KEY` in `crates/foon/src/update.rs`.
 5. Approve the winget and Microsoft Store updates, which publishing
    prepares, and check that they went through (see
    [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
-6. Omarchy: once it is set up, publishing the release prepares it, and
-   the owner opens the pull request from the link in the run's summary.
-   See [Omarchy](#omarchy).
+6. Omarchy: nothing to do yet. See [Omarchy](#omarchy).
 
 ## winget and the Microsoft Store
 
@@ -121,40 +119,21 @@ after a failure.
 
 ## Omarchy
 
-Omarchy installs apps from its own package repository, whose recipes are
-in [omarchy-pkgs](https://github.com/omacom/omarchy-pkgs). An app gets
-in, and is updated, by a pull request there, which one of its maintainers
-has to merge. `.github/workflows/omarchy.yml`, which follows triib's,
-prepares that pull request for each release and stops:
+foon is to reach Omarchy through the AUR, from which people add apps
+after installing it (Install, AUR in its menu), and not through
+[omarchy-pkgs](https://github.com/omacom/omarchy-pkgs), the repository
+Omarchy ships its own software from. foon is not submitted to the AUR
+yet, and publishing a release sends nothing there. Each version will wait
+for the owner's approval.
 
-1. It takes the release's own `PKGBUILD`, for x86_64 and ARM64, into a
-   copy of omarchy-pkgs (`scripts/omarchy-recipe.py`).
-2. It runs Omarchy's checks of a recipe, builds the package with
-   Omarchy's tools on both architectures, foon's tests included, and
-   installs, runs and removes the x86_64 one.
-3. It pushes the branch `foon-X.Y.Z` to our fork of omarchy-pkgs, and the
-   run's summary links the filled-in form of the pull request.
+The release's `PKGBUILD` is the one the AUR is to get. foon depends on
+avb-endpointd, which depends on gptpd, and Arch has neither, so both have
+to be in the AUR before foon.
 
-**The owner opens the pull request, which is the approval to publish that
-version**, so this does not go through `store-approval.yml` too. The
-workflow has no credentials to open one. Omarchy's bot could follow
-foon's releases and merge them by itself; the recipe turns that off
-(`"sync": false`), as every version would go out without that approval.
-
-foon depends on avb-endpointd, which depends on gptpd. Until Omarchy has
-both, the workflow only builds them with foon, to try it, and offers
-nothing: they go in first, gptpd before avb-endpointd, each with a pull
-request of its own, from the recipes in the run's `omarchy-recipe`
-artifact. Later versions of the two are sent the same way, before a foon
-that needs them.
-
-It needs the variable `OMARCHY_FORK`, our fork as `owner/omarchy-pkgs`,
-and the secret `OMARCHY_FORK_KEY`, the private half of an SSH key which
-that fork has as a deploy key with write access. One fork and its key
-serve every app of ours, so both are kept on the GitHub organization.
-Without the variable, publishing a release prepares nothing. By hand,
-`gh workflow run omarchy.yml -f tag=vX.Y.Z` tries any release, and leaves
-the recipe as a patch in the run's artifacts.
+`.github/workflows/omarchy.yml`, with `scripts/omarchy-recipe.py` and
+`packaging/omarchy/`, was made for omarchy-pkgs and is on hold: no
+release starts it. Don't run it by hand: where `OMARCHY_FORK` is set, it
+pushes a branch to our fork of omarchy-pkgs.
 
 ## Windows code signing
 

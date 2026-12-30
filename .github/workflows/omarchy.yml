@@ -1,21 +1,7 @@
 name: Omarchy
 
-# Prepares each release for Omarchy's package repository
-# (docs/RELEASING.md, "Omarchy"): puts the release's PKGBUILD into
-# omarchy-pkgs, checks it with their own tests, builds it with their own
-# tools, tries the package, and pushes a branch to our fork of theirs. It
-# stops there. The run's summary has the link to the filled-in pull
-# request, which a person opens: nothing here can.
-#
-# A release starts it once the variable OMARCHY_FORK names the fork. By
-# hand it runs without one too, and leaves the commit as a patch.
-#
-# It follows triib's workflow. foon also needs packages of ours that
-# Omarchy may not have yet: those are built with it, to try it, but foon
-# is only offered once Omarchy has them.
+# On hold: foon goes to the AUR instead, so no release starts this; see docs/RELEASING.md.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
@@ -43,9 +29,6 @@ env:
 
 jobs:
   recipe:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (vars.OMARCHY_FORK != '' && !github.event.release.prerelease)
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.recipe.outputs.version }}
@@ -58,7 +41,7 @@ jobs:
         id: recipe
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          TAG: ${{ inputs.tag }}
         run: |
           fetch() { # REPOSITORY TAG DIR FILE...
             local repo=$1 tag=$2 dir=$3 file
