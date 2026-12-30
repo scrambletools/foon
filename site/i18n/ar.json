@@ -200,7 +200,7 @@
  "2aee1b9d4885": "المعالجات",
  "0a999012ffb8": "الحزم",
  "83ad8510bbd3": "Linux",
- "6456b5b05b07": "Debian 13 وUbuntu 24.04 و26.04 وFedora 44 وArch؛ Wayland وX11",
+ "66a03ba2a8f1": "Debian 13 وUbuntu 24.04 و26.04 و26.10 وFedora 44 و45 وArch؛ Wayland وX11",
  "ae5ba4af13a1": "x86_64، ARM64، RISC-V",
  "d270cea31435": ".deb و.rpm لكل إصدار، وPKGBUILD لـ Arch",
  "26d9c28d789c": "Windows",

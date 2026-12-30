@@ -200,7 +200,7 @@
  "2aee1b9d4885": "প্রসেসর",
  "0a999012ffb8": "প্যাকেজ",
  "83ad8510bbd3": "Linux",
- "6456b5b05b07": "Debian 13, Ubuntu 24.04 ও 26.04, Fedora 44, Arch; Wayland ও X11",
+ "66a03ba2a8f1": "Debian 13, Ubuntu 24.04, 26.04 ও 26.10, Fedora 44 ও 45, Arch; Wayland ও X11",
  "ae5ba4af13a1": "x86_64, ARM64, RISC-V",
  "d270cea31435": "প্রতিটি রিলিজের জন্য .deb ও .rpm, Arch-এর জন্য PKGBUILD",
  "26d9c28d789c": "Windows",

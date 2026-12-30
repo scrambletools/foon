@@ -200,7 +200,7 @@
  "2aee1b9d4885": "Processorer",
  "0a999012ffb8": "Pakker",
  "83ad8510bbd3": "Linux",
- "6456b5b05b07": "Debian 13, Ubuntu 24.04 og 26.04, Fedora 44, Arch; Wayland og X11",
+ "66a03ba2a8f1": "Debian 13, Ubuntu 24.04, 26.04 og 26.10, Fedora 44 og 45, Arch; Wayland og X11",
  "ae5ba4af13a1": "x86_64, ARM64, RISC-V",
  "d270cea31435": ".deb og .rpm til hver version, PKGBUILD til Arch",
  "26d9c28d789c": "Windows",
