@@ -44,6 +44,12 @@ grep -qx '#define FFMPEG_LICENSE "LGPL version 2.1 or later"' config.h || {
     echo "app-store-ffmpeg.sh: this FFmpeg is not under the LGPL 2.1" >&2
     exit 1
 }
+for part in H264_VIDEOTOOLBOX_ENCODER H264_DECODER LIBOPUS_ENCODER LIBOPUS_DECODER; do
+    grep -qx "#define CONFIG_$part 1" config_components.h || {
+        echo "app-store-ffmpeg.sh: this FFmpeg has no $part, which calls need" >&2
+        exit 1
+    }
+done
 make -j "$jobs"
 make install
 
