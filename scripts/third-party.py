@@ -32,7 +32,7 @@ BUNDLED = [
     ("OpenH264", "BSD-2-Clause, with Cisco's AVC/H.264 patent license for its builds", "codes call pictures where no hardware encoder can; never shipped, downloaded from Cisco when Settings turn it on", "https://www.openh264.org/BINARY_LICENSE.txt"),
     ("Roboto Flex", "OFL-1.1", "interface font, from scramble-ui", "https://github.com/googlefonts/roboto-flex"),
     ("Material Symbols Rounded", "Apache-2.0", "icons, from scramble-ui", "https://github.com/google/material-design-icons"),
-    ("iced_graphics, iced_widget", "MIT", "with right to left text input patches, from scramble-ui's vendor/", "https://github.com/iced-rs/iced"),
+    ("iced_graphics, iced_wgpu, iced_widget, iced_winit", "MIT", "with patches from scramble-ui's vendor/", "https://github.com/iced-rs/iced"),
     ("KDE's window blur protocol", "LGPL-2.1-or-later", "a description compiled in on Linux with wayland-protocols-plasma, for winit", "https://invent.kde.org/libraries/plasma-wayland-protocols"),
     ("winit", "Apache-2.0", "with patches from scramble-ui's vendor/", "https://github.com/rust-windowing/winit"),
 ]

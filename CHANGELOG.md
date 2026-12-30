@@ -19,6 +19,13 @@
   with foon, avb-endpointd and gptpd in it and a script that installs
   them. It keeps an avb-endpointd or gptpd that is already newer.
 
+### Fixed
+
+- On Linux, foon stopped as it started where Mesa's software Vulkan
+  driver draws it on a processor without half-precision floats, as on
+  RISC-V and on PCs from before about 2012. `WGPU_BACKEND=gl` is no
+  longer needed there.
+
 ## [1.0.0] - 2026-12-30
 
 ### Added
