@@ -30,6 +30,7 @@ pub fn app() -> App {
     }
 }
 
+#[allow(unsafe_code)]
 fn packaged() -> bool {
     #[cfg(windows)]
     {
