@@ -47,18 +47,24 @@ repository secret; its public half is `KEY` in `crates/foon/src/update.rs`.
    `Cargo.lock` follows.
 2. Write the version's section in `CHANGELOG.md`, as `## [X.Y.Z]`; the
    release notes are taken from it, or made by GitHub when there is none.
-3. Try the packaging without releasing: run the Release workflow by hand
+3. Check the helpers the release carries, `AVB_ENDPOINTD_VERSION` and
+   `GPTPD_VERSION` in `release.yml`: avb-endpointd 0.8.0 or later, and
+   neither older than the one in triib's or plaa's current release
+   (`release.yml` at triib's latest tag, `SHA256SUMS` on plaa's latest
+   release). Where a newer one is already installed, apt refuses to go
+   back to an older one, and foon's own updater then fails to update foon.
+4. Try the packaging without releasing: run the Release workflow by hand
    (Actions, Release, Run workflow), or one system's packages with
    `gh workflow run release.yml -f only=windows`.
-4. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
+5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
    checks that the tag matches `Cargo.toml`, builds the packages and
    drafts the release. Check the draft and publish it. The manifest is
    signed when the draft is made, so the draft's files must not be
    swapped afterwards.
-5. Approve the winget and Microsoft Store updates, which publishing
+6. Approve the winget and Microsoft Store updates, which publishing
    prepares, and check that they went through (see
    [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
-6. Omarchy: nothing to do yet. See [Omarchy](#omarchy).
+7. Omarchy: nothing to do yet. See [Omarchy](#omarchy).
 
 ## winget and the Microsoft Store
 
