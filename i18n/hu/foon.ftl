@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } sehol sem szól: { $error }
 settings-avb-call-name = Név a hívásokban
 settings-avb-call-name-note = Ezen a néven látják ezt a gépet a többiek. Üresen a számítógép neve, { $name }.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
+avb-not-installed = Nem érhető el. A hálózat számítógépeinek hívásához telepítsd a foon.run oldalról: { $packages }.
 
 ## foon's own
 

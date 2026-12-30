@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } 沒有在任何地方播放：{ $er
 settings-avb-call-name = 通話中的名稱
 settings-avb-call-name-note = 其他電腦看到的這台電腦名稱。留空則使用這台電腦的名稱 { $name }。
 avb-could-not-start = 無法使用 { $interface }：{ $error }
+avb-not-installed = 無法使用。若要撥打給此網路上的電腦，請從 foon.run 安裝 { $packages }。
 
 ## foon's own
 

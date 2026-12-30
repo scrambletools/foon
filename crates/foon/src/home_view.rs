@@ -130,6 +130,9 @@ fn avb_body(foon: &Foon, fill: bool) -> Element<'_, HomeAction> {
             note(supporting)
         }
     };
+    if let Some(said) = foon.avb_unavailable() {
+        return empty(Icon::VideocamOff, crate::fl!("settings-avb-calls"), said);
+    }
     // Windows has no AVB, so no settings to point at, and it finds no one.
     if !foon.settings.calls && !cfg!(windows) {
         return empty(

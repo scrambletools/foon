@@ -5,6 +5,7 @@ the filled-in form of the pull request with it.
 
     omarchy-recipe.py add --package NAME --recipe DIR --pkgs CHECKOUT
                           [--previous DIR] [--rebuild-on LIBRARY...]
+                          [--optional "PACKAGE: REASON"...]
     omarchy-recipe.py current --package NAME --pkgs CHECKOUT
     omarchy-recipe.py link --package NAME --recipe DIR --about FILE
                           --head OWNER:REPO:BRANCH [--new] [--tested TEXT]
@@ -15,8 +16,10 @@ writes .omarchy/package.json, which keeps Omarchy's bot from following
 the app's releases by itself: with "sync": false a version reaches
 Omarchy only by a pull request that a person opens. It names there each
 --rebuild-on, whose new versions have Omarchy build the same version of
-the app again. After that Omarchy's own package.json stays. It stops when Omarchy has this version or a later
-one, and warns when its maintainers changed the recipe since --previous,
+the app again. After that Omarchy's own package.json stays. Each
+--optional is only suggested by Omarchy's recipe, for that reason, where
+the released one may require it. It stops when Omarchy has this version
+or a later one, and warns when its maintainers changed the recipe since --previous,
 the released recipe of the version they have, as add would undo that.
 It prints "new" or "update".
 
@@ -52,6 +55,20 @@ def number(version):
     return tuple(int(part) for part in version.split("."))
 
 
+def suggest(recipe, optional):
+    for text in reversed(optional):
+        name = re.escape(text.split(":")[0])
+        recipe = re.sub(
+            rf"^(depends=\([^)]*?)\s*'{name}(?:[<>=][^']*)?'", r"\1", recipe, flags=re.M)
+        if re.search(rf"^optdepends=\([^)]*'{name}[:<>=']", recipe, re.M):
+            continue
+        recipe, added = re.subn(
+            r"^optdepends=\(", lambda _: f"optdepends=('{text}'\n            ", recipe, count=1, flags=re.M)
+        if not added:
+            sys.exit("the PKGBUILD has no optdepends=()")
+    return recipe
+
+
 def for_omarchy(recipe):
     """The released recipe, for the architectures Omarchy builds."""
     found = re.search(r"^arch=\(([^)]*)\)", recipe, re.M)
@@ -66,12 +83,12 @@ def for_omarchy(recipe):
     return recipe[: found.start()] + line + recipe[found.end() :]
 
 
-def files(directory):
+def files(directory, optional=()):
     """What Omarchy gets of the recipe in directory: name to text."""
     recipe = (directory / "PKGBUILD").read_text()
     if re.search(r"^\s*(\w+sums(_\w+)?=\()?\s*'SKIP'", recipe, re.M):
         sys.exit("the PKGBUILD leaves a checksum out: use the one of a release")
-    result = {"PKGBUILD": for_omarchy(recipe)}
+    result = {"PKGBUILD": suggest(for_omarchy(recipe), optional)}
     install = field(recipe, "install")
     if install:
         result[install] = (directory / install).read_text()
@@ -83,9 +100,9 @@ def current(package, pkgs):
     return field(path.read_text(), "pkgver") if path.exists() else None
 
 
-def warn_changes(previous, target):
+def warn_changes(previous, target, optional):
     """Says what Omarchy changed in the recipe we sent them last."""
-    for name, text in files(previous).items():
+    for name, text in files(previous, optional).items():
         path = target / name
         theirs = path.read_text() if path.exists() else ""
         diff = list(difflib.unified_diff(
@@ -99,7 +116,7 @@ def warn_changes(previous, target):
 
 def add(args):
     target = args.pkgs / "pkgbuilds" / args.package
-    new = files(args.recipe)
+    new = files(args.recipe, args.optional)
     if field(new["PKGBUILD"], "pkgname") != args.package:
         sys.exit(f"the PKGBUILD is not {args.package}'s")
     version = field(new["PKGBUILD"], "pkgver")
@@ -107,7 +124,7 @@ def add(args):
     if has and number(has) >= number(version):
         sys.exit(f"Omarchy has {args.package} {has}, so {version} is nothing new to it")
     if has and args.previous:
-        warn_changes(args.previous, target)
+        warn_changes(args.previous, target, args.optional)
     (target / ".omarchy").mkdir(parents=True, exist_ok=True)
     for name, text in new.items():
         (target / name).write_text(text)
@@ -150,6 +167,7 @@ def main():
         if name == "add":
             command.add_argument("--previous", type=Path)
             command.add_argument("--rebuild-on", nargs="+", metavar="LIBRARY")
+            command.add_argument("--optional", nargs="+", default=[], metavar="PACKAGE: REASON")
         if name == "link":
             command.add_argument("--about", type=Path, required=True)
             command.add_argument("--head", required=True)

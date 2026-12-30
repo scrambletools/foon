@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } no sona enlloc: { $error }
 settings-avb-call-name = Nom a les trucades
 settings-avb-call-name-note = Com veuen aquest ordinador els altres. Si el deixes buit, és el nom d’aquest ordinador, { $name }.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
+avb-not-installed = No disponible. Per trucar als ordinadors d’aquesta xarxa, instal·la { $packages } des de foon.run.
 
 ## foon's own
 

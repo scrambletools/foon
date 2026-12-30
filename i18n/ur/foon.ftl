@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } کہیں نہیں چل رہا: { $e
 settings-avb-call-name = کالوں میں نام
 settings-avb-call-name-note = وہ نام جس سے دوسرے کمپیوٹر اسے دیکھتے ہیں۔ خالی چھوڑیں تو یہ اس کمپیوٹر کا نام ہے، { $name }۔
 avb-could-not-start = { $interface } استعمال نہیں کیا جا سکا: { $error }
+avb-not-installed = دستیاب نہیں۔ اس نیٹ ورک کے کمپیوٹرز کو کال کرنے کے لیے foon.run سے { $packages } انسٹال کریں۔
 
 ## foon's own
 

@@ -144,12 +144,11 @@ could follow foon's releases and merge them by itself; the recipe turns
 that off (`"sync": false`), as every version would go out without that
 approval.
 
-foon depends on avb-endpointd, which depends on gptpd. Until Omarchy has
-both, the workflow only builds them with foon, to try it, and offers
-nothing: they go in first, gptpd before avb-endpointd, each with a pull
-request of its own, from the recipes in the run's `omarchy-recipe`
-artifact. Later versions of the two are sent the same way, before a foon
-that needs them.
+foon's own PKGBUILD requires avb-endpointd, which requires gptpd. Omarchy
+has neither, so its recipe only suggests the two (`OPTIONAL` in the
+workflow): without them foon makes internet calls and shows AVB calls as
+unavailable. foon 0.8.0 does not do that yet, so the first version for
+Omarchy is the one after it, and the workflow refuses an earlier one.
 
 Pushing needs the variable `OMARCHY_FORK`, our fork as
 `owner/omarchy-pkgs`, and the secret `OMARCHY_FORK_KEY`, the private half

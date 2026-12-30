@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } não toca em lugar nenhum: { $error
 settings-avb-call-name = Nome nas chamadas
 settings-avb-call-name-note = Como os outros computadores veem este. Se ficar vazio, é o nome deste computador, { $name }.
 avb-could-not-start = Não foi possível usar { $interface }: { $error }
+avb-not-installed = Indisponível. Para ligar para os computadores desta rede, instale { $packages } em foon.run.
 
 ## foon's own
 

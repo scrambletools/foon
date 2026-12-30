@@ -114,6 +114,15 @@ fn switch_row<'a>(
     on: bool,
     toggled: fn(bool) -> SettingsMessage,
 ) -> Element<'a, SettingsMessage> {
+    switch_row_maybe(title, explanation, on, Some(toggled))
+}
+
+fn switch_row_maybe<'a>(
+    title: String,
+    explanation: String,
+    on: bool,
+    toggled: Option<fn(bool) -> SettingsMessage>,
+) -> Element<'a, SettingsMessage> {
     row![
         column![
             scramble_ui::styled(title, Type::BodyLarge),
@@ -121,7 +130,10 @@ fn switch_row<'a>(
         ]
         .spacing(2)
         .width(Fill),
-        toggler(on).on_toggle(toggled).size(28).style(style::switch),
+        toggler(on)
+            .on_toggle_maybe(toggled)
+            .size(28)
+            .style(style::switch),
     ]
     .spacing(16)
     .align_y(Center)
@@ -435,6 +447,14 @@ impl Foon {
 
     /// The AVB calls switch, their interface and camera, and what keeps them from sound.
     fn network_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
+        if let Some(said) = self.avb_unavailable() {
+            return column![switch_row_maybe(
+                crate::fl!("settings-avb-calls"),
+                said,
+                false,
+                None
+            )];
+        }
         let mut content = column![switch_row(
             crate::fl!("settings-avb-calls"),
             if cfg!(target_os = "macos") {

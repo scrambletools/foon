@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } hiçbir yerde çalınmıyor: { $err
 settings-avb-call-name = Aramalardaki ad
 settings-avb-call-name-note = Diğer bilgisayarların bunu gördüğü ad. Boş bırakılırsa bu bilgisayarın adıdır, { $name }.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
+avb-not-installed = Kullanılamıyor. Bu ağdaki bilgisayarları aramak için foon.run adresinden { $packages } yükleyin.
 
 ## foon's own
 

@@ -6,6 +6,7 @@
 #[cfg(target_os = "linux")]
 mod activation;
 mod app;
+mod avb_helpers;
 mod call_view;
 mod camera;
 mod home_view;

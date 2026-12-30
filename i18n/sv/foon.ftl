@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } spelas inte upp någonstans: { $err
 settings-avb-call-name = Namn i samtal
 settings-avb-call-name-note = Namnet andra datorer ser den här under. Tomt blir det datorns namn, { $name }.
 avb-could-not-start = Det gick inte att använda { $interface }: { $error }
+avb-not-installed = Inte tillgängligt. Installera { $packages } från foon.run för att ringa datorerna i det här nätverket.
 
 ## foon's own
 

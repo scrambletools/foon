@@ -20,11 +20,10 @@ env:
   PACKAGE: foon
   RECIPE_FILES: PKGBUILD
   REBUILD_ON: ffmpeg
-  # Our packages it depends on, in the order they build: each one's name,
-  # repository, what its tags have before the version, and its files.
-  NEEDS: |
-    gptpd scrambletools/gptp v PKGBUILD
-    avb-endpointd scrambletools/Linux-AVB-Endpoint avb-endpointd-v PKGBUILD avb-endpointd.install
+  # What Omarchy's recipe only suggests, one to a line.
+  OPTIONAL: |
+    avb-endpointd: calls over an AVB network, with gptpd
+    gptpd: calls over an AVB network, with avb-endpointd
   UPSTREAM: https://github.com/omacom/omarchy-pkgs.git
 
 jobs:
@@ -34,7 +33,6 @@ jobs:
       version: ${{ steps.recipe.outputs.version }}
       kind: ${{ steps.recipe.outputs.kind }}
       base: ${{ steps.recipe.outputs.base }}
-      missing: ${{ steps.recipe.outputs.missing }}
     steps:
       - uses: actions/checkout@v5
       - name: Put the release's recipe into omarchy-pkgs
@@ -53,36 +51,30 @@ jobs:
             (cd "$dir" && sha256sum --check --ignore-missing SHA256SUMS >&2)
           }
           [ -n "$TAG" ] || TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
+          case ${TAG#v} in
+          0.[0-7].* | 0.8.0)
+            echo "::error::$PACKAGE ${TAG#v} needs avb-endpointd and gptpd, which Omarchy does not have"
+            exit 1
+            ;;
+          esac
           read -ra files <<<"$RECIPE_FILES"
           read -ra rebuild_on <<<"$REBUILD_ON"
+          mapfile -t optional <<<"${OPTIONAL%$'\n'}"
           fetch "$GITHUB_REPOSITORY" "$TAG" recipe "${files[@]}"
           git clone -q --depth 1 "$UPSTREAM" pkgs
           base=$(git -C pkgs rev-parse HEAD)
-          missing=()
-          while read -r name repo prefix list; do
-            [ -n "$name" ] || continue
-            [ -z "$(scripts/omarchy-recipe.py current --package "$name" --pkgs pkgs)" ] || continue
-            tag=$(gh release list -R "$repo" --exclude-drafts --exclude-pre-releases --json tagName \
-              -q "[.[].tagName | select(startswith(\"$prefix\"))][0]")
-            read -ra files <<<"$list"
-            fetch "$repo" "$tag" "needs/$name" "${files[@]}"
-            scripts/omarchy-recipe.py add --package "$name" --recipe "needs/$name" --pkgs pkgs >&2
-            missing+=("$name")
-          done <<<"$NEEDS"
           previous=()
           has=$(scripts/omarchy-recipe.py current --package "$PACKAGE" --pkgs pkgs)
           if [ -n "$has" ]; then
-            read -ra files <<<"$RECIPE_FILES"
             fetch "$GITHUB_REPOSITORY" "v$has" previous "${files[@]}"
             previous=(--previous previous)
           fi
           kind=$(scripts/omarchy-recipe.py add --package "$PACKAGE" --recipe recipe --pkgs pkgs \
-            "${previous[@]}" --rebuild-on "${rebuild_on[@]}")
+            "${previous[@]}" --rebuild-on "${rebuild_on[@]}" --optional "${optional[@]}")
           {
             echo "version=${TAG#v}"
             echo "kind=$kind"
             echo "base=$base"
-            echo "missing=${missing[*]}"
           } >>"$GITHUB_OUTPUT"
       # Their list of who makes which package, then the checks of theirs
       # that read recipes. bin/release-owners never reads one as root.
@@ -90,27 +82,20 @@ jobs:
         env:
           VERSION: ${{ steps.recipe.outputs.version }}
           KIND: ${{ steps.recipe.outputs.kind }}
-          MISSING: ${{ steps.recipe.outputs.missing }}
         run: |
           case $KIND in
           new) subject="Add $PACKAGE $VERSION" ;;
           *) subject="$PACKAGE: update to $VERSION" ;;
           esac
-          docker run --rm -v "$PWD/pkgs:/pkgs" -w /pkgs -e PACKAGE -e MISSING -e OWNER="$(id -u):$(id -g)" \
+          docker run --rm -v "$PWD/pkgs:/pkgs" -w /pkgs -e PACKAGE -e OWNER="$(id -u):$(id -g)" \
             archlinux:base-devel bash -euc '
               pacman -Syu --noconfirm --needed git jq python >/dev/null
               chown nobody release release/owners.json
-              bin/release-owners $MISSING "$PACKAGE"
+              bin/release-owners "$PACKAGE"
               chown "$OWNER" release release/owners.json'
           git -C pkgs config user.name "$(git log -1 --format=%an)"
           git -C pkgs config user.email "$(git log -1 --format=%ae)"
           mkdir out
-          # What Omarchy lacks goes in a commit of its own, to build with.
-          if [ -n "$MISSING" ]; then
-            for name in $MISSING; do git -C pkgs add "pkgbuilds/$name"; done
-            git -C pkgs commit -qm "Add $MISSING"
-            git -C pkgs format-patch -1 --stdout >out/0-needs.patch
-          fi
           git -C pkgs add "pkgbuilds/$PACKAGE" release/owners.json
           git -C pkgs commit -qm "$subject"
           [ -z "$(git -C pkgs status --porcelain)" ]
@@ -127,7 +112,6 @@ jobs:
             ! grep -q " E: " /tmp/namcap'
           git -C pkgs format-patch -1 --stdout >"out/$PACKAGE-$VERSION.patch"
           cp -R recipe out/
-          if [ -d needs ]; then cp -R needs out/; fi
       - uses: actions/upload-artifact@v7
         with:
           name: omarchy-recipe
@@ -157,7 +141,6 @@ jobs:
         env:
           ARCH: ${{ matrix.arch }}
           BASE: ${{ needs.recipe.outputs.base }}
-          MISSING: ${{ needs.recipe.outputs.missing }}
           CONTAINER_ENGINE: docker
         run: |
           git init -q pkgs
@@ -171,12 +154,10 @@ jobs:
             docker tag "$image" "omarchy-pkg-builder:latest-$ARCH-edge"
             export OMARCHY_SKIP_BUILDER_IMAGE=1
           fi
-          bin/build --mirror edge --arch "$ARCH" --package "$MISSING $PACKAGE"
+          bin/build --mirror edge --arch "$ARCH" --package "$PACKAGE"
           mkdir ../package
-          for name in $MISSING "$PACKAGE"; do
-            find build-output/edge/"$ARCH" -name "$name-[0-9]*-$ARCH.pkg.tar.*" ! -name '*.sig' \
-              -exec cp {} ../package/ \;
-          done
+          find build-output/edge/"$ARCH" -name "$PACKAGE-[0-9]*-$ARCH.pkg.tar.*" ! -name '*.sig' \
+            -exec cp {} ../package/ \;
           ls -l ../package
           [ -n "$(find ../package -name "$PACKAGE-*")" ]
       # Arch has no container image for ARM.
@@ -218,18 +199,9 @@ jobs:
           VERSION: ${{ needs.recipe.outputs.version }}
           KIND: ${{ needs.recipe.outputs.kind }}
           BASE: ${{ needs.recipe.outputs.base }}
-          MISSING: ${{ needs.recipe.outputs.missing }}
           FORK: ${{ vars.OMARCHY_FORK }}
           FORK_KEY: ${{ secrets.OMARCHY_FORK_KEY }}
         run: |
-          if [ -n "$MISSING" ]; then
-            {
-              echo "## $PACKAGE $VERSION builds for Omarchy, but has to wait"
-              echo
-              echo "It passed Omarchy's checks and builds, but Omarchy does not have what it depends on: $MISSING. Those go in first, each with a pull request of its own, from the recipes in this run's \`omarchy-recipe\` artifact. Nothing has been sent to Omarchy."
-            } >>"$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           if [ -z "$FORK" ]; then
             {
               echo "## $PACKAGE $VERSION is ready for Omarchy"

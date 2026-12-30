@@ -78,6 +78,7 @@ settings-avb-audio-error-input = لا يُشغَّل { $stream } في أي مك�
 settings-avb-call-name = الاسم في المكالمات
 settings-avb-call-name-note = الاسم الذي ترى به الحواسيب الأخرى هذا الحاسوب. إذا تُرك فارغًا فهو اسم هذا الحاسوب، { $name }.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
+avb-not-installed = غير متاحة. للاتصال بالحواسيب على هذه الشبكة، ثبّت { $packages } من foon.run.
 
 ## foon's own
 

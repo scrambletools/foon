@@ -78,6 +78,7 @@ settings-avb-audio-error-input = Το { $stream } δεν αναπαράγετα�
 settings-avb-call-name = Όνομα στις κλήσεις
 settings-avb-call-name-note = Το όνομα με το οποίο βλέπουν αυτόν τον υπολογιστή οι άλλοι. Κενό, είναι το όνομα αυτού του υπολογιστή, { $name }.
 avb-could-not-start = Δεν ήταν δυνατή η χρήση της διεπαφής { $interface }: { $error }
+avb-not-installed = Μη διαθέσιμο. Για να καλείτε τους υπολογιστές σε αυτό το δίκτυο, εγκαταστήστε: { $packages } από το foon.run.
 
 ## foon's own
 

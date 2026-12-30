@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } nehraje nikde: { $error }
 settings-avb-call-name = Jméno v hovorech
 settings-avb-call-name-note = Pod tímto jménem vidí tento počítač ostatní. Prázdné znamená jméno tohoto počítače, { $name }.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
+avb-not-installed = Nedostupné. Chcete-li volat počítačům v této síti, nainstalujte { $packages } z foon.run.
 
 ## foon's own
 

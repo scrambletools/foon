@@ -24,6 +24,7 @@ impl Foon {
         self.calls = tslan_av_calling::Snapshot::default();
         self.call_listing = false;
         self.ringer = None;
+        self.avb_missing = crate::avb_helpers::missing();
         // Windows has no AVB, whatever the settings file says.
         if cfg!(windows) {
             self.call_name_applied = None;
@@ -33,12 +34,7 @@ impl Foon {
         #[cfg(target_os = "macos")]
         crate::login_macos::follow(self.settings.calls && self.keeps_running());
         self.offer_daemon();
-        let Some(interface) = self
-            .settings
-            .interface
-            .clone()
-            .filter(|_| self.settings.calls)
-        else {
+        let Some(interface) = self.avb_interface() else {
             self.call_name_applied = None;
             return;
         };
@@ -72,17 +68,25 @@ impl Foon {
         self.list_callable();
     }
 
+    /// The interface calls are taken on, while they are on and can be.
+    fn avb_interface(&self) -> Option<String> {
+        let on = self.settings.calls && self.avb_missing.is_empty();
+        self.settings.interface.clone().filter(|_| on)
+    }
+
+    /// Says which packages to install for AVB calls, where any is missing.
+    pub(crate) fn avb_unavailable(&self) -> Option<String> {
+        (!self.avb_missing.is_empty())
+            .then(|| crate::fl!("avb-not-installed", packages = self.avb_missing.join(" + ")))
+    }
+
     /// Has avb-endpointd take calls for foon on the interface while calls are on, and give them up where it no longer should.
     fn offer_daemon(&mut self) {
         #[cfg(target_os = "linux")]
         {
             use avb_media::{CallOffer, VideoOutput, Wake};
             let wake = format!("dbus:{}", crate::activation::NAME);
-            let wanted = self
-                .settings
-                .interface
-                .clone()
-                .filter(|_| self.settings.calls);
+            let wanted = self.avb_interface();
             if let Some(old) = self.offered_on.take()
                 && Some(&old) != wanted.as_ref()
             {

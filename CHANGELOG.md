@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- foon runs on Linux without avb-endpointd and gptpd. Internet calls work
+  as ever, and calls on the AVB network show as unavailable, naming what
+  to install. They come on by themselves once both are installed, with
+  the settings they had.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added

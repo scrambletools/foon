@@ -73,6 +73,8 @@ pub enum Message {
     /// Escape, where nothing in the window took it: it closes the mirror, or Settings, as in plaa and prev.
     Escape(window::Id),
     Tick,
+    /// A package AVB calls need was installed or removed.
+    AvbHelpers,
     SystemTheme(iced::theme::Mode),
     SystemAccent(Option<(u8, u8, u8)>),
     /// Whether the system lets apps animate, where it says.
@@ -110,6 +112,8 @@ pub struct Foon {
     pub(crate) avb: Option<avb_media::Network>,
     pub(crate) calling: Option<tslan_av_calling::Calling>,
     pub(crate) avb_error: Option<String>,
+    /// The packages AVB calls need that are not installed, without which they are off.
+    pub(crate) avb_missing: Vec<&'static str>,
     pub(crate) avb_snapshot: Arc<avb_media::Snapshot>,
     pub(crate) calls: tslan_av_calling::Snapshot,
     pub(crate) interfaces: Vec<avb_media::Interface>,
@@ -216,6 +220,7 @@ impl Foon {
             avb: None,
             calling: None,
             avb_error: None,
+            avb_missing: Vec::new(),
             avb_snapshot: Arc::new(avb_media::Snapshot::default()),
             calls: tslan_av_calling::Snapshot::default(),
             interfaces: Vec::new(),
@@ -606,6 +611,10 @@ impl Foon {
                 }
                 Task::none()
             }
+            Message::AvbHelpers => {
+                self.apply_avb();
+                Task::batch([refresh_interfaces(), self.refresh_cameras()])
+            }
             Message::SystemTheme(mode) => {
                 self.system_mode = mode;
                 self.refresh_theme();
@@ -721,8 +730,14 @@ impl Foon {
         } else {
             Subscription::none()
         };
+        let helpers = if self.avb_missing.is_empty() {
+            Subscription::none()
+        } else {
+            Subscription::run(crate::avb_helpers::changes).map(|()| Message::AvbHelpers)
+        };
         Subscription::batch([
             timer,
+            helpers,
             iced::system::theme_changes().map(Message::SystemTheme),
             Subscription::run(scramble_ui::desktop::accent_changes).map(Message::SystemAccent),
             Subscription::run(crate::external_events).map(Message::External),

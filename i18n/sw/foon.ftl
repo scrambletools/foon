@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } haichezwi popote: { $error }
 settings-avb-call-name = Jina kwenye simu
 settings-avb-call-name-note = Jina ambalo kompyuta nyingine huiona hii nalo. Likiachwa tupu, ni jina la kompyuta hii, { $name }.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
+avb-not-installed = Haipatikani. Ili kupigia simu kompyuta zilizo kwenye mtandao huu, sakinisha { $packages } kutoka foon.run.
 
 ## foon's own
 

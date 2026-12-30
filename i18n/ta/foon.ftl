@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } எங்கும் இயங்�
 settings-avb-call-name = அழைப்புகளில் பெயர்
 settings-avb-call-name-note = மற்ற கணினிகள் இதைக் காணும் பெயர். காலியாக விட்டால், இது இந்தக் கணினியின் பெயர், { $name }.
 avb-could-not-start = { $interface }-ஐப் பயன்படுத்த முடியவில்லை: { $error }
+avb-not-installed = கிடைக்கவில்லை. இந்த நெட்வொர்க்கில் உள்ள கணினிகளை அழைக்க, foon.run இலிருந்து { $packages } நிறுவவும்.
 
 ## foon's own
 

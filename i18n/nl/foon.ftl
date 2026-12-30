@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } speelt nergens af: { $error }
 settings-avb-call-name = Naam in gesprekken
 settings-avb-call-name-note = Hoe andere computers deze zien. Leeg is het de naam van deze computer, { $name }.
 avb-could-not-start = Kan { $interface } niet gebruiken: { $error }
+avb-not-installed = Niet beschikbaar. Installeer { $packages } via foon.run om de computers op dit netwerk te bellen.
 
 ## foon's own
 

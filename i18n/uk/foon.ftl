@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } ніде не відтворюєт�
 settings-avb-call-name = Ім’я в дзвінках
 settings-avb-call-name-note = Під цим ім’ям цей комп’ютер бачать інші. Якщо залишити порожнім, це ім’я комп’ютера, { $name }.
 avb-could-not-start = Не вдалося використати { $interface }: { $error }
+avb-not-installed = Недоступно. Щоб телефонувати комп’ютерам у цій мережі, установіть { $packages } із сайту foon.run.
 
 ## foon's own
 

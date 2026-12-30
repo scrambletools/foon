@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } nu se redă nicăieri: { $error }
 settings-avb-call-name = Nume în apeluri
 settings-avb-call-name-note = Numele sub care celelalte computere îl văd pe acesta. Gol, este numele acestui computer, { $name }.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
+avb-not-installed = Indisponibil. Ca să apelezi computerele din această rețea, instalează { $packages } de pe foon.run.
 
 ## foon's own
 

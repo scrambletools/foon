@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } ไม่ได้เล่นท�
 settings-avb-call-name = ชื่อในการโทร
 settings-avb-call-name-note = ชื่อที่คอมพิวเตอร์เครื่องอื่นเห็นเครื่องนี้ หากเว้นว่างไว้ จะเป็นชื่อของคอมพิวเตอร์เครื่องนี้ { $name }
 avb-could-not-start = ใช้ { $interface } ไม่ได้: { $error }
+avb-not-installed = ใช้งานไม่ได้ หากต้องการโทรหาคอมพิวเตอร์ในเครือข่ายนี้ ให้ติดตั้ง { $packages } จาก foon.run
 
 ## foon's own
 

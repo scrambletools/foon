@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } tidak diputar di mana pun: { $error
 settings-avb-call-name = Nama dalam panggilan
 settings-avb-call-name-note = Nama yang dilihat komputer lain untuk komputer ini. Jika kosong, ini nama komputer ini, { $name }.
 avb-could-not-start = Tidak dapat memakai { $interface }: { $error }
+avb-not-installed = Tidak tersedia. Untuk memanggil komputer di jaringan ini, instal { $packages } dari foon.run.
 
 ## foon's own
 

@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } هیچ جا پخش نمی‌شود:
 settings-avb-call-name = نام در تماس‌ها
 settings-avb-call-name-note = نامی که رایانه‌های دیگر این یکی را با آن می‌بینند. اگر خالی بماند، نام همین رایانه است، { $name }.
 avb-could-not-start = استفاده از { $interface } ممکن نشد: { $error }
+avb-not-installed = در دسترس نیست. برای تماس با رایانه‌های این شبکه، { $packages } را از foon.run نصب کنید.
 
 ## foon's own
 

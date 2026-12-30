@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } нигде не воспроизв�
 settings-avb-call-name = Имя в звонках
 settings-avb-call-name-note = Под этим именем этот компьютер видят другие. Если оставить пустым, это имя компьютера, { $name }.
 avb-could-not-start = Не удалось использовать { $interface }: { $error }
+avb-not-installed = Недоступно. Чтобы звонить компьютерам в этой сети, установите { $packages } с сайта foon.run.
 
 ## foon's own
 

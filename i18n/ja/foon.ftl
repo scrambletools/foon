@@ -78,6 +78,7 @@ settings-avb-audio-error-input = { $stream } はどこでも再生されてい�
 settings-avb-call-name = 通話での名前
 settings-avb-call-name-note = ほかのコンピュータに表示されるこのコンピュータの名前です。空欄のときはこのコンピュータの名前、{ $name } になります。
 avb-could-not-start = { $interface }を使用できませんでした：{ $error }
+avb-not-installed = 利用できません。このネットワークのコンピューターに発信するには、foon.run から { $packages } をインストールしてください。
 
 ## foon's own
 
