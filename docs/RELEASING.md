@@ -234,16 +234,23 @@ prove who the author is. Look at that commit yourself before merging.
 
 ## Mac App Store
 
-`.github/workflows/mac-app-store.yml` sends a published release to the
-Mac App Store, beside the disk images, which stay as they are. It builds
-foon again with `packaging/macos/app-store.sh`, for Apple Silicon and
-Intel in one app, uploads it, drafts the version on App Store Connect,
-waits for the owner's approval (see Approval above) and submits it to App
-Review. Every version is set to "Manually release this version", so once
-Apple approves it, it waits in App Store Connect until the owner presses
-Release This Version; nothing here does that. A draft set any other way
-isn't submitted. Prereleases don't go. Run by hand without `send`, the workflow
-builds an unsigned package to try and sends nothing.
+A version's tag also starts `.github/workflows/mac-app-store.yml`, which
+builds foon again for the store with `packaging/macos/app-store.sh`, for
+Apple Silicon and Intel in one app, beside the disk images, which stay as
+they are. It signs the package and keeps it for a day as the run's
+artifact `app-store-package`: one `.pkg` of the tag's version, with a
+build number higher than any run's before it, and `whats-new.txt` when
+`packaging/macos/whats-new/X.Y.Z.txt` exists. Leave other systems and AVB
+calls out of that text. Tags with a hyphen, for prereleases, make none.
+
+Nothing here uploads it. A private publishing repository does, and holds
+the App Store Connect key; submitting for review there waits for the
+owner's approval each time, and every version is set to "Manually release
+this version".
+
+Run by hand on a branch, the workflow builds an unsigned package to try,
+as the artifact `mac-app-store-unsigned`. If a package expired before it
+was uploaded, run the workflow by hand on the tag.
 
 The store takes only an app in App Sandbox, so its version differs from
 the disk image's:
@@ -261,26 +268,20 @@ the disk image's:
   and Opus. x264 and x265 aren't among them.
 - Its settings are its own, in `~/Library/Containers/run.foon`.
 
-What's New shows `packaging/macos/whats-new/X.Y.Z.txt`, or "Improvements
-and fixes." without one. Leave other systems and AVB calls out of it.
+A tag signs with these secrets, and makes no package until all are set:
 
-It reads these from the environment `release`; until
-`APP_STORE_APP_IDENTITY` is set, a release sends nothing:
+| Secret | What |
+|---|---|
+| `APP_STORE_P12`, `APP_STORE_P12_PASSWORD` | The Apple Distribution and Mac Installer Distribution certificates with their keys in one .p12, in base64, and its password |
+| `APP_STORE_PROFILE` | The Mac App Store provisioning profile for `run.foon`, in base64 |
 
-| Name | Kind | What |
-|---|---|---|
-| `APP_STORE_APP_IDENTITY` | variable | The Apple Distribution certificate's name |
-| `APP_STORE_INSTALLER_IDENTITY` | variable | The Mac Installer Distribution certificate's name |
-| `APP_STORE_API_KEY_ID`, `APP_STORE_API_ISSUER` | variables | The App Store Connect API key's ID and issuer |
-| `APP_STORE_P12`, `APP_STORE_P12_PASSWORD` | secrets | Both certificates with their keys in one .p12, in base64, and its password |
-| `APP_STORE_PROFILE` | secret | The Mac App Store provisioning profile for `run.foon`, in base64 |
-| `APP_STORE_API_KEY` | secret | The API key's .p8, in base64; it needs the App Manager role |
+### iPhone and iPad
 
-The certificates and the API key are the team's, so its other apps can use
-the same ones; the profile is foon's alone.
-
-The first version goes by hand: add foon to App Store Connect as a macOS
-app with the ID `run.foon`, run the workflow with `send` to upload a
-build, then fill in the listing, the privacy answers and the encryption
-question there, choose "Manually release this version" and submit it. The
-workflow drafts and submits updates once the store has a released version.
+foon has no version for them. If it gets one, a tag's run hands it over
+the same way, as `app-store-package-ios`, kept for a day: one `.ipa` with
+the bundle ID `run.foon`, the tag's version and a build number higher than
+any uploaded before, and `whats-new.txt` if there is one. It is exported
+with manual signing and the method `app-store-connect`, without an App
+Store key, signed with Apple Distribution from `APP_STORE_P12` and the
+profile in the secret `APP_STORE_PROFILE_IOS`. The publishing repository
+uploads it to TestFlight.

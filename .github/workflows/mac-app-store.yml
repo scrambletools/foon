@@ -1,70 +1,60 @@
 name: Mac App Store
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['v*']
   workflow_dispatch:
-    inputs:
-      send:
-        description: Upload the build and, once approved, submit it
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 env:
   CARGO_TERM_COLOR: always
-  BUNDLE_ID: run.foon
 
 jobs:
   ready:
-    if: github.event_name != 'release' || !github.event.release.prerelease
+    if: github.ref_type != 'tag' || !contains(github.ref_name, '-')
     runs-on: ubuntu-24.04
     environment: release
     outputs:
       build: ${{ steps.ready.outputs.build }}
-      send: ${{ steps.ready.outputs.send }}
+      sign: ${{ steps.ready.outputs.sign }}
     steps:
       - id: ready
         env:
-          IDENTITY: ${{ vars.APP_STORE_APP_IDENTITY }}
-          ASKED: ${{ github.event_name == 'release' || inputs.send }}
+          P12: ${{ secrets.APP_STORE_P12 }}
+          P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          PROFILE: ${{ secrets.APP_STORE_PROFILE }}
         run: |
-          send=false
-          if [ "$ASKED" = true ] && [ -n "$IDENTITY" ]; then
-            send=true
-          elif [ "$ASKED" = true ]; then
-            echo "::notice::The Mac App Store isn't set up yet, so nothing is sent; see docs/RELEASING.md"
+          build=true sign=false
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            if [ -n "$P12" ] && [ -n "$P12_PASSWORD" ] && [ -n "$PROFILE" ]; then
+              sign=true
+            else
+              build=false
+              echo "::notice::The Mac App Store's signing secrets aren't all set, so no package is made; see docs/RELEASING.md"
+            fi
           fi
-          build=$send
-          [ "$GITHUB_EVENT_NAME" = release ] || build=true
-          printf 'build=%s\nsend=%s\n' "$build" "$send" >>"$GITHUB_OUTPUT"
+          printf 'build=%s\nsign=%s\n' "$build" "$sign" >>"$GITHUB_OUTPUT"
 
   package:
     needs: ready
     if: needs.ready.outputs.build == 'true'
     runs-on: macos-15
     environment: release
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-      build: ${{ steps.version.outputs.build }}
-      listed: ${{ steps.listed.outputs.listed }}
     env:
-      SEND: ${{ needs.ready.outputs.send }}
+      SIGN: ${{ needs.ready.outputs.sign }}
     steps:
       - uses: actions/checkout@v4
       - name: Version
-        id: version
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml" >&2
             exit 1
           fi
-          build=$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT
-          printf 'version=%s\nbuild=%s\n' "$version" "$build" >>"$GITHUB_OUTPUT"
-          echo "BUILD_NUMBER=$build" >>"$GITHUB_ENV"
+          echo "VERSION=$version" >>"$GITHUB_ENV"
+          echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" >>"$GITHUB_ENV"
       - name: Build tools
         run: |
           for tool in cmake nasm pkgconf; do
@@ -82,7 +72,7 @@ jobs:
           key: app-store-ffmpeg-${{ hashFiles('packaging/macos/app-store-ffmpeg.sh') }}
       - name: libclang for bindgen
         run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
-      - if: env.SEND == 'true'
+      - if: env.SIGN == 'true'
         name: Signing keychain
         env:
           P12: ${{ secrets.APP_STORE_P12 }}
@@ -101,16 +91,26 @@ jobs:
           rm "$RUNNER_TEMP/identities.p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign:,productbuild: -s -k "$password" "$keychain" >/dev/null
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-          security find-identity -v "$keychain"
           printf '%s' "$PROFILE" | base64 --decode >"$RUNNER_TEMP/app-store.provisionprofile"
+          identity() {
+            local names
+            names=$(security find-identity -v "$keychain" | sed -nE "s/.*\"(($1): .*)\"$/\1/p" | sort -u)
+            if [ -z "$names" ] || [ "$(wc -l <<<"$names")" -ne 1 ]; then
+              echo "::error::APP_STORE_P12 must hold one certificate named $1" >&2
+              return 1
+            fi
+            echo "$names"
+          }
+          app=$(identity 'Apple Distribution|3rd Party Mac Developer Application')
+          installer=$(identity 'Mac Installer Distribution|3rd Party Mac Developer Installer')
           {
             echo "APP_STORE_PROFILE=$RUNNER_TEMP/app-store.provisionprofile"
-            echo "APP_STORE_APP_IDENTITY=${{ vars.APP_STORE_APP_IDENTITY }}"
-            echo "APP_STORE_INSTALLER_IDENTITY=${{ vars.APP_STORE_INSTALLER_IDENTITY }}"
+            echo "APP_STORE_APP_IDENTITY=$app"
+            echo "APP_STORE_INSTALLER_IDENTITY=$installer"
           } >>"$GITHUB_ENV"
       - name: App and package
         run: packaging/macos/app-store.sh --out dist
-      - if: env.SEND != 'true'
+      - if: env.SIGN != 'true'
         name: Check that it runs in the sandbox
         run: |
           foon=dist/foon.app/Contents/MacOS/foon
@@ -123,90 +123,21 @@ jobs:
           kill -0 $!
           kill $!
           ls -d ~/Library/Containers/run.foon/Data
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mac-app-store
-          path: dist/*.pkg
-          if-no-files-found: error
-      - if: env.SEND == 'true'
-        name: Upload to App Store Connect
-        env:
-          KEY: ${{ secrets.APP_STORE_API_KEY }}
-          APP_STORE_API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
-          APP_STORE_API_ISSUER: ${{ vars.APP_STORE_API_ISSUER }}
-        run: |
-          keys=$HOME/.appstoreconnect/private_keys
-          mkdir -p "$keys"
-          printf '%s' "$KEY" | base64 --decode >"$keys/AuthKey_$APP_STORE_API_KEY_ID.p8"
-          for action in --validate-app --upload-app; do
-            xcrun altool "$action" -f dist/*.pkg -t macos \
-              --apiKey "$APP_STORE_API_KEY_ID" --apiIssuer "$APP_STORE_API_ISSUER"
-          done
-      - if: env.SEND == 'true'
-        name: Check that the store has foon
-        id: listed
-        env:
-          APP_STORE_API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
-          APP_STORE_API_ISSUER: ${{ vars.APP_STORE_API_ISSUER }}
-        run: |
-          export APP_STORE_API_KEY_FILE=$HOME/.appstoreconnect/private_keys/AuthKey_$APP_STORE_API_KEY_ID.p8
-          listed=$(python3 packaging/macos/app-store-connect.py listed "$BUNDLE_ID")
-          echo "listed=$listed" >>"$GITHUB_OUTPUT"
-          if [ "$listed" = false ]; then
-            echo "::notice::The store has no foon yet, so its first version is submitted by hand with the build uploaded here; see docs/RELEASING.md"
-          fi
-      - if: always() && env.SEND == 'true'
-        name: Remove the keys
+      - if: always() && env.SIGN == 'true'
+        name: Remove the signing keychain
         run: |
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
-          rm -rf "$HOME/.appstoreconnect" "$RUNNER_TEMP/app-store.provisionprofile"
-
-  draft:
-    needs: package
-    if: needs.package.outputs.listed == 'true'
-    runs-on: ubuntu-24.04
-    environment: release
-    steps:
-      - uses: actions/checkout@v4
-      - name: Draft the version
-        env:
-          KEY: ${{ secrets.APP_STORE_API_KEY }}
-          APP_STORE_API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
-          APP_STORE_API_ISSUER: ${{ vars.APP_STORE_API_ISSUER }}
-          VERSION: ${{ needs.package.outputs.version }}
-          BUILD: ${{ needs.package.outputs.build }}
+          rm -f "$RUNNER_TEMP/identities.p12" "$RUNNER_TEMP/app-store.provisionprofile"
+      - name: What the artifact holds
         run: |
-          export APP_STORE_API_KEY_FILE=$RUNNER_TEMP/key.p8
-          trap 'rm -f "$APP_STORE_API_KEY_FILE"' EXIT
-          (umask 077 && printf '%s' "$KEY" | base64 --decode >"$APP_STORE_API_KEY_FILE")
+          mkdir handoff
+          cp dist/*.pkg handoff/
           notes=packaging/macos/whats-new/$VERSION.txt
-          if [ ! -s "$notes" ]; then
-            notes=$RUNNER_TEMP/notes.txt
-            echo 'Improvements and fixes.' >"$notes"
-          fi
-          python3 packaging/macos/app-store-connect.py prepare "$BUNDLE_ID" "$VERSION" "$BUILD" "$notes"
-
-  approve:
-    needs: draft
-    permissions:
-      actions: read
-    uses: ./.github/workflows/store-approval.yml
-
-  submit:
-    needs: [package, approve]
-    runs-on: ubuntu-24.04
-    environment: release
-    steps:
-      - uses: actions/checkout@v4
-      - name: Submit to App Review
-        env:
-          KEY: ${{ secrets.APP_STORE_API_KEY }}
-          APP_STORE_API_KEY_ID: ${{ vars.APP_STORE_API_KEY_ID }}
-          APP_STORE_API_ISSUER: ${{ vars.APP_STORE_API_ISSUER }}
-          VERSION: ${{ needs.package.outputs.version }}
-          BUILD: ${{ needs.package.outputs.build }}
-        run: |
-          export APP_STORE_API_KEY_FILE=$RUNNER_TEMP/key.p8
-          trap 'rm -f "$APP_STORE_API_KEY_FILE"' EXIT
-          (umask 077 && printf '%s' "$KEY" | base64 --decode >"$APP_STORE_API_KEY_FILE")
-          python3 packaging/macos/app-store-connect.py submit "$BUNDLE_ID" "$VERSION" "$BUILD"
+          if [ -s "$notes" ]; then cp "$notes" handoff/whats-new.txt; fi
+          ls -l handoff
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.SIGN == 'true' && 'app-store-package' || 'mac-app-store-unsigned' }}
+          path: handoff/
+          retention-days: 1
+          if-no-files-found: error

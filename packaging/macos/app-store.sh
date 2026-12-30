@@ -70,7 +70,7 @@ done
 "$here/app-store-licenses.sh" "$app"
 
 cp -R "$out/ffmpeg-arm64/licenses/" "$licenses/"
-cp "$root/LICENSE-MIT" "$root/LICENSE-APACHE" "$root/docs/THIRD-PARTY.md" "$licenses/"
+cp "$root"/LICENSE* "$root/docs/THIRD-PARTY.md" "$licenses/"
 cp "$root"/packaging/licenses/* "$licenses/fonts/"
 
 icons="$root/data/icons/hicolor"
