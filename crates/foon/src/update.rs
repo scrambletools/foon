@@ -15,9 +15,34 @@ pub const APP: App = App {
     name: "foon",
     repo: "scrambletools/foon",
     version: env!("CARGO_PKG_VERSION"),
-    production: crate::paths::PRODUCTION && !crate::paths::APP_STORE,
+    production: updates_itself(crate::paths::PRODUCTION, crate::paths::APP_STORE),
     key: KEY,
     mac: MacFormat::DiskImage,
     installs: INSTALLS,
     arch: Some(ARCH),
 };
+
+const fn updates_itself(production: bool, app_store: bool) -> bool {
+    production && !app_store
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_release_from_outside_the_store_updates_itself() {
+        assert!(updates_itself(true, false));
+        assert!(!updates_itself(true, true));
+        assert!(!updates_itself(false, false));
+    }
+
+    #[test]
+    fn this_build_offers_updates_only_if_it_may() {
+        let offered = scramble_ui::update::Updater::new(APP).shown();
+        assert_eq!(
+            offered,
+            crate::paths::PRODUCTION && !crate::paths::APP_STORE
+        );
+    }
+}
