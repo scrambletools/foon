@@ -189,5 +189,17 @@ releases are built and signed.
 
 ## License
 
-foon is licensed under either the [MIT License](LICENSE-MIT) or the
-[Apache License 2.0](LICENSE-APACHE), at your option.
+foon is free software under the [GNU General Public License, version 3 or
+later](LICENSE). You can use it for anything, including at work, and you can
+change it and share it under the same license.
+
+If the GPL does not suit you, for example because you want to build foon
+into a closed source product, Scramble Tools LLC also offers a
+[commercial license](COMMERCIAL.md). Write to
+[legal@scramble.tools](mailto:legal@scramble.tools).
+
+Versions before 1.0.0 were released under the MIT License or the Apache
+License 2.0, at your option, and stay under them.
+
+Contributions are accepted under the [Contributor License
+Agreement](CLA.md). See [CONTRIBUTING.md](CONTRIBUTING.md).

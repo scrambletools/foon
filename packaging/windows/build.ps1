@@ -33,8 +33,7 @@ $libraries = Join-Path ([System.IO.Path]::GetTempPath()) "foon-libraries-$PID.wx
       <Component Id="Libraries" Guid="c082b47b-d9e9-41a4-9ace-f3586f750ec5">
 $files
         <File Id="FFmpegLicense" Source="$(Join-Path $Source 'LICENSE.txt')" Name="FFmpeg-LICENSE.txt" />
-        <File Id="LicenseMit" Source="$(Join-Path $root 'LICENSE-MIT')" Name="LICENSE-MIT.txt" />
-        <File Id="LicenseApache" Source="$(Join-Path $root 'LICENSE-APACHE')" Name="LICENSE-APACHE.txt" />
+        <File Id="License" Source="$(Join-Path $root 'LICENSE')" Name="LICENSE.txt" />
         <File Id="ThirdParty" Source="$(Join-Path $root 'docs\THIRD-PARTY.md')" Name="THIRD-PARTY.md" />
         <File Id="FontLicense" Source="$(Join-Path $root 'packaging\licenses\OFL.txt')" Name="RobotoFlex-OFL.txt" />
         <File Id="IconLicense" Source="$(Join-Path $root 'packaging\licenses\LICENSE-MaterialSymbols.txt')" Name="LICENSE-MaterialSymbols.txt" />

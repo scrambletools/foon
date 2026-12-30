@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc='Video calls between computers'
 arch=('x86_64' 'aarch64' 'riscv64')
 url='https://github.com/scrambletools/foon'
-license=('MIT OR Apache-2.0')
+license=('GPL-3.0-or-later')
 depends=('alsa-lib' 'avb-endpointd>=0.8.0' 'bzip2' 'ffmpeg' 'gcc-libs' 'glibc'
          'hicolor-icon-theme' 'libpipewire' 'libx11' 'libxcursor' 'libxi' 'libxkbcommon'
          'libxkbcommon-x11' 'vulkan-icd-loader' 'wayland')

@@ -24,6 +24,15 @@ allow = [
 confidence-threshold = 0.9
 unused-allowed-license = "allow"
 
+# foon's own crates.
+[[licenses.exceptions]]
+crate = "foon-mailbox"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "call-mailbox"
+allow = ["GPL-3.0-or-later"]
+
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"

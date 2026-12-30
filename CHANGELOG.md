@@ -4,6 +4,10 @@
 
 ### Changed
 
+- foon is now under the GNU General Public License, version 3 or later,
+  in place of the MIT License or the Apache License 2.0. Scramble Tools
+  also offers a commercial license, which COMMERCIAL.md describes.
+  Versions before 1.0.0 keep their license.
 - foon runs on Linux without avb-endpointd and gptpd. Internet calls work
   as ever, and calls on the AVB network show as unavailable, naming what
   to install. They come on by themselves once both are installed, with

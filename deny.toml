@@ -1,4 +1,4 @@
-# Dependency policy: open source only, with licenses foon can ship under MIT OR Apache-2.0.
+# Dependency policy: open source only, and no GPL or AGPL, which would end foon's commercial license.
 
 [graph]
 all-features = true
@@ -36,6 +36,27 @@ allow = ["WTFPL"]
 [[licenses.exceptions]]
 crate = "ffmpeg-sys-next"
 allow = ["WTFPL"]
+
+# foon's own crates.
+[[licenses.exceptions]]
+crate = "foon"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "call-mailbox"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "internet-calling"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "mailbox-server"
+allow = ["GPL-3.0-or-later"]
+
+[[licenses.exceptions]]
+crate = "tslan-av-calling"
+allow = ["GPL-3.0-or-later"]
 
 [bans]
 multiple-versions = "warn"
