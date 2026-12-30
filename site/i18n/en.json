@@ -39,9 +39,9 @@
   "page": "index.html",
   "text": "<a1>Download foon {v}</a1> <a2>Build foon from source</a2> <a3>Source on GitHub</a3>"
  },
- "e9d2f55de385": {
+ "dff4b5f3fa95": {
   "page": "index.html",
-  "text": "Free and open source under the MIT or Apache 2.0 license, on Linux, Windows and macOS. In 38 languages, including right-to-left."
+  "text": "Free and open source under the GPL 3 on Linux, Windows and macOS. In 38 languages, including right-to-left."
  },
  "735da71bafde": {
   "page": "index.html",
@@ -331,9 +331,9 @@
   "page": "index.html",
   "text": "This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. foon goes online for internet calls, which Settings can turn off, to download OpenH264 from Cisco when you turn it on, and to update itself when you ask. Once you make a call link, foon keeps a connection to its call service, which runs on Cloudflare, so the link can ring this computer; calling someone else's link connects to it for that call. The service keeps a hash of your mailbox's key and when your links end, and passes a call's messages between the two computers until it ends. It never sees a link's secret or a call's sound and pictures. Those go from one computer to the other, encrypted, or through Cloudflare's TURN relay where the two can't reach each other, and foon asks Cloudflare's STUN server for this computer's address outside its network. Check for Updates asks GitHub for foon's latest release, sending nothing about you or your computer, and Update and Restart downloads it from there. On your local network, with calls on, foon takes part in the AVB network on the port you choose, and the other computers there see the name you give calls. foon has no accounts and sends no telemetry. This website sets no cookies and loads nothing from other sites."
  },
- "57e5f3ebe052": {
+ "0eae1820ca8a": {
   "page": "index.html",
-  "text": "foon is free software under the <a1>MIT License</a1> or the <a2>Apache License 2.0</a2>. Made by <a3>Scramble Tools</a3>. <a4>Code signing policy</a4> · <a5>Privacy</a5>"
+  "text": "foon is free software under the <a1>GNU GPL-3.0</a1>. Made by <a2>Scramble Tools</a2>. <a3>Commercial license</a3> · <a4>Code signing policy</a4> · <a5>Privacy</a5>"
  },
  "10f126f011ac": {
   "page": "index.html",
@@ -1218,9 +1218,9 @@
   "page": "specs.html",
   "text": "License"
  },
- "fb5cfa490d1d": {
+ "51ba3f1a04a4": {
   "page": "specs.html",
-  "text": "MIT or Apache 2.0, at your choice; the bundled fonts keep their own licenses (SIL Open Font License 1.1, Apache 2.0), and so do FFmpeg and the libraries the Windows and macOS packages carry"
+  "text": "GNU GPL-3.0 or later; the bundled fonts keep their own licenses (SIL Open Font License 1.1, Apache 2.0), and so do FFmpeg and the libraries the Windows and macOS packages carry"
  },
  "6da13addb000": {
   "page": "specs.html",
