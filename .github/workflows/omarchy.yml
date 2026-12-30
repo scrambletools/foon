@@ -52,7 +52,7 @@ jobs:
           }
           [ -n "$TAG" ] || TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName)
           case ${TAG#v} in
-          0.[0-7].* | 0.8.0)
+          0.* | 1.0.0)
             echo "::error::$PACKAGE ${TAG#v} needs avb-endpointd and gptpd, which Omarchy does not have"
             exit 1
             ;;

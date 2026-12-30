@@ -166,7 +166,7 @@ push a branch to our fork of omarchy-pkgs. For a release, it:
 foon's own PKGBUILD requires avb-endpointd, which requires gptpd. Omarchy
 has neither, so its recipe only suggests the two (`OPTIONAL` in the
 workflow): without them foon makes internet calls and shows AVB calls as
-unavailable. foon 0.8.0 does not do that yet, so the first version for
+unavailable. foon 1.0.0 does not do that yet, so the first version for
 Omarchy is the one after it, and the workflow refuses an earlier one.
 
 Pushing needs the variable `OMARCHY_FORK`, our fork as
