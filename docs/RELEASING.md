@@ -270,6 +270,9 @@ the disk image's:
 - It makes internet calls only. The sandbox has no entitlement for the
   Mac's BPF devices, which calls on the AVB network need.
 - It has no updater, as the store updates it.
+- It uses no private parts of macOS: it is built with foon's `app-store`
+  feature and without `network-clock`, and `packaging/macos/private-apis.sh`
+  stops the build if one gets in.
 - It doesn't offer Cisco's OpenH264, as the store lets no app load code
   it downloads. VideoToolbox codes a Mac's calls.
 - It carries its own FFmpeg under the LGPL
