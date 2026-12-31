@@ -9,6 +9,7 @@ foon=$(realpath "${2:?$usage}")
 mailbox=$(realpath "${3:?$usage}")
 mkdir -p "${4:?$usage}"
 shots=$(cd "$4" && pwd)
+here=$(realpath "$(dirname "$0")")
 image="system-images;android-${ANDROID_API:-35};google_apis;x86_64"
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 adb="$ANDROID_HOME/platform-tools/adb"
@@ -130,7 +131,7 @@ bar() {
 # Points from the left and from under the clock, or from the bottom bar up where they are negative.
 tap() {
     local y=$(($2 * density / 160))
-    if [ "$2" -lt 0 ]; then y=$((2400 - bottom + y)); else y=$((top + y)); fi
+    if [ "$2" -lt 0 ]; then y=$((height - bottom + y)); else y=$((top + y)); fi
     "$adb" shell input tap $(($1 * density / 160)) "$y"
 }
 
@@ -142,6 +143,7 @@ stun = []
 END
 "$adb" shell am start -W -n "$activity"
 sleep 8
+height=2400
 top=$(bar statusBars)
 bottom=$(bar navigationBars)
 echo "bars: ${top:=100} and ${bottom:=63}, density $density"
@@ -243,7 +245,8 @@ internet-service = "http://10.0.2.2:8787"
 stun = []
 END
 sed -i 's/"Desk"/"Office"/' "$XDG_CONFIG_HOME/foon-dev.toml"
-"$adb" shell wm size 1080x1920
+height=1920
+"$adb" shell wm size 1080x$height
 "$adb" shell settings put global sysui_demo_allowed 1
 demo() { "$adb" shell am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
 demo -e command enter
@@ -269,11 +272,20 @@ shot store-4-sound
 sleep 1
 kept=$("$adb" shell "run-as $app cat files/.config/foon-dev-links.json" | tr -d '\r')
 link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[-1].id)#\(.links[-1].secret)"' <<<"$kept")
-desk --call-link "$link"
+FOON_TEST_CAMERA="movie=$here/caller.jpg,loop=-1:1,fps=15,format=yuv420p,realtime" desk --call-link "$link"
 sleep 7
 shot store-1-incoming-call
 "$adb" shell cmd uimode night yes
 sleep 5
 shot store-5-dark
 "$adb" shell cmd uimode night no
+sleep 4
+tap 266 395
+sleep 12
+tap 100 300
+sleep 1
+shot store-6-call-both
+tap 159 -52
+sleep 2
+shot store-7-call
 exit "$failed"
