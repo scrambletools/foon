@@ -210,7 +210,7 @@ closing the window quits it.</p>
 Settings, asks GitHub for foon's latest release and sends nothing about
 you or your computer. If there is a newer one, Update and Restart
 downloads it, installs it and starts foon again.</p>
-<figure class="portrait"><img class="shot" src="screenshots/settings-updates.webp" alt="Settings at its General tab: Name in calls set to Studio, Tray icon turned on, and foon 0.8.0 under Updates, with Check for Updates and a note that nothing about you or this computer is sent" width="1050" height="1400" loading="lazy"></figure>
+<figure class="portrait"><img class="shot" src="screenshots/settings-updates.webp" alt="Settings at its General tab: Name in calls set to Studio, Tray icon turned on, and foon 1.0.0 under Updates, with Check for Updates and a note that nothing about you or this computer is sent" width="1050" height="1400" loading="lazy"></figure>
 <p>foon installs the update the same way it was installed: from the
 Windows installer, the Mac disk image, or the Linux .deb or .rpm, with
 the avb-endpointd and gptpd packages it needs, for which Linux asks for
@@ -240,7 +240,7 @@ which builds the Worker:</p>
 <pre><code>rustup target add wasm32-unknown-unknown
 cargo install worker-build --version 0.9.0</code></pre>
 <p>Get the source of the foon release you run:</p>
-<pre><code>git clone --branch v0.8.0 https://github.com/scrambletools/foon
+<pre><code>git clone --branch v1.0.0 https://github.com/scrambletools/foon
 cd foon/service</code></pre>
 <p>In <code>wrangler.toml</code>, delete the line that starts with
 <code>routes</code>. It puts the Worker on call.foon.run, which only
@@ -279,7 +279,7 @@ calls.example.com. It answers on port 443 with a certificate from Let's
 Encrypt, which certbot gets on port 80, so both ports need to be open.
 With Rust, a C compiler and certbot on the server, build it and install
 it:</p>
-<pre><code>git clone --branch v0.8.0 https://github.com/scrambletools/foon
+<pre><code>git clone --branch v1.0.0 https://github.com/scrambletools/foon
 cd foon
 cargo build --release -p mailbox-server
 sudo install target/release/foon-mailbox /usr/local/bin/</code></pre>
@@ -324,9 +324,9 @@ in foon.toml names others, as a list of <code>host:port</code>.</p>
 </main>
 
 <footer>
-  <p>foon is free software under the <a href="https://github.com/scrambletools/foon/blob/v0.7.0/LICENSE-MIT">MIT License</a>
-    or the <a href="https://github.com/scrambletools/foon/blob/v0.7.0/LICENSE-APACHE">Apache License 2.0</a>.
+  <p>foon is free software under the <a href="https://github.com/scrambletools/foon/blob/main/LICENSE">GNU GPL-3.0</a>.
     Made by <a href="https://github.com/scrambletools">Scramble Tools</a>.
+    <a href="https://github.com/scrambletools/foon/blob/main/COMMERCIAL.md">Commercial license</a> ·
     <a href="./#code-signing">Code signing policy</a> · <a href="./#privacy">Privacy</a></p>
 </footer>
 

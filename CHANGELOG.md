@@ -4,10 +4,6 @@
 
 ### Changed
 
-- foon is now under the GNU General Public License, version 3 or later,
-  in place of the MIT License or the Apache License 2.0. Scramble Tools
-  also offers a commercial license, which COMMERCIAL.md describes.
-  Versions before 1.0.0 keep their license.
 - foon runs on Linux without avb-endpointd and gptpd. Internet calls work
   as ever, and calls on the AVB network show as unavailable, naming what
   to install. They come on by themselves once both are installed, with
@@ -16,12 +12,7 @@
   with foon, avb-endpointd and gptpd in it and a script that installs
   them. It keeps an avb-endpointd or gptpd that is already newer.
 
-### Fixed
-
-- foon stopped as it started on an X11 desktop where a library it needs
-  there was not installed. The .deb and .rpm packages now bring it.
-
-## [0.8.0] - 2026-12-29
+## [1.0.0] - 2026-12-30
 
 ### Added
 
@@ -56,6 +47,12 @@
 
 ### Changed
 
+- foon is now under the GNU General Public License, version 3 or later,
+  in place of the MIT License or the Apache License 2.0. Scramble Tools
+  also offers a commercial license, which COMMERCIAL.md describes.
+  Earlier versions keep their license.
+- Every package carries the license texts of the open source code foon is
+  built from.
 - AVB calls send a key picture at least once a second, at most 195,000
   octets a picture, and H.264 at no higher a level than the pictures
   need, as Basic Video asks. A picture that would be too late or too
@@ -63,7 +60,7 @@
 - An AVB stream that brings no picture for a second shows the other
   side's camera as off.
 - The Linux packages need avb-endpointd 0.8.0, and the release carries
-  it.
+  it with gptpd 0.2.5.
 - About foon on macOS names Scramble Tools LLC.
 
 ### Fixed
@@ -83,6 +80,16 @@
 - On Linux, another program of the same user could cut foon off from
   D-Bus, crash it or use up its memory. foon now has zbus 5.19.2, which
   fixes that.
+- On an X11 desktop without libxkbcommon's X11 library, foon crashed as
+  it started. Its Linux packages now ask for the X11 libraries it loads.
+
+### Known issues
+
+- On Linux, foon stops as it starts where Mesa's software Vulkan driver
+  draws its window on a processor without half-precision float
+  instructions: most RISC-V ones, and x86-64 ones from before about 2012.
+  Start it with `WGPU_BACKEND=gl foon`. A graphics card with a Vulkan
+  driver of its own shouldn't be affected.
 
 ## [0.7.0] - 2026-12-16
 

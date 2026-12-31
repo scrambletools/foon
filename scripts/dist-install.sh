@@ -26,7 +26,7 @@ printf '[D-BUS Service]\nName=%s\nExec=%s/bin/foon --gapplication-service\n' "$i
     >"$share/dbus-1/services/$id.service"
 chmod 644 "$share/dbus-1/services/$id.service"
 install -Dm644 "$root/LICENSE" "$share/licenses/foon/LICENSE"
-install -Dm644 "$root/docs/THIRD-PARTY.md" "$share/licenses/foon/THIRD-PARTY.md"
+install -Dm644 -t "$share/licenses/foon" "$root/docs/THIRD-PARTY.md" "$root/docs/THIRD-PARTY-LICENSES.txt"
 for font in "$root"/packaging/licenses/*; do
     install -Dm644 "$font" "$share/licenses/foon/fonts/$(basename "$font")"
 done
