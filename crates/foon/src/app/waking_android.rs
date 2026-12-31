@@ -15,7 +15,7 @@ use crate::External;
 pub const POSSIBLE: bool = true;
 
 const RINGS: &str = "run.foon.RingService";
-const PUSHES: &str = "run.foon.PushReceiver";
+const ADDRESSES: &str = "run.foon.PushAddress";
 
 /// What the token's registration goes by, which comes back in front of the token.
 const REGISTRATION: &str = "0:foon";
@@ -137,11 +137,11 @@ fn tell_service(what: &str) {
 /// Asks Google's push service for the token that wakes this phone, bound to `key`.
 pub fn register(key: &str) {
     with_context(|env, context| {
-        let class = java::class(env, context, PUSHES)?;
+        let class = java::class(env, context, ADDRESSES)?;
         let (key, kid) = (env.new_string(key)?, env.new_string(REGISTRATION)?);
         env.call_static_method(
             class,
-            "register",
+            "ask",
             "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)V",
             &[
                 JValue::Object(context),
@@ -283,11 +283,7 @@ extern "system" fn Java_run_foon_PushReceiver_declined(_: JNIEnv, _: JObject) {
 
 #[allow(unsafe_code)]
 #[unsafe(no_mangle)]
-extern "system" fn Java_run_foon_PushReceiver_registered(
-    mut env: JNIEnv,
-    _: JObject,
-    answer: JString,
-) {
+extern "system" fn Java_run_foon_PushAddress_came(mut env: JNIEnv, _: JObject, answer: JString) {
     let answer = attempt(&mut env, |env| Ok(String::from(env.get_string(&answer)?)));
     let token = answer.as_deref().and_then(|answer| {
         answer
