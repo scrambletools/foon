@@ -216,6 +216,7 @@ if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
     fail "the phone's log has a crash"
 fi
 "$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
+[ "${ANDROID_API:-35}" -ge 33 ] || exit "$failed"
 
 echo "== $SECONDS s: pictures for the store"
 kill "$desk"

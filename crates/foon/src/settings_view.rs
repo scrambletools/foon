@@ -126,7 +126,7 @@ fn switch_row_maybe<'a>(
     row![
         column![
             scramble_ui::styled(title, Type::BodyLarge),
-            note(explanation)
+            (!explanation.is_empty()).then(|| note(explanation))
         ]
         .spacing(2)
         .width(Fill),
@@ -138,6 +138,15 @@ fn switch_row_maybe<'a>(
     .spacing(16)
     .align_y(Center)
     .into()
+}
+
+/// A note about the pointer, which a phone lacks.
+fn pointer_note(note: String) -> String {
+    if crate::app::phone::one_window() {
+        String::new()
+    } else {
+        note
+    }
 }
 
 /// A setting with a title, a note, its value and a slider.
@@ -154,7 +163,7 @@ fn slider_row<'a>(
     row![
         column![
             scramble_ui::styled(title, Type::BodyLarge),
-            note(explanation)
+            (!explanation.is_empty()).then(|| note(explanation))
         ]
         .spacing(2)
         .width(Fill),
@@ -806,13 +815,13 @@ impl Foon {
             component::section(crate::fl!("settings-controls")),
             switch_row(
                 crate::fl!("settings-overlay"),
-                crate::fl!("settings-overlay-note"),
+                pointer_note(crate::fl!("settings-overlay-note")),
                 self.settings.overlay,
                 SettingsMessage::Overlay,
             ),
             slider_row(
                 crate::fl!("settings-overlay-delay"),
-                crate::fl!("settings-overlay-delay-note"),
+                pointer_note(crate::fl!("settings-overlay-delay-note")),
                 crate::fl!(
                     "settings-seconds",
                     seconds = format!("{:.1}", self.settings.overlay_delay().as_secs_f32())
