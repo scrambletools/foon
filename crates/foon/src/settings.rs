@@ -325,10 +325,10 @@ mod tests {
 
     #[test]
     fn a_file_of_foon_1_0_is_read_as_it_is() {
-        let text = include_str!("../tests/foon-1.0.toml");
+        let text = include_str!("../tests/foon-1.0.toml").replace("\r\n", "\n");
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("foon.toml");
-        std::fs::write(&path, text).unwrap();
+        std::fs::write(&path, &text).unwrap();
         let mut settings: Settings = settings::load(&path).unwrap();
         assert_eq!(settings.call_name, "Den");
         assert_eq!(settings.ring_volume(), 0.25);
