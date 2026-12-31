@@ -151,7 +151,7 @@ class RingService : Service() {
         private fun open(context: Context, request: Int, accept: Boolean): PendingIntent {
             val intent = Intent(context, FoonActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(FoonActivity.RUNG, true)
+                .putExtra(FoonActivity.RUNG, FoonActivity.OURS)
                 .putExtra(FoonActivity.ACCEPT, accept)
             return PendingIntent.getActivity(
                 context,

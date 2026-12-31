@@ -79,6 +79,7 @@ for _ in $(seq 60); do
     "$adb" shell 'mkdir -p /sdcard/Download' 2>/dev/null && break
     sleep 2
 done
+"$adb" logcat -G 16M
 "$adb" install "$apk"
 "$adb" shell settings put global device_name "'Test phone'"
 
@@ -245,6 +246,8 @@ desk --call-link "$link" --hang-up-after 12
 hears rings 'title=.*Desk' 45
 sleep 1
 shot closed-ringing
+"$adb" shell cmd statusbar expand-notifications
+sleep 1
 choose '(Answer|Accept|ANSWER|ACCEPT)'
 hears lately 'in the call with Test phone' 20
 sleep 6
@@ -274,6 +277,8 @@ echo "== $SECONDS s: the phone declines while foon is closed"
 closed
 desk --call-link "$link" --hang-up-after 12
 hears rings 'title=.*Desk' 45
+"$adb" shell cmd statusbar expand-notifications
+sleep 1
 choose '(Decline|DECLINE)'
 hears lately 'the call ended: Declined' 10
 over

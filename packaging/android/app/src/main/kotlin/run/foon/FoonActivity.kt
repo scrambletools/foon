@@ -2,6 +2,7 @@ package run.foon
 
 import android.content.Intent
 import android.os.Bundle
+import java.security.SecureRandom
 import tools.scramble.ui.ScrambleActivity
 
 /** Shows over the lock screen for a call that rings, and takes the notification's Accept. */
@@ -29,14 +30,14 @@ class FoonActivity : ScrambleActivity() {
     }
 
     private fun rung(intent: Intent) {
-        if (intent.getBooleanExtra(RUNG, false)) {
+        if (intent.getLongExtra(RUNG, 0) == OURS) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
         }
     }
 
     private fun answer(intent: Intent) {
-        if (intent.getBooleanExtra(ACCEPT, false)) accepted()
+        if (intent.getLongExtra(RUNG, 0) == OURS && intent.getBooleanExtra(ACCEPT, false)) accepted()
     }
 
     private external fun shows(now: Boolean)
@@ -45,5 +46,8 @@ class FoonActivity : ScrambleActivity() {
     companion object {
         const val RUNG = "rung"
         const val ACCEPT = "accept"
+
+        /** Tells the notification's own intents from those of other apps, which may start this activity too. */
+        val OURS = SecureRandom().nextLong()
     }
 }

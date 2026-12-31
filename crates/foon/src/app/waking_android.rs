@@ -288,7 +288,7 @@ extern "system" fn Java_run_foon_PushReceiver_registered(
     _: JObject,
     answer: JString,
 ) {
-    let answer = attempt(&mut env, |env| java::text(env, answer.into())).flatten();
+    let answer = attempt(&mut env, |env| Ok(String::from(env.get_string(&answer)?)));
     let token = answer.as_deref().and_then(|answer| {
         answer
             .strip_prefix(REGISTRATION)

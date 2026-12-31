@@ -1,5 +1,6 @@
 package run.foon
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -10,6 +11,8 @@ import android.util.Log
 class PushReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
+        // Google takes a push that nobody says was heard as a sign that the app is gone.
+        if (isOrderedBroadcast) resultCode = Activity.RESULT_OK
         when {
             action.equals(PUSHED) -> RingService.wake(context)
             action.equals(REGISTERED) -> {
