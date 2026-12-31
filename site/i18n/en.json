@@ -898,9 +898,9 @@
   "page": "specs.html",
   "text": "Material Design 3, light or dark, in the system's accent color"
  },
- "a04336ebffe0": {
+ "54611413346e": {
   "page": "specs.html",
-  "text": "Only when you ask, from GitHub: the Windows installer, the Mac disk image and the Linux .deb and .rpm update in place, each file checked against a list the release signs with Ed25519"
+  "text": "Only when you ask, from GitHub: the Windows installer, the Mac disk image and the Linux .deb, .rpm and .pkg.tar.zst update in place, each file checked against a list the release signs with Ed25519"
  },
  "1ed77c3f7ffc": {
   "page": "specs.html",

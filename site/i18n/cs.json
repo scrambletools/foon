@@ -220,7 +220,7 @@
  "a33daa5a4787": "Jeden spuštěný foon na uživatele; opětovné spuštění přenese jeho okno do popředí",
  "b8db515e7ae6": "Vzhled",
  "19b94d043d74": "Material Design 3, světlý nebo tmavý, ve zvýrazňující barvě systému",
- "a04336ebffe0": "Jen když o to požádáte, z GitHubu: instalátor pro Windows, obraz disku pro Mac a balíčky .deb a .rpm pro Linux se aktualizují na místě a každý soubor se ověří podle seznamu, který vydání podepisuje pomocí Ed25519",
+ "54611413346e": "Jen když o to požádáte, z GitHubu: instalátor pro Windows, obraz disku pro Mac a balíčky .deb, .rpm a .pkg.tar.zst pro Linux se aktualizují na místě a každý soubor se ověří podle seznamu, který vydání podepisuje pomocí Ed25519",
  "1ed77c3f7ffc": "Protokol",
  "5a9dec593e07": "AV Calling Profile od tsLAN přes ATDECC, mezi entitami AVB počítačů: v Linuxu entitou avb-endpointd, na Macu vlastní entitou foon",
  "57e8becd7a43": "Vyhledávání",

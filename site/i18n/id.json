@@ -220,7 +220,7 @@
  "a33daa5a4787": "Satu foon yang berjalan per pengguna; menjalankannya lagi akan membawa jendelanya ke depan",
  "b8db515e7ae6": "Tampilan",
  "19b94d043d74": "Material Design 3, terang atau gelap, dengan warna aksen sistem",
- "a04336ebffe0": "Hanya saat Anda memintanya, dari GitHub: penginstal Windows, image disk Mac, serta .deb dan .rpm Linux diperbarui di tempat, dengan setiap berkas diperiksa terhadap daftar yang ditandatangani rilis dengan Ed25519",
+ "54611413346e": "Hanya saat Anda memintanya, dari GitHub: penginstal Windows, image disk Mac, serta .deb, .rpm, dan .pkg.tar.zst Linux diperbarui di tempat, dengan setiap berkas diperiksa terhadap daftar yang ditandatangani rilis dengan Ed25519",
  "1ed77c3f7ffc": "Protokol",
  "5a9dec593e07": "AV Calling Profile dari tsLAN melalui ATDECC, di antara entitas AVB milik komputer: milik avb-endpointd di Linux, milik foon sendiri di Mac",
  "57e8becd7a43": "Penemuan",

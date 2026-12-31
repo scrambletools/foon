@@ -220,7 +220,7 @@
  "a33daa5a4787": "Yksi käynnissä oleva foon käyttäjää kohden; sen käynnistäminen uudelleen tuo sen ikkunan esiin",
  "b8db515e7ae6": "Ulkoasu",
  "19b94d043d74": "Material Design 3, vaalea tai tumma, järjestelmän korostusvärissä",
- "a04336ebffe0": "Vain pyydettäessä, GitHubista: Windowsin asennusohjelma, Macin levykuva sekä Linuxin .deb ja .rpm päivittyvät paikallaan, ja jokainen tiedosto tarkistetaan luetteloa vasten, jonka julkaisu allekirjoittaa Ed25519:llä",
+ "54611413346e": "Vain pyydettäessä, GitHubista: Windowsin asennusohjelma, Macin levykuva sekä Linuxin .deb, .rpm ja .pkg.tar.zst päivittyvät paikallaan, ja jokainen tiedosto tarkistetaan luetteloa vasten, jonka julkaisu allekirjoittaa Ed25519:llä",
  "1ed77c3f7ffc": "Protokolla",
  "5a9dec593e07": "tsLAN:n AV Calling Profile ATDECC:n yli tietokoneiden AVB-entiteettien välillä: Linuxissa avb-endpointdin, Macissa foonin oma",
  "57e8becd7a43": "Löytäminen",

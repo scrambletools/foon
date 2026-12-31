@@ -220,7 +220,7 @@
  "a33daa5a4787": "Un solo foon en ejecución por usuario; al iniciarlo de nuevo, su ventana pasa al frente",
  "b8db515e7ae6": "Aspecto",
  "19b94d043d74": "Material Design 3, claro u oscuro, con el color de acento del sistema",
- "a04336ebffe0": "Solo cuando lo pides, desde GitHub: el instalador de Windows, la imagen de disco del Mac y los .deb y .rpm de Linux se actualizan en su sitio, con cada archivo comprobado con una lista que la versión firma con Ed25519",
+ "54611413346e": "Solo cuando lo pides, desde GitHub: el instalador de Windows, la imagen de disco del Mac y los .deb, .rpm y .pkg.tar.zst de Linux se actualizan en su sitio, con cada archivo comprobado con una lista que la versión firma con Ed25519",
  "1ed77c3f7ffc": "Protocolo",
  "5a9dec593e07": "El AV Calling Profile de tsLAN sobre ATDECC, entre las entidades AVB de los ordenadores: la de avb-endpointd en Linux, una propia de foon en un Mac",
  "57e8becd7a43": "Descubrimiento",

@@ -220,7 +220,7 @@
  "a33daa5a4787": "En foon som körs per användare; om du startar den igen kommer dess fönster fram",
  "b8db515e7ae6": "Utseende",
  "19b94d043d74": "Material Design 3, ljust eller mörkt, i systemets accentfärg",
- "a04336ebffe0": "Bara när du ber om det, från GitHub: installationsprogrammet för Windows, skivavbilden för Mac och .deb- och .rpm-paketen för Linux uppdateras på plats, och varje fil kontrolleras mot en lista som versionen signerar med Ed25519",
+ "54611413346e": "Bara när du ber om det, från GitHub: installationsprogrammet för Windows, skivavbilden för Mac och .deb-, .rpm- och .pkg.tar.zst-paketen för Linux uppdateras på plats, och varje fil kontrolleras mot en lista som versionen signerar med Ed25519",
  "1ed77c3f7ffc": "Protokoll",
  "5a9dec593e07": "tsLAN:s AV Calling Profile över ATDECC, mellan datorernas AVB-entiteter: avb-endpointds i Linux, foons egen på en Mac",
  "57e8becd7a43": "Upptäckt",

@@ -220,7 +220,7 @@
  "a33daa5a4787": "Eén actieve foon per gebruiker; opnieuw starten haalt het venster naar voren",
  "b8db515e7ae6": "Uiterlijk",
  "19b94d043d74": "Material Design 3, licht of donker, in de accentkleur van het systeem",
- "a04336ebffe0": "Alleen als je erom vraagt, van GitHub: het installatieprogramma voor Windows, de schijfkopie voor de Mac en de .deb en .rpm voor Linux worden ter plaatse bijgewerkt, en elk bestand wordt gecontroleerd aan de hand van een lijst die de release met Ed25519 ondertekent",
+ "54611413346e": "Alleen als je erom vraagt, van GitHub: het installatieprogramma voor Windows, de schijfkopie voor de Mac en de .deb, .rpm en .pkg.tar.zst voor Linux worden ter plaatse bijgewerkt, en elk bestand wordt gecontroleerd aan de hand van een lijst die de release met Ed25519 ondertekent",
  "1ed77c3f7ffc": "Protocol",
  "5a9dec593e07": "Het AV Calling Profile van tsLAN via ATDECC, tussen de AVB-entiteiten van de computers: die van avb-endpointd op Linux, een eigen entiteit van foon op een Mac",
  "57e8becd7a43": "Vinden",

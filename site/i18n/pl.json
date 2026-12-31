@@ -220,7 +220,7 @@
  "a33daa5a4787": "Jeden uruchomiony foon na użytkownika; ponowne uruchomienie przenosi jego okno na wierzch",
  "b8db515e7ae6": "Wygląd",
  "19b94d043d74": "Material Design 3, jasny lub ciemny, w kolorze akcentu systemu",
- "a04336ebffe0": "Tylko na żądanie, z GitHuba: instalator dla systemu Windows, obraz dysku dla Maca oraz pakiety .deb i .rpm dla Linuksa aktualizują się na miejscu, a każdy plik jest porównywany z listą, którą wydanie podpisuje za pomocą Ed25519",
+ "54611413346e": "Tylko na żądanie, z GitHuba: instalator dla systemu Windows, obraz dysku dla Maca oraz pakiety .deb, .rpm i .pkg.tar.zst dla Linuksa aktualizują się na miejscu, a każdy plik jest porównywany z listą, którą wydanie podpisuje za pomocą Ed25519",
  "1ed77c3f7ffc": "Protokół",
  "5a9dec593e07": "AV Calling Profile od tsLAN przez ATDECC, między jednostkami AVB komputerów: avb-endpointd w Linuksie, własną jednostką foon na Macu",
  "57e8becd7a43": "Wykrywanie",

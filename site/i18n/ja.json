@@ -220,7 +220,7 @@
  "a33daa5a4787": "ユーザーごとに foon は 1 つだけ動作し、もう一度起動するとそのウインドウが前面に出ます",
  "b8db515e7ae6": "見た目",
  "19b94d043d74": "Material Design 3、ライトまたはダーク、システムのアクセントカラー",
- "a04336ebffe0": "求めたときだけ GitHub から。Windows のインストーラ、Mac のディスクイメージ、Linux の .deb と .rpm はその場でアップデートし、各ファイルをリリースが Ed25519 で署名したリストと照合",
+ "54611413346e": "求めたときだけ GitHub から。Windows のインストーラ、Mac のディスクイメージ、Linux の .deb、.rpm、.pkg.tar.zst はその場でアップデートし、各ファイルをリリースが Ed25519 で署名したリストと照合",
  "1ed77c3f7ffc": "プロトコル",
  "5a9dec593e07": "ATDECC 上の tsLAN の AV Calling Profile。各コンピュータの AVB エンティティの間で動作：Linux では avb-endpointd のもの、Mac では foon 自身のもの",
  "57e8becd7a43": "検出",

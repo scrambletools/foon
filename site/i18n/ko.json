@@ -220,7 +220,7 @@
  "a33daa5a4787": "사용자당 실행 중인 foon은 하나이며, 다시 실행하면 그 창이 앞으로 나옴",
  "b8db515e7ae6": "모양새",
  "19b94d043d74": "Material Design 3, 라이트 또는 다크, 시스템 강조 색상",
- "a04336ebffe0": "요청할 때만 GitHub에서. Windows 설치 프로그램, Mac 디스크 이미지, Linux .deb와 .rpm은 그 자리에서 업데이트되며, 각 파일은 릴리스가 Ed25519로 서명한 목록과 대조",
+ "54611413346e": "요청할 때만 GitHub에서. Windows 설치 프로그램, Mac 디스크 이미지, Linux .deb, .rpm, .pkg.tar.zst는 그 자리에서 업데이트되며, 각 파일은 릴리스가 Ed25519로 서명한 목록과 대조",
  "1ed77c3f7ffc": "프로토콜",
  "5a9dec593e07": "ATDECC 위의 tsLAN AV Calling Profile, 각 컴퓨터의 AVB 엔티티 사이에서 사용: Linux에서는 avb-endpointd의 엔티티, Mac에서는 foon 자체의 엔티티",
  "57e8becd7a43": "찾기",

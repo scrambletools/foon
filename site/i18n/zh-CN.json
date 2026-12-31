@@ -220,7 +220,7 @@
  "a33daa5a4787": "每个用户只运行一个 foon；再次启动会把它的窗口带到前面",
  "b8db515e7ae6": "外观",
  "19b94d043d74": "Material Design 3，浅色或深色，采用系统强调色",
- "a04336ebffe0": "仅在你要求时从 GitHub 获取：Windows 安装程序、Mac 磁盘映像以及 Linux 的 .deb 和 .rpm 都会就地更新，每个文件都会对照该版本用 Ed25519 签名的列表进行检查",
+ "54611413346e": "仅在你要求时从 GitHub 获取：Windows 安装程序、Mac 磁盘映像以及 Linux 的 .deb、.rpm 和 .pkg.tar.zst 都会就地更新，每个文件都会对照该版本用 Ed25519 签名的列表进行检查",
  "1ed77c3f7ffc": "协议",
  "5a9dec593e07": "基于 ATDECC 的 tsLAN AV Calling Profile，在各电脑的 AVB 实体之间进行：Linux 上是 avb-endpointd 的实体，Mac 上是 foon 自己的实体",
  "57e8becd7a43": "发现",

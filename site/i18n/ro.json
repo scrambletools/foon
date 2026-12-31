@@ -220,7 +220,7 @@
  "a33daa5a4787": "Un singur foon care rulează pentru fiecare utilizator; dacă îl pornești din nou, îi aduce fereastra în față",
  "b8db515e7ae6": "Aspect",
  "19b94d043d74": "Material Design 3, luminos sau întunecat, în culoarea de accent a sistemului",
- "a04336ebffe0": "Doar când ceri, de pe GitHub: programul de instalare pentru Windows, imaginea de disc pentru Mac și pachetele .deb și .rpm pentru Linux se actualizează pe loc, fiecare fișier fiind verificat față de o listă pe care versiunea o semnează cu Ed25519",
+ "54611413346e": "Doar când ceri, de pe GitHub: programul de instalare pentru Windows, imaginea de disc pentru Mac și pachetele .deb, .rpm și .pkg.tar.zst pentru Linux se actualizează pe loc, fiecare fișier fiind verificat față de o listă pe care versiunea o semnează cu Ed25519",
  "1ed77c3f7ffc": "Protocol",
  "5a9dec593e07": "AV Calling Profile de la tsLAN prin ATDECC, între entitățile AVB ale computerelor: cea a avb-endpointd pe Linux, una proprie a foon pe Mac",
  "57e8becd7a43": "Descoperire",

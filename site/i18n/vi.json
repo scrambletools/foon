@@ -220,7 +220,7 @@
  "a33daa5a4787": "Mỗi người dùng một foon đang chạy; mở lại sẽ đưa cửa sổ của nó lên phía trước",
  "b8db515e7ae6": "Giao diện",
  "19b94d043d74": "Material Design 3, sáng hoặc tối, theo màu nhấn của hệ thống",
- "a04336ebffe0": "Chỉ khi bạn yêu cầu, từ GitHub: trình cài đặt Windows, ảnh đĩa cho Mac và tệp .deb, .rpm cho Linux được cập nhật tại chỗ, mỗi tệp được đối chiếu với danh sách mà bản phát hành ký bằng Ed25519",
+ "54611413346e": "Chỉ khi bạn yêu cầu, từ GitHub: trình cài đặt Windows, ảnh đĩa cho Mac và tệp .deb, .rpm, .pkg.tar.zst cho Linux được cập nhật tại chỗ, mỗi tệp được đối chiếu với danh sách mà bản phát hành ký bằng Ed25519",
  "1ed77c3f7ffc": "Giao thức",
  "5a9dec593e07": "AV Calling Profile của tsLAN qua ATDECC, giữa các thực thể AVB của các máy tính: của avb-endpointd trên Linux, một thực thể riêng của foon trên máy Mac",
  "57e8becd7a43": "Dò tìm",

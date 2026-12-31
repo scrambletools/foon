@@ -220,7 +220,7 @@
  "a33daa5a4787": "Felhasználónként egy futó foon; újbóli elindítása előtérbe hozza az ablakát",
  "b8db515e7ae6": "Kinézet",
  "19b94d043d74": "Material Design 3, világos vagy sötét, a rendszer kiemelőszínével",
- "a04336ebffe0": "Csak kérésre, a GitHubról: a Windows-telepítő, a Mac-lemezkép, valamint a linuxos .deb és .rpm helyben frissül, minden fájlt a kiadás Ed25519-cel aláírt listájával összevetve",
+ "54611413346e": "Csak kérésre, a GitHubról: a Windows-telepítő, a Mac-lemezkép, valamint a linuxos .deb, .rpm és .pkg.tar.zst helyben frissül, minden fájlt a kiadás Ed25519-cel aláírt listájával összevetve",
  "1ed77c3f7ffc": "Protokoll",
  "5a9dec593e07": "A tsLAN AV Calling Profile ATDECC-n keresztül, a számítógépek AVB-entitásai között: Linuxon az avb-endpointd entitása, Macen a foon saját entitása",
  "57e8becd7a43": "Felderítés",

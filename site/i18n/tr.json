@@ -220,7 +220,7 @@
  "a33daa5a4787": "Kullanıcı başına çalışan tek foon; yeniden başlatmak penceresini öne getirir",
  "b8db515e7ae6": "Görünüm",
  "19b94d043d74": "Material Design 3, açık veya koyu, sistemin vurgu renginde",
- "a04336ebffe0": "Yalnızca siz istediğinizde, GitHub'dan: Windows yükleyicisi, Mac disk görüntüsü ve Linux .deb ile .rpm yerinde güncellenir, her dosya sürümün Ed25519 ile imzaladığı bir listeyle karşılaştırılır",
+ "54611413346e": "Yalnızca siz istediğinizde, GitHub'dan: Windows yükleyicisi, Mac disk görüntüsü ve Linux .deb, .rpm ve .pkg.tar.zst yerinde güncellenir, her dosya sürümün Ed25519 ile imzaladığı bir listeyle karşılaştırılır",
  "1ed77c3f7ffc": "Protokol",
  "5a9dec593e07": "Bilgisayarların AVB varlıkları arasında ATDECC üzerinden tsLAN'ın AV Calling Profile'ı: Linux'ta avb-endpointd'ninki, Mac'te foon'un kendisininki",
  "57e8becd7a43": "Bulma",
