@@ -14,6 +14,9 @@ pub const NAME_MOST: usize = 64;
 /// The most bytes of a ring's proof.
 pub const PROOF_MOST: usize = 128;
 
+/// The most bytes of the token a phone's app is woken by.
+pub const TOKEN_MOST: usize = 512;
+
 /// What an owner's app sends now and then to keep its connection, answered with [`PONG`] without waking the mailbox.
 pub const PING: &str = "ping";
 
@@ -97,6 +100,12 @@ pub enum FromOwner {
         call: CallId,
         message: CallMessage,
     },
+    /// Asks for the key a phone's app gets a token with, to be woken by for a ring.
+    WakeKey,
+    /// The token to wake the phone's app by when its links ring, or none to leave it asleep.
+    WakeBy {
+        token: Option<String>,
+    },
 }
 
 /// From a mailbox to its owner's app.
@@ -138,6 +147,10 @@ pub enum ToOwner {
         call: CallId,
         relays: Vec<Relay>,
     },
+    /// The key asked for, or none where the service wakes nobody.
+    WakeKey {
+        key: Option<String>,
+    },
 }
 
 /// From an app that opened a link to the mailbox.
@@ -178,6 +191,10 @@ pub enum ToCaller {
     Relays {
         call: CallId,
         relays: Vec<Relay>,
+    },
+    /// The maker's phone is being woken for the call, which takes longer than a ring usually does.
+    Waking {
+        call: CallId,
     },
 }
 

@@ -7,7 +7,14 @@ const MAILBOX: MailboxId = MailboxId([1; 10]);
 const KEY: Key = Key([2; 32]);
 
 fn hosts() -> Hosts {
-    Hosts::new(Storage::open(None).unwrap(), Vec::new())
+    waking().0
+}
+
+fn waking() -> (Hosts, UnboundedReceiver<Wake>) {
+    let (wakes, woken) = mpsc::unbounded_channel();
+    let storage = Storage::open(None).unwrap();
+    let hosts = Hosts::new(storage, Vec::new(), Some("public".into()), wakes);
+    (hosts, woken)
 }
 
 fn new_line() -> (Line, UnboundedReceiver<Say>) {
@@ -205,4 +212,52 @@ fn the_sweep_lets_expired_links_go_whether_or_not_the_mailbox_is_in_use() {
     assert_eq!(hosts.links_held(MAILBOX), 1);
     let kept = hosts.storage.load(MAILBOX).unwrap().unwrap();
     assert_eq!(kept.links, [long]);
+}
+
+#[test]
+fn a_ring_wakes_a_phone_that_left_its_token() {
+    let (hosts, mut woken) = waking();
+    let mut owner = owner_comes(&hosts, 1);
+    let made = make_link(&hosts, &mut owner, None);
+    hosts.hear(MAILBOX, Role::Owner, 1, &to_text(&FromOwner::WakeKey));
+    assert_eq!(told(&mut owner), [r#"{"type":"wake-key","key":"public"}"#]);
+    let token = Some("token".to_owned());
+    hosts.hear(
+        MAILBOX,
+        Role::Owner,
+        1,
+        &to_text(&FromOwner::WakeBy { token }),
+    );
+    hosts.leave(MAILBOX, Role::Owner, 1);
+
+    let ring = to_text(&FromCaller::Ring {
+        call: CallId(7),
+        name: "Desk".into(),
+        proof: "p".into(),
+        preview: false,
+    });
+    let calls = |number| {
+        let (line, caller) = new_line();
+        hosts
+            .enter(Route::Caller(MAILBOX, made.id), None, number, line)
+            .unwrap();
+        hosts.hear(MAILBOX, Role::Caller, number, &ring);
+        caller
+    };
+    let _caller = calls(2);
+    assert_eq!(woken.try_recv(), Ok((MAILBOX, "token".into())));
+    let mut owner = owner_comes(&hosts, 3);
+    assert!(matches!(
+        from_text::<ToOwner>(&told(&mut owner)[1]),
+        Some(ToOwner::Rung { .. })
+    ));
+    hosts.leave(MAILBOX, Role::Owner, 3);
+    hosts.leave(MAILBOX, Role::Caller, 2);
+
+    let mut caller = calls(4);
+    hosts.cannot_wake(MAILBOX, "token");
+    assert_eq!(
+        told(&mut caller)[1..],
+        [r#"{"type":"refused","why":"away"}"#, "close"]
+    );
 }

@@ -11,17 +11,19 @@ pub fn tls_config() -> Result<Arc<ClientConfig>, rustls::Error> {
     ClientConfig::with_platform_verifier().map(Arc::new)
 }
 
-/// The system's verifier needs a Java part, so this takes the authorities from the file `SSL_CERT_FILE` names, which scramble-ui makes.
+/// The system's verifier needs a Java part, so this reads the system's authorities from where Android keeps them.
 #[cfg(target_os = "android")]
 pub fn tls_config() -> Result<Arc<ClientConfig>, rustls::Error> {
-    use rustls::pki_types::CertificateDer;
-    use rustls::pki_types::pem::PemObject;
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     let mut roots = rustls::RootCertStore::empty();
-    if let Some(bundle) = std::env::var_os("SSL_CERT_FILE")
-        && let Ok(authorities) = CertificateDer::pem_file_iter(bundle)
-    {
-        roots.add_parsable_certificates(authorities.flatten());
+    for folder in [
+        "/apex/com.android.conscrypt/cacerts",
+        "/system/etc/security/cacerts",
+    ] {
+        if roots.is_empty() {
+            let found = rustls_native_certs::load_certs_from_paths(None, Some(folder.as_ref()));
+            roots.add_parsable_certificates(found.certs);
+        }
     }
     if roots.is_empty() {
         return Err(rustls::Error::General(

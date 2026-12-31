@@ -3,11 +3,15 @@
 //! The Worker passes `/mailbox/<mailbox>` and `/<mailbox>.<link>` to the mailbox's object, and answers a link opened in a browser with a page on taking it to foon. The object keeps the mailbox's key hash and links in its storage, the caller's state in its connection's attachment, and answers pings while it sleeps.
 //!
 //! When a call rings, the object gives both sides credentials for Cloudflare's TURN service, made with the TURN key the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` name, and revokes them once the call is over. It gives none once the account's TURN traffic nears Cloudflare's free allowance, which it reads with the secrets `ACCOUNT_ID` and `ANALYTICS_API_TOKEN`, or when it can't read it.
+//!
+//! A phone's app leaves a token with its mailbox, and a ring wakes it through Google's push service, signed with the key the secret `WAKE_KEY` holds, made with `openssl rand 32 | basenc --base64url | tr -d =`.
 
 use call_mailbox::{
-    Caller, Effect, FromCaller, FromOwner, Key, LinkId, Mailbox, PING, PONG, Relay, Route, Stored,
-    ToCaller, ToOwner, from_text, to_text,
+    Caller, Effect, FromCaller, FromOwner, Key, Knock, LinkId, Mailbox, PING, PONG, Relay, Route,
+    Stored, ToCaller, ToOwner, WakeKey, from_text, is_gone, to_text,
 };
+use std::collections::VecDeque;
+
 use serde::Deserialize;
 use worker::{
     AbortSignal, Context, Date, Env, Fetch, Headers, Method, Request, RequestInit, Response,
@@ -53,6 +57,12 @@ const RELAY_BUDGET: u64 = 700_000_000_000;
 
 /// How many days back the budget counts: as long as the longest month, so it holds whatever day Cloudflare's billing month starts.
 const BUDGET_DAYS: f64 = 31.0;
+
+/// The secret holding the key phones are woken with.
+const WAKE_KEY: &str = "WAKE_KEY";
+
+/// How long the push service may take to answer, in milliseconds.
+const WAKE_WAIT: u32 = 10_000;
 
 /// How long a ring waits for Cloudflare's TURN service, in milliseconds, before it goes on without relays.
 const TURN_WAIT: u32 = 3_000;
@@ -223,14 +233,15 @@ impl MailboxObject {
         let Some(key) = bearer.as_deref().and_then(Key::from_bearer) else {
             return Response::error("The mailbox's key is wanted", 401);
         };
-        match self.mailbox(None).await? {
-            Some(mailbox) if mailbox.opens_for(&key) => {}
+        let mut mailbox = match self.mailbox(None).await? {
+            Some(mailbox) if mailbox.opens_for(&key) => mailbox,
             Some(_) => return Response::error("Not this mailbox's key", 403),
             None => {
                 let mailbox = Mailbox::new(&key);
                 self.state.storage().put(STORED, mailbox.stored()).await?;
+                mailbox
             }
-        }
+        };
         for earlier in self.state.get_websockets_with_tag(OWNER) {
             let _ = earlier.serialize_attachment(true);
             let _ = earlier.close(Some(1000), Some("another connection took over"));
@@ -238,6 +249,8 @@ impl MailboxObject {
         let pair = WebSocketPair::new()?;
         self.state
             .accept_websocket_with_tags(&pair.server, &[OWNER]);
+        let effects = mailbox.owner_came();
+        self.carry_out(&mailbox, effects, None).await?;
         Response::from_websocket(pair.client)
     }
 
@@ -324,7 +337,9 @@ impl MailboxObject {
                 .filter(|socket| caller_of(socket).is_some())
                 .collect(),
         };
-        for effect in effects {
+        let mut mailbox = mailbox.clone();
+        let mut effects = VecDeque::from(effects);
+        while let Some(effect) = effects.pop_front() {
             match effect {
                 Effect::ToOwner(message) => {
                     let text = to_text(&message);
@@ -370,9 +385,26 @@ impl MailboxObject {
                     }
                 }
                 Effect::EndRelays(_) => self.end_relays().await,
+                Effect::WakeKey => {
+                    let key = self.wake_key().map(|key| key.public());
+                    let text = to_text(&ToOwner::WakeKey { key });
+                    for owner in &owners {
+                        let _ = owner.send_with_str(&text);
+                    }
+                }
+                Effect::Wake(token) => {
+                    if self.wake(&token).await {
+                        continue;
+                    }
+                    // Others may have come and gone while the push service answered.
+                    if let Some(now) = self.mailbox(None).await? {
+                        mailbox = now;
+                        effects.extend(mailbox.cannot_wake(&token));
+                    }
+                }
                 Effect::CallerIs(state) => {
                     for caller in &callers {
-                        caller.serialize_attachment(Some(state))?;
+                        caller.serialize_attachment(Some(&state))?;
                     }
                 }
             }
@@ -519,6 +551,51 @@ impl MailboxObject {
             }
         }
     }
+}
+
+impl MailboxObject {
+    fn wake_key(&self) -> Option<WakeKey> {
+        let key = self.env.secret(WAKE_KEY).ok()?;
+        let key = WakeKey::parse(&key.to_string());
+        if key.is_none() {
+            console_error!("foon-mailbox: WAKE_KEY isn't a key, so phones stay asleep");
+        }
+        key
+    }
+
+    /// Wakes the phone `token` names; false once the push service no longer knows it.
+    async fn wake(&self, token: &str) -> bool {
+        let Some(key) = self.wake_key() else {
+            return true;
+        };
+        match post(&key.knock(token, now())).await {
+            Ok(200..300) => true,
+            Ok(status) => {
+                console_error!(
+                    "foon-mailbox: a phone stays asleep, the push service said {status}"
+                );
+                !is_gone(status)
+            }
+            Err(error) => {
+                console_error!("foon-mailbox: a phone stays asleep: {error}");
+                true
+            }
+        }
+    }
+}
+
+/// Posts `knock` to the push service, and gives the status it answers with.
+async fn post(knock: &Knock) -> Result<u16> {
+    let headers = Headers::new();
+    for (name, value) in &knock.headers {
+        headers.set(name, value)?;
+    }
+    let mut init = RequestInit::new();
+    init.with_method(Method::Post).with_headers(headers);
+    let request = Request::new_with_init(&knock.url, &init)?;
+    let signal = AbortSignal::from(worker::web_sys::AbortSignal::timeout_with_u32(WAKE_WAIT));
+    let answer = Fetch::Request(request).send_with_signal(&signal).await?;
+    Ok(answer.status_code())
 }
 
 fn gigabytes(bytes: u64) -> String {

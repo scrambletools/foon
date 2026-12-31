@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::id::{CallId, Key, KeyHash, LinkId};
 use crate::message::{
-    FromCaller, FromOwner, Link, NAME_MOST, PROOF_MOST, Refusal, ToCaller, ToOwner,
+    FromCaller, FromOwner, Link, NAME_MOST, PROOF_MOST, Refusal, TOKEN_MOST, ToCaller, ToOwner,
 };
 
 /// The most links a mailbox holds at once.
@@ -15,16 +15,53 @@ pub const LINKS_MOST: usize = 100;
 pub struct Stored {
     pub key: KeyHash,
     pub links: Vec<Link>,
+    /// What the owner's phone is woken by for a ring.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wake: Option<String>,
 }
 
 /// How the caller's connection stands, which its host keeps with the connection.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Caller {
     /// Connected through a link, and not yet rung.
     Knocked(LinkId),
+    /// Rung, while the owner's phone wakes: the ring is kept until the owner answers it.
+    Waking(Ring),
     /// Rung: the call is under way.
     InCall(CallId),
+}
+
+/// A ring, as the caller sent it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Ring {
+    pub call: CallId,
+    pub link: LinkId,
+    pub name: String,
+    pub proof: String,
+    pub preview: bool,
+}
+
+impl Caller {
+    fn call(&self) -> Option<CallId> {
+        match self {
+            Caller::Knocked(_) => None,
+            Caller::Waking(ring) => Some(ring.call),
+            Caller::InCall(call) => Some(*call),
+        }
+    }
+}
+
+impl From<Ring> for ToOwner {
+    fn from(ring: Ring) -> ToOwner {
+        ToOwner::Rung {
+            call: ring.call,
+            link: ring.link,
+            name: ring.name,
+            proof: ring.proof,
+            preview: ring.preview,
+        }
+    }
 }
 
 /// What the host does after a step, in order.
@@ -44,6 +81,10 @@ pub enum Effect {
     Relays(CallId),
     /// The call is over, so the relays given for it may go.
     EndRelays(CallId),
+    /// Tells the owner the key to be woken by, as [`ToOwner::WakeKey`].
+    WakeKey,
+    /// Wakes the owner's phone by that token, or says with [`Mailbox::cannot_wake`] that the token is no more.
+    Wake(String),
 }
 
 /// One mailbox: its links, whether its owner's app is connected, and the caller's connection.
@@ -61,6 +102,7 @@ impl Mailbox {
             Stored {
                 key: key.hash(),
                 links: Vec::new(),
+                wake: None,
             },
             false,
             None,
@@ -80,8 +122,8 @@ impl Mailbox {
         &self.stored
     }
 
-    pub fn caller(&self) -> Option<Caller> {
-        self.caller
+    pub fn caller(&self) -> Option<&Caller> {
+        self.caller.as_ref()
     }
 
     /// Whether `key` opens the mailbox to its owner.
@@ -89,9 +131,16 @@ impl Mailbox {
         key.hash() == self.stored.key
     }
 
-    /// The owner's app connected, in place of any connection it had before.
-    pub fn owner_came(&mut self) {
+    /// The owner's app connected, in place of any connection it had before, and hears again of a ring it was woken for.
+    pub fn owner_came(&mut self) -> Vec<Effect> {
         self.owner = true;
+        match &self.caller {
+            Some(Caller::Waking(ring)) => vec![
+                Effect::Relays(ring.call),
+                Effect::ToOwner(ring.clone().into()),
+            ],
+            _ => Vec::new(),
+        }
     }
 
     /// The owner's connection closed.
@@ -111,17 +160,17 @@ impl Mailbox {
         if self.caller.is_some() {
             return Err(Refusal::Busy);
         }
-        if !self.owner {
+        if !self.owner && self.stored.wake.is_none() {
             return Err(Refusal::Away);
         }
         let caller = Caller::Knocked(link);
-        self.caller = Some(caller);
+        self.caller = Some(caller.clone());
         Ok(vec![Effect::CallerIs(caller)])
     }
 
     /// The caller said something.
     pub fn from_caller(&mut self, message: FromCaller) -> Vec<Effect> {
-        match (self.caller, message) {
+        match (&self.caller, message) {
             (
                 Some(Caller::Knocked(link)),
                 FromCaller::Ring {
@@ -131,34 +180,32 @@ impl Mailbox {
                     preview,
                 },
             ) => {
+                let link = *link;
                 if name.len() > NAME_MOST || proof.len() > PROOF_MOST {
                     self.caller = None;
                     return vec![Effect::CloseCaller];
                 }
-                if !self.owner {
-                    self.caller = None;
-                    return vec![
-                        Effect::ToCaller(ToCaller::Refused { why: Refusal::Away }),
-                        Effect::CloseCaller,
-                    ];
+                let ring = Ring {
+                    call,
+                    link,
+                    name,
+                    proof,
+                    preview,
+                };
+                match self.stored.wake.clone() {
+                    Some(token) => self.ring_and_wake(ring, token),
+                    None if self.owner => {
+                        self.caller = Some(Caller::InCall(call));
+                        vec![
+                            Effect::CallerIs(Caller::InCall(call)),
+                            Effect::Relays(call),
+                            Effect::ToOwner(ring.into()),
+                        ]
+                    }
+                    None => self.away(),
                 }
-                let caller = Caller::InCall(call);
-                self.caller = Some(caller);
-                vec![
-                    Effect::CallerIs(caller),
-                    Effect::Relays(call),
-                    Effect::ToOwner(ToOwner::Rung {
-                        call,
-                        link,
-                        name,
-                        proof,
-                        preview,
-                    }),
-                ]
             }
-            (Some(Caller::InCall(current)), FromCaller::Call { call, message })
-                if call == current =>
-            {
+            (Some(caller), FromCaller::Call { call, message }) if caller.call() == Some(call) => {
                 let ends = message.ends();
                 let mut effects = vec![Effect::ToOwner(ToOwner::Call { call, message })];
                 if ends {
@@ -171,14 +218,51 @@ impl Mailbox {
         }
     }
 
+    /// Rings the owner's phone and wakes it, connected or not: a line to a sleeping phone can look open long after the phone stopped listening.
+    fn ring_and_wake(&mut self, ring: Ring, token: String) -> Vec<Effect> {
+        let call = ring.call;
+        let caller = Caller::Waking(ring.clone());
+        self.caller = Some(caller.clone());
+        let mut effects = vec![
+            Effect::CallerIs(caller),
+            Effect::ToCaller(ToCaller::Waking { call }),
+        ];
+        if self.owner {
+            effects.extend([Effect::Relays(call), Effect::ToOwner(ring.into())]);
+        }
+        effects.push(Effect::Wake(token));
+        effects
+    }
+
+    fn away(&mut self) -> Vec<Effect> {
+        self.caller = None;
+        vec![
+            Effect::ToCaller(ToCaller::Refused { why: Refusal::Away }),
+            Effect::CloseCaller,
+        ]
+    }
+
+    /// The push service no longer knows `token`: it goes, and so does a ring that only waits for it.
+    pub fn cannot_wake(&mut self, token: &str) -> Vec<Effect> {
+        if self.stored.wake.as_deref() != Some(token) {
+            return Vec::new();
+        }
+        self.stored.wake = None;
+        let mut effects = vec![Effect::Store];
+        if !self.owner && matches!(self.caller, Some(Caller::Waking(_))) {
+            effects.extend(self.away());
+        }
+        effects
+    }
+
     /// The caller's connection closed.
     pub fn caller_left(&mut self) -> Vec<Effect> {
-        match self.caller.take() {
-            Some(Caller::InCall(call)) => vec![
+        match self.caller.take().and_then(|caller| caller.call()) {
+            Some(call) => vec![
                 Effect::ToOwner(ToOwner::CallerLeft { call }),
                 Effect::EndRelays(call),
             ],
-            _ => Vec::new(),
+            None => Vec::new(),
         }
     }
 
@@ -236,18 +320,33 @@ impl Mailbox {
                 }));
                 effects
             }
-            FromOwner::Call { call, message } => match self.caller {
-                Some(Caller::InCall(current)) if current == call => {
-                    let ends = message.ends();
-                    let mut effects = vec![Effect::ToCaller(ToCaller::Call { call, message })];
-                    if ends {
-                        self.caller = None;
-                        effects.extend([Effect::CloseCaller, Effect::EndRelays(call)]);
-                    }
-                    effects
+            FromOwner::Call { call, message } => {
+                if self.caller.as_ref().and_then(Caller::call) != Some(call) {
+                    return Vec::new();
                 }
-                _ => Vec::new(),
-            },
+                let mut effects = Vec::new();
+                if matches!(self.caller, Some(Caller::Waking(_))) {
+                    self.caller = Some(Caller::InCall(call));
+                    effects.push(Effect::CallerIs(Caller::InCall(call)));
+                }
+                let ends = message.ends();
+                effects.push(Effect::ToCaller(ToCaller::Call { call, message }));
+                if ends {
+                    self.caller = None;
+                    effects.extend([Effect::CloseCaller, Effect::EndRelays(call)]);
+                }
+                effects
+            }
+            FromOwner::WakeKey => vec![Effect::WakeKey],
+            FromOwner::WakeBy { token } => {
+                if token == self.stored.wake
+                    || token.as_deref().is_some_and(|token| !is_token(token))
+                {
+                    return Vec::new();
+                }
+                self.stored.wake = token;
+                vec![Effect::Store]
+            }
         }
     }
 
@@ -286,6 +385,14 @@ impl Mailbox {
     fn changed(&self) -> Vec<Effect> {
         vec![Effect::Store, Effect::Alarm(self.next_expiry())]
     }
+}
+
+/// Whether `token` can stand in a push service's address as it is.
+fn is_token(token: &str) -> bool {
+    (1..=TOKEN_MOST).contains(&token.len())
+        && token
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"-_:".contains(&byte))
 }
 
 #[cfg(test)]

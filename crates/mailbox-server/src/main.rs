@@ -3,15 +3,17 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use mailbox_server::{Server, Settings, TlsFiles};
+use mailbox_server::{Server, Settings, TlsFiles, key_kept};
 
 const USAGE: &str = "\
-usage: foon-mailbox [--listen ADDRESS] [--data FOLDER] [--cert FILE --key FILE]
+usage: foon-mailbox [--listen ADDRESS] [--data FOLDER] [--cert FILE --key FILE] [--wake-key FILE]
 
   --listen ADDRESS  where to listen, 127.0.0.1:8787 if not given
   --data FOLDER     where to keep the mailboxes; in memory if not given
   --cert FILE       the certificate chain, PEM, for TLS
   --key FILE        its private key, PEM
+  --wake-key FILE   wakes phones for their rings through Google's push service,
+                    by the key in FILE, which is made if missing
 
 Without --cert and --key it speaks plain WebSockets, for this computer or
 behind a proxy that speaks TLS. It loads the certificate files again
@@ -52,7 +54,7 @@ fn settings(mut arguments: impl Iterator<Item = String>) -> Result<Option<Settin
         listen: "127.0.0.1:8787".into(),
         ..Settings::default()
     };
-    let (mut cert, mut key) = (None, None);
+    let (mut cert, mut key, mut wake_key) = (None, None, None);
     while let Some(argument) = arguments.next() {
         let mut value = || {
             arguments
@@ -64,6 +66,7 @@ fn settings(mut arguments: impl Iterator<Item = String>) -> Result<Option<Settin
             "--data" => settings.data = Some(PathBuf::from(value()?)),
             "--cert" => cert = Some(PathBuf::from(value()?)),
             "--key" => key = Some(PathBuf::from(value()?)),
+            "--wake-key" => wake_key = Some(PathBuf::from(value()?)),
             "--help" | "-h" => return Ok(None),
             _ => return Err(format!("{argument} isn't an option")),
         }
@@ -73,6 +76,9 @@ fn settings(mut arguments: impl Iterator<Item = String>) -> Result<Option<Settin
         (None, None) => None,
         _ => return Err("--cert and --key go together".into()),
     };
+    settings.wake_key = wake_key
+        .map(|file| key_kept(&file).map_err(|error| format!("{}: {error}", file.display())))
+        .transpose()?;
     Ok(Some(settings))
 }
 

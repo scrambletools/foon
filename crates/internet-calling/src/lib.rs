@@ -146,6 +146,8 @@ pub struct Snapshot {
     pub links: Vec<MadeLink>,
     pub call: Option<Call>,
     pub problem: Option<Problem>,
+    /// The key a phone's app gets a token with, once [`InternetCalling::ask_wake_key`] asked and the service has one.
+    pub wake_key: Option<String>,
 }
 
 /// What the calls start with.
@@ -259,6 +261,21 @@ impl InternetCalling {
     /// Lets the last call go once it is over.
     pub fn dismiss(&self) {
         self.send(Input::Dismiss);
+    }
+
+    /// Asks the mailbox for the key a phone's app gets the token with that wakes it for a ring.
+    pub fn ask_wake_key(&self) {
+        self.send(Input::AskWakeKey);
+    }
+
+    /// Leaves the mailbox the token that wakes this phone for a ring, or takes it back.
+    pub fn wake_by(&self, token: Option<String>) {
+        self.send(Input::WakeBy(token));
+    }
+
+    /// This phone was woken for a ring: a line that went stale as it slept is opened again at once.
+    pub fn woken(&self) {
+        self.send(Input::Woken);
     }
 
     /// Where this side's coded sound and picture go to the call.

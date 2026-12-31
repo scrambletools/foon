@@ -6,6 +6,7 @@ mod connection;
 mod host;
 mod storage;
 mod tls;
+mod wake;
 
 use std::io;
 use std::net::SocketAddr;
@@ -15,15 +16,16 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
 use std::time::Duration;
 
-use call_mailbox::MailboxId;
+use call_mailbox::{MailboxId, WakeKey};
 use tokio::net::TcpListener;
-use tokio::sync::{Semaphore, oneshot};
+use tokio::sync::{Semaphore, mpsc, oneshot};
 use tokio::time::timeout;
 
 pub use tls::TlsFiles;
+pub use wake::key_kept;
 
 use crate::connection::HANDSHAKE_WAIT;
-use crate::host::{Hosts, unix_now};
+use crate::host::{Hosts, Wake, unix_now};
 use crate::storage::Storage;
 use crate::tls::Certificates;
 
@@ -46,6 +48,8 @@ pub struct Settings {
     pub tls: Option<TlsFiles>,
     /// The relays each call's two sides are given, the same for every call; none by default.
     pub relays: Vec<call_mailbox::Relay>,
+    /// The key that wakes phones for their rings, or none to wake nobody.
+    pub wake_key: Option<WakeKey>,
 }
 
 impl Default for Settings {
@@ -56,6 +60,7 @@ impl Default for Settings {
             data: None,
             tls: None,
             relays: Vec::new(),
+            wake_key: None,
         }
     }
 }
@@ -85,8 +90,15 @@ impl Server {
         let address = listener.local_addr()?;
         let certificates = settings.tls.map(Certificates::load).transpose()?;
         let tls = certificates.is_some();
+        let (wakes, woken) = mpsc::unbounded_channel();
+        let public = settings.wake_key.as_ref().map(WakeKey::public);
         let shared = Arc::new(Shared {
-            hosts: Hosts::new(Storage::open(settings.data)?, settings.relays),
+            hosts: Hosts::new(
+                Storage::open(settings.data)?,
+                settings.relays,
+                public,
+                wakes,
+            ),
             certificates: certificates.map(Mutex::new),
             connections: Arc::new(Semaphore::new(CONNECTIONS_MOST)),
             next: AtomicU64::new(1),
@@ -99,7 +111,8 @@ impl Server {
             .name("mailbox server".into())
             .spawn({
                 let shared = shared.clone();
-                move || runtime.block_on(run(listener, shared, stopped))
+                let wake_key = settings.wake_key;
+                move || runtime.block_on(run(listener, shared, stopped, wake_key, woken))
             })?;
         Ok(Server {
             address,
@@ -159,7 +172,13 @@ impl Drop for Server {
     }
 }
 
-async fn run(listener: std::net::TcpListener, shared: Arc<Shared>, stopped: oneshot::Receiver<()>) {
+async fn run(
+    listener: std::net::TcpListener,
+    shared: Arc<Shared>,
+    stopped: oneshot::Receiver<()>,
+    wake_key: Option<WakeKey>,
+    woken: mpsc::UnboundedReceiver<Wake>,
+) {
     let listener = match TcpListener::from_std(listener) {
         Ok(listener) => listener,
         Err(error) => {
@@ -169,7 +188,8 @@ async fn run(listener: std::net::TcpListener, shared: Arc<Shared>, stopped: ones
     };
     tokio::select! {
         () = accept(listener, shared.clone()) => {}
-        () = sweep(shared) => {}
+        () = sweep(shared.clone()) => {}
+        () = wake::wake(wake_key, woken, shared) => {}
         _ = stopped => {}
     }
 }

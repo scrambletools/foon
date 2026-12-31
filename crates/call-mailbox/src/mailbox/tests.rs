@@ -217,7 +217,7 @@ fn messages_out_of_turn_are_dropped() {
         message: CallMessage::HangUp,
     };
     assert_eq!(mailbox.from_caller(other), vec![]);
-    assert_eq!(mailbox.caller(), Some(Caller::InCall(CALL)));
+    assert_eq!(mailbox.caller(), Some(&Caller::InCall(CALL)));
 }
 
 #[test]
@@ -348,4 +348,149 @@ fn a_restored_mailbox_carries_on_the_call() {
         })]
     );
     assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Busy));
+}
+
+const TOKEN: &str = "dEf-1:APA91b_x";
+
+fn wake_by(token: Option<&str>) -> FromOwner {
+    FromOwner::WakeBy {
+        token: token.map(str::to_owned),
+    }
+}
+
+/// A mailbox whose owner's phone sleeps, and can be woken.
+fn asleep() -> Mailbox {
+    let mut mailbox = ready();
+    assert_eq!(
+        mailbox.from_owner(wake_by(Some(TOKEN)), NOW, || LINK),
+        vec![Effect::Store]
+    );
+    mailbox.owner_left();
+    mailbox
+}
+
+fn kept_ring() -> Ring {
+    Ring {
+        call: CALL,
+        link: LINK,
+        name: "Linux Desktop".into(),
+        proof: "proof".into(),
+        preview: true,
+    }
+}
+
+#[test]
+fn a_ring_wakes_a_sleeping_phone_which_then_hears_it() {
+    let mut mailbox = asleep();
+    mailbox.knock(LINK, NOW).unwrap();
+    assert_eq!(
+        mailbox.from_caller(ring()),
+        vec![
+            Effect::CallerIs(Caller::Waking(kept_ring())),
+            Effect::ToCaller(ToCaller::Waking { call: CALL }),
+            Effect::Wake(TOKEN.into()),
+        ]
+    );
+    let caller = from_text::<Caller>(&to_text(mailbox.caller().unwrap()));
+    let mut mailbox = Mailbox::restore(mailbox.stored().clone(), false, caller);
+    let heard = vec![
+        Effect::Relays(CALL),
+        Effect::ToOwner(ToOwner::from(kept_ring())),
+    ];
+    assert_eq!(mailbox.owner_came(), heard);
+    assert_eq!(mailbox.owner_left(), vec![]);
+    assert_eq!(mailbox.owner_came(), heard);
+    assert_eq!(
+        mailbox.from_owner(from_owner(ringing()), NOW, || LINK),
+        vec![
+            Effect::CallerIs(Caller::InCall(CALL)),
+            Effect::ToCaller(ToCaller::Call {
+                call: CALL,
+                message: ringing()
+            }),
+        ]
+    );
+    assert_eq!(mailbox.owner_came(), vec![]);
+}
+
+#[test]
+fn a_phone_that_seems_connected_is_rung_and_woken() {
+    let mut mailbox = asleep();
+    mailbox.owner_came();
+    mailbox.knock(LINK, NOW).unwrap();
+    assert_eq!(
+        mailbox.from_caller(ring())[2..],
+        [
+            Effect::Relays(CALL),
+            Effect::ToOwner(ToOwner::from(kept_ring())),
+            Effect::Wake(TOKEN.into()),
+        ]
+    );
+}
+
+#[test]
+fn a_caller_who_gives_up_while_the_phone_wakes_is_over() {
+    let mut mailbox = asleep();
+    mailbox.knock(LINK, NOW).unwrap();
+    mailbox.from_caller(ring());
+    assert_eq!(
+        mailbox.from_caller(from_caller(CallMessage::Cancel))[1..],
+        [Effect::CloseCaller, Effect::EndRelays(CALL)]
+    );
+    assert_eq!(mailbox.owner_came(), vec![]);
+
+    mailbox.owner_left();
+    mailbox.knock(LINK, NOW).unwrap();
+    mailbox.from_caller(ring());
+    mailbox.caller_left();
+    assert_eq!(mailbox.owner_came(), vec![]);
+}
+
+#[test]
+fn a_token_that_is_no_more_goes_with_the_ring_that_waits_for_it() {
+    let mut mailbox = asleep();
+    mailbox.knock(LINK, NOW).unwrap();
+    mailbox.from_caller(ring());
+    assert_eq!(mailbox.cannot_wake("another"), vec![]);
+    assert_eq!(
+        mailbox.cannot_wake(TOKEN),
+        vec![
+            Effect::Store,
+            Effect::ToCaller(ToCaller::Refused { why: Refusal::Away }),
+            Effect::CloseCaller,
+        ]
+    );
+    assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Away));
+}
+
+#[test]
+fn only_tokens_that_fit_an_address_are_kept() {
+    let mut mailbox = ready();
+    for token in ["", "a/b", "a?b", "a b", &"x".repeat(TOKEN_MOST + 1)] {
+        assert_eq!(
+            mailbox.from_owner(wake_by(Some(token)), NOW, || LINK),
+            vec![],
+            "{token}"
+        );
+    }
+    mailbox.from_owner(wake_by(Some(TOKEN)), NOW, || LINK);
+    assert_eq!(
+        mailbox.from_owner(wake_by(Some(TOKEN)), NOW, || LINK),
+        vec![]
+    );
+    assert_eq!(
+        mailbox.from_owner(wake_by(None), NOW, || LINK),
+        vec![Effect::Store]
+    );
+    assert_eq!(mailbox.stored().wake, None);
+}
+
+#[test]
+fn mailboxes_stored_before_phones_were_woken_still_open() {
+    let stored = to_text(ready().stored());
+    assert!(!stored.contains("wake"), "{stored}");
+    assert_eq!(
+        from_text::<Stored>(&stored).as_ref(),
+        Some(ready().stored())
+    );
 }

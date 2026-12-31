@@ -27,6 +27,9 @@ tungstenite = "0.30"
 [target.'cfg(not(target_os = "android"))'.dependencies]
 rustls-platform-verifier = "0.7"
 
+[target.'cfg(target_os = "android")'.dependencies]
+rustls-native-certs = "0.8"
+
 [dev-dependencies]
 # Certificates for a stand-in TURN server over TLS, built as str0m's DTLS already builds it.
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }

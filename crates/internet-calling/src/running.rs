@@ -17,7 +17,10 @@ use crate::calls::{Calls, Out};
 use crate::line::{self, Heard, Line, Service};
 use crate::peer::{Peer, PeerSaid, Routes, Sending, ToPeer};
 use crate::store::{Kept, KeptLink, Store};
-use crate::{MadeLink, MailboxState, MediaSink, MediaState, Problem, Routing, Settings, Snapshot};
+use crate::{
+    Call, MadeLink, MailboxState, MediaSink, MediaState, Phase, Problem, Routing, Settings,
+    Snapshot,
+};
 
 /// How often the thread looks at its lines when the app asks nothing.
 const TURN: Duration = Duration::from_millis(20);
@@ -46,6 +49,9 @@ pub(crate) enum Input {
     Answer(bool),
     Leave,
     Dismiss,
+    AskWakeKey,
+    WakeBy(Option<String>),
+    Woken,
     Quit,
 }
 
@@ -93,6 +99,11 @@ pub(crate) struct Running {
     peer_said: Receiver<(CallId, PeerSaid)>,
     sending: Sending,
     media: MediaSink,
+    /// Whether the app wants the key phones are woken with, and the key.
+    wants_wake_key: bool,
+    wake_key: Option<String>,
+    /// The token the mailbox is to wake this phone by, once the app says.
+    wake_by: Option<Option<String>>,
 }
 
 impl Running {
@@ -148,6 +159,9 @@ impl Running {
             peer_said,
             sending,
             media,
+            wants_wake_key: false,
+            wake_key: None,
+            wake_by: None,
         })
     }
 
@@ -195,6 +209,15 @@ impl Running {
             Input::Answer(accept) => self.calls.answer(accept, now),
             Input::Leave => self.calls.leave(),
             Input::Dismiss => self.calls.dismiss(),
+            Input::AskWakeKey => {
+                self.wants_wake_key = true;
+                self.say_waking(true, false);
+            }
+            Input::WakeBy(token) => {
+                self.wake_by = Some(token);
+                self.say_waking(false, true);
+            }
+            Input::Woken => self.woken(now),
             Input::Quit => {}
         }
         self.carry_out();
@@ -306,6 +329,31 @@ impl Running {
         }
     }
 
+    /// Asks for the key to be woken with, and leaves the token, where the app wants it and the line is up; each new line says both again.
+    fn say_waking(&mut self, key: bool, token: bool) {
+        if self.owner.is_some() && key && self.wants_wake_key {
+            self.tell_owner(FromOwner::WakeKey, None);
+        }
+        if self.owner.is_some()
+            && token
+            && let Some(token) = self.wake_by.clone()
+        {
+            self.tell_owner(FromOwner::WakeBy { token }, None);
+        }
+    }
+
+    fn woken(&mut self, now: Duration) {
+        let live = |call: Call| !matches!(call.phase, Phase::Ended(_));
+        if self.opening_owner || self.calls.call().is_some_and(live) {
+            return;
+        }
+        if self.owner.is_some() {
+            self.owner_down(now, "it may have gone stale");
+        }
+        self.retry_wait = RETRY_FIRST;
+        self.open_owner();
+    }
+
     fn open_owner(&mut self) {
         if self.owner.is_some() || self.opening_owner {
             return;
@@ -365,6 +413,7 @@ impl Running {
                 self.owner_pinged = now;
                 self.retry_wait = RETRY_FIRST;
                 self.tell_owner(FromOwner::ListLinks, None);
+                self.say_waking(true, true);
                 for (message, secret) in std::mem::take(&mut self.waiting) {
                     self.tell_owner(message, secret);
                 }
@@ -502,6 +551,7 @@ impl Running {
             }
             ToOwner::CallerLeft { call } => self.calls.caller_left(call),
             ToOwner::Relays { call, relays } => self.calls.give_relays(call, relays),
+            ToOwner::WakeKey { key } => self.wake_key = key,
         }
     }
 
@@ -673,6 +723,7 @@ impl Running {
             links,
             call: self.calls.call(),
             problem: self.problem,
+            wake_key: self.wake_key.clone(),
         };
         let mut shared = self.shared.lock().unwrap_or_else(PoisonError::into_inner);
         if *shared != snapshot {

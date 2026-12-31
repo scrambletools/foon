@@ -596,3 +596,41 @@ fn a_link_expires_and_an_idle_mailbox_still_rings() {
         matches!(phase(snapshot), Some(Phase::Ended(_)) | None)
     });
 }
+
+#[test]
+fn a_phone_asleep_hears_the_ring_it_was_woken_for() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("asleep");
+    let caller = app(&server, &folder, "Linux Desktop");
+    let maker = app(&server, &folder, "Phone");
+    let link = made_link(&maker);
+    maker.wake_by(Some("a-token".into()));
+    std::thread::sleep(Duration::from_millis(200));
+    drop(maker);
+    std::thread::sleep(Duration::from_millis(200));
+
+    caller.open(link, false);
+    std::thread::sleep(Duration::from_secs(1));
+    assert_eq!(phase(&caller.snapshot()), Some(Phase::Calling));
+    let maker = app(&server, &folder, "Phone");
+    maker.woken();
+    let rung = wait_for(&maker, "the ring", in_phase(Phase::Incoming));
+    assert_eq!(rung.call.unwrap().name, "Linux Desktop");
+    wait_for(&caller, "ringing", in_phase(Phase::Ringing));
+    maker.answer(true);
+    wait_for(&caller, "the call", in_phase(Phase::InCall));
+    wait_for(&maker, "the call", in_phase(Phase::InCall));
+}
+
+#[test]
+fn a_service_without_a_key_wakes_nobody_and_says_so() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("keyless");
+    let maker = app(&server, &folder, "Phone");
+    made_link(&maker);
+    maker.ask_wake_key();
+    std::thread::sleep(Duration::from_millis(300));
+    if server.here().is_some() {
+        assert_eq!(maker.snapshot().wake_key, None);
+    }
+}

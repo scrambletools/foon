@@ -14,6 +14,9 @@ use crate::{Call, Ended, Phase, Preview, name_shown};
 /// How long a ring waits for the maker's app to say it rings before the maker counts as unreachable.
 const RINGING_WAIT: Duration = Duration::from_secs(20);
 
+/// The same while the maker's phone is woken for the ring.
+const WAKING_WAIT: Duration = Duration::from_secs(45);
+
 /// How long a call rings before the caller gives up.
 const RING_FOR: Duration = Duration::from_secs(30);
 
@@ -63,6 +66,8 @@ struct Current {
     answered: bool,
     /// The maker's app asked to see and hear the caller while it rings.
     asked: bool,
+    /// The maker's phone is being woken for the ring.
+    waking: bool,
 }
 
 pub(crate) struct Calls {
@@ -152,6 +157,7 @@ impl Calls {
             peer: false,
             described: false,
             asked: false,
+            waking: false,
             answered: false,
         });
         self.out.push(Out::Dial(call, link));
@@ -212,6 +218,11 @@ impl Calls {
             ToCaller::Call { call, message } => self.heard_from_maker(call, message, now, unix),
             ToCaller::OwnerLeft { .. } => {}
             ToCaller::Relays { call, relays } => self.give_relays(call, relays),
+            ToCaller::Waking { call } => {
+                if let Some(current) = self.live(call, true) {
+                    current.waking = true;
+                }
+            }
         }
     }
 
@@ -300,6 +311,11 @@ impl Calls {
         now: Duration,
         unix: u64,
     ) {
+        // A mailbox rings again on a new line until it hears from this side.
+        if self.live(call, false).is_some() {
+            self.say_ringing(unix);
+            return;
+        }
         self.seen.retain(|_, at| at.abs_diff(unix) <= 2 * PROOF_AGE);
         let genuine = secret.filter(|secret| {
             !self.seen.contains_key(&call)
@@ -341,16 +357,20 @@ impl Calls {
             peer: false,
             described: false,
             asked: false,
+            waking: false,
             answered: false,
         });
-        let proof = proof::make(&secret, Purpose::Ringing, call, &self.name, unix);
-        self.out.push(Out::Owner(FromOwner::Call {
-            call,
-            message: CallMessage::Ringing {
-                name: self.name.clone(),
-                proof,
-            },
-        }));
+        self.say_ringing(unix);
+    }
+
+    fn say_ringing(&mut self, unix: u64) {
+        let name = self.name.clone();
+        let Some(current) = self.current.as_ref() else {
+            return;
+        };
+        let (secret, call) = (&current.secret, current.call.id);
+        let proof = proof::make(secret, Purpose::Ringing, call, &name, unix);
+        self.say(CallMessage::Ringing { name, proof });
     }
 
     /// The caller said something, through this side's mailbox.
@@ -548,7 +568,14 @@ impl Calls {
         let outgoing = current.call.outgoing;
         let unheard = now.saturating_sub(current.heard);
         let given_up = match phase {
-            Phase::Calling if now.saturating_sub(current.since) >= RINGING_WAIT => {
+            Phase::Calling
+                if now.saturating_sub(current.since)
+                    >= if current.waking {
+                        WAKING_WAIT
+                    } else {
+                        RINGING_WAIT
+                    } =>
+            {
                 Some((CallMessage::Cancel, Ended::Unreachable))
             }
             Phase::Ringing if now.saturating_sub(current.since) >= RING_FOR => {

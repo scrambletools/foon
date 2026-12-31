@@ -21,6 +21,9 @@ pub(crate) enum Say {
 /// How a connection is told what to do.
 pub(crate) type Line = UnboundedSender<Say>;
 
+/// A phone to wake for a ring in its mailbox, by its token.
+pub(crate) type Wake = (MailboxId, String);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Role {
     Owner,
@@ -55,17 +58,27 @@ pub(crate) struct Hosts {
     hosted: Mutex<HashMap<MailboxId, Host>>,
     storage: Storage,
     relays: Vec<call_mailbox::Relay>,
+    /// The key phones get their tokens with, and where those to wake go.
+    wake_key: Option<String>,
+    wakes: UnboundedSender<Wake>,
     /// Cuts the owner's line once its mailbox has made the next link, before the owner hears of it.
     #[cfg(feature = "testing")]
     pub(crate) cut_after_link: std::sync::atomic::AtomicBool,
 }
 
 impl Hosts {
-    pub(crate) fn new(storage: Storage, relays: Vec<call_mailbox::Relay>) -> Hosts {
+    pub(crate) fn new(
+        storage: Storage,
+        relays: Vec<call_mailbox::Relay>,
+        wake_key: Option<String>,
+        wakes: UnboundedSender<Wake>,
+    ) -> Hosts {
         Hosts {
             hosted: Mutex::default(),
             storage,
             relays,
+            wake_key,
+            wakes,
             #[cfg(feature = "testing")]
             cut_after_link: std::sync::atomic::AtomicBool::new(false),
         }
@@ -135,7 +148,8 @@ impl Hosts {
                     if let Some((_, earlier)) = host.owner.replace((number, line)) {
                         let _ = earlier.send(Say::Close);
                     }
-                    host.mailbox.owner_came();
+                    let effects = host.mailbox.owner_came();
+                    self.apply(mailbox, host, effects);
                     Ok((mailbox, Role::Owner))
                 }
                 _ => Err(Turned::Shut),
@@ -240,6 +254,14 @@ impl Hosts {
         forget_if_idle(&mut hosted, mailbox);
     }
 
+    /// The push service no longer knows the token `mailbox` was woken by.
+    pub(crate) fn cannot_wake(&self, mailbox: MailboxId, token: &str) {
+        if let Some(host) = self.hosted().get_mut(&mailbox) {
+            let effects = host.mailbox.cannot_wake(token);
+            self.apply(mailbox, host, effects);
+        }
+    }
+
     /// Lets expired links go from every mailbox kept, as of `now`.
     pub(crate) fn sweep(&self, now: u64) {
         let mailboxes = match self.storage.mailboxes() {
@@ -318,6 +340,15 @@ impl Hosts {
                         let message = ToCaller::Relays { call, relays };
                         let _ = caller.send(Say::Text(to_text(&message)));
                     }
+                }
+                Effect::WakeKey => {
+                    if let Some((_, owner)) = &host.owner {
+                        let key = self.wake_key.clone();
+                        let _ = owner.send(Say::Text(to_text(&ToOwner::WakeKey { key })));
+                    }
+                }
+                Effect::Wake(token) => {
+                    let _ = self.wakes.send((mailbox, token));
                 }
                 // The sweep lets links go, connections carry their own state here, and the relays given are the same for every call.
                 Effect::Alarm(_) | Effect::CallerIs(_) | Effect::EndRelays(_) => {}

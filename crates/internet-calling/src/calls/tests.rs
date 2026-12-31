@@ -678,3 +678,30 @@ fn a_preview_not_asked_for_is_not_taken() {
         ]
     );
 }
+
+#[test]
+fn a_ring_waits_longer_for_a_phone_that_wakes() {
+    let mut calls = Calls::new("Linux Desktop".into());
+    calls.open(link(), CALL, secs(0));
+    calls.dialled(CALL, true, secs(0), UNIX);
+    calls.their_mailbox_said(ToCaller::Waking { call: CALL }, secs(0), UNIX);
+    calls.step(secs(44));
+    assert_eq!(phase(&calls), Some(Phase::Calling));
+    calls.step(secs(45));
+    assert_eq!(phase(&calls), Some(Phase::Ended(Ended::Unreachable)));
+}
+
+#[test]
+fn a_mailbox_that_rings_again_hears_again_that_it_rings() {
+    let mut calls = rung_here();
+    let proof = ring_proof(CALL, "Linux Desktop");
+    calls.rung(CALL, Some(SECRET), "Linux Desktop", &proof, secs(1), UNIX);
+    assert!(matches!(
+        calls.drain().as_slice(),
+        [Out::Owner(FromOwner::Call {
+            call: CALL,
+            message: CallMessage::Ringing { .. },
+        })]
+    ));
+    assert_eq!(phase(&calls), Some(Phase::Incoming));
+}
