@@ -28,7 +28,7 @@ RUST = ROOT / "packaging" / "rust-library.json"
 
 # What is built in or carried but not a Rust crate, or a crate patched.
 BUNDLED = [
-    ("FFmpeg", "LGPL-2.1-or-later, or GPL as it is built", "opens the camera, codes and decodes call pictures, and plays the ring; the system's on Linux, and GPL builds, with parts such as x264, in the Windows and macOS packages of foon's GitHub releases", "https://ffmpeg.org"),
+    ("FFmpeg", "LGPL-2.1-or-later, or GPL as it is built", "opens the camera, codes and decodes call pictures, and plays the ring; the system's on Linux, and GPL builds, with parts such as x264, in the Windows, macOS and ready-made Arch packages of foon's GitHub releases", "https://ffmpeg.org"),
     ("OpenH264", "BSD-2-Clause, with Cisco's AVC/H.264 patent license for its builds", "codes call pictures where no hardware encoder can; never shipped, downloaded from Cisco when Settings turn it on", "https://www.openh264.org/BINARY_LICENSE.txt"),
     ("Roboto Flex", "OFL-1.1", "interface font, from scramble-ui", "https://github.com/googlefonts/roboto-flex"),
     ("Material Symbols Rounded", "Apache-2.0", "icons, from scramble-ui", "https://github.com/google/material-design-icons"),
