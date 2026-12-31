@@ -1,0 +1,37 @@
+name: Store screenshots
+on:
+  push:
+    branches: [store-screenshots]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-11-arm, arch: arm64 }
+          - { runner: windows-2025, arch: x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: foon 1.0.0
+        shell: pwsh
+        run: |
+          gh run download 52878625124 --repo $env:GITHUB_REPOSITORY --name windows-${{ matrix.arch }} --dir msi
+          Get-ChildItem msi -Recurse | Format-Table FullName, Length
+          $msi = (Get-ChildItem msi -Recurse -Filter *.msi | Select-Object -First 1).FullName
+          $run = Start-Process msiexec.exe -ArgumentList '/i', "`"$msi`"", '/qn' -Wait -PassThru
+          if ($run.ExitCode) { throw "msiexec: $($run.ExitCode)" }
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Take them
+        shell: pwsh
+        run: .github/shots/take.ps1
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.arch }}
+          path: shots/*
