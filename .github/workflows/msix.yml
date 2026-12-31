@@ -1,0 +1,70 @@
+name: MSIX
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, or the latest release if empty
+        type: string
+  push:
+    paths:
+      - .github/workflows/msix.yml
+      - packaging/windows/msix.ps1
+      - packaging/windows/msix-test.ps1
+      - packaging/windows/msix/**
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2025
+    outputs:
+      version: ${{ steps.msis.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The release's MSIs
+        id: msis
+        shell: pwsh
+        run: |
+          $tag = $env:TAG ? $env:TAG : (gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "$tag is not a release's tag" }
+          gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*.msi' --dir msi
+          if ($LASTEXITCODE) { throw "Could not download $tag's MSIs" }
+          "version=$($tag.Substring(1))" >> $env:GITHUB_OUTPUT
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+      - name: Package
+        shell: pwsh
+        run: |
+          $identity = @{}
+          if ($env:NAME) { $identity = @{ Name = $env:NAME; Publisher = $env:PUBLISHER; PublisherName = $env:PUBLISHER_NAME } }
+          packaging\windows\msix.ps1 -Version $env:VERSION -Msi msi -Out packages @identity
+        env:
+          VERSION: ${{ steps.msis.outputs.version }}
+          NAME: ${{ vars.MSSTORE_IDENTITY_NAME }}
+          PUBLISHER: ${{ vars.MSSTORE_IDENTITY_PUBLISHER }}
+          PUBLISHER_NAME: ${{ vars.MSSTORE_IDENTITY_PUBLISHER_NAME }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: msix
+          path: packages/*
+          if-no-files-found: error
+
+  try:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: msix
+          path: packages
+      - name: Install, start and remove it
+        shell: pwsh
+        run: packaging\windows\msix-test.ps1 -Bundle packages\foon-${{ needs.package.outputs.version }}.msixbundle -Version ${{ needs.package.outputs.version }}

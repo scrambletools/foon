@@ -199,9 +199,7 @@ fn print_interfaces() {
 
 fn main() -> iced::Result {
     // Started by an update's download, this installs it, starts foon again and goes.
-    if !paths::APP_STORE
-        && let Some(code) = scramble_ui::update::run_helper(&update::APP)
-    {
+    if let Some(code) = update::run_helper() {
         std::process::exit(code);
     }
     #[cfg(windows)]

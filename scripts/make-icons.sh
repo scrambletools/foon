@@ -2,7 +2,8 @@
 # Renders foon's icons from data/icons/foon-icon.svg, as triib's
 # make-icons.sh does: the hicolor PNGs and the scalable SVG the Linux
 # packages install, the 1024-pixel PNG the macOS bundle takes, the
-# Windows .ico, and the raw 64-pixel RGBA foon gives its windows. Run it
+# Windows .ico, the pictures of the Microsoft Store's package, and the raw
+# 64-pixel RGBA foon gives its windows. Run it
 # again whenever the SVG changes. Needs rsvg-convert (librsvg) and
 # ImageMagick.
 #
@@ -35,5 +36,18 @@ for size in 16 20 24 32 40 48 64 96 128 256; do
     ico+=("$work/$size.png")
 done
 magick "${ico[@]}" "$root/packaging/windows/foon.ico"
+
+assets=$root/packaging/windows/msix
+mkdir -p "$assets"
+for scale in 100 200; do
+    for logo in Square150x150Logo:150 Square44x44Logo:44 StoreLogo:50; do
+        size=$((${logo#*:} * scale / 100))
+        rsvg-convert -w "$size" -h "$size" "$svg" -o "$assets/${logo%:*}.scale-$scale.png"
+    done
+done
+for size in 16 24 32 48 256; do
+    rsvg-convert -w "$size" -h "$size" "$svg" \
+        -o "$assets/Square44x44Logo.targetsize-${size}_altform-unplated.png"
+done
 
 echo "Rendered the icons from $svg"

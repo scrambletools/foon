@@ -26,9 +26,51 @@ const fn updates_itself(production: bool, app_store: bool) -> bool {
     production && !app_store
 }
 
+pub fn app() -> App {
+    for_copy(APP, packaged())
+}
+
+/// The Microsoft Store updates its own copy, so foon's updater is off there.
+fn for_copy(app: App, packaged: bool) -> App {
+    App {
+        production: app.production && !packaged,
+        ..app
+    }
+}
+
+pub fn run_helper() -> Option<i32> {
+    let app = app();
+    if !app.production {
+        return None;
+    }
+    scramble_ui::update::run_helper(&app)
+}
+
+#[allow(unsafe_code)]
+fn packaged() -> bool {
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
+        use windows_sys::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
+        let mut length = 0;
+        // SAFETY: with no buffer it only writes the name's length.
+        let found = unsafe { GetCurrentPackageFullName(&mut length, std::ptr::null_mut()) };
+        found != APPMODEL_ERROR_NO_PACKAGE
+    }
+    #[cfg(not(windows))]
+    false
+}
+
 #[cfg(test)]
 mod tests {
+    use scramble_ui::update::{Error, Install, Updater, check};
+
     use super::*;
+
+    const RELEASED: App = App {
+        production: true,
+        ..APP
+    };
 
     #[test]
     fn only_a_release_from_outside_the_store_updates_itself() {
@@ -39,10 +81,23 @@ mod tests {
 
     #[test]
     fn this_build_offers_updates_only_if_it_may() {
-        let offered = scramble_ui::update::Updater::new(APP).shown();
+        let offered = Updater::new(APP).shown();
         assert_eq!(
             offered,
             crate::paths::PRODUCTION && !crate::paths::APP_STORE
         );
+    }
+
+    #[test]
+    fn the_store_copy_never_updates_itself() {
+        let app = for_copy(RELEASED, true);
+        assert!(!Updater::new(app).shown());
+        assert_eq!(check(&app, &Install::Unknown), Err(Error::DevBuild));
+    }
+
+    #[test]
+    fn other_copies_keep_the_updater() {
+        assert!(!packaged());
+        assert!(for_copy(RELEASED, false).production);
     }
 }
