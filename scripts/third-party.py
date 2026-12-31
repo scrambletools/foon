@@ -34,6 +34,7 @@ BUNDLED = [
     ("Material Symbols Rounded", "Apache-2.0", "icons, from scramble-ui", "https://github.com/google/material-design-icons"),
     ("iced_graphics, iced_wgpu, iced_widget, iced_winit", "MIT", "with patches from scramble-ui's vendor/", "https://github.com/iced-rs/iced"),
     ("KDE's window blur protocol", "LGPL-2.1-or-later", "a description compiled in on Linux with wayland-protocols-plasma, for winit", "https://invent.kde.org/libraries/plasma-wayland-protocols"),
+    ("smithay-clipboard", "MIT", "with patches from scramble-ui's vendor/", "https://github.com/smithay/smithay-clipboard"),
     ("winit", "Apache-2.0", "with patches from scramble-ui's vendor/", "https://github.com/rust-windowing/winit"),
 ]
 

@@ -33,7 +33,7 @@ rustls = "0.23"
 rustls-platform-verifier = "0.7"
 sha2 = "0.11"
 scramble-media.workspace = true
-scramble-system = { workspace = true, features = ["instance", "words"] }
+scramble-system = { workspace = true, features = ["instance", "tray", "words"] }
 scramble-ui = { workspace = true, features = ["update"] }
 serde = { version = "1", features = ["derive"] }
 toml = "1"
@@ -46,8 +46,6 @@ zbus = "5"
 avb-endpointd.workspace = true
 # This side's own picture in a call, from avb-endpointd's self view camera.
 pipewire = "0.10"
-# The tray icon, through the StatusNotifierItem protocol on the session bus.
-ksni = { version = "0.3.8", default-features = false, features = ["async-io", "blocking"] }
 
 # SIGTERM and its kin, as at logout or shutdown, quit foon as closing it
 # does, so a call under way ends on the other side too.

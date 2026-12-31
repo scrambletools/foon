@@ -75,10 +75,7 @@ pub enum Message {
     Tick,
     /// A package AVB calls need was installed or removed.
     AvbHelpers,
-    SystemTheme(iced::theme::Mode),
-    SystemAccent(Option<(u8, u8, u8)>),
-    /// Whether the system lets apps animate, where it says.
-    AnimationsEnabled(Option<bool>),
+    SystemLook(scramble_ui::desktop::Look),
     Interfaces(Vec<avb_media::Interface>),
     Cameras(Vec<crate::camera::Local>),
     InternetCameras(Vec<scramble_media::capture::Camera>),
@@ -96,7 +93,7 @@ pub struct Foon {
     theme: Theme,
     omarchy_dir: Option<PathBuf>,
     pub(crate) omarchy: Option<omarchy::Palette>,
-    system_mode: iced::theme::Mode,
+    system_dark: bool,
     pub(crate) system_accent: Option<Color>,
     /// Whether the system lets apps animate; Settings' Animations need it too.
     pub(crate) system_animations: bool,
@@ -210,7 +207,7 @@ impl Foon {
             theme: Theme::Dark,
             omarchy_dir,
             omarchy: None,
-            system_mode: iced::theme::Mode::Dark,
+            system_dark: true,
             system_accent: None,
             system_animations: true,
             background,
@@ -269,16 +266,7 @@ impl Foon {
         foon.reload_omarchy();
         foon.apply_avb();
         foon.apply_internet();
-        let system = iced::system::theme().map(Message::SystemTheme);
-        let accent = Task::perform(scramble_ui::desktop::accent_color(), Message::SystemAccent);
-        let motion = Task::perform(
-            scramble_ui::desktop::animations_enabled(),
-            Message::AnimationsEnabled,
-        );
         let mut tasks = vec![
-            system,
-            accent,
-            motion,
             crate::redraws(),
             refresh_interfaces(),
             foon.follow_openh264(),
@@ -432,8 +420,8 @@ impl Foon {
             free: self.call_free(),
         };
         match &mut self.tray {
-            Some(tray) => tray.show(menu),
-            None => self.tray = Some(Tray::start(menu)),
+            Some(tray) => tray.show(&menu),
+            None => self.tray = Some(Tray::start(&menu)),
         }
     }
 
@@ -457,7 +445,7 @@ impl Foon {
             system_accent: self.settings.system_accent,
             omarchy: self.omarchy.as_ref(),
             system_accent_color: self.system_accent,
-            system_dark: self.system_mode == iced::theme::Mode::Dark,
+            system_dark: self.system_dark,
             chosen_accent: crate::settings_view::chosen_accent(&self.settings),
         });
         self.theme = scramble_ui::scheme::theme("foon".to_owned(), seed, dark);
@@ -616,19 +604,13 @@ impl Foon {
                 self.apply_avb();
                 Task::batch([refresh_interfaces(), self.refresh_cameras()])
             }
-            Message::SystemTheme(mode) => {
-                self.system_mode = mode;
+            Message::SystemLook(look) => {
+                self.system_dark = look.dark == Some(true);
+                self.system_accent = look
+                    .accent
+                    .map(|[red, green, blue]| Color::from_rgb8(red, green, blue));
+                self.system_animations = look.animations.unwrap_or(true);
                 self.refresh_theme();
-                Task::none()
-            }
-            Message::SystemAccent(accent) => {
-                self.system_accent =
-                    accent.map(|(red, green, blue)| Color::from_rgb8(red, green, blue));
-                self.refresh_theme();
-                Task::none()
-            }
-            Message::AnimationsEnabled(enabled) => {
-                self.system_animations = enabled.unwrap_or(true);
                 self.apply_looks();
                 Task::none()
             }
@@ -739,8 +721,7 @@ impl Foon {
         Subscription::batch([
             timer,
             helpers,
-            iced::system::theme_changes().map(Message::SystemTheme),
-            Subscription::run(scramble_ui::desktop::accent_changes).map(Message::SystemAccent),
+            Subscription::run(scramble_ui::desktop::looks).map(Message::SystemLook),
             Subscription::run(crate::external_events).map(Message::External),
             window::close_events().map(Message::WindowClosed),
             window::close_requests().map(Message::CloseRequested),
