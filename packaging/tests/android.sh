@@ -27,7 +27,7 @@ started=($!)
 finish() {
     timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
     echo "the phone's log:"
-    grep -E 'RustStd|AndroidRuntime|DEBUG  | foon' "$shots/log.txt" | tail -n 150 || true
+    grep -E 'RustStd|FATAL|DEBUG  |foon|CameraService' "$shots/log.txt" | grep -v 'buffer underrun' | cut -c1-600 | tail -n 200 || true
     for log in "$work"/*.log; do
         echo "$(basename "$log"):"
         tail -n 40 "$log"
@@ -57,7 +57,7 @@ internet-service = "http://127.0.0.1:8787"
 stun = []
 END
 desk() {
-    env -u DBUS_SESSION_BUS_ADDRESS FOON_TEST_CAMERA="${FOON_TEST_CAMERA:-testsrc2=s=1280x720:r=30,realtime}" \
+    env -u DBUS_SESSION_BUS_ADDRESS FOON_TEST_CAMERA="${FOON_TEST_CAMERA:-testsrc2=s=640x360:r=15,realtime}" \
         "$foon" "$@" >>"$work/desk.log" 2>&1 &
     desk=$!
     started+=("$desk")
@@ -77,14 +77,14 @@ done
 "$adb" shell settings put global device_name "'Test phone'"
 
 fail() {
-    echo "FAILED: $1" >&2
+    echo "FAILED, $SECONDS s: $1" >&2
     failed=1
 }
 shot() { "$adb" exec-out screencap -p >"$shots/$1.png"; }
 hears() {
     for _ in $(seq "${3:-20}"); do
         if grep -qE "$2" <<<"$("$1")"; then
-            echo "ok: $2"
+            echo "ok, $SECONDS s: $2"
             return
         fi
         sleep 1
@@ -104,11 +104,13 @@ choose() {
             sleep 1
             read -r left top right bottom <<<"$spot"
             "$adb" shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
-            sleep 1
+            sleep 2
+            shot "chose-$(tr -c 'A-Za-z\n' - <<<"$1")-$SECONDS"
             return
         fi
         sleep 1
     done
+    shot "unasked-$(tr -c 'A-Za-z\n' - <<<"$1")"
     fail "Android did not ask: $1"
 }
 density=$("$adb" shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1)
@@ -131,14 +133,13 @@ internet-service = "http://10.0.2.2:8787"
 stun = []
 END
 "$adb" shell am start -W -n "$activity"
-hears phone 'connected to this computer.s mailbox|foon.*fonts' 5 || true
-sleep 5
+sleep 8
 top=$(bar statusBars)
 bottom=$(bar navigationBars)
 echo "bars: ${top:=100} and ${bottom:=63}, density $density"
 shot home
 
-echo "== the mirror asks for the camera"
+echo "== $SECONDS s: the mirror asks for the camera"
 tap 336 36
 choose 'While using the app'
 choose 'Allow'
@@ -151,7 +152,7 @@ sleep 2
 shot settings
 "$adb" shell input keyevent KEYCODE_BACK
 
-echo "== a link calls the computer"
+echo "== $SECONDS s: a link calls the computer"
 hears computer 'wrote the link' 60
 hears computer 'connected to' 5
 "$adb" shell am start -W -a android.intent.action.VIEW -d "'$(cat "$work/link")'" -n "$activity" >/dev/null
@@ -193,7 +194,7 @@ shot after
 kill "$desk"
 sleep 1
 
-echo "== the computer calls the phone's link"
+echo "== $SECONDS s: the computer calls the phone's link"
 tap 331 280
 sleep 4
 shot made

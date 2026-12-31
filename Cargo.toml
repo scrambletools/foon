@@ -22,7 +22,7 @@ avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", r
 # camera, microphone and speaker, shared with plaa.
 scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "dba1e8fcb2fb64848c13db6bf908fec33f4297b4", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
-scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "cd2b28c451ee7d3dc54a5d86571bc220c26ad01c", version = "0.1.0" }
+scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "03cb0e9b7cb3b61aba9099e1f94137fbc8a47268", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -38,9 +38,9 @@ strip = true
 # Right to left text in text inputs and the keyboard layout in use; the
 # copies live with scramble-ui, see its vendor/PATCHES.md.
 [patch.crates-io]
-iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "cd2b28c451ee7d3dc54a5d86571bc220c26ad01c" }
-iced_wgpu = { git = "https://github.com/scrambletools/scramble-ui", rev = "cd2b28c451ee7d3dc54a5d86571bc220c26ad01c" }
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "cd2b28c451ee7d3dc54a5d86571bc220c26ad01c" }
-iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "cd2b28c451ee7d3dc54a5d86571bc220c26ad01c" }
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "cd2b28c451ee7d3dc54a5d86571bc220c26ad01c" }
+iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "03cb0e9b7cb3b61aba9099e1f94137fbc8a47268" }
+iced_wgpu = { git = "https://github.com/scrambletools/scramble-ui", rev = "03cb0e9b7cb3b61aba9099e1f94137fbc8a47268" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "03cb0e9b7cb3b61aba9099e1f94137fbc8a47268" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "03cb0e9b7cb3b61aba9099e1f94137fbc8a47268" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "03cb0e9b7cb3b61aba9099e1f94137fbc8a47268" }
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
