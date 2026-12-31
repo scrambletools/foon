@@ -1,8 +1,5 @@
 //! foon's settings, and the call settings it takes from plaa's once.
 
-use std::io;
-use std::path::Path;
-
 use scramble_media::ring::Tone;
 use scramble_ui::appearance::Appearance;
 use serde::{Deserialize, Serialize};
@@ -114,19 +111,6 @@ struct Plaa {
 }
 
 impl Settings {
-    pub fn load(path: &Path) -> io::Result<Settings> {
-        match std::fs::read_to_string(path) {
-            Ok(text) => toml::from_str(&text).map_err(io::Error::other),
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(Settings::default()),
-            Err(error) => Err(error),
-        }
-    }
-
-    pub fn save_to(&self, path: &Path) -> io::Result<()> {
-        let text = toml::to_string(self).map_err(io::Error::other)?;
-        scramble_system::atomic::write_in_folder(path, text.as_bytes())
-    }
-
     /// The computers whose AVB calls are previewed here, by entity ID.
     pub fn previewed(&self) -> Vec<u64> {
         self.previewed_computers
@@ -210,6 +194,8 @@ impl Settings {
 
 #[cfg(test)]
 mod tests {
+    use scramble_system::settings;
+
     use super::*;
 
     #[test]
@@ -338,10 +324,28 @@ mod tests {
     }
 
     #[test]
+    fn a_file_of_foon_1_0_is_read_as_it_is() {
+        let text = include_str!("../tests/foon-1.0.toml");
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("foon.toml");
+        std::fs::write(&path, text).unwrap();
+        let mut settings: Settings = settings::load(&path).unwrap();
+        assert_eq!(settings.call_name, "Den");
+        assert_eq!(settings.ring_volume(), 0.25);
+        assert_eq!(settings.appearance, Appearance::Dark);
+        assert!(!settings.take_from_plaa(Some("avb-call-name = \"Desk\"")));
+        settings::save(&path, &settings).unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), text);
+    }
+
+    #[test]
     fn settings_survive_a_save() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("foon").join("foon.toml");
-        assert_eq!(Settings::load(&path).unwrap(), Settings::default());
+        assert_eq!(
+            settings::load::<Settings>(&path).unwrap(),
+            Settings::default()
+        );
         let settings = Settings {
             calls: true,
             call_name: "Den".into(),
@@ -349,7 +353,7 @@ mod tests {
             from_plaa: true,
             ..Settings::default()
         };
-        settings.save_to(&path).unwrap();
-        assert_eq!(Settings::load(&path).unwrap(), settings);
+        settings::save(&path, &settings).unwrap();
+        assert_eq!(settings::load::<Settings>(&path).unwrap(), settings);
     }
 }

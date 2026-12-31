@@ -1,11 +1,15 @@
 //! The Settings window, a tab at a time: the name calls show and the tray icon, the ring and call sound, AVB calls on the network, internet calls, and how foon looks.
 
-use iced::widget::{container, mouse_area, opaque, space, toggler};
-use iced::{Center, Color, Element, Fill, Length, Padding, Size, Task, Theme};
+use iced::widget::space;
+use iced::{Center, Color, Element, Fill, Size, Task};
 use scramble_ui::appearance::Appearance;
-use scramble_ui::button::{self, Kind};
 use scramble_ui::component::{self, Backdrop};
-use scramble_ui::{Icon, Scheme, Type, column, dropdown, row, style};
+use scramble_ui::following::{Accent, Wanted};
+use scramble_ui::settings::{
+    self, Amount, Dialog, accent_row, appearance_row, error, field_row, footnote, note, slider_row,
+    switch_row, switch_row_maybe, titled,
+};
+use scramble_ui::{Icon, column, dropdown, row};
 
 use scramble_media::ring::Tone;
 
@@ -14,8 +18,7 @@ use crate::paths::PRODUCTION;
 use crate::settings::Settings;
 
 /// The largest Settings grows over the home window, the size its own window had.
-const DIALOG_WIDTH: f32 = 520.0;
-const DIALOG_HEIGHT: f32 = 600.0;
+const DIALOG: Size = Size::new(520.0, 600.0);
 
 /// The area under the tabs that scrolls, sent back to its top when another tab opens.
 const SETTINGS_SCROLL: iced::advanced::widget::Id =
@@ -74,23 +77,8 @@ pub enum SettingsMessage {
     SliderReleased,
 }
 
-/// The colors offered when the system's accent is not used, foon's own first.
-const ACCENT_SWATCHES: [Color; 11] = [
-    FOON_SEED,
-    scramble_ui::scheme::DEFAULT_SEED,
-    Color::from_rgb8(0x43, 0xa0, 0x47),
-    Color::from_rgb8(0xf9, 0xa8, 0x25),
-    Color::from_rgb8(0xf5, 0x7c, 0x00),
-    Color::from_rgb8(0xe5, 0x39, 0x35),
-    Color::from_rgb8(0xd8, 0x1b, 0x60),
-    Color::from_rgb8(0x8e, 0x24, 0xaa),
-    Color::from_rgb8(0x39, 0x49, 0xab),
-    Color::from_rgb8(0x6d, 0x4c, 0x41),
-    Color::from_rgb8(0x75, 0x75, 0x75),
-];
-
 /// The color picked in Settings, else foon's own.
-pub(crate) fn chosen_accent(settings: &Settings) -> Color {
+fn chosen_accent(settings: &Settings) -> Color {
     settings
         .accent_color
         .as_deref()
@@ -98,112 +86,19 @@ pub(crate) fn chosen_accent(settings: &Settings) -> Color {
         .unwrap_or(FOON_SEED)
 }
 
-fn note<'a>(text: String) -> Element<'a, SettingsMessage> {
-    scramble_ui::aligned(
-        scramble_ui::styled(text, Type::BodyMedium).style(style::on_surface_variant),
-    )
-}
-
-fn error<'a>(text: String) -> Element<'a, SettingsMessage> {
-    scramble_ui::aligned(scramble_ui::styled(text, Type::BodyMedium).style(style::error_text))
-}
-
-fn switch_row<'a>(
-    title: String,
-    explanation: String,
-    on: bool,
-    toggled: fn(bool) -> SettingsMessage,
-) -> Element<'a, SettingsMessage> {
-    switch_row_maybe(title, explanation, on, Some(toggled))
-}
-
-fn switch_row_maybe<'a>(
-    title: String,
-    explanation: String,
-    on: bool,
-    toggled: Option<fn(bool) -> SettingsMessage>,
-) -> Element<'a, SettingsMessage> {
-    row![
-        column![
-            scramble_ui::styled(title, Type::BodyLarge),
-            note(explanation)
-        ]
-        .spacing(2)
-        .width(Fill),
-        toggler(on)
-            .on_toggle_maybe(toggled)
-            .size(28)
-            .style(style::switch),
-    ]
-    .spacing(16)
-    .align_y(Center)
-    .into()
-}
-
-/// A setting with a title, a note, its value and a slider.
-#[allow(clippy::too_many_arguments)]
-fn slider_row<'a>(
-    title: String,
-    explanation: String,
-    value_label: String,
-    range: std::ops::RangeInclusive<f32>,
-    value: f32,
-    step: f32,
-    changed: fn(f32) -> SettingsMessage,
-) -> Element<'a, SettingsMessage> {
-    row![
-        column![
-            scramble_ui::styled(title, Type::BodyLarge),
-            note(explanation)
-        ]
-        .spacing(2)
-        .width(Fill),
-        scramble_ui::styled(value_label, Type::LabelLarge).style(style::on_surface_variant),
-        iced::widget::slider(range, value, changed)
-            .step(step)
-            .on_release(SettingsMessage::SliderReleased)
-            .width(140)
-            .height(style::SLIDER_HEIGHT)
-            .style(|theme: &Theme, status| {
-                style::slider(Backdrop::ContainerHigh.color(&Scheme::of(theme)))(theme, status)
-            }),
-    ]
-    .spacing(16)
-    .align_y(Center)
-    .into()
-}
-
-/// A round button that picks `color` for the scheme, ringed when chosen.
-fn accent_swatch<'a>(color: Color, selected: bool) -> Element<'a, SettingsMessage> {
-    let dot = container(space().width(24).height(24)).style(move |theme: &Theme| {
-        let scheme = Scheme::of(theme);
-        container::Style {
-            background: Some(color.into()),
-            border: iced::Border {
-                color: if selected {
-                    scheme.on_surface
-                } else {
-                    scheme.outline_variant
-                },
-                width: if selected { 3.0 } else { 1.0 },
-                radius: scramble_ui::shape::FULL.into(),
-            },
-            ..container::Style::default()
-        }
-    });
-    let hex = scramble_ui::appearance::color_to_hex(color);
-    component::tip(
-        button::custom(Kind::Standard, dot)
-            .size(button::Size::ExtraSmall)
-            .width(36)
-            .on_press(SettingsMessage::Accent(hex.clone())),
-        hex,
-    )
+/// What foon's settings say of its colors and of what moves.
+pub(crate) fn wanted(settings: &Settings) -> Wanted {
+    Wanted {
+        appearance: settings.appearance,
+        system_accent: settings.system_accent,
+        accent: chosen_accent(settings),
+        animations: settings.animations,
+    }
 }
 
 impl Foon {
     /// Settings, a card over the home window of `size` with its own title and close button, dimmed around it, where a click closes it too, as plaa's Settings are.
-    pub(crate) fn settings_dialog(&self, size: Size) -> Element<'_, SettingsMessage> {
+    pub(crate) fn settings_dialog(&self) -> Element<'_, SettingsMessage> {
         // Icons, named in their tooltips, as five names don't fit foon's narrow window.
         let tab = |icon: Icon, label: String, which: SettingsTab| component::Tab {
             label: scramble_system::words::lasting(label),
@@ -242,21 +137,6 @@ impl Foon {
                 SettingsTab::Appearance,
             ),
         ]);
-        let header = column![
-            row![
-                scramble_ui::aligned(scramble_ui::styled(
-                    crate::fl!("settings-title"),
-                    Type::HeadlineSmall
-                )),
-                component::tip(
-                    scramble_ui::icon_button(Icon::Close).on_press(SettingsMessage::Close),
-                    crate::fl!("common-close")
-                ),
-            ]
-            .align_y(Center),
-            component::tabs(tabs),
-        ]
-        .spacing(12);
         let mut content = match self.settings_tab {
             SettingsTab::General => self.general_settings(),
             SettingsTab::Sound => self.sound_settings(),
@@ -278,48 +158,15 @@ impl Foon {
                 build = build
             )
         };
-        let footer = container(
-            scramble_ui::styled(version, Type::BodySmall).style(style::on_surface_variant),
-        )
-        .padding(Padding {
-            top: 12.0,
-            right: 24.0,
-            bottom: 16.0,
-            left: 24.0,
+        settings::dialog(Dialog {
+            title: crate::fl!("settings-title"),
+            tabs,
+            content: content.into(),
+            footer: footnote(version),
+            on_close: SettingsMessage::Close,
+            size: DIALOG,
+            scroll: Some(SETTINGS_SCROLL),
         })
-        .center_x(Fill);
-        let width = (size.width - 48.0).clamp(320.0, DIALOG_WIDTH);
-        let height = (size.height - 48.0).clamp(240.0, DIALOG_HEIGHT);
-        let card = container(column![
-            container(header).padding(Padding {
-                top: 24.0,
-                right: 24.0,
-                bottom: 0.0,
-                left: 24.0,
-            }),
-            container(
-                component::scroll(container(content).padding(Padding {
-                    top: 16.0,
-                    right: 24.0,
-                    bottom: 8.0,
-                    left: 24.0,
-                }))
-                .id(SETTINGS_SCROLL),
-            )
-            .height(Fill),
-            footer,
-        ])
-        .width(Length::Fixed(width))
-        .height(Length::Fixed(height))
-        .style(style::dialog);
-        mouse_area(
-            container(opaque(card))
-                .padding(24)
-                .center(Fill)
-                .style(style::scrim),
-        )
-        .on_press(SettingsMessage::Close)
-        .into()
     }
 
     /// The name calls show, the tray icon, and foon's updates.
@@ -362,13 +209,16 @@ impl Foon {
         let mut content = column![
             self.ring_tone_row(),
             slider_row(
-                crate::fl!("settings-ring-volume"),
-                crate::fl!("settings-ring-volume-note"),
-                crate::fl!("settings-percent", percent = format!("{volume:.0}")),
-                0.0..=100.0,
-                volume,
-                5.0,
+                Amount {
+                    title: crate::fl!("settings-ring-volume"),
+                    note: crate::fl!("settings-ring-volume-note"),
+                    shown: crate::fl!("settings-percent", percent = format!("{volume:.0}")),
+                    value: volume,
+                    range: 0.0..=100.0,
+                    step: 5.0,
+                },
                 SettingsMessage::RingVolume,
+                SettingsMessage::SliderReleased,
             ),
             self.speaker_row(),
         ]
@@ -399,7 +249,7 @@ impl Foon {
         )
         .width(Fill);
         column![
-            scramble_ui::styled(crate::fl!("settings-ring-tone"), Type::BodyLarge),
+            titled(crate::fl!("settings-ring-tone"), ""),
             row![
                 pick,
                 component::tip(
@@ -435,13 +285,11 @@ impl Foon {
             )
         })
         .width(Fill);
-        column![
-            scramble_ui::styled(crate::fl!("settings-speaker"), Type::BodyLarge),
-            note(crate::fl!("settings-speaker-note")),
+        field_row(
+            crate::fl!("settings-speaker"),
+            crate::fl!("settings-speaker-note"),
             pick,
-        ]
-        .spacing(8)
-        .into()
+        )
     }
 
     /// The AVB calls switch, their interface and camera, and what keeps them from sound.
@@ -451,7 +299,7 @@ impl Foon {
                 crate::fl!("settings-avb-calls"),
                 said,
                 false,
-                None
+                None::<fn(bool) -> SettingsMessage>
             )];
         }
         let mut content = column![switch_row(
@@ -546,13 +394,11 @@ impl Foon {
                     .on_submit(SettingsMessage::InternetServiceDone)
             },
         );
-        column![
-            scramble_ui::styled(crate::fl!("settings-internet-service"), Type::BodyLarge),
-            note(crate::fl!("settings-internet-service-note")),
+        field_row(
+            crate::fl!("settings-internet-service"),
+            crate::fl!("settings-internet-service-note"),
             field,
-        ]
-        .spacing(8)
-        .into()
+        )
     }
 
     fn microphone_row(&self) -> Element<'_, SettingsMessage> {
@@ -576,20 +422,11 @@ impl Foon {
             )
         })
         .width(Fill);
-        column![
-            scramble_ui::styled(crate::fl!("settings-internet-microphone"), Type::BodyLarge),
-            pick,
-        ]
-        .spacing(8)
-        .into()
+        field_row(crate::fl!("settings-internet-microphone"), "", pick)
     }
 
     fn internet_camera_row(&self) -> Element<'_, SettingsMessage> {
-        let row = column![scramble_ui::styled(
-            crate::fl!("settings-internet-camera"),
-            Type::BodyLarge
-        )]
-        .spacing(8);
+        let row = column![titled(crate::fl!("settings-internet-camera"), "")].spacing(8);
         if self.internet_cameras.is_empty() {
             return row
                 .push(note(crate::fl!("settings-internet-camera-none")))
@@ -634,13 +471,11 @@ impl Foon {
                     .on_submit(SettingsMessage::CallNameDone)
             },
         );
-        column![
-            scramble_ui::styled(crate::fl!("settings-avb-call-name"), Type::BodyLarge),
-            note(crate::fl!("settings-avb-call-name-note", name = computer)),
+        field_row(
+            crate::fl!("settings-avb-call-name"),
+            crate::fl!("settings-avb-call-name-note", name = computer),
             field,
-        ]
-        .spacing(8)
-        .into()
+        )
     }
 
     fn interface_row(&self) -> Element<'_, SettingsMessage> {
@@ -672,22 +507,20 @@ impl Foon {
             )
         })
         .width(Fill);
-        column![
-            scramble_ui::styled(crate::fl!("settings-avb-interface"), Type::BodyLarge),
-            note(if cfg!(target_os = "macos") {
+        field_row(
+            crate::fl!("settings-avb-interface"),
+            if cfg!(target_os = "macos") {
                 crate::fl!("settings-call-interface-note-mac")
             } else {
                 crate::fl!("settings-call-interface-note")
-            }),
+            },
             pick,
-        ]
-        .spacing(8)
-        .into()
+        )
     }
 
     fn camera_row(&self) -> Element<'_, SettingsMessage> {
         let mut row = column![
-            scramble_ui::styled(crate::fl!("settings-camera"), Type::BodyLarge),
+            titled(crate::fl!("settings-camera"), ""),
             note(if cfg!(target_os = "macos") {
                 crate::fl!("settings-camera-note-mac")
             } else {
@@ -734,59 +567,33 @@ impl Foon {
 
     /// Light or dark, colors, and how a call's buttons float and move, as plaa's Appearance are.
     fn appearance_settings(&self) -> iced::widget::Column<'_, SettingsMessage> {
-        // A drop-down, as three buttons side by side don't fit foon's narrow window in every language.
-        let looks = [
-            (Appearance::System, crate::fl!("settings-appearance-system")),
-            (Appearance::Light, crate::fl!("settings-appearance-light")),
-            (Appearance::Dark, crate::fl!("settings-appearance-dark")),
-        ];
-        let shown = looks
-            .iter()
-            .find(|(value, _)| *value == self.settings.appearance)
-            .map(|(_, label)| label.clone());
-        let labels: Vec<String> = looks.iter().map(|(_, label)| label.clone()).collect();
-        let appearance = dropdown::pick(labels, shown, move |picked| {
-            SettingsMessage::Appearance(
-                looks
-                    .iter()
-                    .find(|(_, label)| *label == picked)
-                    .map_or(Appearance::System, |(value, _)| *value),
-            )
-        })
-        .width(Fill);
-        let accent_note = match (
-            self.settings.system_accent,
-            &self.omarchy,
-            self.system_accent,
-        ) {
-            (false, _, _) => crate::fl!("settings-accent-chosen-note"),
-            (true, Some(palette), _) => {
-                crate::fl!("settings-omarchy-note", theme = palette.name.as_str())
-            }
-            (true, None, Some(_)) => crate::fl!("settings-system-accent-note"),
-            (true, None, None) => crate::fl!("settings-system-accent-none"),
+        let wanted = wanted(&self.settings);
+        let accent = self.system.accent(&wanted);
+        let accent_note = match accent {
+            Accent::Picked => crate::fl!("settings-accent-chosen-note"),
+            Accent::Omarchy(theme) => crate::fl!("settings-omarchy-note", theme = theme),
+            Accent::System => crate::fl!("settings-system-accent-note"),
+            Accent::Missing => crate::fl!("settings-system-accent-none"),
         };
-        let picking = !self.settings.system_accent
-            || (self.omarchy.is_none() && self.system_accent.is_none());
-        let chosen = scramble_ui::appearance::color_to_hex(chosen_accent(&self.settings));
-        let swatches = picking.then(|| {
-            scramble_ui::dir::row(ACCENT_SWATCHES.iter().map(|&swatch| {
-                accent_swatch(
-                    swatch,
-                    scramble_ui::appearance::color_to_hex(swatch) == chosen,
-                )
-            }))
-            .spacing(4)
-            .wrap()
-        });
-        let animations_note = if self.system_animations {
-            crate::fl!("settings-animations-note")
-        } else {
+        let accents = accent
+            .is_picked()
+            .then(|| accent_row(&[FOON_SEED], wanted.accent, SettingsMessage::Accent));
+        let animations_note = if self.system.look.animations == Some(false) {
             crate::fl!("settings-animations-reduced")
+        } else {
+            crate::fl!("settings-animations-note")
         };
         column![
             component::section(crate::fl!("settings-appearance")),
-            appearance,
+            appearance_row(
+                self.settings.appearance,
+                [
+                    crate::fl!("settings-appearance-system"),
+                    crate::fl!("settings-appearance-light"),
+                    crate::fl!("settings-appearance-dark"),
+                ],
+                SettingsMessage::Appearance,
+            ),
             component::section(crate::fl!("settings-colors")),
             switch_row(
                 crate::fl!("settings-system-accent"),
@@ -794,7 +601,7 @@ impl Foon {
                 self.settings.system_accent,
                 SettingsMessage::SystemAccent,
             ),
-            swatches.map_or_else(|| Element::from(space()), Element::from),
+            accents.unwrap_or_else(|| space().into()),
             component::section(crate::fl!("settings-controls")),
             switch_row(
                 crate::fl!("settings-overlay"),
@@ -803,40 +610,49 @@ impl Foon {
                 SettingsMessage::Overlay,
             ),
             slider_row(
-                crate::fl!("settings-overlay-delay"),
-                crate::fl!("settings-overlay-delay-note"),
-                crate::fl!(
-                    "settings-seconds",
-                    seconds = format!("{:.1}", self.settings.overlay_delay().as_secs_f32())
-                ),
-                1.0..=10.0,
-                self.settings.overlay_delay().as_secs_f32(),
-                0.5,
+                Amount {
+                    title: crate::fl!("settings-overlay-delay"),
+                    note: crate::fl!("settings-overlay-delay-note"),
+                    shown: crate::fl!(
+                        "settings-seconds",
+                        seconds = format!("{:.1}", self.settings.overlay_delay().as_secs_f32())
+                    ),
+                    value: self.settings.overlay_delay().as_secs_f32(),
+                    range: 1.0..=10.0,
+                    step: 0.5,
+                },
                 SettingsMessage::OverlayDelay,
+                SettingsMessage::SliderReleased,
             ),
             slider_row(
-                crate::fl!("settings-transparency"),
-                crate::fl!("settings-transparency-note"),
-                crate::fl!(
-                    "settings-percent",
-                    percent = format!("{:.0}", self.settings.overlay_transparency)
-                ),
-                0.0..=90.0,
-                self.settings.overlay_transparency,
-                5.0,
+                Amount {
+                    title: crate::fl!("settings-transparency"),
+                    note: crate::fl!("settings-transparency-note"),
+                    shown: crate::fl!(
+                        "settings-percent",
+                        percent = format!("{:.0}", self.settings.overlay_transparency)
+                    ),
+                    value: self.settings.overlay_transparency,
+                    range: 0.0..=90.0,
+                    step: 5.0,
+                },
                 SettingsMessage::OverlayTransparency,
+                SettingsMessage::SliderReleased,
             ),
             slider_row(
-                crate::fl!("settings-corner-radius"),
-                crate::fl!("settings-corner-radius-note"),
-                crate::fl!(
-                    "settings-pixels",
-                    pixels = format!("{:.0}", self.settings.corner_radius)
-                ),
-                0.0..=32.0,
-                self.settings.corner_radius,
-                1.0,
+                Amount {
+                    title: crate::fl!("settings-corner-radius"),
+                    note: crate::fl!("settings-corner-radius-note"),
+                    shown: crate::fl!(
+                        "settings-pixels",
+                        pixels = format!("{:.0}", self.settings.corner_radius)
+                    ),
+                    value: self.settings.corner_radius,
+                    range: 0.0..=32.0,
+                    step: 1.0,
+                },
                 SettingsMessage::CornerRadius,
+                SettingsMessage::SliderReleased,
             ),
             switch_row(
                 crate::fl!("settings-animations"),
@@ -966,7 +782,7 @@ impl Foon {
             SettingsMessage::Animations(on) => {
                 self.settings.animations = on;
                 self.save_settings();
-                self.apply_looks();
+                self.refresh_theme();
             }
             // Sliders save once let go, not at every step.
             SettingsMessage::OverlayDelay(seconds) => self.settings.overlay_delay = seconds,

@@ -68,7 +68,7 @@ fn camera_named(wanted: Option<&str>) -> Option<scramble_media::capture::Camera>
 pub fn camera_test(seconds: u64) -> bool {
     let wanted = crate::paths::APP
         .config_file()
-        .and_then(|path| crate::settings::Settings::load(&path).ok())
+        .and_then(|path| scramble_system::settings::load::<crate::settings::Settings>(&path).ok())
         .and_then(|settings| settings.camera);
     let Some(camera) = camera_named(wanted.as_deref()) else {
         eprintln!("foon: camera test: no camera");

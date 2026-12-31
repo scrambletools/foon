@@ -404,7 +404,9 @@ impl Foon {
             hardware: self.settings.hardware_decoding,
             live_video: Some(pictures),
             // Each picture is drawn as it is ready, not at the next look.
-            live_wake: Some(scramble_media::LiveWake(Arc::new(crate::redraw))),
+            live_wake: Some(scramble_media::LiveWake(Arc::new(
+                scramble_ui::redraw::soon,
+            ))),
             ..Options::default()
         };
         let player = Player::open(Source::Live { id, name }, options, move |event| {

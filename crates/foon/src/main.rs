@@ -29,19 +29,17 @@ mod update;
 mod video;
 mod window;
 
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Mutex, OnceLock, PoisonError};
+#[cfg(target_os = "linux")]
+use std::sync::OnceLock;
 use std::time::Duration;
 
-use iced::futures::StreamExt;
-use iced::futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
-use scramble_system::instance;
-use scramble_ui::{font, omarchy};
+use scramble_system::{instance, process};
+use scramble_ui::font;
+use scramble_ui::inbox::Inbox;
 
 /// Events from other threads, delivered through a subscription.
 #[derive(Debug, Clone)]
 pub enum External {
-    OmarchyThemeChanged,
     /// The AVB network or the calls changed.
     Avb,
     /// The internet calls or their links changed.
@@ -72,8 +70,7 @@ pub enum External {
     WokenIdle,
 }
 
-static EXTERNAL_EVENTS: Mutex<Option<UnboundedReceiver<External>>> = Mutex::new(None);
-static EXTERNAL_SENDER: OnceLock<UnboundedSender<External>> = OnceLock::new();
+static EVENTS: Inbox<External> = Inbox::new();
 #[cfg(target_os = "linux")]
 static ACTIVATION: OnceLock<Option<activation::Service>> = OnceLock::new();
 
@@ -94,43 +91,11 @@ const WOKEN_WAIT: Duration = Duration::from_secs(30);
 
 /// Sends `event` to the app from any thread.
 pub fn post(event: External) {
-    if let Some(sender) = EXTERNAL_SENDER.get() {
-        let _ = sender.unbounded_send(event);
-    }
-}
-
-static REDRAW_SENDER: OnceLock<UnboundedSender<()>> = OnceLock::new();
-static REDRAW_ASKED: AtomicBool = AtomicBool::new(false);
-
-/// Draws every window again soon, from any thread, as a live picture is ready.
-pub fn redraw() {
-    if !REDRAW_ASKED.swap(true, Ordering::AcqRel)
-        && let Some(sender) = REDRAW_SENDER.get()
-    {
-        let _ = sender.unbounded_send(());
-    }
-}
-
-/// The task that makes the redraws `redraw` asks for.
-pub fn redraws<T: Send + 'static>() -> iced::Task<T> {
-    let (sender, receiver) = mpsc::unbounded();
-    if REDRAW_SENDER.set(sender).is_err() {
-        return iced::Task::none();
-    }
-    iced::Task::run(receiver, |()| ()).then(|()| {
-        REDRAW_ASKED.store(false, Ordering::Release);
-        iced_runtime::task::effect(iced_runtime::Action::Window(
-            iced_runtime::window::Action::RedrawAll,
-        ))
-    })
+    EVENTS.send(event);
 }
 
 fn external_events() -> impl iced::futures::Stream<Item = External> {
-    let receiver = EXTERNAL_EVENTS
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .take();
-    iced::futures::stream::iter(receiver).flatten()
+    EVENTS.stream()
 }
 
 fn version() -> String {
@@ -198,8 +163,7 @@ fn main() -> iced::Result {
     if let Some(code) = update::run_helper() {
         std::process::exit(code);
     }
-    #[cfg(windows)]
-    attach_console();
+    process::join_terminal();
     scramble_ui::input::remember_interface_thread();
     // Started by the session bus for a ring, or at login on a Mac: no window until asked.
     let mut woken = false;
@@ -314,9 +278,6 @@ fn main() -> iced::Result {
     #[cfg(target_os = "linux")]
     scramble_media::pulse_cookie::ensure();
 
-    let (sender, receiver) = mpsc::unbounded();
-    let _ = EXTERNAL_SENDER.set(sender);
-
     match instance::claim(&paths::APP, &[]) {
         Ok(instance::Role::Passed) => {
             if test_call.is_some() {
@@ -338,15 +299,11 @@ fn main() -> iced::Result {
         menu_macos::install();
     }
 
-    let omarchy_dir = omarchy::current_theme_dir();
-    if let Some(dir) = omarchy_dir.clone() {
-        omarchy::watch(dir, || post(External::OmarchyThemeChanged));
-    }
-    *EXTERNAL_EVENTS
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner) = Some(receiver);
+    // As at logout: a call under way then ends on the other side too.
     #[cfg(unix)]
-    watch_signals();
+    if let Err(error) = process::on_end(|| post(External::Terminate)) {
+        eprintln!("foon: signals end foon at once: {error}");
+    }
 
     #[cfg(target_os = "linux")]
     let _ = ACTIVATION.set(activation::start(|asked| {
@@ -363,14 +320,7 @@ fn main() -> iced::Result {
     }
 
     iced::daemon(
-        move || {
-            app::Foon::boot(
-                omarchy_dir.clone(),
-                woken || background,
-                test_call.clone(),
-                link_test.clone(),
-            )
-        },
+        move || app::Foon::boot(woken || background, test_call.clone(), link_test.clone()),
         app::Foon::update,
         app::Foon::view,
     )
@@ -385,35 +335,4 @@ fn main() -> iced::Result {
     .theme(app::Foon::theme)
     .subscription(app::Foon::subscription)
     .run()
-}
-
-/// SIGTERM, SIGINT and SIGHUP quit foon as closing it does, so a call under way ends on the other side too; a second one ends it at once.
-#[cfg(unix)]
-fn watch_signals() {
-    use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
-    let Ok(mut signals) = signal_hook::iterator::Signals::new([SIGTERM, SIGINT, SIGHUP]) else {
-        return;
-    };
-    let _ = std::thread::Builder::new()
-        .name("signals".into())
-        .spawn(move || {
-            let mut signals = signals.forever();
-            if signals.next().is_some() {
-                post(External::Terminate);
-            }
-            if let Some(signal) = signals.next() {
-                std::process::exit(128 + signal);
-            }
-        });
-}
-
-/// Writes --help and --version to the terminal foon was started from, as an app with no console window has nowhere else to print.
-#[cfg(windows)]
-#[allow(unsafe_code)]
-fn attach_console() {
-    use windows_sys::Win32::System::Console::{ATTACH_PARENT_PROCESS, AttachConsole};
-    // SAFETY: takes no pointers, and fails harmlessly with no parent console or one already attached.
-    unsafe {
-        AttachConsole(ATTACH_PARENT_PROCESS);
-    }
 }

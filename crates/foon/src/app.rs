@@ -7,7 +7,8 @@ use std::time::Duration;
 
 use iced::window::{self, settings::PlatformSpecific};
 use iced::{Color, Element, Event, Size, Subscription, Task, Theme, event};
-use scramble_ui::omarchy;
+use scramble_system::settings;
+use scramble_ui::following;
 
 use crate::External;
 use crate::home_view::HomeAction;
@@ -75,7 +76,7 @@ pub enum Message {
     Tick,
     /// A package AVB calls need was installed or removed.
     AvbHelpers,
-    SystemLook(scramble_ui::desktop::Look),
+    System(following::Change),
     Interfaces(Vec<avb_media::Interface>),
     Cameras(Vec<crate::camera::Local>),
     InternetCameras(Vec<scramble_media::capture::Camera>),
@@ -89,14 +90,11 @@ pub struct Foon {
     pub(crate) settings: Settings,
     settings_path: Option<PathBuf>,
     pub(crate) settings_error: Option<String>,
+    /// The file has a mistake, so it is kept under another name before a save replaces it.
+    settings_unread: bool,
     pub(crate) windows: BTreeMap<window::Id, Window>,
     theme: Theme,
-    omarchy_dir: Option<PathBuf>,
-    pub(crate) omarchy: Option<omarchy::Palette>,
-    system_dark: bool,
-    pub(crate) system_accent: Option<Color>,
-    /// Whether the system lets apps animate; Settings' Animations need it too.
-    pub(crate) system_animations: bool,
+    pub(crate) system: following::System,
     /// Started for a ring or at login: foon goes once its windows close.
     background: bool,
     /// Whether Settings shows over the home window, and which of its tabs.
@@ -169,7 +167,6 @@ pub struct Foon {
 impl Foon {
     /// foon as it starts; `background` when started for a ring or at login, with no window of its own.
     pub fn boot(
-        omarchy_dir: Option<PathBuf>,
         background: bool,
         test_call: Option<TestCall>,
         link_test: Option<(
@@ -181,10 +178,14 @@ impl Foon {
     ) -> (Foon, Task<Message>) {
         crate::i18n::label_components();
         let settings_path = crate::paths::APP.config_file();
+        let mut settings_unread = false;
         let (mut settings, mut settings_error) = match &settings_path {
-            Some(path) => match Settings::load(path) {
+            Some(path) => match settings::load(path) {
                 Ok(settings) => (settings, None),
-                Err(error) => (Settings::default(), Some(error.to_string())),
+                Err(error) => {
+                    settings_unread = matches!(error, settings::Failure::Invalid(_));
+                    (Settings::default(), Some(error.to_string()))
+                }
             },
             None => (Settings::default(), None),
         };
@@ -194,22 +195,21 @@ impl Foon {
         if settings_error.is_none()
             && settings.take_from_plaa(plaa.as_deref())
             && let Some(path) = &settings_path
-            && let Err(error) = settings.save_to(path)
+            && let Err(error) = settings::save(path, &settings)
         {
             settings_error = Some(error.to_string());
         }
         let offered_on = settings.interface.clone();
+        let mut system = following::System::new();
+        system.look.dark = Some(true);
         let mut foon = Foon {
             settings,
             settings_path,
             settings_error,
+            settings_unread,
             windows: BTreeMap::new(),
             theme: Theme::Dark,
-            omarchy_dir,
-            omarchy: None,
-            system_dark: true,
-            system_accent: None,
-            system_animations: true,
+            system,
             background,
             settings_open: false,
             settings_tab: crate::settings_view::SettingsTab::default(),
@@ -263,11 +263,11 @@ impl Foon {
             }),
         };
         foon.apply_looks();
-        foon.reload_omarchy();
+        foon.refresh_theme();
         foon.apply_avb();
         foon.apply_internet();
         let mut tasks = vec![
-            crate::redraws(),
+            scramble_ui::redraw::start(),
             refresh_interfaces(),
             foon.follow_openh264(),
         ];
@@ -430,34 +430,25 @@ impl Foon {
         scramble_ui::component::set_floating_bars(self.settings.overlay);
         scramble_ui::component::set_floating_transparency(self.settings.overlay_transparency);
         scramble_ui::shape::set_surface(self.settings.corner_radius);
-        scramble_ui::motion::set_reduced(!self.settings.animations || !self.system_animations);
     }
 
-    fn reload_omarchy(&mut self) {
-        self.omarchy = self.omarchy_dir.as_deref().and_then(omarchy::load);
-        self.refresh_theme();
-    }
-
-    /// Rebuilds the scheme after a setting, the system's mode or accent, or the Omarchy theme changed.
+    /// Rebuilds the scheme, and lets things move or not, after a setting or the system's look changed.
     pub(crate) fn refresh_theme(&mut self) {
-        let (seed, dark) = scramble_ui::appearance::choose(scramble_ui::appearance::Inputs {
-            appearance: self.settings.appearance,
-            system_accent: self.settings.system_accent,
-            omarchy: self.omarchy.as_ref(),
-            system_accent_color: self.system_accent,
-            system_dark: self.system_dark,
-            chosen_accent: crate::settings_view::chosen_accent(&self.settings),
-        });
-        self.theme = scramble_ui::scheme::theme("foon".to_owned(), seed, dark);
+        self.theme = self
+            .system
+            .apply("foon", &crate::settings_view::wanted(&self.settings));
     }
 
     pub(crate) fn save_settings(&mut self) {
         if let Some(path) = &self.settings_path {
-            self.settings_error = self
-                .settings
-                .save_to(path)
-                .err()
-                .map(|error| error.to_string());
+            let kept = if self.settings_unread {
+                settings::set_aside(path)
+            } else {
+                Ok(())
+            };
+            let saved = kept.and_then(|()| settings::save(path, &self.settings));
+            self.settings_unread &= saved.is_err();
+            self.settings_error = saved.err().map(|error| error.to_string());
         }
     }
 
@@ -488,10 +479,6 @@ impl Foon {
 
     fn handle(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::External(External::OmarchyThemeChanged) => {
-                self.reload_omarchy();
-                Task::none()
-            }
             Message::External(External::Avb) => {
                 self.avb_changed();
                 self.follow_call()
@@ -604,14 +591,9 @@ impl Foon {
                 self.apply_avb();
                 Task::batch([refresh_interfaces(), self.refresh_cameras()])
             }
-            Message::SystemLook(look) => {
-                self.system_dark = look.dark == Some(true);
-                self.system_accent = look
-                    .accent
-                    .map(|[red, green, blue]| Color::from_rgb8(red, green, blue));
-                self.system_animations = look.animations.unwrap_or(true);
+            Message::System(change) => {
+                self.system.update(change);
                 self.refresh_theme();
-                self.apply_looks();
                 Task::none()
             }
             Message::Interfaces(interfaces) => {
@@ -654,11 +636,7 @@ impl Foon {
             Content::Home => {
                 let home = crate::home_view::view(self).map(Message::Home);
                 if self.settings_open {
-                    iced::widget::stack![
-                        home,
-                        self.settings_dialog(window.size).map(Message::Settings)
-                    ]
-                    .into()
+                    iced::widget::stack![home, self.settings_dialog().map(Message::Settings)].into()
                 } else {
                     home
                 }
@@ -721,7 +699,7 @@ impl Foon {
         Subscription::batch([
             timer,
             helpers,
-            Subscription::run(scramble_ui::desktop::looks).map(Message::SystemLook),
+            following::changes().map(Message::System),
             Subscription::run(crate::external_events).map(Message::External),
             window::close_events().map(Message::WindowClosed),
             window::close_requests().map(Message::CloseRequested),
