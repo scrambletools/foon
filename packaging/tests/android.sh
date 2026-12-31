@@ -62,6 +62,7 @@ desk() {
     desk=$!
     started+=("$desk")
 }
+sleep 5
 desk --make-link "$work/link"
 
 timeout 300 "$adb" wait-for-device
@@ -142,7 +143,7 @@ shot home
 echo "== $SECONDS s: the mirror asks for the camera"
 tap 336 36
 choose 'While using the app'
-choose 'Allow'
+[ "${ANDROID_API:-35}" -lt 33 ] || choose 'Allow'
 sleep 6
 shot mirror
 "$adb" shell input keyevent KEYCODE_BACK
