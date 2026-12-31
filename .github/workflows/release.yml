@@ -104,6 +104,23 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           FOON_CROSS: ${{ matrix.cross }}
+      - if: ${{ !matrix.cross }}
+        name: Start it on a clean X11 desktop
+        run: |
+          case $IMAGE in
+          fedora:*) kind=rpm arch=$(uname -m) install='dnf install -y -q --setopt=install_weak_deps=False' ;;
+          *) kind=deb arch=$(dpkg --print-architecture) install='apt-get update -q && apt-get install -y -q --no-install-recommends' ;;
+          esac
+          mkdir check
+          cp dist/*."$kind" check/
+          gh release download "v$GPTPD_VERSION" -R scrambletools/gptp -D check -p "gptpd*$arch.$kind"
+          gh release download "avb-endpointd-v$AVB_ENDPOINTD_VERSION" -R scrambletools/Linux-AVB-Endpoint \
+            -D check -p "avb-endpointd*$arch.$kind"
+          docker run --rm -v "$PWD:/foon:ro" "$IMAGE" \
+            bash -c "$install /foon/check/* && /foon/packaging/linux/check-x11.sh"
+        env:
+          IMAGE: ${{ matrix.image }}
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: linux-${{ steps.name.outputs.name }}-${{ matrix.arch }}
