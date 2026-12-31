@@ -223,7 +223,7 @@ impl Foon {
                 SettingsTab::Sound,
             ),
         ];
-        if crate::paths::AVB {
+        if self.has_avb() {
             tabs.push(tab(
                 Icon::Lan,
                 crate::fl!("settings-tab-network"),

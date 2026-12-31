@@ -82,7 +82,7 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
             .into();
     }
     let mut sections = column![].spacing(8);
-    if crate::paths::AVB {
+    if foon.has_avb() {
         sections = sections
             .push(component::section(crate::fl!("home-avb-section")))
             .push(avb_body(foon, false));
@@ -132,14 +132,14 @@ fn avb_body(foon: &Foon, fill: bool) -> Element<'_, HomeAction> {
     if let Some(said) = foon.avb_unavailable() {
         return empty(Icon::VideocamOff, crate::fl!("settings-avb-calls"), said);
     }
-    if !foon.settings.calls && crate::paths::AVB {
+    if !foon.settings.calls && foon.has_avb() {
         return empty(
             Icon::VideocamOff,
             crate::fl!("settings-avb-calls"),
             crate::fl!("home-calls-off"),
         );
     }
-    if foon.settings.interface.is_none() && crate::paths::AVB {
+    if foon.settings.interface.is_none() && foon.has_avb() {
         return empty(
             Icon::Lan,
             crate::fl!("settings-avb-interface"),

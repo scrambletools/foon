@@ -1,4 +1,4 @@
-//! The packages AVB calls go through on Linux, which foon runs without.
+//! What AVB calls go through, which foon runs without: packages on Linux, a helper on a Mac for the App Store's version.
 
 #[cfg(target_os = "linux")]
 pub use linux::{changes, missing};
@@ -87,12 +87,54 @@ mod linux {
     }
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(all(target_os = "macos", feature = "app-store"))]
+pub use mac::{changes, missing};
+
+#[cfg(all(target_os = "macos", feature = "app-store"))]
+mod mac {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    use iced::futures::{Stream, channel::mpsc};
+
+    const LOOK: Duration = Duration::from_secs(3);
+
+    static FOUND: AtomicBool = AtomicBool::new(false);
+
+    pub fn missing() -> Vec<&'static str> {
+        if FOUND.load(Ordering::Relaxed) {
+            Vec::new()
+        } else {
+            vec!["AVB Helper"]
+        }
+    }
+
+    /// Says so each time the helper comes or goes.
+    pub fn changes() -> impl Stream<Item = ()> {
+        let (sender, receiver) = mpsc::unbounded();
+        let _ = std::thread::Builder::new()
+            .name("foon-avb-helper".into())
+            .spawn(move || {
+                while !sender.is_closed() {
+                    let found = avb_media::helper::find().is_ok();
+                    if FOUND.swap(found, Ordering::Relaxed) != found
+                        && sender.unbounded_send(()).is_err()
+                    {
+                        return;
+                    }
+                    std::thread::sleep(LOOK);
+                }
+            });
+        receiver
+    }
+}
+
+#[cfg(not(any(target_os = "linux", all(target_os = "macos", feature = "app-store"))))]
 pub fn missing() -> Vec<&'static str> {
     Vec::new()
 }
 
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", all(target_os = "macos", feature = "app-store"))))]
 pub fn changes() -> impl iced::futures::Stream<Item = ()> {
     iced::futures::stream::pending()
 }
