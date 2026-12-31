@@ -35,6 +35,8 @@ $files
         <File Id="FFmpegLicense" Source="$(Join-Path $Source 'LICENSE.txt')" Name="FFmpeg-LICENSE.txt" />
         <File Id="License" Source="$(Join-Path $root 'LICENSE')" Name="LICENSE.txt" />
         <File Id="ThirdParty" Source="$(Join-Path $root 'docs\THIRD-PARTY.md')" Name="THIRD-PARTY.md" />
+        <File Id="ThirdPartyLicenses" Source="$(Join-Path $root 'docs\THIRD-PARTY-LICENSES.txt')" />
+        <File Id="ThirdPartyFFmpeg" Source="$(Join-Path $root 'docs\THIRD-PARTY-FFMPEG.txt')" />
         <File Id="FontLicense" Source="$(Join-Path $root 'packaging\licenses\OFL.txt')" Name="RobotoFlex-OFL.txt" />
         <File Id="IconLicense" Source="$(Join-Path $root 'packaging\licenses\LICENSE-MaterialSymbols.txt')" Name="LICENSE-MaterialSymbols.txt" />
         <RegistryValue Root="HKCU" Key="Software\Scramble Tools\foon" Name="Libraries" Type="integer" Value="1" KeyPath="yes" />

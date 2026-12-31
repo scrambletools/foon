@@ -35,6 +35,18 @@ Each release also has `SHA256SUMS`, and `update.json` with its signature
 `docs/UPDATES.md`). The manifest is signed with the `UPDATE_SIGNING_KEY`
 repository secret; its public half is `KEY` in `crates/foon/src/update.rs`.
 
+## Third-party licenses
+
+Every package carries `docs/THIRD-PARTY.md` and
+`docs/THIRD-PARTY-LICENSES.txt`, the license texts of the crates. Run
+`python3 scripts/third-party.py` after dependencies change, and with
+`--rust` after a new Rust release; CI checks both files.
+
+The Windows packages also carry `docs/THIRD-PARTY-FFMPEG.txt`, the license
+texts of the libraries inside their FFmpeg. When that build changes, the
+workflow's `windows-ffmpeg-sources` job fails: put the file it uploads as
+`ffmpeg-notices` there.
+
 ## Steps
 
 1. Update the version in `Cargo.toml` and run `cargo check` so

@@ -266,7 +266,7 @@ jobs:
           sudo apt-get install -y -q subversion autoconf automake libtool meson
       - name: Sources
         run: |
-          packaging/windows/ffmpeg-sources.sh sources
+          FFMPEG_NOTICES=$PWD/THIRD-PARTY-FFMPEG.txt packaging/windows/ffmpeg-sources.sh sources
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           mkdir -p dist
           tar -cf "dist/foon-$version-windows-ffmpeg-sources.tar" -C sources .
@@ -274,6 +274,12 @@ jobs:
         with:
           name: windows-ffmpeg-sources
           path: dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-notices
+          path: THIRD-PARTY-FFMPEG.txt
+      - name: The packages carry these libraries' licenses
+        run: diff -uN docs/THIRD-PARTY-FFMPEG.txt THIRD-PARTY-FFMPEG.txt
 
   macos:
     # foon.app in a disk image for Apple Silicon and one for Intel Macs,
