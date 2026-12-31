@@ -101,7 +101,10 @@ async fn post(tls: &TlsConnector, knock: &Knock) -> io::Result<(u16, String)> {
     line.write_all(request.as_bytes()).await?;
     line.flush().await?;
     let mut answer = Vec::new();
-    line.take(ANSWER_MOST).read_to_end(&mut answer).await?;
+    let read = line.take(ANSWER_MOST).read_to_end(&mut answer).await;
+    if answer.is_empty() {
+        read?;
+    }
     let answer = String::from_utf8_lossy(&answer);
     let status = answer
         .split(' ')
