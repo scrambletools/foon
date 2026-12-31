@@ -238,6 +238,8 @@ closed() {
     sleep 2
     if "$adb" shell pidof "$app" >/dev/null; then fail "foon is not closed"; fi
 }
+buttons=435
+[ "${ANDROID_API:-35}" -ge 31 ] || buttons=355
 echo "== $SECONDS s: the computer calls a closed foon"
 hears phone "push service (wakes|gave no token)" 90
 hears phone "push service wakes this phone" 1
@@ -246,9 +248,7 @@ desk --call-link "$link" --hang-up-after 12
 hears rings 'title=.*Desk' 45
 sleep 1
 shot closed-ringing
-"$adb" shell cmd statusbar expand-notifications
-sleep 1
-choose '(Answer|Accept|ANSWER|ACCEPT)'
+"$adb" shell input tap 780 "$buttons"
 hears lately 'in the call with Test phone' 20
 sleep 6
 shot closed-answered
@@ -277,9 +277,8 @@ echo "== $SECONDS s: the phone declines while foon is closed"
 closed
 desk --call-link "$link" --hang-up-after 12
 hears rings 'title=.*Desk' 45
-"$adb" shell cmd statusbar expand-notifications
 sleep 1
-choose '(Decline|DECLINE)'
+"$adb" shell input tap 300 "$buttons"
 hears lately 'the call ended: Declined' 10
 over
 sleep 5
