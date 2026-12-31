@@ -188,10 +188,10 @@ tap 100 300
 sleep 1
 shot call-again
 "$adb" shell input keyevent KEYCODE_BACK
-sleep 2
+sleep 8
 grep -q 'the call ended' "$work/desk.log" && fail "Back ended the call"
 "$adb" shell am start -W -n "$activity" >/dev/null
-sleep 2
+sleep 5
 tap 100 300
 sleep 1
 tap 254 -52
