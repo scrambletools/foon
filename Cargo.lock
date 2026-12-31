@@ -30,7 +30,7 @@ dependencies = [
 [[package]]
 name = "accesskit_android"
 version = "0.10.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "accesskit",
  "accesskit_consumer",
@@ -1299,7 +1299,7 @@ checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 [[package]]
 name = "cryoglyph"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "cosmic-text",
  "etagere",
@@ -2521,7 +2521,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2594,7 +2594,7 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2613,7 +2613,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2627,7 +2627,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -2636,6 +2636,8 @@ dependencies = [
  "iced_program",
  "log",
  "mundy",
+ "objc2-foundation 0.3.2",
+ "objc2-ui-kit 0.3.2",
  "rustc-hash 2.1.4",
  "scramble-spoken",
  "thiserror 2.0.21",
@@ -4798,7 +4800,7 @@ dependencies = [
 [[package]]
 name = "scramble-spoken"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "iced_core",
 ]
@@ -4806,7 +4808,7 @@ dependencies = [
 [[package]]
 name = "scramble-system"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "ashpd",
  "block2 0.6.2",
@@ -4833,8 +4835,10 @@ dependencies = [
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
+ "block2 0.6.2",
+ "dispatch2",
  "fluent-bundle",
  "iced",
  "iced_runtime",
@@ -4845,7 +4849,10 @@ dependencies = [
  "memmap2",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
+ "objc2-core-foundation",
+ "objc2-core-text",
  "objc2-foundation 0.3.2",
+ "objc2-ui-kit 0.3.2",
  "scramble-spoken",
  "scramble-system",
  "scramble-update",
@@ -4859,7 +4866,7 @@ dependencies = [
 [[package]]
 name = "scramble-update"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "ed25519-dalek",
  "fluent-bundle",
@@ -5204,7 +5211,7 @@ dependencies = [
 [[package]]
 name = "smithay-clipboard"
 version = "0.7.3"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "libc",
  "smithay-client-toolkit 0.20.0",
@@ -6799,7 +6806,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=bace59ebd23d4f7296401818c2e630746736d449#bace59ebd23d4f7296401818c2e630746736d449"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=b69624a2c4866773ae7b945c2eaef6fa356429ad#b69624a2c4866773ae7b945c2eaef6fa356429ad"
 dependencies = [
  "ahash",
  "android-activity",
