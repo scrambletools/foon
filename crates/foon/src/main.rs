@@ -11,11 +11,6 @@ mod call_view;
 mod camera;
 mod home_view;
 mod i18n;
-#[cfg(unix)]
-mod instance;
-#[cfg(windows)]
-#[path = "instance_windows.rs"]
-mod instance;
 #[cfg(any(target_os = "macos", test))]
 mod login_macos;
 #[cfg(target_os = "macos")]
@@ -40,6 +35,7 @@ use std::time::Duration;
 
 use iced::futures::StreamExt;
 use iced::futures::channel::mpsc::{self, UnboundedReceiver, UnboundedSender};
+use scramble_system::instance;
 use scramble_ui::{font, omarchy};
 
 /// Events from other threads, delivered through a subscription.
@@ -321,31 +317,17 @@ fn main() -> iced::Result {
     let (sender, receiver) = mpsc::unbounded();
     let _ = EXTERNAL_SENDER.set(sender);
 
-    #[cfg(unix)]
-    if let Some(socket) = paths::runtime_dir().map(|dir| dir.join(instance::SOCKET_NAME)) {
-        match instance::claim_or_forward(&socket) {
-            Ok(instance::Role::Forwarded) => {
-                if test_call.is_some() {
-                    eprintln!("foon: foon runs already, so it makes no test call");
-                }
-                return Ok(());
-            }
-            Ok(instance::Role::Primary(listener)) => {
-                listener.spawn(|| post(External::Activate));
-            }
-            Err(error) => eprintln!("foon: running without single instance: {error}"),
-        }
-    }
-    #[cfg(windows)]
-    match instance::claim_or_forward(&instance::pipe_name()) {
-        Ok(instance::Role::Forwarded) => {
+    match instance::claim(&paths::APP, &[]) {
+        Ok(instance::Role::Passed) => {
             if test_call.is_some() {
                 eprintln!("foon: foon runs already, so it makes no test call");
             }
             return Ok(());
         }
-        Ok(instance::Role::Primary(listener)) => {
-            listener.spawn(|| post(External::Activate));
+        Ok(instance::Role::First(listener)) => {
+            if let Err(error) = listener.listen(|_| post(External::Activate)) {
+                eprintln!("foon: later launches can't reach this one: {error}");
+            }
         }
         Err(error) => eprintln!("foon: running without single instance: {error}"),
     }

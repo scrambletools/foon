@@ -23,6 +23,8 @@
 
 ### Fixed
 
+- foon in Malay reads from left to right. It was mirrored as if
+  Malay were written in Arabic letters.
 - A new link for a day says that it ends in 24 hours, not 25.
 - On Linux, foon stopped as it started where Mesa's software Vulkan
   driver draws it on a processor without half-precision floats, as on

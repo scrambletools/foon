@@ -206,7 +206,7 @@ impl Foon {
     pub(crate) fn settings_dialog(&self, size: Size) -> Element<'_, SettingsMessage> {
         // Icons, named in their tooltips, as five names don't fit foon's narrow window.
         let tab = |icon: Icon, label: String, which: SettingsTab| component::Tab {
-            label: crate::i18n::lasting(label),
+            label: scramble_system::words::lasting(label),
             icon: Some(icon),
             selected: self.settings_tab == which,
             on_press: SettingsMessage::Tab(which),

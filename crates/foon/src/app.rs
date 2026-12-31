@@ -183,7 +183,7 @@ impl Foon {
         )>,
     ) -> (Foon, Task<Message>) {
         crate::i18n::label_components();
-        let settings_path = crate::paths::config_file();
+        let settings_path = crate::paths::APP.config_file();
         let (mut settings, mut settings_error) = match &settings_path {
             Some(path) => match Settings::load(path) {
                 Ok(settings) => (settings, None),
@@ -191,8 +191,9 @@ impl Foon {
             },
             None => (Settings::default(), None),
         };
-        let plaa =
-            crate::paths::plaa_config_file().and_then(|path| std::fs::read_to_string(path).ok());
+        let plaa = crate::paths::PLAA
+            .config_file()
+            .and_then(|path| std::fs::read_to_string(path).ok());
         if settings_error.is_none()
             && settings.take_from_plaa(plaa.as_deref())
             && let Some(path) = &settings_path

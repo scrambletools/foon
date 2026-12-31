@@ -24,7 +24,6 @@ iced = { version = "0.14", features = ["advanced"] }
 # Redraws asked from other threads, which iced itself does not offer.
 iced_runtime = "0.14"
 # The interface's text, from i18n/<language>/foon.ftl (Project Fluent).
-i18n-embed = { version = "0.16", features = ["desktop-requester", "fluent-system"] }
 i18n-embed-fl = "0.10"
 # Calls over the internet, rung through foon's mailbox service.
 internet-calling.workspace = true
@@ -34,6 +33,7 @@ rustls = "0.23"
 rustls-platform-verifier = "0.7"
 sha2 = "0.11"
 scramble-media.workspace = true
+scramble-system = { workspace = true, features = ["instance", "words"] }
 scramble-ui = { workspace = true, features = ["update"] }
 serde = { version = "1", features = ["derive"] }
 toml = "1"
@@ -54,10 +54,9 @@ ksni = { version = "0.3.8", default-features = false, features = ["async-io", "b
 [target.'cfg(unix)'.dependencies]
 signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
 
-# A single foon per user, through a named pipe, and a console for --help and --version.
+# A console for --help and --version.
 [target.'cfg(windows)'.dependencies]
-interprocess = "2"
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_Packaging_Appx", "Win32_System_Console", "Win32_UI_WindowsAndMessaging"] }
+windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # Metal textures over the decoder's buffers, for wgpu's Metal backend:
@@ -69,7 +68,5 @@ winit = { version = "0.30", default-features = false }
 
 [dev-dependencies]
 tempfile = "3"
-# Finds syntax errors in each language's foon.ftl, which the loader only logs.
-fluent-syntax = "0.12"
 # Checks the video shader when tests run, as the graphics card would.
 naga = { version = "27", features = ["wgsl-in"] }

@@ -1717,13 +1717,10 @@ dependencies = [
  "avb-endpointd",
  "avb-media",
  "bzip2",
- "fluent-syntax",
- "i18n-embed",
  "i18n-embed-fl",
  "iced",
  "iced_runtime",
  "internet-calling",
- "interprocess",
  "ksni",
  "metal",
  "naga",
@@ -1734,6 +1731,7 @@ dependencies = [
  "rustls",
  "rustls-platform-verifier",
  "scramble-media",
+ "scramble-system",
  "scramble-ui",
  "serde",
  "sha2 0.11.3",
@@ -2175,7 +2173,6 @@ dependencies = [
  "log",
  "parking_lot",
  "rust-embed",
- "sys-locale",
  "thiserror 1.0.69",
  "unic-langid",
  "walkdir",
@@ -2293,7 +2290,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2366,7 +2363,7 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2385,7 +2382,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2398,7 +2395,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
 dependencies = [
  "iced_debug",
  "iced_program",
@@ -2456,6 +2453,7 @@ dependencies = [
  "rcgen",
  "rustls",
  "rustls-platform-verifier",
+ "scramble-system",
  "serde",
  "serde_json",
  "str0m",
@@ -4387,9 +4385,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "scramble-system"
+version = "0.1.0"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
+dependencies = [
+ "fluent-syntax",
+ "i18n-embed",
+ "interprocess",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+ "sys-locale",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
 dependencies = [
  "ashpd",
  "fluent-bundle",
@@ -4407,7 +4419,7 @@ dependencies = [
 [[package]]
 name = "scramble-update"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
 dependencies = [
  "ed25519-dalek",
  "fluent-bundle",
@@ -6336,7 +6348,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=5fdbd5ece537081e8271a2bc31585ec1c54d25e3#5fdbd5ece537081e8271a2bc31585ec1c54d25e3"
 dependencies = [
  "ahash",
  "android-activity",

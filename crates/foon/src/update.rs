@@ -33,7 +33,7 @@ const fn updates_itself(production: bool, app_store: bool) -> bool {
 }
 
 pub fn app() -> App {
-    for_copy(APP, packaged())
+    for_copy(APP, scramble_system::package::active())
 }
 
 /// The Microsoft Store updates its own copy, so foon's updater is off there.
@@ -50,21 +50,6 @@ pub fn run_helper() -> Option<i32> {
         return None;
     }
     scramble_ui::update::run_helper(&app)
-}
-
-#[allow(unsafe_code)]
-fn packaged() -> bool {
-    #[cfg(windows)]
-    {
-        use windows_sys::Win32::Foundation::APPMODEL_ERROR_NO_PACKAGE;
-        use windows_sys::Win32::Storage::Packaging::Appx::GetCurrentPackageFullName;
-        let mut length = 0;
-        // SAFETY: with no buffer it only writes the name's length.
-        let found = unsafe { GetCurrentPackageFullName(&mut length, std::ptr::null_mut()) };
-        found != APPMODEL_ERROR_NO_PACKAGE
-    }
-    #[cfg(not(windows))]
-    false
 }
 
 #[cfg(test)]
@@ -103,7 +88,7 @@ mod tests {
 
     #[test]
     fn other_copies_keep_the_updater() {
-        assert!(!packaged());
+        assert!(!scramble_system::package::active());
         assert!(for_copy(RELEASED, false).production);
     }
 }

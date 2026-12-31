@@ -92,14 +92,7 @@ pub fn follow(on: bool) {
     if std::fs::read_to_string(&path).is_ok_and(|was| was == text) {
         return;
     }
-    let mut partial = path.as_os_str().to_owned();
-    partial.push(".partial");
-    let written = path
-        .parent()
-        .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&partial, text.as_bytes()))
-        .and_then(|()| std::fs::rename(&partial, &path));
-    if let Err(error) = written {
+    if let Err(error) = scramble_system::atomic::write_in_folder(&path, text.as_bytes()) {
         eprintln!("foon: could not start at login: {error}");
     }
 }

@@ -1,7 +1,7 @@
 //! What this computer keeps of its mailboxes: each one's key, and the links it made with their secrets.
 
 use std::fs;
-use std::io::{self, Write};
+use std::io;
 use std::path::Path;
 
 use call_mailbox::{Key, LinkId, MailboxId, Secret};
@@ -49,21 +49,8 @@ impl Store {
         if let Some(folder) = path.parent() {
             fs::create_dir_all(folder)?;
         }
-        let mut written = path.as_os_str().to_owned();
-        written.push(".new");
-        let written = Path::new(&written);
-        let mut options = fs::OpenOptions::new();
-        options.write(true).create(true).truncate(true);
-        #[cfg(unix)]
-        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-        let mut file = options.open(written)?;
-        file.write_all(
-            serde_json::to_string_pretty(self)
-                .map_err(io::Error::other)?
-                .as_bytes(),
-        )?;
-        file.sync_all()?;
-        fs::rename(written, path)
+        let text = serde_json::to_string_pretty(self).map_err(io::Error::other)?;
+        scramble_system::atomic::write_private(path, text.as_bytes())
     }
 
     /// The mailbox kept for `service`.

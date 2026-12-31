@@ -66,7 +66,8 @@ fn camera_named(wanted: Option<&str>) -> Option<scramble_media::capture::Camera>
 
 /// A development build's `--camera-test SECONDS`: the camera calls send, coded as a call codes it in each format for that long with nothing sent, and how long its pictures took; whether it opened.
 pub fn camera_test(seconds: u64) -> bool {
-    let wanted = crate::paths::config_file()
+    let wanted = crate::paths::APP
+        .config_file()
         .and_then(|path| crate::settings::Settings::load(&path).ok())
         .and_then(|settings| settings.camera);
     let Some(camera) = camera_named(wanted.as_deref()) else {

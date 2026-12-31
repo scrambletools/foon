@@ -4,7 +4,6 @@ use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use rustls::pki_types::ServerName;
@@ -74,7 +73,8 @@ pub fn offered() -> bool {
 /// Where the library is kept.
 fn path() -> Option<PathBuf> {
     Some(
-        crate::paths::data_dir()?
+        crate::paths::APP
+            .local_data_dir()?
             .join("openh264")
             .join(library()?.0),
     )
@@ -103,18 +103,8 @@ pub fn download() -> Result<PathBuf, String> {
             "it isn't the build Cisco lists, its SHA-256 is {found}"
         ));
     }
-    let folder = path.parent().ok_or("foon has no folder to keep it in")?;
-    std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
-    // Written beside it first, so a library half written is never loaded.
-    // Each download writes its own, as Settings can turn it off and on while one runs.
-    static DOWNLOADS: AtomicU32 = AtomicU32::new(0);
-    let part = path.with_extension(format!(
-        "part{}-{}",
-        std::process::id(),
-        DOWNLOADS.fetch_add(1, Ordering::Relaxed)
-    ));
-    std::fs::write(&part, &unpacked).map_err(|error| error.to_string())?;
-    std::fs::rename(&part, &path).map_err(|error| error.to_string())?;
+    scramble_system::atomic::write_in_folder(&path, &unpacked)
+        .map_err(|error| error.to_string())?;
     Ok(path)
 }
 

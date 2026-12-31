@@ -186,10 +186,7 @@ impl Latencies {
 
     pub(crate) fn save_to(&self, path: &Path) -> std::io::Result<()> {
         let text = toml::to_string(self).map_err(std::io::Error::other)?;
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        std::fs::write(path, text)
+        scramble_system::atomic::write_in_folder(path, text.as_bytes())
     }
 
     /// The latency camera `id`'s pictures were last timed at in `coding`, or the usual one, never more than foon allows.
