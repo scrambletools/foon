@@ -32,26 +32,55 @@ start() {
   started=$!
 }
 
+front() { osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $1) to true"; }
+at() { "$desk" "$1" $((430 + $2)) $((110 + $3)); }
+away() { "$desk" hover 1270 790; }
+
 look light
 killall Dock
+start two Office
+two=$started
+sleep 6
+place "$two" 1400 100 420 580
 start one Studio
 one=$started
-sleep 12
-"$desk" windows
-shot 01-first
+sleep 10
 place "$one" 430 110 420 580
-shot 02-home
-at() { "$desk" "$1" $((430 + $2)) $((110 + $3)); }
-at click 336 296
-shot 03-link 5
+at click 336 308
+sleep 4
+at click 319 368
+sleep 1
+away
+shot 1-home 4
 at click 384 64
-shot 04-settings
-for x in 60 135 210 285 360; do
-  at click $x 150
-  shot "05-tab-$x"
-done
+sleep 2
+at click 169 149
+away
+shot 2-sound 3
+at click 330 149
+away
+shot 2-appearance 3
 look dark
-shot 06-dark 4
-"$desk" windows
-cat "$out/one.log"
-kill "$one" "$screen"
+shot 3-dark 5
+look light
+sleep 3
+at click 352 94
+sleep 2
+"$desk" windows | grep foon
+
+front "$two"
+sleep 1
+"$desk" click 1520 260
+sleep 1
+osascript -e 'tell application "System Events" to keystroke "v" using command down'
+sleep 1
+"$desk" click 1767 260
+sleep 6
+"$desk" windows | grep foon
+screencapture -x -D 2 "$out/x-caller.png"
+shot 4-ringing-as-it-comes
+place "$one" 280 150 720 508
+away
+shot 4-ringing 3
+for name in one two; do cat "$out/$name.log"; done
+kill "$one" "$two" "$screen"

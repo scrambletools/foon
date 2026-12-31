@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-26]
+        runner: [macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
@@ -22,7 +22,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 52882788150 --name mac-app-store-unsigned --dir package
+          gh run download 52900527254 --name mac-app-store-unsigned --dir package
           pkgutil --expand-full package/*.pkg opened
           app=$(find opened -name foon.app -type d | head -1)
           cp -R "$app" foon.app
