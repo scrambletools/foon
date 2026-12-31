@@ -218,6 +218,7 @@ fi
 "$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
 
 echo "== $SECONDS s: pictures for the store"
+kill "$desk"
 wait "$desk" 2>/dev/null || true
 "$adb" shell am force-stop "$app"
 "$adb" shell "run-as $app rm -f files/.config/foon-dev-links.json"
