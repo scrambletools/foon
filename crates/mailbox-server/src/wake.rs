@@ -10,7 +10,7 @@ use call_mailbox::{Knock, WAKE_SERVICE, WakeKey, is_gone};
 use rustls::ClientConfig;
 use rustls::pki_types::ServerName;
 use rustls_platform_verifier::ConfigVerifierExt;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::sync::mpsc::UnboundedReceiver;
 use tokio::time::timeout;
@@ -21,6 +21,9 @@ use crate::host::{Wake, unix_now};
 
 /// How long the push service may take to answer.
 const ANSWER_WAIT: Duration = Duration::from_secs(10);
+
+/// How much of its answer is read, in bytes.
+const ANSWER_MOST: u64 = 8_192;
 
 /// The key in `file`, made there for this user only if there is none.
 pub fn key_kept(file: &Path) -> io::Result<WakeKey> {
@@ -68,9 +71,11 @@ pub(crate) async fn wake(
         tokio::spawn(async move {
             let answer = timeout(ANSWER_WAIT, post(&tls, &knock)).await;
             match answer.unwrap_or_else(|late| Err(late.into())) {
-                Ok(200..300) => {}
-                Ok(status) => {
-                    eprintln!("foon-mailbox: a phone stays asleep, the push service said {status}");
+                Ok((200..300, _)) => {}
+                Ok((status, why)) => {
+                    eprintln!(
+                        "foon-mailbox: a phone stays asleep, the push service said {status} {why:?}"
+                    );
                     if is_gone(status) {
                         shared.hosts.cannot_wake(mailbox, &token);
                     }
@@ -81,8 +86,8 @@ pub(crate) async fn wake(
     }
 }
 
-/// Posts `knock` and gives the status it is answered with.
-async fn post(tls: &TlsConnector, knock: &Knock) -> io::Result<u16> {
+/// Posts `knock` and gives the status and the text it is answered with.
+async fn post(tls: &TlsConnector, knock: &Knock) -> io::Result<(u16, String)> {
     let host = WAKE_SERVICE.trim_start_matches("https://");
     let path = knock.url.trim_start_matches(WAKE_SERVICE);
     let mut request = format!("POST {path} HTTP/1.1\r\nHost: {host}\r\n");
@@ -95,13 +100,16 @@ async fn post(tls: &TlsConnector, knock: &Knock) -> io::Result<u16> {
     let mut line = tls.connect(name, tcp).await?;
     line.write_all(request.as_bytes()).await?;
     line.flush().await?;
-    let mut answer = String::new();
-    BufReader::new(line).read_line(&mut answer).await?;
-    answer
+    let mut answer = Vec::new();
+    line.take(ANSWER_MOST).read_to_end(&mut answer).await?;
+    let answer = String::from_utf8_lossy(&answer);
+    let status = answer
         .split(' ')
         .nth(1)
         .and_then(|status| status.parse().ok())
-        .ok_or_else(|| io::Error::other(format!("not an answer: {answer:?}")))
+        .ok_or_else(|| io::Error::other(format!("not an answer: {answer:?}")))?;
+    let why = answer.split_once("\r\n\r\n").map_or("", |(_, body)| body);
+    Ok((status, why.trim().chars().take(200).collect()))
 }
 
 #[cfg(test)]
