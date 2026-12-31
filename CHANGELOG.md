@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- A new link for a day says that it ends in 24 hours, not 25.
 - On Linux, foon stopped as it started where Mesa's software Vulkan
   driver draws it on a processor without half-precision floats, as on
   RISC-V and on PCs from before about 2012. `WGPU_BACKEND=gl` is no

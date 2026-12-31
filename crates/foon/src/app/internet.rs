@@ -452,13 +452,28 @@ pub(crate) fn ends(expires: Option<u64>) -> String {
     let now = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |since| since.as_secs());
-    let minutes = expires.saturating_sub(now).div_ceil(60);
-    if minutes < 60 {
-        crate::fl!("home-link-ends-minutes", count = minutes)
-    } else if minutes < 48 * 60 {
-        crate::fl!("home-link-ends-hours", count = minutes.div_ceil(60))
+    match left(expires.saturating_sub(now)) {
+        Left::Minutes(count) => crate::fl!("home-link-ends-minutes", count = count),
+        Left::Hours(count) => crate::fl!("home-link-ends-hours", count = count),
+        Left::Days(count) => crate::fl!("home-link-ends-days", count = count),
+    }
+}
+
+#[derive(Debug, PartialEq)]
+enum Left {
+    Minutes(u64),
+    Hours(u64),
+    Days(u64),
+}
+
+fn left(seconds: u64) -> Left {
+    let nearest = |unit: u64| (seconds + unit / 2) / unit;
+    if nearest(60) < 60 {
+        Left::Minutes(nearest(60).max(1))
+    } else if nearest(60 * 60) < 48 {
+        Left::Hours(nearest(60 * 60))
     } else {
-        crate::fl!("home-link-ends-days", count = minutes.div_ceil(24 * 60))
+        Left::Days(nearest(24 * 60 * 60))
     }
 }
 
@@ -964,6 +979,17 @@ fn internet_camera(id: Option<&str>) -> Option<Camera> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_new_link_has_as_long_left_as_was_picked() {
+        for late in [0, 1, 20] {
+            assert_eq!(left(60 * 60 + late), Left::Hours(1));
+            assert_eq!(left(24 * 60 * 60 + late), Left::Hours(24));
+            assert_eq!(left(7 * 24 * 60 * 60 + late), Left::Days(7));
+        }
+        assert_eq!(left(59 * 60), Left::Minutes(59));
+        assert_eq!(left(1), Left::Minutes(1));
+    }
 
     #[test]
     fn key_pictures_are_found_by_their_units() {
