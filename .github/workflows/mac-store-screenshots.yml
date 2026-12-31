@@ -1,0 +1,38 @@
+name: Mac App Store screenshots
+on:
+  push:
+    branches: [mac-store-screenshots]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mac-store-screenshots
+  cancel-in-progress: true
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: The store version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 52882788150 --name mac-app-store-unsigned --dir package
+          pkgutil --expand-full package/*.pkg opened
+          app=$(find opened -name foon.app -type d | head -1)
+          cp -R "$app" foon.app
+          codesign --force --deep --sign - foon.app
+          foon.app/Contents/MacOS/foon --version
+      - name: Take them
+        run: bash .github/shots/take.sh "$PWD/foon.app" shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.runner }}
+          path: shots/
+          retention-days: 3
