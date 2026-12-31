@@ -488,7 +488,8 @@ pub(crate) fn short(link: &CallLink) -> String {
         .split('#')
         .next()
         .unwrap_or_default();
-    match shown.char_indices().nth(24) {
+    let most = if super::phone::one_window() { 16 } else { 24 };
+    match shown.char_indices().nth(most) {
         Some((at, _)) => format!("{}…", &shown[..at]),
         None => shown.to_owned(),
     }

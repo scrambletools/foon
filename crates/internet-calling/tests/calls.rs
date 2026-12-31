@@ -1,4 +1,4 @@
-//! Two apps' calls through a mailbox service: mailbox-server on 127.0.0.1, or the one `INTERNET_CALLING_SERVICE` names, such as `wrangler dev`'s at http://127.0.0.1:8787.
+//! Two apps' calls through a mailbox service: mailbox-server on 127.0.0.1, or the one `INTERNET_CALLING_SERVICE` names, such as `wrangler dev`'s at http://127.0.0.1:8787, without a `WAKE_KEY`.
 //! Their calls ask no STUN server for their address outside the network, unless `INTERNET_CALLING_STUN` names one as `host:port`.
 
 use std::fs;
