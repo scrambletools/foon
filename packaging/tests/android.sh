@@ -31,9 +31,11 @@ finish() {
     grep -E 'RustStd|FATAL|DEBUG  |foon|CameraService' "$shots/log.txt" | grep -vE 'buffer underrun|Custom shader primitive' | cut -c1-600 | tail -n 200 || true
     for log in "$work"/*.log; do
         echo "$(basename "$log"):"
-        tail -n 40 "$log"
+        grep -v 'bEnableFrameSkip' "$log" | tail -n 40 || true
         cp "$log" "$shots/"
     done
+    echo "the emulator:"
+    tail -n 30 "$shots/emulator.txt"
     kill "${started[@]}" 2>/dev/null || true
 }
 trap finish EXIT
