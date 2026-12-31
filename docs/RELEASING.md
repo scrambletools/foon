@@ -50,9 +50,10 @@ release, as `foon-VERSION-arch-library-sources.tar`. A security fix in
 FFmpeg, x264 or Opus needs new commits in `ffmpeg.sh` and a foon
 release. The release carries ready-made packages of gptpd and
 avb-endpointd too, made from the programs in their `.deb`s and their own
-`PKGBUILD`s, as foon's depends on them. The Arch packages are not in
-`update.json` yet, as installed copies may not be able to read the
-updater's kind for them.
+`PKGBUILD`s, as foon's depends on them. All three are in `update.json`,
+so foon updates a copy installed by hand or built from the `PKGBUILD`
+with `pacman -U`; one from a pacman repository gets that repository's
+command instead. foon 1.0.0 and older show the steps for the `PKGBUILD`.
 
 There is nothing for 32-bit processors: Windows 11 has no 32-bit
 version, and the Linux packages need avb-endpointd and gptpd, which are

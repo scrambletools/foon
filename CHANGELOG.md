@@ -7,6 +7,8 @@
 - Ready-made packages for Arch Linux, Arch Linux ARM and Arch Linux
   RISC-V, in one download with avb-endpointd and gptpd. They carry
   foon's own FFmpeg, so a new FFmpeg on Arch doesn't stop foon.
+- On Arch, Update and Restart installs the new version, unless foon came
+  from a pacman repository, which then updates it.
 - Packages for Fedora 45 and Ubuntu 26.10.
 
 ### Changed

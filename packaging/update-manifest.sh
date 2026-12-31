@@ -5,7 +5,7 @@
 #
 #   packaging/update-manifest.sh SCRIPT DIR VERSION KEY
 #
-# Each .deb and .rpm target lists avb-endpointd's and gptpd's packages of
+# Each .deb, .rpm and Arch target lists avb-endpointd's and gptpd's packages of
 # its processor too, as no repository carries them.
 set -euo pipefail
 script=${1:?usage: update-manifest.sh SCRIPT DIR VERSION KEY}
@@ -65,6 +65,12 @@ for path in "$dir"/foon-"$version"-1.*.rpm; do
     gptpd=$(one "gptpd-*.$arch.rpm")
     targets+=("linux-$(rust_arch "$arch")-rpm-$flavor=$name,$endpointd,$gptpd")
     rpms=$((rpms + 1))
+done
+for arch in x86_64 aarch64 riscv64; do
+    foon=$(one "foon-$version-*-$arch.pkg.tar.*[tz]")
+    endpointd=$(one "avb-endpointd-*-$arch.pkg.tar.*[tz]")
+    gptpd=$(one "gptpd-*-$arch.pkg.tar.*[tz]")
+    targets+=("linux-$arch-pacman=$foon,$endpointd,$gptpd")
 done
 [ "$debs" -gt 0 ] || fail "no foon .deb for $version in $dir"
 [ "$rpms" -gt 0 ] || fail "no foon .rpm for $version in $dir"

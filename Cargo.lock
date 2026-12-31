@@ -1203,6 +1203,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
+name = "curve25519-dalek"
+version = "5.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c9d0676e79dd3ef3a892be92b0f85c903a7a26b8ddd51f6af3eee884bfcdb57"
+dependencies = [
+ "cfg-if",
+ "cpufeatures 0.3.2",
+ "curve25519-dalek-derive",
+ "digest 0.11.3",
+ "fiat-crypto",
+ "rustc_version",
+ "subtle",
+]
+
+[[package]]
+name = "curve25519-dalek-derive"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
 name = "dasp_sample"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1403,6 +1429,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
+name = "ed25519"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29fcf32e6c73d1079f83ab4d782de2d81620346a5f38c6237a86a22f8368980a"
+dependencies = [
+ "signature",
+]
+
+[[package]]
+name = "ed25519-dalek"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ebaa1a2bf1290ab3bfe5a7b771d050ebffab2711c19a81691c683a5144a25de"
+dependencies = [
+ "curve25519-dalek",
+ "ed25519",
+ "sha2 0.11.3",
+ "subtle",
+]
+
+[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1537,6 +1584,12 @@ dependencies = [
  "pkg-config",
  "vcpkg",
 ]
+
+[[package]]
+name = "fiat-crypto"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "64cd1e32ddd350061ae6edb1b082d7c54915b5c672c389143b9a63403a109f24"
 
 [[package]]
 name = "find-crate"
@@ -2240,7 +2293,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=4dafe7df24b9b60b570add6f0da258c77d1a5c82#4dafe7df24b9b60b570add6f0da258c77d1a5c82"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2313,7 +2366,7 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=4dafe7df24b9b60b570add6f0da258c77d1a5c82#4dafe7df24b9b60b570add6f0da258c77d1a5c82"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2332,7 +2385,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=4dafe7df24b9b60b570add6f0da258c77d1a5c82#4dafe7df24b9b60b570add6f0da258c77d1a5c82"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2345,7 +2398,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=4dafe7df24b9b60b570add6f0da258c77d1a5c82#4dafe7df24b9b60b570add6f0da258c77d1a5c82"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
 dependencies = [
  "iced_debug",
  "iced_program",
@@ -4336,7 +4389,7 @@ dependencies = [
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=4dafe7df24b9b60b570add6f0da258c77d1a5c82#4dafe7df24b9b60b570add6f0da258c77d1a5c82"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
 dependencies = [
  "ashpd",
  "fluent-bundle",
@@ -4344,15 +4397,27 @@ dependencies = [
  "iced_android",
  "material-colors",
  "objc2-app-kit 0.3.2",
- "ring",
+ "scramble-update",
+ "serde",
+ "toml 1.2.3+spec-1.1.0",
+ "windows-sys 0.61.2",
+ "winit",
+]
+
+[[package]]
+name = "scramble-update"
+version = "0.1.0"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
+dependencies = [
+ "ed25519-dalek",
+ "fluent-bundle",
  "rustls",
  "semver",
  "serde",
  "serde_json",
- "toml 1.2.3+spec-1.1.0",
+ "sha2 0.11.3",
  "ureq",
  "windows-sys 0.61.2",
- "winit",
 ]
 
 [[package]]
@@ -6271,7 +6336,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=4dafe7df24b9b60b570add6f0da258c77d1a5c82#4dafe7df24b9b60b570add6f0da258c77d1a5c82"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=917a4abcfc68855f8140b2b40c74a3f718f6c4fb#917a4abcfc68855f8140b2b40c74a3f718f6c4fb"
 dependencies = [
  "ahash",
  "android-activity",
