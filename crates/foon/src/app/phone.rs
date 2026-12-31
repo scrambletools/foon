@@ -3,7 +3,9 @@
 use std::sync::OnceLock;
 
 use iced::{Padding, Size, Task, window};
-use scramble_ui::mobile::{self, Awake, Event, Screen};
+use scramble_system::awake::{self, Awake, Hold};
+use scramble_system::permissions::{self, Permission};
+use scramble_ui::mobile::{self, Event, Screen};
 use tslan_av_calling::Phase;
 
 use super::call::CallAction;
@@ -31,7 +33,7 @@ pub(crate) struct Phone {
     pub(crate) window: Option<window::Id>,
     pub(crate) insets: Padding,
     pub(crate) dark: bool,
-    awake: Option<Awake>,
+    awake: Option<Hold>,
     /// The call the system was last told of, by its caller.
     kept: Option<String>,
     /// The person was just asked, whatever they answered.
@@ -66,12 +68,12 @@ pub(crate) fn device_name() -> String {
 }
 
 /// What needs permissions, and which.
-fn needs(message: &Message) -> &'static [&'static str] {
+fn needs(message: &Message) -> &'static [Permission] {
     match message {
         Message::Call(CallAction::Accept) | Message::Home(HomeAction::Link(LinkAction::Open)) => {
-            &[mobile::CAMERA, mobile::MICROPHONE]
+            &[Permission::Camera, Permission::Microphone]
         }
-        Message::Home(HomeAction::OpenMirror) => &[mobile::CAMERA],
+        Message::Home(HomeAction::OpenMirror) => &[Permission::Camera],
         _ => &[],
     }
 }
@@ -103,15 +105,20 @@ impl Foon {
     /// Asks for the permissions `message` needs, which then goes on whatever the answer: the call says what it lacks.
     pub(super) fn ask_first(&mut self, message: &Message) -> Option<Task<Message>> {
         let needed = needs(message);
-        if self.phone.asked || needed.is_empty() || mobile::allowed(needed) {
+        if !cfg!(target_os = "android")
+            || self.phone.asked
+            || needed.is_empty()
+            || permissions::allowed(needed)
+        {
             return None;
         }
         let mut asked = needed.to_vec();
-        asked.push(mobile::NOTIFICATIONS);
+        asked.push(Permission::Notifications);
         let then = message.clone();
-        Some(Task::perform(mobile::ask(&asked), move |_| {
-            Message::Permitted(Box::new(then.clone()))
-        }))
+        Some(Task::perform(
+            async move { permissions::ask(&asked).await },
+            move |_| Message::Permitted(Box::new(then.clone())),
+        ))
     }
 
     pub(super) fn permitted(&mut self, then: Message) -> Task<Message> {
@@ -135,7 +142,7 @@ impl Foon {
                 // The link waits for a press of Call, as any web page can open it.
                 if let Some(file) = files.into_iter().rev().find(mobile::File::is_link) {
                     self.close_settings();
-                    let typed = self.link_action(LinkAction::Typed(file.address));
+                    let typed = self.link_action(LinkAction::Typed(file.address().into_owned()));
                     let mirror =
                         self.close_showing(|content| matches!(content, Content::Mirror(_)));
                     return Task::batch([typed, mirror]);
@@ -182,8 +189,8 @@ impl Foon {
             .filter(|call| !matches!(call.phase, Phase::Ended(_)));
         if call.is_none() {
             self.phone.awake = None;
-        } else if self.phone.awake.is_none() {
-            self.phone.awake = Some(mobile::keep_awake());
+        } else if cfg!(target_os = "android") && self.phone.awake.is_none() {
+            self.phone.awake = awake::hold(Awake::Screen, "run.foon", "").ok();
         }
         let kept = call
             .filter(|call| call.outgoing || call.phase == Phase::InCall)
