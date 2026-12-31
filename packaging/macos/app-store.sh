@@ -53,7 +53,8 @@ for library in "$out"/ffmpeg-arm64/lib/*.dylib; do
 done
 
 for file in "$app/Contents/MacOS/foon" "$frameworks"/*.dylib; do
-    lipo "$file" -verify_arch arm64 x86_64
+    archs=" $(lipo -archs "$file") "
+    [[ $archs == *" arm64 "* && $archs == *" x86_64 "* ]] || { echo "$file holds only$archs" >&2; exit 1; }
     otool -L "$file" | awk '/^\t/ {print $1}' | sort -u | while read -r library; do
         case $library in
             /usr/lib/* | /System/*) ;;
