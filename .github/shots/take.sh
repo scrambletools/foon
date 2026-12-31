@@ -13,6 +13,8 @@ cat "$out/display.log"
 
 shot() { sleep "${2:-2}"; screencapture -x -D 1 "$out/$1.png"; sips -g pixelWidth -g pixelHeight "$out/$1.png" | tail -2 | tr -d '\n'; echo " $1"; }
 place() {
+  for _ in $(seq 40); do "$desk" windows | grep -q "^$1 [0-9]* 0 " && break; sleep 1; done
+  sleep 2
   osascript -e "tell application \"System Events\" to tell (first process whose unix id is $1)" \
     -e 'set frontmost to true' -e "set position of window 1 to {$2, $3}" \
     -e "set size of window 1 to {$4, $5}" -e 'end tell'
@@ -26,7 +28,7 @@ look() {
 start() {
   local home=$RUNNER_TEMP/$1
   mkdir -p "$home/Library/Application Support/foon" "$home/tmp"
-  printf 'call-name = "%s"\nappearance = "system"\nsystem-accent = false\nanimations = false\n' "$2" \
+  printf 'call-name = "%s"\nappearance = "system"\nsystem-accent = false\nanimations = false\ntray = %s\n' "$2" "${3:-true}" \
     >"$home/Library/Application Support/foon/foon.toml"
   HOME=$home TMPDIR=$home/tmp "$app/Contents/MacOS/foon" >"$out/$1.log" 2>&1 &
   started=$!
@@ -38,20 +40,13 @@ away() { "$desk" hover 1270 790; }
 
 look light
 killall Dock
-start two Office
-two=$started
-sleep 6
-place "$two" 1400 100 420 580
 start one Studio
 one=$started
-sleep 10
 place "$one" 430 110 420 580
+sleep 6
 at click 336 308
-sleep 4
-at click 319 368
-sleep 1
 away
-shot 1-home 4
+shot 1-home 6
 at click 384 64
 sleep 2
 at click 169 149
@@ -60,27 +55,33 @@ shot 2-sound 3
 at click 330 149
 away
 shot 2-appearance 3
+at click 352 94
+away
 look dark
 shot 3-dark 5
 look light
 sleep 3
-at click 352 94
-sleep 2
-"$desk" windows | grep foon
-
-front "$two"
+at click 319 380
 sleep 1
+pbpaste | sed 's/#.*//'
+
+start two Office false
+two=$started
+place "$two" 1400 100 420 580
+"$desk" windows | grep foon
 "$desk" click 1520 260
 sleep 1
 osascript -e 'tell application "System Events" to keystroke "v" using command down'
 sleep 1
+screencapture -x -D 2 "$out/x-caller-1.png"
 "$desk" click 1767 260
 sleep 6
+away
 "$desk" windows | grep foon
-screencapture -x -D 2 "$out/x-caller.png"
-shot 4-ringing-as-it-comes
+screencapture -x -D 2 "$out/x-caller-2.png"
+shot 4-ringing-as-it-comes 1
 place "$one" 280 150 720 508
 away
-shot 4-ringing 3
+shot 4-ringing 2
 for name in one two; do cat "$out/$name.log"; done
 kill "$one" "$two" "$screen"
