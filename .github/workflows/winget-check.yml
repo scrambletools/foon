@@ -1,0 +1,38 @@
+name: winget check
+on:
+  push:
+    branches: [winget-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          winget --version
+          winget validate --manifest m
+          if ($LASTEXITCODE) { throw "validate: $LASTEXITCODE" }
+          winget settings --enable LocalManifestFiles
+          winget install --manifest m --silent --accept-package-agreements --accept-source-agreements --disable-interactivity
+          if ($LASTEXITCODE) { throw "install: $LASTEXITCODE" }
+          $foon = "$env:LOCALAPPDATA\Programs\foon\foon.exe"
+          Start-Process $foon -ArgumentList '--version' -Wait -NoNewWindow -RedirectStandardOutput v.txt
+          Get-Content v.txt
+          if ((Get-Content -Raw v.txt) -notmatch '^foon 1\.0\.0') { throw 'foon --version' }
+          (Get-AuthenticodeSignature $foon).Status
+          $run = Start-Process $foon -PassThru
+          Start-Sleep 10
+          "still running: $(-not $run.HasExited)"
+          if ($run.HasExited) { throw "foon stopped with $($run.ExitCode)" }
+          $run.Kill(); $run.WaitForExit()
+          winget list --name foon --accept-source-agreements --disable-interactivity
+          winget uninstall --manifest m --silent --disable-interactivity
+          if ($LASTEXITCODE) { throw "uninstall: $LASTEXITCODE" }
+          "left behind: $(Test-Path $foon)"

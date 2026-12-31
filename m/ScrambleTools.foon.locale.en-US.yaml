@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+
+PackageIdentifier: ScrambleTools.foon
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Scramble Tools
+PublisherUrl: https://foon.run/
+PublisherSupportUrl: https://github.com/scrambletools/foon/issues
+PrivacyUrl: https://foon.run/#privacy
+PackageName: foon
+PackageUrl: https://foon.run/
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/scrambletools/foon/blob/v1.0.0/LICENSE
+Copyright: Copyright (c) 2026 Scramble Tools LLC
+ShortDescription: Video calls between two people, with nothing to sign up for
+Description: |-
+  foon makes encrypted video calls between two computers. Make a call link, send it to whoever you want to hear from, and take the call when it rings.
+  There is no account, phone number or address book. Both people need foon, which also runs on Linux and macOS.
+Moniker: foon
+Tags:
+- open-source
+- video-call
+- video-chat
+- webcam
+- webrtc
+ReleaseNotesUrl: https://github.com/scrambletools/foon/releases/tag/v1.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0
