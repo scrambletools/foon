@@ -77,6 +77,7 @@ settings-avb-audio-error-output = يرسل { $stream } صمتًا: { $error }
 settings-avb-audio-error-input = لا يُشغَّل { $stream } في أي مكان: { $error }
 settings-avb-call-name = الاسم في المكالمات
 settings-avb-call-name-note = الاسم الذي ترى به الحواسيب الأخرى هذا الحاسوب. إذا تُرك فارغًا فهو اسم هذا الحاسوب، { $name }.
+settings-call-name-note-phone = الاسم الذي يراه الآخرون في المكالمات. إذا تُرك فارغًا فهو اسم هذا الهاتف، { $name }.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 avb-not-installed = غير متاحة. للاتصال بالحواسيب على هذه الشبكة، ثبّت { $packages } من foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = عبر الإنترنت
 home-link-field = الصق رابط مكالمة
 home-link-unreadable = هذا ليس رابط مكالمة من foon.
 home-links-note = أنشئ رابط مكالمة وأرسله إلى من تريد أن يتصل بك. يستطيع كل من لديه الرابط الاتصال بهذا الحاسوب حتى تنتهي مدته أو تُبطله.
+home-links-note-phone = أنشئ رابط مكالمة وأرسله إلى من تريد أن يتصل بك. يستطيع كل من لديه الرابط الاتصال بك حتى تنتهي مدته أو تُبطله.
 home-link-make = إنشاء رابط
 home-link-lasting-hour = لمدة ساعة
 home-link-lasting-day = لمدة يوم

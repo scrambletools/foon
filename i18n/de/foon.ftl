@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } sendet Stille: { $error }
 settings-avb-audio-error-input = { $stream } wird nirgends wiedergegeben: { $error }
 settings-avb-call-name = Name bei Anrufen
 settings-avb-call-name-note = So listen andere Computer diesen hier. Leer bleibt es der Name dieses Computers, { $name }.
+settings-call-name-note-phone = So sehen dich andere in Anrufen. Leer bleibt es der Name dieses Telefons, { $name }.
 avb-could-not-start = { $interface } konnte nicht verwendet werden: { $error }
 avb-not-installed = Nicht verfügbar. Installiere { $packages } von foon.run, um die Computer in diesem Netzwerk anzurufen.
 
@@ -138,6 +139,7 @@ home-internet-section = Über das Internet
 home-link-field = Anruflink einfügen
 home-link-unreadable = Das ist kein Anruflink von foon.
 home-links-note = Erstelle einen Anruflink und sende ihn an alle, von denen du hören möchtest. Wer ihn hat, kann diesen Computer anrufen, bis der Link abläuft oder du ihn zurückziehst.
+home-links-note-phone = Erstelle einen Anruflink und sende ihn an alle, von denen du hören möchtest. Wer ihn hat, kann dich anrufen, bis der Link abläuft oder du ihn zurückziehst.
 home-link-make = Link erstellen
 home-link-lasting-hour = Für eine Stunde
 home-link-lasting-day = Für einen Tag

@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } 正在发送静音：{ $error }
 settings-avb-audio-error-input = { $stream } 没有在任何地方播放：{ $error }
 settings-avb-call-name = 通话中的名称
 settings-avb-call-name-note = 其他电脑看到的这台电脑的名称。留空则使用这台电脑的名称 { $name }。
+settings-call-name-note-phone = 其他人在通话中看到的名称。留空则使用这部手机的名称 { $name }。
 avb-could-not-start = 无法使用 { $interface }：{ $error }
 avb-not-installed = 不可用。要呼叫此网络上的电脑，请从 foon.run 安装 { $packages }。
 
@@ -137,6 +138,7 @@ home-internet-section = 通过互联网
 home-link-field = 粘贴通话链接
 home-link-unreadable = 这不是 foon 通话链接。
 home-links-note = 创建一个通话链接，发给你希望联系你的人。持有链接的人都可以呼叫这台电脑，直到链接到期或你将其撤回。
+home-links-note-phone = 创建一个通话链接，发给你希望联系你的人。持有链接的人都可以呼叫你，直到链接到期或你将其撤回。
 home-link-make = 创建链接
 home-link-lasting-hour = 1 小时
 home-link-lasting-day = 1 天

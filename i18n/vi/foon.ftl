@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } đang gửi khoảng lặng: { $er
 settings-avb-audio-error-input = { $stream } không phát ở đâu cả: { $error }
 settings-avb-call-name = Tên trong cuộc gọi
 settings-avb-call-name-note = Tên mà các máy tính khác thấy máy này. Để trống thì là tên của máy tính này, { $name }.
+settings-call-name-note-phone = Tên mà người khác thấy trong cuộc gọi. Để trống thì là tên của điện thoại này, { $name }.
 avb-could-not-start = Không thể dùng { $interface }: { $error }
 avb-not-installed = Không khả dụng. Để gọi các máy tính trong mạng này, hãy cài đặt { $packages } từ foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Qua Internet
 home-link-field = Dán liên kết cuộc gọi
 home-link-unreadable = Đó không phải là liên kết cuộc gọi foon.
 home-links-note = Tạo một liên kết cuộc gọi và gửi cho người bạn muốn nhận cuộc gọi từ họ. Bất kỳ ai có liên kết đều có thể gọi máy tính này cho đến khi liên kết hết hạn hoặc bạn thu hồi nó.
+home-links-note-phone = Tạo một liên kết cuộc gọi và gửi cho người bạn muốn nhận cuộc gọi từ họ. Bất kỳ ai có liên kết đều có thể gọi cho bạn cho đến khi liên kết hết hạn hoặc bạn thu hồi nó.
 home-link-make = Tạo liên kết
 home-link-lasting-hour = Trong một giờ
 home-link-lasting-day = Trong một ngày

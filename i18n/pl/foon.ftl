@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } wysyła ciszę: { $error }
 settings-avb-audio-error-input = { $stream } nie jest nigdzie odtwarzany: { $error }
 settings-avb-call-name = Nazwa w rozmowach
 settings-avb-call-name-note = Pod tą nazwą inne komputery widzą ten. Puste oznacza nazwę tego komputera, { $name }.
+settings-call-name-note-phone = Pod tą nazwą widzą cię inni w rozmowach. Puste oznacza nazwę tego telefonu, { $name }.
 avb-could-not-start = Nie można użyć interfejsu { $interface }: { $error }
 avb-not-installed = Niedostępne. Aby dzwonić do komputerów w tej sieci, zainstaluj { $packages } z foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Przez internet
 home-link-field = Wklej link do połączenia
 home-link-unreadable = To nie jest link do połączenia foon.
 home-links-note = Utwórz link do połączenia i wyślij go tym, od których chcesz odbierać połączenia. Każdy, kto go ma, może zadzwonić na ten komputer, dopóki link nie wygaśnie lub go nie wycofasz.
+home-links-note-phone = Utwórz link do połączenia i wyślij go tym, od których chcesz odbierać połączenia. Każdy, kto go ma, może do ciebie zadzwonić, dopóki link nie wygaśnie lub go nie wycofasz.
 home-link-make = Utwórz link
 home-link-lasting-hour = Na godzinę
 home-link-lasting-day = Na dzień

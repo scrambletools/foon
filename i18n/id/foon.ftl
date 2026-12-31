@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } mengirim keheningan: { $error }
 settings-avb-audio-error-input = { $stream } tidak diputar di mana pun: { $error }
 settings-avb-call-name = Nama dalam panggilan
 settings-avb-call-name-note = Nama yang dilihat komputer lain untuk komputer ini. Jika kosong, ini nama komputer ini, { $name }.
+settings-call-name-note-phone = Nama yang dilihat orang lain dalam panggilan. Jika kosong, ini nama ponsel ini, { $name }.
 avb-could-not-start = Tidak dapat memakai { $interface }: { $error }
 avb-not-installed = Tidak tersedia. Untuk memanggil komputer di jaringan ini, instal { $packages } dari foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Melalui internet
 home-link-field = Tempelkan tautan panggilan
 home-link-unreadable = Itu bukan tautan panggilan foon.
 home-links-note = Buat tautan panggilan dan kirimkan kepada siapa pun yang panggilannya ingin Anda terima. Siapa pun yang memilikinya dapat memanggil komputer ini sampai tautan itu berakhir atau Anda mencabutnya.
+home-links-note-phone = Buat tautan panggilan dan kirimkan kepada siapa pun yang panggilannya ingin Anda terima. Siapa pun yang memilikinya dapat memanggil Anda sampai tautan itu berakhir atau Anda mencabutnya.
 home-link-make = Buat tautan
 home-link-lasting-hour = Selama satu jam
 home-link-lasting-day = Selama satu hari

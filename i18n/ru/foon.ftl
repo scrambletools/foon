@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } отправляет тишину:
 settings-avb-audio-error-input = { $stream } нигде не воспроизводится: { $error }
 settings-avb-call-name = Имя в звонках
 settings-avb-call-name-note = Под этим именем этот компьютер видят другие. Если оставить пустым, это имя компьютера, { $name }.
+settings-call-name-note-phone = Под этим именем вас видят в звонках. Если оставить пустым, это имя телефона, { $name }.
 avb-could-not-start = Не удалось использовать { $interface }: { $error }
 avb-not-installed = Недоступно. Чтобы звонить компьютерам в этой сети, установите { $packages } с сайта foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Через интернет
 home-link-field = Вставьте ссылку для звонка
 home-link-unreadable = Это не ссылка для звонка foon.
 home-links-note = Создайте ссылку для звонка и отправьте её тем, от кого ждёте звонка. Любой, у кого она есть, может позвонить на этот компьютер, пока она не истечёт или пока вы её не отзовёте.
+home-links-note-phone = Создайте ссылку для звонка и отправьте её тем, от кого ждёте звонка. Любой, у кого она есть, может вам позвонить, пока она не истечёт или пока вы её не отзовёте.
 home-link-make = Создать ссылку
 home-link-lasting-hour = На час
 home-link-lasting-day = На день

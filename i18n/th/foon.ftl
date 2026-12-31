@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } กำลังส่งควา�
 settings-avb-audio-error-input = { $stream } ไม่ได้เล่นที่ใดเลย: { $error }
 settings-avb-call-name = ชื่อในการโทร
 settings-avb-call-name-note = ชื่อที่คอมพิวเตอร์เครื่องอื่นเห็นเครื่องนี้ หากเว้นว่างไว้ จะเป็นชื่อของคอมพิวเตอร์เครื่องนี้ { $name }
+settings-call-name-note-phone = ชื่อที่คนอื่นเห็นในการโทร หากเว้นว่างไว้ จะเป็นชื่อของโทรศัพท์เครื่องนี้ { $name }
 avb-could-not-start = ใช้ { $interface } ไม่ได้: { $error }
 avb-not-installed = ใช้งานไม่ได้ หากต้องการโทรหาคอมพิวเตอร์ในเครือข่ายนี้ ให้ติดตั้ง { $packages } จาก foon.run
 
@@ -137,6 +138,7 @@ home-internet-section = ผ่านอินเทอร์เน็ต
 home-link-field = วางลิงก์การโทร
 home-link-unreadable = นี่ไม่ใช่ลิงก์การโทรของ foon
 home-links-note = สร้างลิงก์การโทรแล้วส่งให้คนที่คุณอยากให้โทรหา ใครก็ตามที่มีลิงก์นี้จะโทรหาคอมพิวเตอร์เครื่องนี้ได้จนกว่าลิงก์จะหมดอายุหรือคุณเพิกถอน
+home-links-note-phone = สร้างลิงก์การโทรแล้วส่งให้คนที่คุณอยากให้โทรหา ใครก็ตามที่มีลิงก์นี้จะโทรหาคุณได้จนกว่าลิงก์จะหมดอายุหรือคุณเพิกถอน
 home-link-make = สร้างลิงก์
 home-link-lasting-hour = หนึ่งชั่วโมง
 home-link-lasting-day = หนึ่งวัน

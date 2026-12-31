@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } שולח שקט: { $error }
 settings-avb-audio-error-input = { $stream } לא מתנגן בשום מקום: { $error }
 settings-avb-call-name = שם בשיחות
 settings-avb-call-name-note = השם שבו מחשבים אחרים רואים את המחשב הזה. אם נשאר ריק, זה שם המחשב, { $name }.
+settings-call-name-note-phone = השם שאחרים רואים בשיחות. אם נשאר ריק, זה שם הטלפון, { $name }.
 avb-could-not-start = לא ניתן להשתמש ב-{ $interface }: { $error }
 avb-not-installed = לא זמין. כדי להתקשר למחשבים ברשת הזו, יש להתקין את { $packages } מ-foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = דרך האינטרנט
 home-link-field = הדבקת קישור לשיחה
 home-link-unreadable = זה לא קישור לשיחת foon.
 home-links-note = יוצרים קישור לשיחה ושולחים אותו למי שרוצים לשמוע ממנו. כל מי שהקישור בידיו יכול להתקשר למחשב הזה עד שתוקפו מסתיים או שמבטלים אותו.
+home-links-note-phone = יוצרים קישור לשיחה ושולחים אותו למי שרוצים לשמוע ממנו. כל מי שהקישור בידיו יכול להתקשר אליך עד שתוקפו מסתיים או שמבטלים אותו.
 home-link-make = יצירת קישור
 home-link-lasting-hour = לשעה
 home-link-lasting-day = ליום

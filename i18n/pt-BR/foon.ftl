@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } envia silêncio: { $error }
 settings-avb-audio-error-input = { $stream } não toca em lugar nenhum: { $error }
 settings-avb-call-name = Nome nas chamadas
 settings-avb-call-name-note = Como os outros computadores veem este. Se ficar vazio, é o nome deste computador, { $name }.
+settings-call-name-note-phone = Como os outros veem você nas chamadas. Se ficar vazio, é o nome deste celular, { $name }.
 avb-could-not-start = Não foi possível usar { $interface }: { $error }
 avb-not-installed = Indisponível. Para ligar para os computadores desta rede, instale { $packages } em foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Pela internet
 home-link-field = Cole um link de chamada
 home-link-unreadable = Isso não é um link de chamada do foon.
 home-links-note = Crie um link de chamada e envie a quem você quiser que ligue para você. Qualquer pessoa com ele pode ligar para este computador até ele expirar ou você revogá-lo.
+home-links-note-phone = Crie um link de chamada e envie a quem você quiser que ligue para você. Qualquer pessoa com ele pode ligar para você até ele expirar ou você revogá-lo.
 home-link-make = Criar link
 home-link-lasting-hour = Por uma hora
 home-link-lasting-day = Por um dia

@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } নীরবতা পাঠাচ
 settings-avb-audio-error-input = { $stream } কোথাও বাজছে না: { $error }
 settings-avb-call-name = কলে নাম
 settings-avb-call-name-note = অন্য কম্পিউটারগুলো এটিকে এই নামে দেখে। খালি রাখলে এটি এই কম্পিউটারের নাম, { $name }।
+settings-call-name-note-phone = কলে অন্যরা আপনাকে এই নামে দেখেন। খালি রাখলে এটি এই ফোনের নাম, { $name }।
 avb-could-not-start = { $interface } ব্যবহার করা যায়নি: { $error }
 avb-not-installed = উপলব্ধ নয়। এই নেটওয়ার্কের কম্পিউটারগুলোকে কল করতে foon.run থেকে { $packages } ইনস্টল করুন।
 
@@ -137,6 +138,7 @@ home-internet-section = ইন্টারনেটে
 home-link-field = কল লিংক পেস্ট করুন
 home-link-unreadable = এটি foon-এর কল লিংক নয়।
 home-links-note = একটি কল লিংক তৈরি করুন এবং যাঁর কাছ থেকে কল পেতে চান তাঁকে পাঠান। লিংকটি যাঁর কাছে আছে তিনি এই কম্পিউটারে কল করতে পারেন, যতক্ষণ না লিংকের মেয়াদ শেষ হয় বা আপনি সেটি প্রত্যাহার করেন।
+home-links-note-phone = একটি কল লিংক তৈরি করুন এবং যাঁর কাছ থেকে কল পেতে চান তাঁকে পাঠান। লিংকটি যাঁর কাছে আছে তিনি আপনাকে কল করতে পারেন, যতক্ষণ না লিংকের মেয়াদ শেষ হয় বা আপনি সেটি প্রত্যাহার করেন।
 home-link-make = লিংক তৈরি করুন
 home-link-lasting-hour = এক ঘণ্টার জন্য
 home-link-lasting-day = এক দিনের জন্য

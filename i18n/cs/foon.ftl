@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } posílá ticho: { $error }
 settings-avb-audio-error-input = { $stream } nehraje nikde: { $error }
 settings-avb-call-name = Jméno v hovorech
 settings-avb-call-name-note = Pod tímto jménem vidí tento počítač ostatní. Prázdné znamená jméno tohoto počítače, { $name }.
+settings-call-name-note-phone = Pod tímto jménem vás ostatní vidí při hovorech. Prázdné znamená jméno tohoto telefonu, { $name }.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 avb-not-installed = Nedostupné. Chcete-li volat počítačům v této síti, nainstalujte { $packages } z foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Přes internet
 home-link-field = Vložte odkaz na hovor
 home-link-unreadable = Toto není odkaz na hovor foon.
 home-links-note = Vytvořte odkaz na hovor a pošlete ho tomu, kdo se vám má ozvat. Kdokoli, kdo ho má, může tomuto počítači volat, dokud platnost odkazu neskončí nebo ho neodvoláte.
+home-links-note-phone = Vytvořte odkaz na hovor a pošlete ho tomu, kdo se vám má ozvat. Kdokoli, kdo ho má, vám může volat, dokud platnost odkazu neskončí nebo ho neodvoláte.
 home-link-make = Vytvořit odkaz
 home-link-lasting-hour = Na hodinu
 home-link-lasting-day = Na den

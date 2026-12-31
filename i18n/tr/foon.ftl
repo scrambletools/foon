@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } sessizlik gönderiyor: { $error }
 settings-avb-audio-error-input = { $stream } hiçbir yerde çalınmıyor: { $error }
 settings-avb-call-name = Aramalardaki ad
 settings-avb-call-name-note = Diğer bilgisayarların bunu gördüğü ad. Boş bırakılırsa bu bilgisayarın adıdır, { $name }.
+settings-call-name-note-phone = Aramalarda başkalarının gördüğü ad. Boş bırakılırsa bu telefonun adıdır, { $name }.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
 avb-not-installed = Kullanılamıyor. Bu ağdaki bilgisayarları aramak için foon.run adresinden { $packages } yükleyin.
 
@@ -137,6 +138,7 @@ home-internet-section = İnternet üzerinden
 home-link-field = Bir arama bağlantısı yapıştırın
 home-link-unreadable = Bu bir foon arama bağlantısı değil.
 home-links-note = Bir arama bağlantısı oluşturun ve sizi aramasını istediğiniz kişiye gönderin. Bağlantıya sahip olan herkes, bağlantının süresi dolana ya da siz onu geri çekene kadar bu bilgisayarı arayabilir.
+home-links-note-phone = Bir arama bağlantısı oluşturun ve sizi aramasını istediğiniz kişiye gönderin. Bağlantıya sahip olan herkes, bağlantının süresi dolana ya da siz onu geri çekene kadar sizi arayabilir.
 home-link-make = Bağlantı oluştur
 home-link-lasting-hour = Bir saatliğine
 home-link-lasting-day = Bir günlüğüne

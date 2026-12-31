@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream }에서 무음을 보내고 있습�
 settings-avb-audio-error-input = { $stream }이(가) 어디에서도 재생되지 않습니다: { $error }
 settings-avb-call-name = 통화에서 쓸 이름
 settings-avb-call-name-note = 다른 컴퓨터에 이 컴퓨터가 표시되는 이름입니다. 비워 두면 이 컴퓨터의 이름인 { $name }입니다.
+settings-call-name-note-phone = 통화에서 다른 사람에게 표시되는 이름입니다. 비워 두면 이 휴대전화의 이름인 { $name }입니다.
 avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $error }
 avb-not-installed = 사용할 수 없습니다. 이 네트워크의 컴퓨터에 전화하려면 foon.run에서 { $packages } 패키지를 설치하세요.
 
@@ -137,6 +138,7 @@ home-internet-section = 인터넷을 통해
 home-link-field = 통화 링크 붙여 넣기
 home-link-unreadable = foon 통화 링크가 아닙니다.
 home-links-note = 통화 링크를 만들어 연락받고 싶은 사람에게 보내세요. 링크가 있는 사람은 누구나 링크가 만료되거나 내가 철회할 때까지 이 컴퓨터로 전화를 걸 수 있습니다.
+home-links-note-phone = 통화 링크를 만들어 연락받고 싶은 사람에게 보내세요. 링크가 있는 사람은 누구나 링크가 만료되거나 내가 철회할 때까지 나에게 전화를 걸 수 있습니다.
 home-link-make = 링크 만들기
 home-link-lasting-hour = 1시간
 home-link-lasting-day = 1일

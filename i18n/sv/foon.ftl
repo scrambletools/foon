@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } skickar tystnad: { $error }
 settings-avb-audio-error-input = { $stream } spelas inte upp någonstans: { $error }
 settings-avb-call-name = Namn i samtal
 settings-avb-call-name-note = Namnet andra datorer ser den här under. Tomt blir det datorns namn, { $name }.
+settings-call-name-note-phone = Namnet andra ser i samtal. Tomt blir det telefonens namn, { $name }.
 avb-could-not-start = Det gick inte att använda { $interface }: { $error }
 avb-not-installed = Inte tillgängligt. Installera { $packages } från foon.run för att ringa datorerna i det här nätverket.
 
@@ -137,6 +138,7 @@ home-internet-section = Över internet
 home-link-field = Klistra in en samtalslänk
 home-link-unreadable = Det är inte en samtalslänk för foon.
 home-links-note = Skapa en samtalslänk och skicka den till den som du vill ska höra av sig. Alla som har den kan ringa den här datorn tills den upphör eller du återkallar den.
+home-links-note-phone = Skapa en samtalslänk och skicka den till den som du vill ska höra av sig. Alla som har den kan ringa dig tills den upphör eller du återkallar den.
 home-link-make = Skapa länk
 home-link-lasting-hour = I en timme
 home-link-lasting-day = I ett dygn

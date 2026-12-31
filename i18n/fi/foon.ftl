@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } lähettää hiljaisuutta: { $error
 settings-avb-audio-error-input = { $stream } ei soi missään: { $error }
 settings-avb-call-name = Nimi puheluissa
 settings-avb-call-name-note = Nimi, jolla muut tietokoneet näkevät tämän. Tyhjänä se on tämän tietokoneen nimi, { $name }.
+settings-call-name-note-phone = Nimi, jolla muut näkevät sinut puheluissa. Tyhjänä se on tämän puhelimen nimi, { $name }.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 avb-not-installed = Ei käytettävissä. Jos haluat soittaa tämän verkon tietokoneille, asenna { $packages } osoitteesta foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Internetin kautta
 home-link-field = Liitä puhelulinkki
 home-link-unreadable = Tämä ei ole foonin puhelulinkki.
 home-links-note = Luo puhelulinkki ja lähetä se niille, joiden haluat voivan soittaa sinulle. Kuka tahansa, jolla linkki on, voi soittaa tähän tietokoneeseen, kunnes linkki päättyy tai perut sen.
+home-links-note-phone = Luo puhelulinkki ja lähetä se niille, joiden haluat voivan soittaa sinulle. Kuka tahansa, jolla linkki on, voi soittaa sinulle, kunnes linkki päättyy tai perut sen.
 home-link-make = Luo linkki
 home-link-lasting-hour = Tunniksi
 home-link-lasting-day = Päiväksi

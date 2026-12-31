@@ -249,7 +249,11 @@ fn internet_body(foon: &Foon) -> Element<'_, HomeAction> {
     .size(button::Size::Small)
     .on_press(link(LinkAction::Make));
     body = body
-        .push(note(crate::fl!("home-links-note")))
+        .push(note(if phone::one_window() {
+            crate::fl!("home-links-note-phone")
+        } else {
+            crate::fl!("home-links-note")
+        }))
         .push(row![pick, make].spacing(8).align_y(Center));
     match internet.snapshot.mailbox {
         MailboxState::Connecting => body = body.push(note(crate::fl!("home-mailbox-connecting"))),

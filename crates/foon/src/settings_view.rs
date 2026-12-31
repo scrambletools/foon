@@ -640,7 +640,11 @@ impl Foon {
         );
         column![
             scramble_ui::styled(crate::fl!("settings-avb-call-name"), Type::BodyLarge),
-            note(crate::fl!("settings-avb-call-name-note", name = computer)),
+            note(if crate::app::phone::one_window() {
+                crate::fl!("settings-call-name-note-phone", name = computer)
+            } else {
+                crate::fl!("settings-avb-call-name-note", name = computer)
+            }),
             field,
         ]
         .spacing(8)

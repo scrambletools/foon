@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } سکوت می‌فرستد: { $err
 settings-avb-audio-error-input = { $stream } هیچ جا پخش نمی‌شود: { $error }
 settings-avb-call-name = نام در تماس‌ها
 settings-avb-call-name-note = نامی که رایانه‌های دیگر این یکی را با آن می‌بینند. اگر خالی بماند، نام همین رایانه است، { $name }.
+settings-call-name-note-phone = نامی که دیگران در تماس‌ها از شما می‌بینند. اگر خالی بماند، نام همین تلفن است، { $name }.
 avb-could-not-start = استفاده از { $interface } ممکن نشد: { $error }
 avb-not-installed = در دسترس نیست. برای تماس با رایانه‌های این شبکه، { $packages } را از foon.run نصب کنید.
 
@@ -137,6 +138,7 @@ home-internet-section = از راه اینترنت
 home-link-field = یک پیوند تماس جای‌گذاری کنید
 home-link-unreadable = این یک پیوند تماس foon نیست.
 home-links-note = یک پیوند تماس بسازید و آن را برای هر کسی که می‌خواهید با شما تماس بگیرد بفرستید. هر کسی که آن را داشته باشد می‌تواند تا وقتی پیوند به پایان برسد یا آن را پس بگیرید با این رایانه تماس بگیرد.
+home-links-note-phone = یک پیوند تماس بسازید و آن را برای هر کسی که می‌خواهید با شما تماس بگیرد بفرستید. هر کسی که آن را داشته باشد می‌تواند تا وقتی پیوند به پایان برسد یا آن را پس بگیرید با شما تماس بگیرد.
 home-link-make = ساختن پیوند
 home-link-lasting-hour = برای یک ساعت
 home-link-lasting-day = برای یک روز

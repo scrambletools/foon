@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } trimite liniște: { $error }
 settings-avb-audio-error-input = { $stream } nu se redă nicăieri: { $error }
 settings-avb-call-name = Nume în apeluri
 settings-avb-call-name-note = Numele sub care celelalte computere îl văd pe acesta. Gol, este numele acestui computer, { $name }.
+settings-call-name-note-phone = Numele sub care te văd ceilalți în apeluri. Gol, este numele acestui telefon, { $name }.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 avb-not-installed = Indisponibil. Ca să apelezi computerele din această rețea, instalează { $packages } de pe foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Prin internet
 home-link-field = Lipește un link de apel
 home-link-unreadable = Acesta nu este un link de apel foon.
 home-links-note = Creează un link de apel și trimite-l cui vrei să te sune. Oricine îl are poate suna acest computer până când expiră sau îl revoci.
+home-links-note-phone = Creează un link de apel și trimite-l cui vrei să te sune. Oricine îl are te poate suna până când expiră sau îl revoci.
 home-link-make = Creează un link
 home-link-lasting-hour = Pentru o oră
 home-link-lasting-day = Pentru o zi

@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } envia silenci: { $error }
 settings-avb-audio-error-input = { $stream } no sona enlloc: { $error }
 settings-avb-call-name = Nom a les trucades
 settings-avb-call-name-note = Com veuen aquest ordinador els altres. Si el deixes buit, és el nom d’aquest ordinador, { $name }.
+settings-call-name-note-phone = El nom que veuen els altres a les trucades. Si el deixes buit, és el nom d’aquest telèfon, { $name }.
 avb-could-not-start = No s'ha pogut utilitzar { $interface }: { $error }
 avb-not-installed = No disponible. Per trucar als ordinadors d’aquesta xarxa, instal·la { $packages } des de foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Per internet
 home-link-field = Enganxa un enllaç de trucada
 home-link-unreadable = Això no és un enllaç de trucada del foon.
 home-links-note = Crea un enllaç de trucada i envia’l a qui vulguis que et truqui. Qualsevol que el tingui pot trucar a aquest ordinador fins que caduqui o el retiris.
+home-links-note-phone = Crea un enllaç de trucada i envia’l a qui vulguis que et truqui. Qualsevol que el tingui et pot trucar fins que caduqui o el retiris.
 home-link-make = Crea un enllaç
 home-link-lasting-hour = Durant una hora
 home-link-lasting-day = Durant un dia

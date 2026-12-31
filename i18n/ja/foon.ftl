@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } は無音を送っています：{
 settings-avb-audio-error-input = { $stream } はどこでも再生されていません：{ $error }
 settings-avb-call-name = 通話での名前
 settings-avb-call-name-note = ほかのコンピュータに表示されるこのコンピュータの名前です。空欄のときはこのコンピュータの名前、{ $name } になります。
+settings-call-name-note-phone = 通話で相手に表示される名前です。空欄のときはこのスマートフォンの名前、{ $name } になります。
 avb-could-not-start = { $interface }を使用できませんでした：{ $error }
 avb-not-installed = 利用できません。このネットワークのコンピューターに発信するには、foon.run から { $packages } をインストールしてください。
 
@@ -137,6 +138,7 @@ home-internet-section = インターネット経由
 home-link-field = 通話リンクを貼り付け
 home-link-unreadable = foon の通話リンクではありません。
 home-links-note = 通話リンクを作成して、連絡を受けたい相手に送ります。リンクを持っている人は、リンクの期限が切れるか、こちらで取り消すまで、このコンピュータに発信できます。
+home-links-note-phone = 通話リンクを作成して、連絡を受けたい相手に送ります。リンクを持っている人は、リンクの期限が切れるか、こちらで取り消すまで、あなたに発信できます。
 home-link-make = リンクを作成
 home-link-lasting-hour = 1 時間
 home-link-lasting-day = 1 日

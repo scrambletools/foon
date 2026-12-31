@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } stuurt stilte: { $error }
 settings-avb-audio-error-input = { $stream } speelt nergens af: { $error }
 settings-avb-call-name = Naam in gesprekken
 settings-avb-call-name-note = Hoe andere computers deze zien. Leeg is het de naam van deze computer, { $name }.
+settings-call-name-note-phone = De naam die anderen in gesprekken zien. Leeg is het de naam van deze telefoon, { $name }.
 avb-could-not-start = Kan { $interface } niet gebruiken: { $error }
 avb-not-installed = Niet beschikbaar. Installeer { $packages } via foon.run om de computers op dit netwerk te bellen.
 
@@ -137,6 +138,7 @@ home-internet-section = Via internet
 home-link-field = Plak een gesprekslink
 home-link-unreadable = Dat is geen gesprekslink van foon.
 home-links-note = Maak een gesprekslink en stuur die naar iedereen van wie je wilt horen. Iedereen met de link kan deze computer bellen tot hij afloopt of je hem intrekt.
+home-links-note-phone = Maak een gesprekslink en stuur die naar iedereen van wie je wilt horen. Iedereen met de link kan je bellen tot hij afloopt of je hem intrekt.
 home-link-make = Link maken
 home-link-lasting-hour = Voor een uur
 home-link-lasting-day = Voor een dag

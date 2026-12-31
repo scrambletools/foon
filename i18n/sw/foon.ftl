@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } inatuma ukimya: { $error }
 settings-avb-audio-error-input = { $stream } haichezwi popote: { $error }
 settings-avb-call-name = Jina kwenye simu
 settings-avb-call-name-note = Jina ambalo kompyuta nyingine huiona hii nalo. Likiachwa tupu, ni jina la kompyuta hii, { $name }.
+settings-call-name-note-phone = Jina ambalo wengine huona kwenye simu. Likiachwa tupu, ni jina la simu hii, { $name }.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 avb-not-installed = Haipatikani. Ili kupigia simu kompyuta zilizo kwenye mtandao huu, sakinisha { $packages } kutoka foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Kupitia intaneti
 home-link-field = Bandika kiungo cha simu
 home-link-unreadable = Hiki si kiungo cha simu cha foon.
 home-links-note = Tengeneza kiungo cha simu na umtumie yeyote ambaye ungependa akupigie. Yeyote aliye nacho anaweza kupiga simu kwa kompyuta hii hadi muda wa kiungo uishe au ukiondoe.
+home-links-note-phone = Tengeneza kiungo cha simu na umtumie yeyote ambaye ungependa akupigie. Yeyote aliye nacho anaweza kukupigia simu hadi muda wa kiungo uishe au ukiondoe.
 home-link-make = Tengeneza kiungo
 home-link-lasting-hour = Kwa saa moja
 home-link-lasting-day = Kwa siku moja

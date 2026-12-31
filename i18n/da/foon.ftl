@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } sender stilhed: { $error }
 settings-avb-audio-error-input = { $stream } afspilles ingen steder: { $error }
 settings-avb-call-name = Navn i opkald
 settings-avb-call-name-note = Det navn andre computere ser denne under. Tomt er det computerens navn, { $name }.
+settings-call-name-note-phone = Det navn andre ser dig under i opkald. Tomt er det telefonens navn, { $name }.
 avb-could-not-start = { $interface } kunne ikke bruges: { $error }
 avb-not-installed = Ikke tilgængelig. Installer { $packages } fra foon.run for at ringe til computerne på dette netværk.
 
@@ -137,6 +138,7 @@ home-internet-section = Over internettet
 home-link-field = Indsæt et opkaldslink
 home-link-unreadable = Det er ikke et opkaldslink til foon.
 home-links-note = Opret et opkaldslink, og send det til dem, du gerne vil høre fra. Alle, der har det, kan ringe til denne computer, indtil det udløber, eller du tilbagekalder det.
+home-links-note-phone = Opret et opkaldslink, og send det til dem, du gerne vil høre fra. Alle, der har det, kan ringe til dig, indtil det udløber, eller du tilbagekalder det.
 home-link-make = Opret link
 home-link-lasting-hour = I en time
 home-link-lasting-day = I et døgn

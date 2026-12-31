@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } خاموشی بھیج رہا ہے:
 settings-avb-audio-error-input = { $stream } کہیں نہیں چل رہا: { $error }
 settings-avb-call-name = کالوں میں نام
 settings-avb-call-name-note = وہ نام جس سے دوسرے کمپیوٹر اسے دیکھتے ہیں۔ خالی چھوڑیں تو یہ اس کمپیوٹر کا نام ہے، { $name }۔
+settings-call-name-note-phone = وہ نام جو دوسرے کال میں دیکھتے ہیں۔ خالی چھوڑیں تو یہ اس فون کا نام ہے، { $name }۔
 avb-could-not-start = { $interface } استعمال نہیں کیا جا سکا: { $error }
 avb-not-installed = دستیاب نہیں۔ اس نیٹ ورک کے کمپیوٹرز کو کال کرنے کے لیے foon.run سے { $packages } انسٹال کریں۔
 
@@ -137,6 +138,7 @@ home-internet-section = انٹرنیٹ پر
 home-link-field = کال لنک پیسٹ کریں
 home-link-unreadable = یہ foon کا کال لنک نہیں ہے۔
 home-links-note = ایک کال لنک بنائیں اور اسے اس شخص کو بھیجیں جس کی کال آپ لینا چاہتے ہیں۔ جس کے پاس بھی یہ لنک ہو وہ اس کمپیوٹر کو کال کر سکتا ہے، جب تک لنک ختم نہ ہو یا آپ اسے واپس نہ لیں۔
+home-links-note-phone = ایک کال لنک بنائیں اور اسے اس شخص کو بھیجیں جس کی کال آپ لینا چاہتے ہیں۔ جس کے پاس بھی یہ لنک ہو وہ آپ کو کال کر سکتا ہے، جب تک لنک ختم نہ ہو یا آپ اسے واپس نہ لیں۔
 home-link-make = لنک بنائیں
 home-link-lasting-hour = ایک گھنٹے کے لیے
 home-link-lasting-day = ایک دن کے لیے

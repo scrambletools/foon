@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } csendet küld: { $error }
 settings-avb-audio-error-input = { $stream } sehol sem szól: { $error }
 settings-avb-call-name = Név a hívásokban
 settings-avb-call-name-note = Ezen a néven látják ezt a gépet a többiek. Üresen a számítógép neve, { $name }.
+settings-call-name-note-phone = Ezen a néven látnak mások a hívásokban. Üresen a telefon neve, { $name }.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 avb-not-installed = Nem érhető el. A hálózat számítógépeinek hívásához telepítsd a foon.run oldalról: { $packages }.
 
@@ -137,6 +138,7 @@ home-internet-section = Interneten keresztül
 home-link-field = Hívási link beillesztése
 home-link-unreadable = Ez nem foon hívási link.
 home-links-note = Hozz létre egy hívási linket, és küldd el annak, akitől hívást vársz. Bárki, akinél megvan, felhívhatja ezt a számítógépet, amíg a link le nem jár, vagy vissza nem vonod.
+home-links-note-phone = Hozz létre egy hívási linket, és küldd el annak, akitől hívást vársz. Bárki, akinél megvan, felhívhat téged, amíg a link le nem jár, vagy vissza nem vonod.
 home-link-make = Link létrehozása
 home-link-lasting-hour = Egy órára
 home-link-lasting-day = Egy napra

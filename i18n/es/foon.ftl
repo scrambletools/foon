@@ -77,6 +77,7 @@ settings-avb-audio-error-output = { $stream } envía silencio: { $error }
 settings-avb-audio-error-input = { $stream } no suena en ningún sitio: { $error }
 settings-avb-call-name = Nombre en las llamadas
 settings-avb-call-name-note = Cómo ven este ordenador los demás. Si lo dejas vacío, es el nombre de este ordenador, { $name }.
+settings-call-name-note-phone = El nombre que ven los demás en las llamadas. Si lo dejas vacío, es el nombre de este teléfono, { $name }.
 avb-could-not-start = No se ha podido usar { $interface }: { $error }
 avb-not-installed = No disponible. Para llamar a los ordenadores de esta red, instala { $packages } desde foon.run.
 
@@ -137,6 +138,7 @@ home-internet-section = Por internet
 home-link-field = Pega un enlace de llamada
 home-link-unreadable = Eso no es un enlace de llamada de foon.
 home-links-note = Crea un enlace de llamada y envíalo a quien quieras que te llame. Cualquiera que lo tenga puede llamar a este ordenador hasta que caduque o lo retires.
+home-links-note-phone = Crea un enlace de llamada y envíalo a quien quieras que te llame. Cualquiera que lo tenga puede llamarte hasta que caduque o lo retires.
 home-link-make = Crear un enlace
 home-link-lasting-hour = Durante una hora
 home-link-lasting-day = Durante un día
