@@ -27,7 +27,8 @@ started=($!)
 finish() {
     timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
     echo "the phone's log:"
-    grep -E 'RustStd|FATAL|DEBUG  |foon|CameraService' "$shots/log.txt" | grep -v 'buffer underrun' | cut -c1-600 | tail -n 200 || true
+    grep 'iced_wgpu\|wgpu_' "$shots/log.txt" | cut -c1-300 | head -n 120 || true
+    grep -E 'RustStd|FATAL|DEBUG  |foon|CameraService' "$shots/log.txt" | grep -vE 'buffer underrun|Custom shader primitive' | cut -c1-600 | tail -n 200 || true
     for log in "$work"/*.log; do
         echo "$(basename "$log"):"
         tail -n 40 "$log"
@@ -147,7 +148,7 @@ choose 'While using the app'
 sleep 6
 shot mirror
 "$adb" shell input keyevent KEYCODE_BACK
-sleep 1
+sleep 4
 tap 376 36
 sleep 2
 shot settings
@@ -204,7 +205,7 @@ link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[-1].id
 desk --call-link "$link" --hang-up-after 12
 sleep 6
 shot ringing
-tap 266 460
+tap 266 490
 rung() { sed -n '/calling the link/,$p' "$work/desk.log"; }
 hears rung 'in the call with Test phone' 10
 sleep 7
@@ -215,4 +216,51 @@ if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
     fail "the phone's log has a crash"
 fi
 "$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
+
+echo "== $SECONDS s: pictures for the store"
+wait "$desk" 2>/dev/null || true
+"$adb" shell am force-stop "$app"
+"$adb" shell "run-as $app rm -f files/.config/foon-dev-links.json"
+"$adb" shell "run-as $app sh -c 'cat >files/.config/foon-dev.toml'" <<'END'
+from-plaa = true
+call-name = "Studio"
+system-accent = false
+animations = false
+internet-service = "http://10.0.2.2:8787"
+stun = []
+END
+sed -i 's/"Desk"/"Office"/' "$XDG_CONFIG_HOME/foon-dev.toml"
+"$adb" shell wm size 1080x1920
+"$adb" shell settings put global sysui_demo_allowed 1
+demo() { "$adb" shell am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
+demo -e command enter
+demo -e command clock -e hhmm 1000
+demo -e command battery -e level 100 -e plugged false
+demo -e command network -e wifi show -e level 4 -e fully true
+demo -e command notifications -e visible false
+"$adb" shell am start -W -n "$activity"
+sleep 8
+top=$(bar statusBars)
+tap 331 280
+sleep 4
+shot store-2-link
+tap 376 36
+sleep 2
+tap 344 82
+sleep 2
+shot store-3-colors
+tap 163 82
+sleep 2
+shot store-4-sound
+"$adb" shell input keyevent KEYCODE_BACK
+sleep 1
+kept=$("$adb" shell "run-as $app cat files/.config/foon-dev-links.json" | tr -d '\r')
+link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[-1].id)#\(.links[-1].secret)"' <<<"$kept")
+desk --call-link "$link"
+sleep 7
+shot store-1-incoming-call
+"$adb" shell cmd uimode night yes
+sleep 5
+shot store-5-dark
+"$adb" shell cmd uimode night no
 exit "$failed"

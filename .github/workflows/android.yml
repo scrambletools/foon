@@ -137,5 +137,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg >/dev/null
           shopt -s nullglob
           for shot in shots/*.png; do
-            echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf scale=-2:900 -q:v 5 -f mjpeg - | base64 -w0)"
+            height=900
+            [[ $shot == */store-* ]] && height=1920
+            echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf "scale=-2:$height" -q:v 2 -f mjpeg - | base64 -w0)"
           done
