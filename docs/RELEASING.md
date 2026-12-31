@@ -135,14 +135,15 @@ To set it up:
    `MSSTORE_PRODUCT_ID`, the app's Partner Center ID, a GUID. The second
    turns the workflow on.
 
-**The MSIX package**: the Store charges for MSIX packages only, so
+**The MSIX package**: foon costs $4.99 in the Store and stays free on
+foon.run. The Store charges for MSIX packages only, so
 `.github/workflows/msix.yml` packs a release's MSIs again as
-`foon-VERSION.msixbundle`, with the same signed programs, and tries it on
-x64 and arm64 Windows. It sends nothing. Run it with
-`gh workflow run msix.yml -f tag=vX.Y.Z`, or without a tag for the latest
-release. The Store signs the package and updates foon, so that copy has
-no Check for Updates. It takes no version that starts with 0, so the
-package's first number is one more than foon's: 0.8.0 is 1.8.0.0 there.
+`foon-VERSION.msixbundle`, with the same signed programs, and tries it
+on x64 and arm64 Windows. It sends nothing. Run it with `gh workflow run
+msix.yml -f tag=vX.Y.Z`, or without a tag for the latest release. The
+Store signs the package and updates foon, so that copy has no Check for
+Updates. It takes no version that starts with 0, so the package's first
+number is one more than foon's: 1.0.0 is 2.0.0.0 there.
 
 Until Partner Center has given foon an identity, the package carries a
 trial one the Store refuses. Once the name is reserved as an MSIX app,
