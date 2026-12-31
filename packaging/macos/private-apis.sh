@@ -16,7 +16,7 @@ while read -r binary; do
     echo "== ${binary#"$app"/}"
     for arch in $(lipo -archs "$binary"); do
         nm -arch "$arch" -um "$binary" | sed -nE 's/.*external (_[^ ]+) \(from ([^)]*)\).*/\1 \2/p' |
-            sed -E 's/^_//; s/^OBJC_(CLASS|METACLASS)_\$_//; s/\$[A-Z0-9_$]+//' | sort -u >"$work/imports"
+            sed -E 's/^_//; s/^OBJC_(CLASS|METACLASS)_[$]_//; s/[$][A-Z0-9_$]+//' | sort -u >"$work/imports"
         [ -s "$work/imports" ] || { echo "$arch: no imports read" >&2; exit 1; }
         awk 'NR == FNR { known[$1]; next } !($1 in known)' "$work/documented" "$work/imports" >"$work/unknown"
         echo "$arch: $(wc -l <"$work/imports") imports, not in the SDK's headers: $(wc -l <"$work/unknown")"
