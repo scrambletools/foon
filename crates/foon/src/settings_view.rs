@@ -52,6 +52,7 @@ pub enum SettingsMessage {
     Camera(String),
     Tray(bool),
     InternetCalls(bool),
+    RingWhileClosed(bool),
     InternetCamera(String),
     InternetService(String),
     InternetServiceDone,
@@ -523,6 +524,14 @@ impl Foon {
         if !self.settings.internet_calls {
             return content;
         }
+        if crate::app::phone::one_window() {
+            content = content.push(switch_row(
+                crate::fl!("settings-ring-while-closed"),
+                crate::fl!("settings-ring-while-closed-note"),
+                self.settings.ring_while_closed,
+                SettingsMessage::RingWhileClosed,
+            ));
+        }
         content = content.push(self.internet_camera_row());
         if crate::openh264::offered() {
             content = content.push(switch_row(
@@ -936,6 +945,10 @@ impl Foon {
                 self.save_settings();
                 #[cfg(target_os = "macos")]
                 crate::login_macos::follow(self.settings.calls && self.keeps_running());
+            }
+            SettingsMessage::RingWhileClosed(on) => {
+                self.settings.ring_while_closed = on;
+                self.follow_wake_key();
             }
             SettingsMessage::InternetCalls(on) => {
                 self.settings.internet_calls = on;

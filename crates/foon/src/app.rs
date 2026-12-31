@@ -27,6 +27,7 @@ pub(crate) mod phone;
 mod send;
 mod test_call;
 mod timing;
+mod waking;
 
 pub use link_test::LinkTest;
 #[cfg(target_os = "macos")]
@@ -406,6 +407,7 @@ impl Foon {
         }
         // Leaves an internet call too, so the other side hears it end.
         self.internet = None;
+        waking::release();
         self.ringer = None;
         #[cfg(target_os = "linux")]
         {

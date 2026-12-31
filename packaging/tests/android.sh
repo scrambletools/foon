@@ -14,7 +14,7 @@ image="system-images;android-${ANDROID_API:-35};google_apis;x86_64"
 bin="$ANDROID_HOME/cmdline-tools/latest/bin"
 adb="$ANDROID_HOME/platform-tools/adb"
 app=run.foon.dev
-activity=$app/tools.scramble.ui.ScrambleActivity
+activity=$app/run.foon.FoonActivity
 export ANDROID_AVD_HOME="$HOME/.android/avd"
 mkdir -p "$ANDROID_AVD_HOME"
 failed=0
@@ -50,7 +50,7 @@ started+=($!)
 pulseaudio --exit-idle-time=-1 -n -L "module-native-protocol-unix auth-anonymous=1" \
     -L "module-null-sink sink_name=quiet" >"$work/sound.log" 2>&1 &
 started+=($!)
-"$mailbox" --listen 127.0.0.1:8787 >"$work/mailbox.log" 2>&1 &
+"$mailbox" --listen 127.0.0.1:8787 --wake-key "$work/wake.key" >"$work/mailbox.log" 2>&1 &
 started+=($!)
 cat >"$XDG_CONFIG_HOME/foon-dev.toml" <<END
 from-plaa = true
@@ -220,7 +220,68 @@ hears rung 'in the call with Test phone' 10
 sleep 7
 shot answered
 seen computer-answered
+lately() { tac "$work/desk.log" | sed '/calling the link/q'; }
+over() {
+    hears lately 'the call ended' 30
+    sleep 2
+    kill "$desk" 2>/dev/null || true
+    wait "$desk" 2>/dev/null || true
+}
+over
+
+rings() { "$adb" shell dumpsys notification --noredact | tr -d '\r' | grep 'android.title=' || true; }
+closed() {
+    "$adb" shell input keyevent KEYCODE_HOME
+    sleep 5
+    "$adb" shell am kill "$app"
+    sleep 2
+    if "$adb" shell pidof "$app" >/dev/null; then fail "foon is not closed"; fi
+}
+echo "== $SECONDS s: the computer calls a closed foon"
+hears phone "push service (wakes|gave no token)" 90
+hears phone "push service wakes this phone" 1
+closed
+desk --call-link "$link" --hang-up-after 12
+hears rings 'title=.*Desk' 45
+sleep 1
+shot closed-ringing
+choose '(Answer|Accept|ANSWER|ACCEPT)'
+hears lately 'in the call with Test phone' 20
+sleep 6
+shot closed-answered
+over
+hears lately 'and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures' 5
+
+echo "== $SECONDS s: the computer calls a closed foon on a locked phone"
+closed
+"$adb" shell input keyevent KEYCODE_SLEEP
+sleep 5
+desk --call-link "$link" --hang-up-after 12
+hears rings 'title=.*Desk' 45
 sleep 10
+shot locked-ringing
+tap 266 490
+hears lately 'in the call with Test phone' 10
+sleep 5
+shot locked-answered
+over
+sleep 6
+shot locked-after
+"$adb" shell input keyevent KEYCODE_WAKEUP
+"$adb" shell wm dismiss-keyguard
+
+echo "== $SECONDS s: the phone declines while foon is closed"
+closed
+desk --call-link "$link" --hang-up-after 12
+hears rings 'title=.*Desk' 45
+choose '(Decline|DECLINE)'
+hears lately 'the call ended: Declined' 10
+over
+sleep 5
+[ -z "$(rings | grep Desk)" ] || fail "the notification stays"
+"$adb" shell dumpsys activity services "$app" | grep -q RingService && fail "the service stays"
+"$adb" shell am start -W -n "$activity"
+sleep 4
 
 if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
     fail "the phone's log has a crash"
@@ -232,8 +293,9 @@ fi
 [ "${ANDROID_API:-35}" -ge 33 ] || exit "$failed"
 
 echo "== $SECONDS s: pictures for the store"
-kill "$desk"
+kill "$desk" 2>/dev/null || true
 wait "$desk" 2>/dev/null || true
+"$adb" logcat -d | grep -iE 'GCM|FCM|c2dm|foon' | tail -40 || true
 "$adb" shell am force-stop "$app"
 "$adb" shell "run-as $app rm -f files/.config/foon-dev-links.json"
 "$adb" shell "run-as $app sh -c 'cat >files/.config/foon-dev.toml'" <<'END'

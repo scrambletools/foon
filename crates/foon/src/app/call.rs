@@ -191,10 +191,7 @@ impl Foon {
 
     /// The name calls show this computer by.
     pub(crate) fn call_name(&self) -> String {
-        if self.settings.call_name.trim().is_empty() {
-            return tslan_av_calling::name_shown(&super::phone::device_name());
-        }
-        tslan_av_calling::name_shown(&self.settings.call_name)
+        name_of(&self.settings)
     }
 
     /// Rings the computer of `entity`, as the Call menu lists it, with a
@@ -608,7 +605,8 @@ impl Foon {
         let ringing = call
             .as_ref()
             .is_some_and(|call| call.phase == Phase::Incoming)
-            && !self.previewing();
+            && !self.previewing()
+            && super::waking::rings_here();
         if !ringing {
             self.ringer = None;
         } else if self.ringer.is_none() {
@@ -711,6 +709,14 @@ fn sound_notices(snapshot: &avb_media::Snapshot) -> Vec<String> {
         notices.push(crate::fl!("call-microphone-silent"));
     }
     notices
+}
+
+/// The name calls show this computer by, as `settings` have it.
+pub(crate) fn name_of(settings: &crate::settings::Settings) -> String {
+    if settings.call_name.trim().is_empty() {
+        return tslan_av_calling::name_shown(&super::phone::device_name());
+    }
+    tslan_av_calling::name_shown(&settings.call_name)
 }
 
 #[cfg(test)]

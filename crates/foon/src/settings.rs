@@ -32,6 +32,8 @@ pub struct Settings {
     pub from_plaa: bool,
     /// Calls over the internet, rung through call links.
     pub internet_calls: bool,
+    /// On a phone, whether a ring wakes foon while it is closed.
+    pub ring_while_closed: bool,
     /// The mailbox service internet calls ring through, or empty for foon's own.
     pub internet_service: String,
     /// The STUN servers that tell an internet call this computer's address outside its network, as `host:port`.
@@ -85,6 +87,7 @@ impl Default for Settings {
             tray: true,
             from_plaa: false,
             internet_calls: true,
+            ring_while_closed: true,
             internet_service: INTERNET_SERVICE.to_owned(),
             stun: vec![STUN.to_owned()],
             internet_camera: None,

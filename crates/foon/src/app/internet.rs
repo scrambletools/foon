@@ -19,7 +19,7 @@ use scramble_media::capture::Camera;
 use scramble_media::{LiveCodec, LiveItem, LivePicture, LiveVideo};
 
 use super::call::CallAction;
-use super::{Foon, Message};
+use super::{Foon, Message, waking};
 use crate::External;
 
 /// The most pictures a second an internet call sends, and the rate it
@@ -108,7 +108,7 @@ pub(crate) struct LinkForm {
 
 /// Internet calls while Settings have them on.
 pub(crate) struct Internet {
-    pub(crate) calling: InternetCalling,
+    pub(crate) calling: Arc<InternetCalling>,
     pub(crate) snapshot: Snapshot,
     /// The name the calls were started with.
     name: String,
@@ -117,6 +117,8 @@ pub(crate) struct Internet {
     /// Where the other side's sound and pictures go, in the call under way.
     route: Arc<Mutex<Option<Route>>>,
     sides: Option<Sides>,
+    /// The key Google's push service was last asked for a token with.
+    registered: Option<String>,
 }
 
 /// The call under way's own camera, microphone and speaker.
@@ -492,30 +494,37 @@ pub(crate) fn short(link: &CallLink) -> String {
     }
 }
 
+/// What internet calls start with, where `settings` have them on.
+pub(crate) fn calling_settings(
+    settings: &crate::settings::Settings,
+    routing: internet_calling::Routing,
+) -> Option<internet_calling::Settings> {
+    Some(internet_calling::Settings {
+        service: settings.internet_service(),
+        name: internet_calling::name_shown(&super::call::name_of(settings)),
+        store: crate::paths::internet_store().filter(|_| settings.internet_calls)?,
+        stun: settings.stun.clone(),
+        routing,
+    })
+}
+
 impl Foon {
     /// Starts internet calls while Settings have them on, else stops
     /// them, as at start and whenever those change.
     pub(crate) fn apply_internet(&mut self) {
-        self.internet = None;
-        self.internet_error = None;
-        if !self.settings.internet_calls {
-            return;
+        if self.internet.take().is_some() {
+            waking::release();
         }
-        let Some(store) = crate::paths::internet_store() else {
+        self.internet_error = None;
+        let routing = self
+            .link_testing
+            .as_ref()
+            .map_or(internet_calling::Routing::Every, |testing| testing.routing);
+        let Some(settings) = calling_settings(&self.settings, routing) else {
             return;
         };
-        let name = internet_calling::name_shown(&self.call_name());
-        let settings = internet_calling::Settings {
-            service: self.settings.internet_service(),
-            name: name.clone(),
-            store,
-            stun: self.settings.stun.clone(),
-            routing: self
-                .link_testing
-                .as_ref()
-                .map_or(internet_calling::Routing::Every, |testing| testing.routing),
-        };
-        match internet_calling::start(settings, || crate::post(External::Internet)) {
+        let name = settings.name.clone();
+        match waking::adopt(settings) {
             Ok(calling) => {
                 let route = Arc::new(Mutex::new(None));
                 let (media, sending, pumped) = (calling.media(), calling.sending(), route.clone());
@@ -532,7 +541,9 @@ impl Foon {
                     service: self.settings.internet_service(),
                     route,
                     sides: None,
+                    registered: None,
                 });
+                self.follow_wake_key();
             }
             Err(error) => {
                 self.internet_error = Some(crate::fl!(
@@ -540,6 +551,30 @@ impl Foon {
                     error = error.to_string()
                 ));
             }
+        }
+    }
+
+    /// Has a ring wake this phone while foon is closed, where Settings say so and there is a link to ring.
+    pub(crate) fn follow_wake_key(&mut self) {
+        let Some(internet) = self.internet.as_mut().filter(|_| waking::POSSIBLE) else {
+            return;
+        };
+        if !self.settings.ring_while_closed {
+            internet.registered = None;
+            internet.calling.wake_by(None);
+            return;
+        }
+        if internet.snapshot.wake_key.is_none() {
+            internet.calling.ask_wake_key();
+        }
+        let key = internet
+            .snapshot
+            .wake_key
+            .clone()
+            .filter(|_| !internet.snapshot.links.is_empty());
+        if key.is_some() && key != internet.registered {
+            waking::register(key.as_deref().unwrap_or_default());
+            internet.registered = key;
         }
     }
 
@@ -569,8 +604,12 @@ impl Foon {
     /// AVB one is turned away, and the call's window, sound and pictures
     /// follow.
     pub(crate) fn internet_changed(&mut self) -> Task<Message> {
+        let mut wakes = false;
+        let mut rings = false;
         if let Some(internet) = &mut self.internet {
-            internet.snapshot = internet.calling.snapshot();
+            let earlier = std::mem::replace(&mut internet.snapshot, internet.calling.snapshot());
+            wakes = earlier.wake_key != internet.snapshot.wake_key
+                || earlier.links.len() != internet.snapshot.links.len();
             let copied = self.link_form.copied;
             if !internet
                 .snapshot
@@ -588,9 +627,17 @@ impl Foon {
             if rung && self.calls.call.is_some() {
                 internet.calling.answer(false);
             }
+            rings = rung;
+        }
+        if wakes {
+            self.follow_wake_key();
         }
         self.follow_internet_sides();
-        self.follow_call()
+        let follow = self.follow_call();
+        if waking::accepted() && rings {
+            return follow.chain(Task::done(Message::Call(CallAction::Accept)));
+        }
+        follow
     }
 
     /// What the home window's internet part asks.

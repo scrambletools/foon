@@ -74,6 +74,7 @@ fn needs(message: &Message) -> &'static [Permission] {
             &[Permission::Camera, Permission::Microphone]
         }
         Message::Home(HomeAction::OpenMirror) => &[Permission::Camera],
+        Message::Home(HomeAction::Link(LinkAction::Make)) => &[Permission::Notifications],
         _ => &[],
     }
 }
@@ -113,7 +114,9 @@ impl Foon {
             return None;
         }
         let mut asked = needed.to_vec();
-        asked.push(Permission::Notifications);
+        if !asked.contains(&Permission::Notifications) {
+            asked.push(Permission::Notifications);
+        }
         let then = message.clone();
         Some(Task::perform(
             async move { permissions::ask(&asked).await },
@@ -188,6 +191,9 @@ impl Foon {
             .shown_call()
             .filter(|call| !matches!(call.phase, Phase::Ended(_)));
         if call.is_none() {
+            if self.phone.awake.is_some() {
+                super::waking::behind_lock();
+            }
             self.phone.awake = None;
         } else if cfg!(target_os = "android") && self.phone.awake.is_none() {
             self.phone.awake = awake::hold(Awake::Screen, "run.foon", "").ok();
@@ -210,6 +216,10 @@ mod tests {
     fn only_what_opens_the_camera_or_microphone_asks_for_them() {
         assert_eq!(needs(&Message::Call(CallAction::Accept)).len(), 2);
         assert_eq!(needs(&Message::Home(HomeAction::OpenMirror)).len(), 1);
+        assert_eq!(
+            needs(&Message::Home(HomeAction::Link(LinkAction::Make))),
+            [Permission::Notifications]
+        );
         assert!(needs(&Message::Call(CallAction::Decline)).is_empty());
         assert!(needs(&Message::Back).is_empty());
     }
