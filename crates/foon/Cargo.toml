@@ -59,6 +59,9 @@ ksni = { version = "0.3.8", default-features = false, features = ["async-io", "b
 
 # SIGTERM and its kin, as at logout or shutdown, quit foon as closing it
 # does, so a call under way ends on the other side too.
+[target.'cfg(target_os = "android")'.dependencies]
+log = { version = "0.4", features = ["std"] }
+
 [target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
 signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
 

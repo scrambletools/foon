@@ -200,6 +200,25 @@ fn print_interfaces() {
     }
 }
 
+/// Puts how foon draws, and what goes wrong with it, in a development build's log.
+#[cfg(target_os = "android")]
+struct DevelopmentLog;
+
+#[cfg(target_os = "android")]
+impl log::Log for DevelopmentLog {
+    fn enabled(&self, about: &log::Metadata) -> bool {
+        about.level() <= log::Level::Warn || about.target().starts_with("iced_wgpu")
+    }
+
+    fn log(&self, record: &log::Record) {
+        if self.enabled(record.metadata()) {
+            eprintln!("{}: {}", record.target(), record.args());
+        }
+    }
+
+    fn flush(&self) {}
+}
+
 #[cfg(target_os = "android")]
 #[allow(unsafe_code)]
 #[unsafe(no_mangle)]
@@ -208,6 +227,9 @@ fn android_main(app: scramble_ui::mobile::AndroidApp) {
     if let Some((vm, context)) = scramble_ui::mobile::java::pointers() {
         // SAFETY: both live as long as the process.
         unsafe { scramble_media::android::set_java(vm, context) };
+    }
+    if !paths::PRODUCTION && log::set_logger(&DevelopmentLog).is_ok() {
+        log::set_max_level(log::LevelFilter::Info);
     }
     if let Err(error) = main() {
         eprintln!("foon: {error}");

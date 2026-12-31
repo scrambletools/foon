@@ -99,7 +99,7 @@ choose() {
     local spot left top right bottom
     for _ in $(seq 15); do
         "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
-        spot=$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep -E "text=\"$1" | head -1 |
+        spot=$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep -E "text=\"$1\"" | head -1 |
             sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p') || true
         if [ -n "$spot" ]; then
             sleep 1
@@ -193,7 +193,7 @@ hears computer 'and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures'
 sleep 6
 shot after
 kill "$desk"
-sleep 1
+wait "$desk" 2>/dev/null || true
 
 echo "== $SECONDS s: the computer calls the phone's link"
 tap 331 280
@@ -205,7 +205,8 @@ desk --call-link "$link" --hang-up-after 12
 sleep 6
 shot ringing
 tap 266 460
-hears computer 'in the call with Test phone.*' 10
+rung() { sed -n '/calling the link/,$p' "$work/desk.log"; }
+hears rung 'in the call with Test phone' 10
 sleep 7
 shot answered
 sleep 10
