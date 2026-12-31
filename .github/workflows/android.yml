@@ -51,7 +51,7 @@ jobs:
           key: ffmpeg-android-${{ matrix.abi }}-${{ steps.ndk.outputs.version }}
       - if: steps.ffmpeg.outputs.cache-hit != 'true'
         name: FFmpeg
-        run: ${{ steps.ndk.outputs.media }}/android/ffmpeg.sh ${{ matrix.abi }} ~/ffmpeg/${{ matrix.abi }}
+        run: ${{ steps.ndk.outputs.media }}/android/ffmpeg.sh ${{ matrix.abi }} ~/ffmpeg/${{ matrix.abi }} opus
       - if: steps.ffmpeg.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
