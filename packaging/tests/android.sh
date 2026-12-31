@@ -215,6 +215,9 @@ sleep 10
 if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
     fail "the phone's log has a crash"
 fi
+if phone | grep -q 'Custom shader primitive is not supported'; then
+    fail "foon draws in software, without the pictures"
+fi
 "$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
 [ "${ANDROID_API:-35}" -ge 33 ] || exit "$failed"
 
