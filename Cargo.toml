@@ -20,9 +20,9 @@ avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev =
 avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.8.0" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
-scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "50085cc77a652772f3cb168f8c7a2eaf6a116714", version = "0.1.0" }
+scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "35d85a20bf3bfa56fe7f05633244a036725fc7c4", version = "0.1.0" }
 # The picture on screen.
-scramble-media-view = { git = "https://github.com/scrambletools/scramble-media", rev = "50085cc77a652772f3cb168f8c7a2eaf6a116714", version = "0.1.0" }
+scramble-media-view = { git = "https://github.com/scrambletools/scramble-media", rev = "35d85a20bf3bfa56fe7f05633244a036725fc7c4", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
 scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0db0fe86c8c81d52ce1f0e56b53e77c01b531d3", version = "0.1.0" }
 # What an app asks of the system it runs on, from the same commit.

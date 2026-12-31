@@ -4625,7 +4625,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=50085cc77a652772f3cb168f8c7a2eaf6a116714#50085cc77a652772f3cb168f8c7a2eaf6a116714"
+source = "git+https://github.com/scrambletools/scramble-media?rev=35d85a20bf3bfa56fe7f05633244a036725fc7c4#35d85a20bf3bfa56fe7f05633244a036725fc7c4"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -4653,7 +4653,7 @@ dependencies = [
 [[package]]
 name = "scramble-media-view"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=50085cc77a652772f3cb168f8c7a2eaf6a116714#50085cc77a652772f3cb168f8c7a2eaf6a116714"
+source = "git+https://github.com/scrambletools/scramble-media?rev=35d85a20bf3bfa56fe7f05633244a036725fc7c4#35d85a20bf3bfa56fe7f05633244a036725fc7c4"
 dependencies = [
  "iced",
  "metal",
