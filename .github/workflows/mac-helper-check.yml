@@ -1,0 +1,58 @@
+name: Mac helper check
+on:
+  push:
+    branches: [mac-helper-check]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  package:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >>"$GITHUB_ENV"
+          echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" >>"$GITHUB_ENV"
+      - name: Build tools
+        run: |
+          for tool in cmake nasm pkgconf; do
+            command -v "$tool" >/dev/null || brew install "$tool"
+          done
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - name: The store's FFmpeg, from the cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            dist/ffmpeg-arm64
+            dist/ffmpeg-x86_64
+          key: app-store-ffmpeg-${{ hashFiles('packaging/macos/app-store-ffmpeg.sh') }}
+      - name: libclang for bindgen
+        run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      - name: App and package
+        run: packaging/macos/app-store.sh --out dist
+      - name: Check that it runs in the sandbox
+        run: |
+          foon=dist/foon.app/Contents/MacOS/foon
+          version=$("$foon" --version)
+          echo "$version"
+          [[ $version == foon\ [0-9]*FFmpeg\ [0-9]* ]]
+          "$foon" >run.log 2>&1 &
+          sleep 15
+          cat run.log
+          kill -0 $!
+          kill $!
+          ls -d ~/Library/Containers/run.foon/Data
+          codesign -d --entitlements - dist/foon.app
+          cargo clippy --version
+      - name: The direct version still builds
+        run: FFMPEG_DIR="$PWD/dist/ffmpeg-arm64" cargo clippy --locked -p foon --all-targets -- -D warnings
