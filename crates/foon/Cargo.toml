@@ -42,6 +42,7 @@ rust-embed = { version = "8", features = ["debug-embed"] }
 rustls = "0.23"
 sha2 = "0.11"
 scramble-media.workspace = true
+scramble-media-view.workspace = true
 scramble-ui = { workspace = true, features = ["update"] }
 serde = { version = "1", features = ["derive"] }
 toml = "1"
@@ -57,11 +58,11 @@ pipewire = "0.10"
 # The tray icon, through the StatusNotifierItem protocol on the session bus.
 ksni = { version = "0.3.8", default-features = false, features = ["async-io", "blocking"] }
 
-# SIGTERM and its kin, as at logout or shutdown, quit foon as closing it
-# does, so a call under way ends on the other side too.
 [target.'cfg(target_os = "android")'.dependencies]
 log = { version = "0.4", features = ["std"] }
 
+# SIGTERM and its kin, as at logout or shutdown, quit foon as closing it
+# does, so a call under way ends on the other side too.
 [target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
 signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
 
@@ -71,9 +72,6 @@ interprocess = "2"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage_Packaging_Appx", "Win32_System_Console", "Win32_UI_WindowsAndMessaging"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-# Metal textures over the decoder's buffers, for wgpu's Metal backend:
-# the same metal as wgpu-hal's, so its textures are wgpu's.
-metal = "0.32"
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSBundle", "NSString"] }
 winit = { version = "0.30", default-features = false }
@@ -82,5 +80,3 @@ winit = { version = "0.30", default-features = false }
 tempfile = "3"
 # Finds syntax errors in each language's foon.ftl, which the loader only logs.
 fluent-syntax = "0.12"
-# Checks the video shader when tests run, as the graphics card would.
-naga = { version = "27", features = ["wgsl-in"] }

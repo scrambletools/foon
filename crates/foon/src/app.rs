@@ -142,7 +142,6 @@ pub struct Foon {
     pub(crate) avb_preview: bool,
     pub(crate) call_ended: Option<u64>,
     pub(crate) call_preview: Option<std::sync::mpsc::Receiver<scramble_media::LiveItem>>,
-    pub(crate) next_surface: u64,
     pub(crate) tray: Option<Tray>,
     /// The cameras avb-endpointd lists on the interface calls are taken on.
     pub(crate) cameras: Vec<crate::camera::Local>,
@@ -244,7 +243,6 @@ impl Foon {
             avb_preview: false,
             call_ended: None,
             call_preview: None,
-            next_surface: 0,
             tray: None,
             cameras: Vec::new(),
             #[cfg(target_os = "linux")]
@@ -593,7 +591,6 @@ impl Foon {
             Message::Mirror(MirrorAction::Close) => {
                 self.close_showing(|content| matches!(content, Content::Mirror(_)))
             }
-            Message::Mirror(MirrorAction::Nothing) => Task::none(),
             Message::Settings(message) => self.settings_update(message),
             Message::CloseRequested(id) => self.close_window(id),
             Message::WindowClosed(id) => {

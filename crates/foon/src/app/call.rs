@@ -10,7 +10,7 @@ use tslan_av_calling::{Ended, Phase, Rung};
 
 use super::{Content, Foon, Message};
 use crate::External;
-use crate::window::Activity;
+use scramble_media_view::Screen;
 
 /// How often foon looks for avb-endpointd's self view in a call until it has it.
 #[cfg(target_os = "linux")]
@@ -50,8 +50,6 @@ pub enum CallAction {
     PointerLeft,
     /// The pointer is over the buttons, which keeps them shown, or left them.
     OverControls(bool),
-    /// Nothing to do.
-    Nothing,
 }
 
 /// Where this side's own picture sits in the call's window.
@@ -80,8 +78,7 @@ impl Corner {
 /// side's own.
 pub(crate) struct Shown {
     pub(crate) player: Player,
-    pub(crate) surface: u64,
-    pub(crate) activity: Arc<Activity>,
+    pub(crate) screen: Screen,
     /// The other side's video output it shows, for the other side's.
     talker: Option<(EntityId, u16)>,
     /// When the last of the other side's pictures came, for the other
@@ -293,8 +290,7 @@ impl Foon {
             | CallAction::DragMove(_)
             | CallAction::DragEnd
             | CallAction::PointerLeft
-            | CallAction::OverControls(_)
-            | CallAction::Nothing => {}
+            | CallAction::OverControls(_) => {}
         }
         Task::none()
     }
@@ -418,12 +414,9 @@ impl Foon {
         let player = Player::open(Source::Live { id, name }, options, move |event| {
             crate::post(External::CallPlayer(event));
         });
-        let surface = self.next_surface;
-        self.next_surface += 1;
         Shown {
             player,
-            surface,
-            activity: Arc::new(Activity::new()),
+            screen: Screen::default(),
             talker: None,
             seen: None,
             bound: None,

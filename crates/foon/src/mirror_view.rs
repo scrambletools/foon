@@ -4,6 +4,7 @@
 use iced::widget::{container, stack};
 use iced::{Color, Element, Fill, Padding, Theme};
 use scramble_media::edit::Transform;
+use scramble_media_view::Video;
 use scramble_ui::Icon;
 use scramble_ui::component;
 
@@ -13,8 +14,6 @@ use crate::app::phone::beyond;
 #[derive(Debug, Clone, Copy)]
 pub enum MirrorAction {
     Close,
-    /// Nothing to do.
-    Nothing,
 }
 
 /// The window's body, with a close button where the window manager draws none.
@@ -28,17 +27,12 @@ pub fn view(mirror: &Mirror, close_button: bool, insets: Padding) -> Element<'_,
         Standing::Failed(error) => {
             said(Icon::VideocamOff, crate::fl!("mirror-error", error = error))
         }
-        Standing::Showing => container(crate::video::view(
-            &mirror.shown.player,
-            mirror.shown.surface,
-            Transform {
+        Standing::Showing => container(
+            Video::new(&mirror.shown.player, &mirror.shown.screen).transform(Transform {
                 turns: 0,
                 mirrored: true,
-            },
-            mirror.shown.activity.clone(),
-            false,
-            MirrorAction::Nothing,
-        ))
+            }),
+        )
         .width(Fill)
         .height(Fill)
         .style(|_theme: &Theme| container::Style {

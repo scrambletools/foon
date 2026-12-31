@@ -20,7 +20,9 @@ avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev =
 avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.8.0" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
-scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "dba1e8fcb2fb64848c13db6bf908fec33f4297b4", version = "0.1.0" }
+scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "50085cc77a652772f3cb168f8c7a2eaf6a116714", version = "0.1.0" }
+# The picture on screen.
+scramble-media-view = { git = "https://github.com/scrambletools/scramble-media", rev = "50085cc77a652772f3cb168f8c7a2eaf6a116714", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
 scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "93172b3ef73d4c9e38522d4ae324f8416d9d88bf", version = "0.1.0" }
 

@@ -12,6 +12,7 @@
 use iced::widget::{container, mouse_area, opaque, space, stack, toggler};
 use iced::{Center, Color, Element, Fill, Padding, Size, Theme, border, mouse};
 use scramble_media::edit::Transform;
+use scramble_media_view::Video;
 use scramble_ui::component;
 use scramble_ui::{Icon, Scheme, Type, button, column, icon, row, style};
 use tslan_av_calling::{Call, Ended, Phase};
@@ -279,14 +280,9 @@ fn notices_view<'a>(notices: Vec<String>, insets: Padding) -> Option<Element<'a,
 
 /// One of the call's pictures, mirrored for this side's own.
 fn picture(shown: &Shown, mirrored: bool) -> Element<'_, CallAction> {
-    crate::video::view(
-        &shown.player,
-        shown.surface,
-        Transform { turns: 0, mirrored },
-        shown.activity.clone(),
-        false,
-        CallAction::Nothing,
-    )
+    Video::new(&shown.player, &shown.screen)
+        .transform(Transform { turns: 0, mirrored })
+        .into()
 }
 
 /// The call before it is answered, or once it ended. With a `preview`

@@ -1881,14 +1881,13 @@ dependencies = [
  "interprocess",
  "ksni",
  "log",
- "metal",
- "naga",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
  "pipewire",
  "rust-embed",
  "rustls",
  "scramble-media",
+ "scramble-media-view",
  "scramble-ui",
  "serde",
  "sha2 0.11.3",
@@ -4553,7 +4552,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=dba1e8fcb2fb64848c13db6bf908fec33f4297b4#dba1e8fcb2fb64848c13db6bf908fec33f4297b4"
+source = "git+https://github.com/scrambletools/scramble-media?rev=50085cc77a652772f3cb168f8c7a2eaf6a116714#50085cc77a652772f3cb168f8c7a2eaf6a116714"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -4576,6 +4575,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sonora",
+]
+
+[[package]]
+name = "scramble-media-view"
+version = "0.1.0"
+source = "git+https://github.com/scrambletools/scramble-media?rev=50085cc77a652772f3cb168f8c7a2eaf6a116714#50085cc77a652772f3cb168f8c7a2eaf6a116714"
+dependencies = [
+ "iced",
+ "metal",
+ "scramble-media",
 ]
 
 [[package]]

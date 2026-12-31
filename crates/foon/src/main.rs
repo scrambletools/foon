@@ -31,8 +31,6 @@ mod settings;
 mod settings_view;
 mod tray;
 mod update;
-mod video;
-mod window;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock, PoisonError};
