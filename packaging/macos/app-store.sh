@@ -67,7 +67,9 @@ done
 "$here/private-apis.sh" "$app"
 
 cp -R "$out/ffmpeg-arm64/licenses/" "$licenses/"
-cp "$root"/LICENSE* "$root/docs/THIRD-PARTY.md" "$licenses/"
+cp "$root/docs/THIRD-PARTY.md" "$licenses/"
+crates="$root/docs/THIRD-PARTY-LICENSES.txt"
+if [ -f "$crates" ]; then cp "$crates" "$licenses/"; fi
 cp "$root"/packaging/licenses/* "$licenses/fonts/"
 
 icons="$root/data/icons/hicolor"
@@ -103,7 +105,7 @@ cat >"$app/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key><true/>
     <key>NSMicrophoneUsageDescription</key><string>foon sends the microphone to the computer you're in a call with.</string>
     <key>NSCameraUsageDescription</key><string>foon sends the camera to the computer you're in a call with, while the call's camera is on, and shows it to you alone when you check how you look.</string>
-    <key>NSHumanReadableCopyright</key><string>© 2026 Scramble Tools LLC. MIT OR Apache-2.0</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Scramble Tools LLC</string>
 </dict>
 </plist>
 PLIST
