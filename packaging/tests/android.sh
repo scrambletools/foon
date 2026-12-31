@@ -19,6 +19,7 @@ mkdir -p "$ANDROID_AVD_HOME"
 failed=0
 work=$(mktemp -d)
 
+grep -m1 'model name' /proc/cpuinfo
 printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
 echo no | "$bin/avdmanager" create avd --force --name foon --package "$image" --device pixel_7
 "$ANDROID_HOME/emulator/emulator" -avd foon -no-window -no-audio -no-snapshot -no-boot-anim \
@@ -98,6 +99,9 @@ hears() {
 }
 computer() { cat "$work/desk.log"; }
 phone() { "$adb" logcat -d | tr -d '\r'; }
+seen() {
+    timeout 20 ffmpeg -v error -y -f x11grab -video_size 1280x800 -i "$DISPLAY" -frames:v 1 "$shots/$1.png" || true
+}
 choose() {
     local spot left top right bottom
     for _ in $(seq 15); do
@@ -169,6 +173,7 @@ sleep 12
 tap 100 300
 sleep 1
 shot call
+seen computer-call
 "$adb" shell input keyevent KEYCODE_HOME
 sleep 5
 "$adb" shell dumpsys activity services "$app" | tr -d '\r' | grep -E 'isForeground|types' | head -3 || true
@@ -212,6 +217,7 @@ rung() { sed -n '/calling the link/,$p' "$work/desk.log"; }
 hears rung 'in the call with Test phone' 10
 sleep 7
 shot answered
+seen computer-answered
 sleep 10
 
 if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
