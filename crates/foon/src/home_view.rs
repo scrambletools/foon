@@ -11,6 +11,7 @@ use scramble_ui::{Icon, Scheme, Type, button, column, dropdown, icon, row, style
 
 use crate::app::Foon;
 use crate::app::internet::{self, Lasting, LinkAction};
+use crate::app::phone;
 
 #[derive(Debug, Clone)]
 pub enum HomeAction {
@@ -67,7 +68,7 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
     ]
     .align_y(Center);
     // Where the desktop draws no title bar, the window has a close button of its own.
-    if !scramble_ui::desktop::draws_title_bars() {
+    if !phone::one_window() && !scramble_ui::desktop::draws_title_bars() {
         header = header.push(component::tool(
             Icon::Close,
             crate::fl!("common-close"),
@@ -78,7 +79,7 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
     if foon.internet.is_none() && foon.internet_error.is_none() {
         return column![header, avb_body(foon, true)]
             .spacing(12)
-            .padding(16)
+            .padding(phone::beyond(foon.phone.insets, 16.0))
             .into();
     }
     let mut sections = column![].spacing(8);
@@ -92,7 +93,7 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
         .push(internet_body(foon));
     column![header, scrollable(sections).height(Fill)]
         .spacing(12)
-        .padding(16)
+        .padding(phone::beyond(foon.phone.insets, 16.0))
         .into()
 }
 

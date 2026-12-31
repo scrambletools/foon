@@ -22,6 +22,7 @@ pub(crate) mod internet;
 mod link_test;
 pub(crate) mod mirror;
 mod network;
+pub(crate) mod phone;
 #[cfg(target_os = "macos")]
 mod send;
 mod test_call;
@@ -33,7 +34,7 @@ pub use send::camera_test;
 pub use test_call::{TestCall, seconds};
 
 /// foon's id, reversed domain style: its desktop entry and bus name on Linux, and its bundle ID on a Mac.
-#[cfg_attr(windows, allow(dead_code))]
+#[cfg_attr(any(windows, target_os = "android"), allow(dead_code))]
 pub const APP_ID: &str = if PRODUCTION {
     "run.foon"
 } else {
@@ -73,6 +74,12 @@ pub enum Message {
     /// Escape, where nothing in the window took it: it closes the mirror, or Settings, as in plaa and prev.
     Escape(window::Id),
     Tick,
+    /// What a phone's system tells.
+    System(scramble_ui::mobile::Event),
+    /// A phone's Back.
+    Back,
+    /// The person answered whether foon may use the camera and microphone, which this waited for.
+    Permitted(Box<Message>),
     /// A package AVB calls need was installed or removed.
     AvbHelpers,
     SystemTheme(iced::theme::Mode),
@@ -167,6 +174,7 @@ pub struct Foon {
     pub(crate) openh264: crate::openh264::State,
     /// A development build's internet test call, until it is over.
     pub(crate) link_testing: Option<link_test::LinkTesting>,
+    pub(crate) phone: phone::Phone,
 }
 
 impl Foon {
@@ -263,6 +271,7 @@ impl Foon {
             link_testing: link_test.map(|(test, hang_up_after, routing, preview)| {
                 link_test::LinkTesting::new(test, hang_up_after, routing, preview)
             }),
+            phone: phone::Phone::default(),
         };
         foon.apply_looks();
         foon.reload_omarchy();
@@ -297,6 +306,11 @@ impl Foon {
         size: Size,
         content: Content,
     ) -> (window::Id, Task<Message>) {
+        if let Some(size) = self.phone_size() {
+            let id = window::Id::unique();
+            self.windows.insert(id, Window { content, size });
+            return (id, Task::none());
+        }
         let (id, opened) = window::open(window::Settings {
             size,
             min_size: Some(Size::new(320.0, 240.0)),
@@ -306,13 +320,14 @@ impl Foon {
             ..window::Settings::default()
         });
         self.windows.insert(id, Window { content, size });
+        self.phone.window.get_or_insert(id);
         (id, opened.discard())
     }
 
     /// Closes the window showing what `wanted` picks, as its own close button asks.
     pub(crate) fn close_showing(&self, wanted: impl Fn(&Content) -> bool) -> Task<Message> {
         self.window_showing(wanted)
-            .map_or_else(Task::none, window::close)
+            .map_or_else(Task::none, |id| self.close_window(id))
     }
 
     fn window_showing(&self, wanted: impl Fn(&Content) -> bool) -> Option<window::Id> {
@@ -373,7 +388,7 @@ impl Foon {
 
     /// Whether foon stays running with no window: in the tray or menu bar while Settings say so, and never on Windows, which has no tray icon yet.
     pub(crate) fn keeps_running(&self) -> bool {
-        !cfg!(windows) && self.settings.tray
+        !cfg!(windows) && !phone::one_window() && self.settings.tray
     }
 
     /// Keeps Update and Restart from quitting foon while a call rings or lasts.
@@ -459,6 +474,7 @@ impl Foon {
             system_dark: self.system_mode == iced::theme::Mode::Dark,
             chosen_accent: crate::settings_view::chosen_accent(&self.settings),
         });
+        self.phone.dark = dark;
         self.theme = scramble_ui::scheme::theme("foon".to_owned(), seed, dark);
     }
 
@@ -481,6 +497,7 @@ impl Foon {
         self.follow_test_call();
         self.follow_link_test();
         self.list_callable();
+        self.follow_phone();
         #[cfg(target_os = "linux")]
         {
             let in_call = self.avb_sends();
@@ -498,6 +515,9 @@ impl Foon {
     }
 
     fn handle(&mut self, message: Message) -> Task<Message> {
+        if let Some(ask) = self.ask_first(&message) {
+            return ask;
+        }
         match message {
             Message::External(External::OmarchyThemeChanged) => {
                 self.reload_omarchy();
@@ -575,7 +595,7 @@ impl Foon {
             }
             Message::Mirror(MirrorAction::Nothing) => Task::none(),
             Message::Settings(message) => self.settings_update(message),
-            Message::CloseRequested(id) => window::close(id),
+            Message::CloseRequested(id) => self.close_window(id),
             Message::WindowClosed(id) => {
                 let Some(closed) = self.windows.remove(&id) else {
                     return Task::none();
@@ -586,6 +606,9 @@ impl Foon {
                     // Its camera closes as it drops.
                     Content::Mirror(_) => {}
                 }
+                if self.phone.window == Some(id) && phone::one_window() {
+                    return self.quit();
+                }
                 self.quit_if_unseen()
             }
             Message::Escape(id) => {
@@ -594,9 +617,15 @@ impl Foon {
                     .get(&id)
                     .is_some_and(|window| matches!(window.content, Content::Mirror(_)));
                 if mirror {
-                    return window::close(id);
+                    return self.close_window(id);
                 }
                 self.close_settings();
+                Task::none()
+            }
+            Message::Resized(_, size) if phone::one_window() => {
+                for window in self.windows.values_mut() {
+                    window.size = size;
+                }
                 Task::none()
             }
             Message::Resized(id, size) => {
@@ -605,6 +634,11 @@ impl Foon {
                 }
                 Task::none()
             }
+            Message::System(event) => self.system_said(event),
+            Message::Back => self.back(),
+            Message::Permitted(then) => self.permitted(*then),
+            #[cfg(target_os = "android")]
+            Message::External(External::Removed) => self.call_action(call::CallAction::Leave),
             Message::Tick => {
                 if let Some(media) = self.call_media_mut() {
                     media.start_resting();
@@ -664,6 +698,7 @@ impl Foon {
     }
 
     pub fn view(&self, id: window::Id) -> Element<'_, Message> {
+        let id = self.on_screen(id);
         let Some(window) = self.windows.get(&id) else {
             return iced::widget::space().into();
         };
@@ -692,13 +727,15 @@ impl Foon {
                     shown: media.controls_shown(self.settings.overlay_delay()),
                     transparency: self.settings.overlay_transparency,
                 },
-                false,
+                self.phone.insets,
             )
             .map(Message::Call),
-            Content::Mirror(mirror) => {
-                crate::mirror_view::view(mirror, !scramble_ui::desktop::draws_title_bars())
-                    .map(Message::Mirror)
-            }
+            Content::Mirror(mirror) => crate::mirror_view::view(
+                mirror,
+                phone::one_window() || !scramble_ui::desktop::draws_title_bars(),
+                self.phone.insets,
+            )
+            .map(Message::Mirror),
         }
     }
 
@@ -738,6 +775,7 @@ impl Foon {
         Subscription::batch([
             timer,
             helpers,
+            scramble_ui::mobile::events().map(Message::System),
             iced::system::theme_changes().map(Message::SystemTheme),
             Subscription::run(scramble_ui::desktop::accent_changes).map(Message::SystemAccent),
             Subscription::run(crate::external_events).map(Message::External),
@@ -749,6 +787,10 @@ impl Foon {
                     key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
                     ..
                 }) if status == event::Status::Ignored => Some(Message::Escape(id)),
+                Event::Keyboard(iced::keyboard::Event::KeyPressed {
+                    key: iced::keyboard::Key::Named(iced::keyboard::key::Named::BrowserBack),
+                    ..
+                }) if phone::one_window() => Some(Message::Back),
                 _ => None,
             }),
         ])
@@ -766,7 +808,7 @@ fn refresh_internet_cameras() -> Task<Message> {
         async {
             let (sender, receiver) = iced::futures::channel::oneshot::channel();
             std::thread::spawn(move || {
-                let _ = sender.send(scramble_media::capture::cameras());
+                let _ = sender.send(internet::cameras());
             });
             receiver.await.unwrap_or_default()
         },

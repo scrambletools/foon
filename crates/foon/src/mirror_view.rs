@@ -2,12 +2,13 @@
 //! why there is no picture.
 
 use iced::widget::{container, stack};
-use iced::{Color, Element, Fill, Theme};
+use iced::{Color, Element, Fill, Padding, Theme};
 use scramble_media::edit::Transform;
 use scramble_ui::Icon;
 use scramble_ui::component;
 
 use crate::app::mirror::{Mirror, Standing};
+use crate::app::phone::beyond;
 
 #[derive(Debug, Clone, Copy)]
 pub enum MirrorAction {
@@ -17,7 +18,7 @@ pub enum MirrorAction {
 }
 
 /// The window's body, with a close button where the window manager draws none.
-pub fn view(mirror: &Mirror, close_button: bool) -> Element<'_, MirrorAction> {
+pub fn view(mirror: &Mirror, close_button: bool, insets: Padding) -> Element<'_, MirrorAction> {
     let said = |glyph, supporting: String| {
         component::empty_state(glyph, crate::fl!("mirror-title"), supporting)
     };
@@ -60,5 +61,11 @@ pub fn view(mirror: &Mirror, close_button: bool) -> Element<'_, MirrorAction> {
         border: iced::border::rounded(24),
         ..container::Style::default()
     });
-    stack![body, container(close).align_right(Fill).padding(8)].into()
+    stack![
+        body,
+        container(close)
+            .align_right(Fill)
+            .padding(beyond(insets, 8.0))
+    ]
+    .into()
 }

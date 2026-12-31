@@ -21,7 +21,10 @@ pub const APP: App = App {
     name: "foon",
     repo: "scrambletools/foon",
     version: env!("CARGO_PKG_VERSION"),
-    production: updates_itself(crate::paths::PRODUCTION, crate::paths::APP_STORE),
+    production: updates_itself(
+        crate::paths::PRODUCTION,
+        crate::paths::APP_STORE || cfg!(target_os = "android"),
+    ),
     key: KEY,
     mac: MacFormat::DiskImage,
     installs: INSTALLS,

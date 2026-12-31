@@ -10,13 +10,14 @@
 //! other side sees the caller's picture before it answers.
 
 use iced::widget::{container, mouse_area, opaque, space, stack, toggler};
-use iced::{Center, Color, Element, Fill, Size, Theme, border, mouse};
+use iced::{Center, Color, Element, Fill, Padding, Size, Theme, border, mouse};
 use scramble_media::edit::Transform;
 use scramble_ui::component;
 use scramble_ui::{Icon, Scheme, Type, button, column, icon, row, style};
 use tslan_av_calling::{Call, Ended, Phase};
 
 use crate::app::call::{CallAction, CallMedia, Corner, Pictures, Shown};
+use crate::app::phone::{beyond, one_window};
 
 /// This side's own picture: this share of the window's width, within
 /// these bounds, sixteen by nine.
@@ -45,8 +46,7 @@ pub struct Preview {
 /// The window's body for `call`, its pictures in `media`, this side
 /// muted or its camera off as `(muted, camera_off)`, its `preview` as it
 /// rings, saying `notices` of its sound, in a window `size` big, its
-/// buttons as `controls` say, with a close button where the window
-/// manager draws none.
+/// buttons as `controls` say, clear of a phone's bars in `insets`.
 #[allow(clippy::too_many_arguments)]
 pub fn view<'a>(
     call: Option<&Call>,
@@ -56,32 +56,17 @@ pub fn view<'a>(
     notices: Vec<String>,
     size: Size,
     controls: Controls,
-    close_button: bool,
+    insets: Padding,
 ) -> Element<'a, CallAction> {
     let in_call = call.is_some_and(|call| call.phase == Phase::InCall);
     let body = if in_call {
-        in_call_view(call, media, (muted, camera_off), size, controls)
+        in_call_view(call, media, (muted, camera_off), size, controls, insets)
     } else {
-        ringing_view(call, media, preview)
+        ringing_view(call, media, preview, insets)
     };
-    let body = match notices_view(notices) {
+    match notices_view(notices, insets) {
         Some(notices) => stack![body, notices].into(),
         None => body,
-    };
-    if close_button {
-        stack![
-            body,
-            container(component::tool(
-                Icon::Close,
-                crate::fl!("common-close"),
-                Some(CallAction::Close),
-            ))
-            .align_right(Fill)
-            .padding(8)
-        ]
-        .into()
-    } else {
-        body
     }
 }
 
@@ -94,6 +79,7 @@ fn in_call_view<'a>(
     (muted, camera_off): (bool, bool),
     size: Size,
     controls: Controls,
+    insets: Padding,
 ) -> Element<'a, CallAction> {
     let quiet = call.is_some_and(|call| call.quiet);
     let other: Element<'a, CallAction> = match &media.remote {
@@ -118,9 +104,15 @@ fn in_call_view<'a>(
     let own: Element<'a, CallAction> = match &media.own {
         Some(shown) => {
             let width = (size.width * OWN_SHARE).clamp(OWN_WIDTH.0, OWN_WIDTH.1);
+            // As a phone is held: its camera's pictures are upright too.
+            let height = if one_window() && size.height > size.width {
+                width * 16.0 / 9.0
+            } else {
+                width * 9.0 / 16.0
+            };
             let framed = container(picture(shown, true))
                 .width(width)
-                .height(width * 9.0 / 16.0)
+                .height(height)
                 .style(|theme: &Theme| container::Style {
                     background: Some(iced::Color::BLACK.into()),
                     border: border::rounded(12)
@@ -131,19 +123,24 @@ fn in_call_view<'a>(
             let grabbed = mouse_area(framed)
                 .on_press(CallAction::DragStart)
                 .interaction(mouse::Interaction::Grab);
-            let placed = container(grabbed).width(Fill).height(Fill).padding(16);
+            let placed = container(grabbed)
+                .width(Fill)
+                .height(Fill)
+                .padding(beyond(insets, 16.0));
             let placed = match media.corner {
                 Corner::TopLeft => placed.align_left(Fill).align_top(Fill),
                 Corner::TopRight => placed.align_right(Fill).align_top(Fill),
                 Corner::BottomLeft => placed.align_left(Fill).align_bottom(Fill),
                 // Above floating buttons.
-                Corner::BottomRight if controls.floating => placed
-                    .align_right(Fill)
-                    .align_bottom(Fill)
-                    .padding(iced::Padding {
-                        bottom: 96.0,
-                        ..iced::Padding::new(16.0)
-                    }),
+                Corner::BottomRight if controls.floating => {
+                    placed.align_right(Fill).align_bottom(Fill).padding(beyond(
+                        insets,
+                        Padding {
+                            bottom: 96.0,
+                            ..Padding::new(16.0)
+                        },
+                    ))
+                }
                 Corner::BottomRight => placed.align_right(Fill).align_bottom(Fill),
             };
             placed.into()
@@ -183,14 +180,17 @@ fn in_call_view<'a>(
         if !controls.floating {
             let bar = container(buttons)
                 .width(Fill)
-                .padding([8, 12])
+                .padding(Padding {
+                    top: 8.0,
+                    ..beyond(insets, [8.0, 12.0])
+                })
                 .align_x(Center)
                 .style(style::chrome);
             (bar.into(), space().into())
         } else if controls.shown {
             (
                 space().into(),
-                floating_buttons(buttons, controls.transparency),
+                floating_buttons(buttons, controls.transparency, insets),
             )
         } else {
             (space().into(), space().into())
@@ -208,6 +208,7 @@ fn in_call_view<'a>(
 fn floating_buttons<'a>(
     buttons: impl Into<Element<'a, CallAction>>,
     transparency: f32,
+    insets: Padding,
 ) -> Element<'a, CallAction> {
     let opacity = 1.0 - (transparency / 100.0).clamp(0.0, 0.9);
     let pill = container(buttons)
@@ -235,7 +236,10 @@ fn floating_buttons<'a>(
         .on_enter(CallAction::OverControls(true))
         .on_exit(CallAction::OverControls(false));
     let rising = scramble_ui::enter::enter(
-        container(held).width(Fill).align_x(Center).padding(16),
+        container(held)
+            .width(Fill)
+            .align_x(Center)
+            .padding(beyond(insets, 16.0)),
         scramble_ui::enter::From::Offset(0.0, 1.0),
     );
     container(rising)
@@ -247,7 +251,7 @@ fn floating_buttons<'a>(
 
 /// What keeps the call's sound from this computer's devices, at the top
 /// of the window, over whatever shows: none where nothing does.
-fn notices_view<'a>(notices: Vec<String>) -> Option<Element<'a, CallAction>> {
+fn notices_view<'a>(notices: Vec<String>, insets: Padding) -> Option<Element<'a, CallAction>> {
     if notices.is_empty() {
         return None;
     }
@@ -268,7 +272,7 @@ fn notices_view<'a>(notices: Vec<String>) -> Option<Element<'a, CallAction>> {
         container(band)
             .width(Fill)
             .align_x(Center)
-            .padding(16)
+            .padding(beyond(insets, 16.0))
             .into(),
     )
 }
@@ -292,6 +296,7 @@ fn ringing_view<'a>(
     call: Option<&Call>,
     media: &'a CallMedia,
     preview: Preview,
+    insets: Padding,
 ) -> Element<'a, CallAction> {
     let outgoing = call.is_some_and(|call| call.outgoing);
     let shown = if !preview.running {
@@ -333,7 +338,7 @@ fn ringing_view<'a>(
         .height(Fill)
         .align_x(Center)
         .align_bottom(Fill)
-        .padding(8);
+        .padding(beyond(insets, 8.0));
     stack![backdrop, placed].into()
 }
 

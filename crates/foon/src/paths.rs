@@ -9,8 +9,8 @@ pub const PRODUCTION: bool = option_env!("FOON_PRODUCTION").is_some();
 /// Set for the Mac App Store's version, which runs in App Sandbox.
 pub const APP_STORE: bool = option_env!("FOON_APP_STORE").is_some();
 
-/// Windows has no AVB, and App Sandbox blocks the BPF devices it needs on a Mac.
-pub const AVB: bool = !cfg!(windows) && !APP_STORE;
+/// Windows has no AVB, App Sandbox blocks the BPF devices it needs on a Mac, and a phone has no port for it.
+pub const AVB: bool = !cfg!(any(windows, target_os = "android")) && !APP_STORE;
 
 const APP_DIR: &str = if PRODUCTION { "foon" } else { "foon-dev" };
 const PLAA_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };

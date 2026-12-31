@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def root = file('../../..')
+def metadata = providers.exec {
+    commandLine 'cargo', 'metadata', '--format-version', '1', '--locked',
+        '--filter-platform', 'aarch64-linux-android', '--manifest-path', "$root/Cargo.toml"
+}.standardOutput.asText.get()
+def packages = new groovy.json.JsonSlurper().parseText(metadata).packages
+def version = packages.find { it.name == 'foon' }.version
+def (major, minor, patch) = version.tokenize('.')*.toInteger()
+// As in paths.rs.
+def production = System.getenv('FOON_PRODUCTION') != null
+def build = (System.getenv('FOON_BUILD') ?: '0').toInteger()
+
+ext.cargoManifest = new File(root, 'Cargo.toml')
+apply from: new File(new File(packages.find { it.name == 'scramble-ui' }.manifest_path).parentFile, 'android/app.gradle')
+
+android {
+    namespace 'run.foon'
+
+    defaultConfig {
+        applicationId production ? 'run.foon' : 'run.foon.dev'
+        resValue 'string', 'app_name', production ? 'foon' : 'foon dev'
+        versionCode major * 1000000 + minor * 10000 + patch * 100 + build
+        versionName version
+    }
+
+    buildTypes.release.ndk.debugSymbolLevel 'SYMBOL_TABLE'
+}

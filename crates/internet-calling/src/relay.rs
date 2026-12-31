@@ -9,7 +9,6 @@ use std::time::{Duration, Instant};
 
 use rustls::pki_types::ServerName;
 use rustls::{ClientConfig, ClientConnection};
-use rustls_platform_verifier::ConfigVerifierExt;
 
 use crate::peer::{DATAGRAM_MOST, READ_WAIT, ToPeer};
 use crate::turn::{self, Transport};
@@ -62,14 +61,7 @@ impl Relaying {
                     Transport::Tls => {
                         let config = match tls {
                             Some(config) => config.clone(),
-                            None => {
-                                let _ =
-                                    rustls::crypto::aws_lc_rs::default_provider().install_default();
-                                Arc::new(
-                                    ClientConfig::with_platform_verifier()
-                                        .map_err(|error| error.to_string())?,
-                                )
-                            }
+                            None => crate::tls_config().map_err(|error| error.to_string())?,
                         };
                         let name = ServerName::try_from(server.host.clone())
                             .map_err(|error| error.to_string())?;

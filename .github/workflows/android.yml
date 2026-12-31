@@ -1,0 +1,133 @@
+name: Android
+
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: build (${{ matrix.abi }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: x86_64
+            target: x86_64-linux-android
+          - abi: arm64-v8a
+            target: aarch64-linux-android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: NDK
+        id: ndk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;28.2.13676358" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libclang-dev meson ninja-build
+          media=$(packaging/android/kit.sh scramble-media)
+          echo "media=$media" >>"$GITHUB_OUTPUT"
+          echo "version=$(cat "$media"/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-android-${{ matrix.abi }}-${{ steps.ndk.outputs.version }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: ${{ steps.ndk.outputs.media }}/android/ffmpeg.sh ${{ matrix.abi }} ~/ffmpeg/${{ matrix.abi }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.abi }}
+          cache-on-failure: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: App
+        run: |
+          packaging/android/build.sh apk ~/ffmpeg ${{ matrix.abi }}
+          mkdir -p dist
+          cp packaging/android/app/build/outputs/apk/debug/*.apk dist/foon-${{ matrix.abi }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foon-${{ matrix.abi }}
+          path: dist/
+
+  computer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang libclang-dev pkg-config libfontconfig1-dev libfreetype-dev \
+            libxkbcommon-dev libwayland-dev libasound2-dev \
+            libavcodec-dev libavformat-dev libavutil-dev libavfilter-dev \
+            libavdevice-dev libswscale-dev libswresample-dev libpipewire-0.3-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --locked -p foon -p mailbox-server
+      - uses: actions/upload-artifact@v4
+        with:
+          name: computer
+          path: |
+            target/debug/foon
+            target/debug/foon-mailbox
+
+  emulator:
+    needs: [build, computer]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 35]
+    env:
+      ANDROID_API: ${{ matrix.api }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: foon-x86_64
+      - uses: actions/download-artifact@v4
+        with:
+          name: computer
+          path: computer
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb pulseaudio mesa-vulkan-drivers \
+            libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9
+      - name: Call between an emulator and this computer
+        run: |
+          sudo chmod 666 /dev/kvm
+          chmod +x computer/*
+          packaging/tests/android.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots-${{ matrix.api }}
+          path: shots/

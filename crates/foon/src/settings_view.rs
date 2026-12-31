@@ -288,6 +288,7 @@ impl Foon {
             left: 24.0,
         })
         .center_x(Fill);
+        let whole = crate::app::phone::one_window();
         let width = (size.width - 48.0).clamp(320.0, DIALOG_WIDTH);
         let height = (size.height - 48.0).clamp(240.0, DIALOG_HEIGHT);
         let card = container(column![
@@ -309,9 +310,12 @@ impl Foon {
             .height(Fill),
             footer,
         ])
-        .width(Length::Fixed(width))
-        .height(Length::Fixed(height))
-        .style(style::dialog);
+        .width(if whole { Fill } else { Length::Fixed(width) })
+        .height(if whole { Fill } else { Length::Fixed(height) });
+        if whole {
+            return opaque(card.padding(self.phone.insets).style(style::surface));
+        }
+        let card = card.style(style::dialog);
         mouse_area(
             container(opaque(card))
                 .padding(24)
@@ -327,7 +331,7 @@ impl Foon {
         let mac = cfg!(target_os = "macos");
         let mut content = column![self.call_name_row()].spacing(16);
         // Windows has no tray icon yet.
-        if !cfg!(windows) {
+        if !cfg!(windows) && !crate::app::phone::one_window() {
             content = content.push(switch_row(
                 if mac {
                     crate::fl!("settings-tray-mac")
@@ -622,7 +626,7 @@ impl Foon {
     }
 
     fn call_name_row(&self) -> Element<'_, SettingsMessage> {
-        let computer = avb_media::computer_name();
+        let computer = crate::app::phone::device_name();
         // The computer's name shows while the field is empty, as that's the name it stands for.
         let field = component::text_field(
             computer.clone(),

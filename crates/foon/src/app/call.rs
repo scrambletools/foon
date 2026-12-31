@@ -163,6 +163,11 @@ impl CallMedia {
 
     /// Notes the pointer's moves over the window and its leaving, for floating buttons.
     fn pointer(&mut self, action: CallAction) {
+        // A finger that lifts leaves the window, and any touch shows the buttons.
+        if super::phone::one_window() {
+            self.moved = Some(Instant::now());
+            return;
+        }
         match action {
             CallAction::DragMove(_) => {
                 self.moved = Some(Instant::now());
@@ -189,6 +194,9 @@ impl Foon {
 
     /// The name calls show this computer by.
     pub(crate) fn call_name(&self) -> String {
+        if self.settings.call_name.trim().is_empty() {
+            return tslan_av_calling::name_shown(&super::phone::device_name());
+        }
         tslan_av_calling::name_shown(&self.settings.call_name)
     }
 
@@ -253,7 +261,7 @@ impl Foon {
         }
         if action == CallAction::Close {
             return match self.call_window() {
-                Some(id) => window::close(id),
+                Some(id) => self.close_window(id),
                 None => Task::none(),
             };
         }
@@ -593,7 +601,7 @@ impl Foon {
             .shown_call()
             .is_some_and(|call| call.id == id && matches!(call.phase, Phase::Ended(_)));
         match self.call_window() {
-            Some(window) if ended => window::close(window),
+            Some(window) if ended => self.close_window(window),
             _ => Task::none(),
         }
     }
@@ -621,7 +629,7 @@ impl Foon {
         let shown = self.call_window();
         let Some(call) = call else {
             return match shown {
-                Some(id) => window::close(id),
+                Some(id) => self.close_window(id),
                 None => Task::none(),
             };
         };

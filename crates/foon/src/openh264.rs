@@ -3,13 +3,11 @@
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use rustls::pki_types::ServerName;
-use rustls::{ClientConfig, ClientConnection, StreamOwned};
-use rustls_platform_verifier::ConfigVerifierExt;
+use rustls::{ClientConnection, StreamOwned};
 use sha2::{Digest, Sha256};
 
 /// Where Cisco serves its builds.
@@ -124,7 +122,7 @@ fn hex(bytes: &[u8]) -> String {
 
 /// The body Cisco's server gives for `path`.
 fn get(path: &str) -> io::Result<Vec<u8>> {
-    let config = Arc::new(ClientConfig::with_platform_verifier().map_err(io::Error::other)?);
+    let config = internet_calling::tls_config().map_err(io::Error::other)?;
     let mut tcp = None;
     let mut failed = io::Error::other(format!("{HOST} has no address"));
     for address in (HOST, 443).to_socket_addrs()? {

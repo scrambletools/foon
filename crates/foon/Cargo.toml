@@ -15,6 +15,15 @@ workspace = true
 default = ["network-clock"]
 network-clock = ["avb-media/timesync"]
 app-store = ["winit/macos-public-api"]
+# Builds the library Android loads.
+android = []
+
+# The library Android loads: the same program.
+[[example]]
+name = "foon_android"
+path = "src/main.rs"
+crate-type = ["cdylib"]
+required-features = ["android"]
 
 [dependencies]
 avb-media.workspace = true
@@ -31,7 +40,6 @@ internet-calling.workspace = true
 rust-embed = { version = "8", features = ["debug-embed"] }
 # Downloads Cisco's OpenH264 over HTTPS and checks it against Cisco's hash, as internet-calling reaches the mailbox.
 rustls = "0.23"
-rustls-platform-verifier = "0.7"
 sha2 = "0.11"
 scramble-media.workspace = true
 scramble-ui = { workspace = true, features = ["update"] }
@@ -51,7 +59,7 @@ ksni = { version = "0.3.8", default-features = false, features = ["async-io", "b
 
 # SIGTERM and its kin, as at logout or shutdown, quit foon as closing it
 # does, so a call under way ends on the other side too.
-[target.'cfg(unix)'.dependencies]
+[target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
 signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
 
 # A single foon per user, through a named pipe, and a console for --help and --version.

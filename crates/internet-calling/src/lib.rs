@@ -24,6 +24,7 @@ mod relay;
 mod running;
 mod store;
 mod stun;
+mod tls;
 mod turn;
 
 use std::io;
@@ -35,6 +36,7 @@ use std::time::Duration;
 
 pub use call_mailbox::{CallId, CallLink, LinkId, NAME_MOST};
 pub use peer::{Frame, Kind, Media, MediaState, Sending};
+pub use tls::tls_config;
 
 use running::{Input, Running};
 

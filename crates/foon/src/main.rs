@@ -72,6 +72,9 @@ pub enum External {
     Settings,
     /// The tray icon's or menu bar item's menu asked this.
     Tray(tray::Asked),
+    /// The person swept foon off the phone's list of open apps.
+    #[cfg(target_os = "android")]
+    Removed,
     /// Started for a ring that never came, or at login with calls or the menu bar item off since: foon goes.
     WokenIdle,
 }
@@ -194,6 +197,20 @@ fn print_interfaces() {
             if interface.up { "up" } else { "down" },
             if interface.can_send { can } else { cannot },
         );
+    }
+}
+
+#[cfg(target_os = "android")]
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+fn android_main(app: scramble_ui::mobile::AndroidApp) {
+    scramble_ui::mobile::start(app);
+    if let Some((vm, context)) = scramble_ui::mobile::java::pointers() {
+        // SAFETY: both live as long as the process.
+        unsafe { scramble_media::android::set_java(vm, context) };
+    }
+    if let Err(error) = main() {
+        eprintln!("foon: {error}");
     }
 }
 
@@ -363,7 +380,7 @@ fn main() -> iced::Result {
     *EXTERNAL_EVENTS
         .lock()
         .unwrap_or_else(PoisonError::into_inner) = Some(receiver);
-    #[cfg(unix)]
+    #[cfg(all(unix, not(target_os = "android")))]
     watch_signals();
 
     #[cfg(target_os = "linux")]
@@ -393,7 +410,7 @@ fn main() -> iced::Result {
         app::Foon::view,
     )
     .settings(iced::Settings {
-        fonts: font::files().collect(),
+        fonts: font::files().chain(scramble_ui::mobile::fonts()).collect(),
         default_font: font::TEXT,
         default_text_size: font::DEFAULT_SIZE.into(),
         antialiasing: true,
@@ -406,7 +423,7 @@ fn main() -> iced::Result {
 }
 
 /// SIGTERM, SIGINT and SIGHUP quit foon as closing it does, so a call under way ends on the other side too; a second one ends it at once.
-#[cfg(unix)]
+#[cfg(all(unix, not(target_os = "android")))]
 fn watch_signals() {
     use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
     let Ok(mut signals) = signal_hook::iterator::Signals::new([SIGTERM, SIGINT, SIGHUP]) else {

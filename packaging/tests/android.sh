@@ -1,0 +1,215 @@
+#!/bin/bash
+# Calls between foon in an emulator and foon on this computer, both ways, through a mailbox server here.
+# usage: android.sh APK FOON MAILBOX SHOTS
+set -euo pipefail
+
+usage="usage: android.sh APK FOON MAILBOX SHOTS"
+apk=${1:?$usage}
+foon=$(realpath "${2:?$usage}")
+mailbox=$(realpath "${3:?$usage}")
+mkdir -p "${4:?$usage}"
+shots=$(cd "$4" && pwd)
+image="system-images;android-${ANDROID_API:-35};google_apis;x86_64"
+bin="$ANDROID_HOME/cmdline-tools/latest/bin"
+adb="$ANDROID_HOME/platform-tools/adb"
+app=run.foon.dev
+activity=$app/tools.scramble.ui.ScrambleActivity
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+failed=0
+work=$(mktemp -d)
+
+printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools "$image" >/dev/null
+echo no | "$bin/avdmanager" create avd --force --name foon --package "$image" --device pixel_7
+"$ANDROID_HOME/emulator/emulator" -avd foon -no-window -no-audio -no-snapshot -no-boot-anim \
+    -camera-front emulated -camera-back emulated -gpu swiftshader_indirect >"$shots/emulator.txt" 2>&1 &
+started=($!)
+finish() {
+    timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
+    echo "the phone's log:"
+    grep -E 'RustStd|AndroidRuntime|DEBUG  | foon' "$shots/log.txt" | tail -n 150 || true
+    for log in "$work"/*.log; do
+        echo "$(basename "$log"):"
+        tail -n 40 "$log"
+        cp "$log" "$shots/"
+    done
+    kill "${started[@]}" 2>/dev/null || true
+}
+trap finish EXIT
+
+export DISPLAY=:97 XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data XDG_RUNTIME_DIR=$work/run
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+Xvfb "$DISPLAY" -screen 0 1280x800x24 >/dev/null 2>&1 &
+started+=($!)
+pulseaudio --exit-idle-time=-1 -n -L "module-native-protocol-unix auth-anonymous=1" \
+    -L "module-null-sink sink_name=quiet" >"$work/sound.log" 2>&1 &
+started+=($!)
+"$mailbox" --listen 127.0.0.1:8787 >"$work/mailbox.log" 2>&1 &
+started+=($!)
+cat >"$XDG_CONFIG_HOME/foon-dev.toml" <<END
+from-plaa = true
+call-name = "Desk"
+tray = false
+openh264 = true
+microphone = "pulseaudio:quiet.monitor"
+internet-service = "http://127.0.0.1:8787"
+stun = []
+END
+desk() {
+    env -u DBUS_SESSION_BUS_ADDRESS FOON_TEST_CAMERA="${FOON_TEST_CAMERA:-testsrc2=s=1280x720:r=30,realtime}" \
+        "$foon" "$@" >>"$work/desk.log" 2>&1 &
+    desk=$!
+    started+=("$desk")
+}
+desk --make-link "$work/link"
+
+timeout 300 "$adb" wait-for-device
+for _ in $(seq 150); do
+    [ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break
+    sleep 2
+done
+for _ in $(seq 60); do
+    "$adb" shell 'mkdir -p /sdcard/Download' 2>/dev/null && break
+    sleep 2
+done
+"$adb" install "$apk"
+"$adb" shell settings put global device_name "'Test phone'"
+
+fail() {
+    echo "FAILED: $1" >&2
+    failed=1
+}
+shot() { "$adb" exec-out screencap -p >"$shots/$1.png"; }
+hears() {
+    for _ in $(seq "${3:-20}"); do
+        if grep -qE "$2" <<<"$("$1")"; then
+            echo "ok: $2"
+            return
+        fi
+        sleep 1
+    done
+    shot "missing-$(tr -c 'A-Za-z0-9\n' - <<<"$2")"
+    fail "$1 did not say: $2"
+}
+computer() { cat "$work/desk.log"; }
+phone() { "$adb" logcat -d | tr -d '\r'; }
+choose() {
+    local spot left top right bottom
+    for _ in $(seq 15); do
+        "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+        spot=$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep -E "text=\"$1" | head -1 |
+            sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p') || true
+        if [ -n "$spot" ]; then
+            sleep 1
+            read -r left top right bottom <<<"$spot"
+            "$adb" shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
+            sleep 1
+            return
+        fi
+        sleep 1
+    done
+    fail "Android did not ask: $1"
+}
+density=$("$adb" shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1)
+bar() {
+    "$adb" shell dumpsys window | tr -d '\r' |
+        sed -n "s/.*type=$1 frame=\[[0-9]*,\([0-9]*\)\]\[[0-9]*,\([0-9]*\)\].*/\1 \2/p" |
+        awk '$2 > $1 { print $2 - $1; exit }'
+}
+# Points from the left and from under the clock, or from the bottom bar up where they are negative.
+tap() {
+    local y=$(($2 * density / 160))
+    if [ "$2" -lt 0 ]; then y=$((2400 - bottom + y)); else y=$((top + y)); fi
+    "$adb" shell input tap $(($1 * density / 160)) "$y"
+}
+
+"$adb" shell "run-as $app mkdir -p files/.config"
+"$adb" shell "run-as $app sh -c 'cat >files/.config/foon-dev.toml'" <<'END'
+from-plaa = true
+internet-service = "http://10.0.2.2:8787"
+stun = []
+END
+"$adb" shell am start -W -n "$activity"
+hears phone 'connected to this computer.s mailbox|foon.*fonts' 5 || true
+sleep 5
+top=$(bar statusBars)
+bottom=$(bar navigationBars)
+echo "bars: ${top:=100} and ${bottom:=63}, density $density"
+shot home
+
+echo "== the mirror asks for the camera"
+tap 336 36
+choose 'While using the app'
+choose 'Allow'
+sleep 6
+shot mirror
+"$adb" shell input keyevent KEYCODE_BACK
+sleep 1
+tap 376 36
+sleep 2
+shot settings
+"$adb" shell input keyevent KEYCODE_BACK
+
+echo "== a link calls the computer"
+hears computer 'wrote the link' 60
+hears computer 'connected to' 5
+"$adb" shell am start -W -a android.intent.action.VIEW -d "'$(cat "$work/link")'" -n "$activity" >/dev/null
+sleep 3
+shot link
+tap 354 132
+choose 'While using the app'
+hears computer 'in the call with Test phone'
+sleep 12
+tap 100 300
+sleep 1
+shot call
+"$adb" shell input keyevent KEYCODE_HOME
+sleep 5
+"$adb" shell dumpsys activity services "$app" | tr -d '\r' | grep -E 'isForeground|types' | head -3 || true
+"$adb" shell dumpsys activity services "$app" | grep -q 'isForeground=true' || fail "nothing keeps the call going"
+"$adb" shell cmd statusbar expand-notifications
+sleep 2
+shot notification
+"$adb" shell cmd statusbar collapse
+"$adb" shell am start -W -n "$activity" >/dev/null
+sleep 4
+tap 100 300
+sleep 1
+shot call-again
+"$adb" shell input keyevent KEYCODE_BACK
+sleep 2
+grep -q 'the call ended' "$work/desk.log" && fail "Back ended the call"
+"$adb" shell am start -W -n "$activity" >/dev/null
+sleep 2
+tap 100 300
+sleep 1
+tap 254 -52
+hears computer 'the call ended'
+hears phone 'the internet call sent [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures.* coded by MediaCodec, and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures'
+hears computer 'and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures'
+sleep 6
+shot after
+kill "$desk"
+sleep 1
+
+echo "== the computer calls the phone's link"
+tap 331 280
+sleep 4
+shot made
+kept=$("$adb" shell "run-as $app cat files/.config/foon-dev-links.json" | tr -d '\r')
+link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[-1].id)#\(.links[-1].secret)"' <<<"$kept")
+desk --call-link "$link" --hang-up-after 12
+sleep 6
+shot ringing
+tap 266 460
+hears computer 'in the call with Test phone.*' 10
+sleep 7
+shot answered
+sleep 10
+
+if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
+    fail "the phone's log has a crash"
+fi
+"$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
+exit "$failed"

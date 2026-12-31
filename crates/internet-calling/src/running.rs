@@ -12,7 +12,6 @@ use call_mailbox::{
     ToCaller, ToOwner, from_text, owner_path, to_text,
 };
 use rustls::ClientConfig;
-use rustls_platform_verifier::ConfigVerifierExt;
 
 use crate::calls::{Calls, Out};
 use crate::line::{self, Heard, Line, Service};
@@ -111,10 +110,7 @@ impl Running {
             )
         })?;
         let tls = if service.tls() {
-            let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-            Some(Arc::new(
-                ClientConfig::with_platform_verifier().map_err(io::Error::other)?,
-            ))
+            Some(crate::tls_config().map_err(io::Error::other)?)
         } else {
             None
         };

@@ -6,7 +6,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use iced::{Size, Task, window};
-use scramble_media::capture::{self, Camera};
+use scramble_media::capture::Camera;
 use scramble_media::coded::{Coding, EncodedCamera};
 use scramble_media::{LiveCodec, LiveItem, LivePicture, LiveVideo};
 use tslan_av_calling::Phase;
@@ -66,6 +66,7 @@ impl MirrorCamera {
     fn open(
         pick: impl FnOnce() -> Option<Camera> + Send + 'static,
         pictures: SyncSender<LiveItem>,
+        upright: bool,
     ) -> Self {
         let standing = Arc::new(Mutex::new(Standing::Opening));
         let (keep, kept) = channel();
@@ -74,7 +75,7 @@ impl MirrorCamera {
         let spawned = std::thread::Builder::new()
             .name("foon-mirror".into())
             .spawn(move || {
-                keep_open(pick, pictures, &told, &kept);
+                keep_open(pick, pictures, &told, &kept, upright);
                 // The camera is closed by now.
                 drop(closing);
             });
@@ -117,6 +118,7 @@ fn keep_open(
     pictures: SyncSender<LiveItem>,
     standing: &Arc<Mutex<Standing>>,
     kept: &Receiver<()>,
+    upright: bool,
 ) {
     let Some(camera) = pick() else {
         return tell(standing, Standing::Missing);
@@ -151,7 +153,12 @@ fn keep_open(
         let _ = pictures.try_send(LiveItem::Ready(frame));
         first();
     };
-    let (size, rate, bits) = PICTURES;
+    let ((width, height), rate, bits) = PICTURES;
+    let size = if upright {
+        (height, width)
+    } else {
+        (width, height)
+    };
     let opened =
         match EncodedCamera::open_showing(&camera, Coding::Mjpeg, size, rate, bits, coded, taken) {
             Ok(opened) => opened,
@@ -227,7 +234,15 @@ impl Foon {
             .chain(self.settings.camera.clone())
             .collect();
         let (pictures, waiting) = sync_channel(WAITING);
-        let camera = MirrorCamera::open(move || chosen(&wanted, capture::cameras()), pictures);
+        // Upright as a phone is held, and its camera's pictures with it.
+        let upright = self
+            .phone_size()
+            .is_some_and(|size| size.height > size.width);
+        let camera = MirrorCamera::open(
+            move || chosen(&wanted, super::internet::cameras()),
+            pictures,
+            upright,
+        );
         let pictures = LiveVideo::new(Box::new(move |timeout| {
             let picture = waiting.recv_timeout(timeout);
             if matches!(picture, Err(RecvTimeoutError::Disconnected)) {
@@ -321,7 +336,7 @@ mod tests {
     #[test]
     fn the_camera_shows_until_it_is_closed() {
         let (pictures, waiting) = sync_channel(WAITING);
-        let camera = MirrorCamera::open(test_picture, pictures);
+        let camera = MirrorCamera::open(test_picture, pictures, false);
         for _ in 0..5 {
             let picture = waiting.recv_timeout(Duration::from_secs(10)).unwrap();
             assert!(matches!(picture, LiveItem::Coded(picture) if picture.key));
@@ -340,7 +355,7 @@ mod tests {
     fn no_camera_and_one_that_fails_are_told_apart() {
         let stands = |pick: fn() -> Option<Camera>| {
             let (pictures, _waiting) = sync_channel(WAITING);
-            let camera = MirrorCamera::open(pick, pictures);
+            let camera = MirrorCamera::open(pick, pictures, false);
             let _ = camera.closed.recv_timeout(Duration::from_secs(10));
             camera.standing()
         };

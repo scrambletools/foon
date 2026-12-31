@@ -968,9 +968,28 @@ fn open_microphone(
     })
 }
 
-/// The camera named by its capture id, or the first the system lists.
+/// The cameras calls can send, on a phone those that face the person first.
+pub(crate) fn cameras() -> Vec<Camera> {
+    // For a development build's test call where there is no camera.
+    if !crate::paths::PRODUCTION
+        && let Ok(pictures) = std::env::var("FOON_TEST_CAMERA")
+    {
+        return vec![Camera {
+            input: "lavfi".to_owned(),
+            id: pictures,
+            name: "Test pictures".to_owned(),
+        }];
+    }
+    #[cfg_attr(not(target_os = "android"), allow(unused_mut))]
+    let mut cameras = scramble_media::capture::cameras();
+    #[cfg(target_os = "android")]
+    cameras.sort_by_key(|camera| !scramble_media::android::is_front(camera));
+    cameras
+}
+
+/// The camera named by its capture id, or the first listed.
 fn internet_camera(id: Option<&str>) -> Option<Camera> {
-    let cameras = scramble_media::capture::cameras();
+    let cameras = cameras();
     id.and_then(|id| cameras.iter().find(|camera| camera.id == id))
         .or(cameras.first())
         .cloned()
