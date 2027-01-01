@@ -79,6 +79,18 @@ for _ in $(seq 60); do
 done
 "$adb" logcat -G 16M
 "$adb" install "$apk"
+# The emulator's network sometimes stays away until its Wi-Fi starts again.
+reaches() { timeout 10 "$adb" shell ping -c 1 -W 2 10.0.2.2 >/dev/null 2>&1; }
+for try in $(seq 30); do
+    reaches && break
+    if [ $((try % 10)) = 0 ]; then
+        "$adb" shell svc wifi disable
+        sleep 2
+        "$adb" shell svc wifi enable
+    fi
+    sleep 2
+done
+reaches || echo "the phone does not reach this computer" >&2
 "$adb" shell settings put global device_name "'Test phone'"
 
 fail() {
