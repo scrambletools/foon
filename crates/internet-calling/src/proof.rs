@@ -1,7 +1,8 @@
 //! Proofs that a message comes from someone holding a link's secret, which the mailbox service never has.
 
-use aws_lc_rs::hmac;
 use call_mailbox::{CallId, Secret};
+
+use crate::hmac::{self, Hash};
 
 /// How far, in seconds, a proof's time may be from this computer's clock.
 pub(crate) const PROOF_AGE: u64 = 300;
@@ -41,18 +42,10 @@ fn signed(purpose: Purpose, call: CallId, name: &str, at: u64) -> Vec<u8> {
     data
 }
 
-fn key(secret: &Secret) -> hmac::Key {
-    hmac::Key::new(hmac::HMAC_SHA256, &secret.0)
-}
-
 /// The proof, made at `at` in seconds since 1970, that the sender of `name` for `call` holds `secret`.
 pub(crate) fn make(secret: &Secret, purpose: Purpose, call: CallId, name: &str, at: u64) -> String {
-    let tag = hmac::sign(&key(secret), &signed(purpose, call, name, at));
-    let hex: String = tag
-        .as_ref()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
+    let tag = hmac::sign(Hash::Sha256, &secret.0, &signed(purpose, call, name, at));
+    let hex: String = tag.iter().map(|byte| format!("{byte:02x}")).collect();
     format!("{at}.{hex}")
 }
 
@@ -81,7 +74,12 @@ pub(crate) fn check(
     let Some(tag) = tag else {
         return false;
     };
-    hmac::verify(&key(secret), &signed(purpose, call, name, at), &tag).is_ok()
+    hmac::verify(
+        Hash::Sha256,
+        &secret.0,
+        &signed(purpose, call, name, at),
+        &tag,
+    )
 }
 
 #[cfg(test)]

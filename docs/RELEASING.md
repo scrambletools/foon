@@ -319,6 +319,15 @@ Run by hand on a branch, the workflow builds an unsigned package to try,
 as the artifact `mac-app-store-unsigned`. If a package expired before it
 was uploaded, run the workflow by hand on the tag.
 
+To try foon on a real Mac before a release, run the workflow by hand on
+main with "testflight" ticked. It signs the package as a tag does, without
+a release, and marks it `TFInternalTestingOnly`, which keeps it from
+outside testers and from the store. The publishing repository uploads it,
+and Scramble Tools' own testers get it in the TestFlight app for 90 days.
+The run also asks for `ITSAppUsesNonExemptEncryption`: no if foon uses
+only encryption Apple exempts, such as macOS's own. That answer is the
+owner's. A package from a tag leaves it out, so App Store Connect asks.
+
 The store takes only an app in App Sandbox, so its version differs from
 the disk image's:
 
@@ -336,6 +345,12 @@ the disk image's:
   if a library with GPL parts, or any library but FFmpeg's, gets into the
   app, or if FFmpeg lacks a codec calls need: H.264 through VideoToolbox
   and Opus. x264 and x265 aren't among them.
+- Its encryption is all Apple's, so the App Store asks for no document
+  about it: calls use CryptoKit and CommonCrypto through str0m's
+  `apple-crypto`, secure connections use Secure Transport through
+  scramble-tls, and FFmpeg is built by scramble-media's `apple/ffmpeg.sh`.
+  scramble-media's `apple/check-encryption.sh` stops the build if another
+  cipher gets in. ChaCha20 stays, for random numbers alone.
 - Its settings are its own, in `~/Library/Containers/run.foon`.
 
 A tag signs with these secrets, and makes no package until all are set:

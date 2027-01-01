@@ -6,8 +6,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
-use rustls::pki_types::ServerName;
-use rustls::{ClientConnection, StreamOwned};
+use scramble_tls::Trust;
 use sha2::{Digest, Sha256};
 
 /// Where Cisco serves its builds.
@@ -122,7 +121,6 @@ fn hex(bytes: &[u8]) -> String {
 
 /// The body Cisco's server gives for `path`.
 fn get(path: &str) -> io::Result<Vec<u8>> {
-    let config = internet_calling::tls_config().map_err(io::Error::other)?;
     let mut tcp = None;
     let mut failed = io::Error::other(format!("{HOST} has no address"));
     for address in (HOST, 443).to_socket_addrs()? {
@@ -137,9 +135,7 @@ fn get(path: &str) -> io::Result<Vec<u8>> {
     let tcp = tcp.ok_or(failed)?;
     tcp.set_read_timeout(Some(WAIT))?;
     tcp.set_write_timeout(Some(WAIT))?;
-    let name = ServerName::try_from(HOST).map_err(io::Error::other)?;
-    let connection = ClientConnection::new(config, name).map_err(io::Error::other)?;
-    let mut stream = StreamOwned::new(connection, tcp);
+    let mut stream = scramble_tls::connect(HOST, tcp, Trust::System)?;
     // HTTP/1.0, so the body comes whole and ends as the server closes.
     write!(
         stream,

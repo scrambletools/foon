@@ -30,7 +30,7 @@ dependencies = [
 [[package]]
 name = "accesskit_android"
 version = "0.10.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "accesskit",
  "accesskit_consumer",
@@ -636,6 +636,12 @@ checksum = "fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6"
 
 [[package]]
 name = "base64"
+version = "0.21.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d297deb1925b89f2ccc13d7635fa0714f12c87adce1c75356b39ca9b7178567"
+
+[[package]]
+name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
@@ -849,7 +855,7 @@ dependencies = [
 name = "call-mailbox"
 version = "1.0.0"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "p256",
  "serde",
  "serde_json",
@@ -1300,7 +1306,7 @@ checksum = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"
 [[package]]
 name = "cryoglyph"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "cosmic-text",
  "etagere",
@@ -1951,10 +1957,10 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "pipewire",
  "rust-embed",
- "rustls",
  "scramble-media",
  "scramble-media-view",
  "scramble-system",
+ "scramble-tls",
  "scramble-ui",
  "serde",
  "sha2 0.11.3",
@@ -2537,7 +2543,7 @@ dependencies = [
 [[package]]
 name = "iced_graphics"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2610,7 +2616,7 @@ dependencies = [
 [[package]]
 name = "iced_wgpu"
 version = "0.14.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "bitflags 2.13.2",
  "bytemuck",
@@ -2629,7 +2635,7 @@ dependencies = [
 [[package]]
 name = "iced_widget"
 version = "0.14.2"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "iced_renderer",
  "log",
@@ -2643,7 +2649,7 @@ dependencies = [
 [[package]]
 name = "iced_winit"
 version = "0.14.1"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -2706,11 +2712,11 @@ dependencies = [
  "md5",
  "rcgen",
  "rustls",
- "rustls-native-certs",
- "rustls-platform-verifier",
+ "scramble-tls",
  "serde",
  "serde_json",
  "str0m",
+ "str0m-aws-lc-rs",
  "tungstenite",
 ]
 
@@ -4832,7 +4838,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=c9cb42bdd167bbe8c93b2163150067853aaf5a6b#c9cb42bdd167bbe8c93b2163150067853aaf5a6b"
+source = "git+https://github.com/scrambletools/scramble-media?rev=0459ab6b78e6028403c7820f93f2374f78d4d1b8#0459ab6b78e6028403c7820f93f2374f78d4d1b8"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -4860,7 +4866,7 @@ dependencies = [
 [[package]]
 name = "scramble-media-view"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=c9cb42bdd167bbe8c93b2163150067853aaf5a6b#c9cb42bdd167bbe8c93b2163150067853aaf5a6b"
+source = "git+https://github.com/scrambletools/scramble-media?rev=0459ab6b78e6028403c7820f93f2374f78d4d1b8#0459ab6b78e6028403c7820f93f2374f78d4d1b8"
 dependencies = [
  "iced",
  "metal",
@@ -4870,7 +4876,7 @@ dependencies = [
 [[package]]
 name = "scramble-spoken"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "iced_core",
 ]
@@ -4878,7 +4884,7 @@ dependencies = [
 [[package]]
 name = "scramble-system"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "ashpd",
  "block2 0.6.2",
@@ -4906,7 +4912,7 @@ dependencies = [
 [[package]]
 name = "scramble-tls"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "core-foundation 0.10.1",
  "rustls",
@@ -4919,7 +4925,7 @@ dependencies = [
 [[package]]
 name = "scramble-ui"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "block2 0.6.2",
  "dispatch2",
@@ -4950,7 +4956,7 @@ dependencies = [
 [[package]]
 name = "scramble-update"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "ed25519-dalek",
  "fluent-bundle",
@@ -5295,7 +5301,7 @@ dependencies = [
 [[package]]
 name = "smithay-clipboard"
 version = "0.7.3"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "libc",
  "smithay-client-toolkit 0.20.0",
@@ -5467,11 +5473,33 @@ dependencies = [
  "is",
  "sctp-proto",
  "serde",
+ "str0m-apple-crypto",
  "str0m-aws-lc-rs",
  "str0m-proto",
  "subtle",
  "time",
  "tracing",
+]
+
+[[package]]
+name = "str0m-apple-crypto"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "45f06db67d575095d9c87d152e8b45c85e13ab4a21e2132e494d294eaa11bad4"
+dependencies = [
+ "core-foundation 0.10.1",
+ "der",
+ "dimpl",
+ "pkcs8",
+ "sec1",
+ "security-framework",
+ "sha2 0.11.3",
+ "spki",
+ "str0m-proto",
+ "subtle",
+ "swift-rs",
+ "time",
+ "x509-cert",
 ]
 
 [[package]]
@@ -5533,6 +5561,17 @@ dependencies = [
  "skrifa 0.44.0",
  "yazi",
  "zeno",
+]
+
+[[package]]
+name = "swift-rs"
+version = "1.0.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cefd87076fd385308ee4aff597256c902f1fbb4d031de1558efc12f8ffefadd9"
+dependencies = [
+ "base64 0.21.7",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -6036,7 +6075,7 @@ version = "3.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d14ef2a0a9a4a8ae4425f87bf7e33a29dcbb7ccfa382d5becaae62dca7e588a4"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "der",
  "log",
  "native-tls",
@@ -6054,7 +6093,7 @@ version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cab9375d563e483ef4fa1268fbd7c0fefc0e39598920872e1e7eff4f05210b57"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "http",
  "httparse",
  "log",
@@ -6892,7 +6931,7 @@ checksum = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"
 [[package]]
 name = "winit"
 version = "0.30.13"
-source = "git+https://github.com/scrambletools/scramble-ui?rev=f2ec89d8f4f58cd084ac34bc6889c2da853ba427#f2ec89d8f4f58cd084ac34bc6889c2da853ba427"
+source = "git+https://github.com/scrambletools/scramble-ui?rev=3bb6f8e886687b89220a9b517ed68f87214b33b3#3bb6f8e886687b89220a9b517ed68f87214b33b3"
 dependencies = [
  "ahash",
  "android-activity",

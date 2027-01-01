@@ -39,7 +39,7 @@ i18n-embed-fl = "0.10"
 internet-calling.workspace = true
 rust-embed = { version = "8", features = ["debug-embed"] }
 # Downloads Cisco's OpenH264 over HTTPS and checks it against Cisco's hash, as internet-calling reaches the mailbox.
-rustls = "0.23"
+scramble-tls.workspace = true
 sha2 = "0.11"
 scramble-media.workspace = true
 scramble-media-view.workspace = true

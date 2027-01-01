@@ -3,9 +3,9 @@
 use std::net::{IpAddr, SocketAddr, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
-use aws_lc_rs::hmac;
 use call_mailbox::Relay;
 
+use crate::hmac::{self, Hash};
 use crate::stun;
 
 const MAGIC_COOKIE: u32 = 0x2112_A442;
@@ -637,11 +637,8 @@ impl Writer {
         if let Some(key) = key {
             // The length signed counts the MESSAGE-INTEGRITY attribute that follows.
             self.set_length(self.bytes.len() - HEADER + 24);
-            let tag = hmac::sign(
-                &hmac::Key::new(hmac::HMAC_SHA1_FOR_LEGACY_USE_ONLY, key),
-                &self.bytes,
-            );
-            self.attribute(MESSAGE_INTEGRITY, tag.as_ref());
+            let tag = hmac::sign(Hash::Sha1, key, &self.bytes);
+            self.attribute(MESSAGE_INTEGRITY, &tag);
         }
         self.set_length(self.bytes.len() - HEADER);
         self.bytes
@@ -715,12 +712,7 @@ impl<'a> Message<'a> {
         let mut signed = self.packet[..at].to_vec();
         let length = u16::try_from(at - HEADER + 24).unwrap_or(u16::MAX);
         signed[2..4].copy_from_slice(&length.to_be_bytes());
-        hmac::verify(
-            &hmac::Key::new(hmac::HMAC_SHA1_FOR_LEGACY_USE_ONLY, key),
-            &signed,
-            tag,
-        )
-        .is_ok()
+        hmac::verify(Hash::Sha1, key, &signed, tag)
     }
 }
 

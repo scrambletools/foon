@@ -109,8 +109,8 @@ static REDRAW_ASKED: AtomicBool = AtomicBool::new(false);
 
 /// Draws every window again soon, from any thread, as a live picture is ready.
 pub fn redraw() {
-    if !REDRAW_ASKED.swap(true, Ordering::AcqRel)
-        && let Some(sender) = REDRAW_SENDER.get()
+    if let Some(sender) = REDRAW_SENDER.get()
+        && !REDRAW_ASKED.swap(true, Ordering::AcqRel)
     {
         let _ = sender.unbounded_send(());
     }
@@ -470,5 +470,20 @@ fn attach_console() {
     // SAFETY: takes no pointers, and fails harmlessly with no parent console or one already attached.
     unsafe {
         AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use iced::futures::FutureExt;
+
+    #[test]
+    fn a_redraw_asked_before_the_start_holds_up_none_after() {
+        redraw();
+        let mut drawn = iced_runtime::task::into_stream(redraws::<()>()).unwrap();
+        redraw();
+        let polls = std::iter::repeat_with(|| drawn.next().now_or_never().flatten());
+        assert!(polls.take(3).any(|action| action.is_some()));
     }
 }

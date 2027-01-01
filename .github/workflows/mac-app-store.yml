@@ -4,6 +4,16 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      testflight:
+        description: Sign it for a TestFlight trial by our own testers. Only on main.
+        type: boolean
+        default: false
+      encryption:
+        description: For TestFlight. Whether the build uses encryption that isn't exempt, as the owner answers Apple.
+        type: choice
+        options: [undecided, 'no', 'yes']
+        default: undecided
 
 permissions:
   contents: read
@@ -25,11 +35,24 @@ jobs:
           P12: ${{ secrets.APP_STORE_P12 }}
           P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
           PROFILE: ${{ secrets.APP_STORE_PROFILE }}
+          TESTFLIGHT: ${{ inputs.testflight || false }}
+          ENCRYPTION: ${{ inputs.encryption }}
         run: |
           build=true sign=false
-          if [ "$GITHUB_REF_TYPE" = tag ]; then
+          if [ "$TESTFLIGHT" = true ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::A TestFlight trial is built on main" >&2
+            exit 1
+          fi
+          if [ "$TESTFLIGHT" = true ] && [ "$ENCRYPTION" = undecided ]; then
+            echo "::error::A TestFlight trial needs the owner's answer on encryption" >&2
+            exit 1
+          fi
+          if [ "$GITHUB_REF_TYPE" = tag ] || [ "$TESTFLIGHT" = true ]; then
             if [ -n "$P12" ] && [ -n "$P12_PASSWORD" ] && [ -n "$PROFILE" ]; then
               sign=true
+            elif [ "$TESTFLIGHT" = true ]; then
+              echo "::error::The Mac App Store's signing secrets aren't all set; see docs/RELEASING.md" >&2
+              exit 1
             else
               build=false
               echo "::notice::The Mac App Store's signing secrets aren't all set, so no package is made; see docs/RELEASING.md"
@@ -44,6 +67,8 @@ jobs:
     environment: release
     env:
       SIGN: ${{ needs.ready.outputs.sign }}
+      TESTFLIGHT_ONLY: ${{ inputs.testflight || false }}
+      OTHER_ENCRYPTION: ${{ inputs.testflight && inputs.encryption || '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Version
@@ -69,7 +94,7 @@ jobs:
           path: |
             dist/ffmpeg-arm64
             dist/ffmpeg-x86_64
-          key: app-store-ffmpeg-${{ hashFiles('packaging/macos/app-store-ffmpeg.sh') }}
+          key: app-store-ffmpeg-${{ hashFiles('packaging/macos/app-store-ffmpeg.sh', 'Cargo.toml') }}
       - name: libclang for bindgen
         run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
       - if: env.SIGN == 'true'

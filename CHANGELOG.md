@@ -20,9 +20,12 @@
 - For Debian, Ubuntu and Fedora there is one download for each system,
   with foon, avb-endpointd and gptpd in it and a script that installs
   them. It keeps an avb-endpointd or gptpd that is already newer.
+- On a Mac, calls and secure connections use macOS's own encryption.
 
 ### Fixed
 
+- foon in Malay reads from left to right. It was mirrored as if
+  Malay were written in Arabic letters.
 - A new link for a day says that it ends in 24 hours, not 25.
 - On Linux, foon stopped as it started where Mesa's software Vulkan
   driver draws it on a processor without half-precision floats, as on
