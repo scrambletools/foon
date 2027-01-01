@@ -89,6 +89,11 @@ class PushAddress private constructor(private val context: Context, private val 
             PushAddress(context.applicationContext, request).ask()
         }
 
+        @JvmStatic
+        fun forget(context: Context) {
+            context.getSharedPreferences("push", Context.MODE_PRIVATE).edit().clear().commit()
+        }
+
         /** A random name, as Google keeps one address for each name, even across phones. */
         private fun name(context: Context, key: String): String {
             val kept = context.getSharedPreferences("push", Context.MODE_PRIVATE)

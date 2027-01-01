@@ -20,6 +20,8 @@ mod platform {
 
     pub fn register(_key: &str) {}
 
+    pub fn forget() {}
+
     pub fn rings_here() -> bool {
         true
     }

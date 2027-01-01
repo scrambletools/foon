@@ -155,6 +155,21 @@ pub fn register(key: &str) {
     });
 }
 
+/// Forgets the name this phone's token goes by, so that the next one asked for is new.
+pub fn forget() {
+    eprintln!("foon: Google's push service gave this phone up, so it asks anew");
+    with_context(|env, context| {
+        let class = java::class(env, context, ADDRESSES)?;
+        env.call_static_method(
+            class,
+            "forget",
+            "(Landroid/content/Context;)V",
+            &[JValue::Object(context)],
+        )?;
+        Ok(())
+    });
+}
+
 /// Whether foon rings itself: while it shows, and the phone is not silenced.
 pub fn rings_here() -> bool {
     const NORMAL: i32 = 2;
@@ -282,6 +297,12 @@ extern "system" fn Java_run_foon_RingService_words(
 #[allow(unsafe_code)]
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_foon_RingService_woken(_: JNIEnv, _: JObject) {
+    std::thread::spawn(woken);
+}
+
+#[allow(unsafe_code)]
+#[unsafe(no_mangle)]
+extern "system" fn Java_run_foon_PushReceiver_heard(_: JNIEnv, _: JObject) {
     std::thread::spawn(woken);
 }
 

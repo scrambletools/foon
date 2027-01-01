@@ -363,7 +363,7 @@ fn asleep() -> Mailbox {
     let mut mailbox = ready();
     assert_eq!(
         mailbox.from_owner(wake_by(Some(TOKEN)), NOW, || LINK),
-        vec![Effect::Store]
+        vec![Effect::Store, Effect::Wake(TOKEN.into())]
     );
     mailbox.owner_left();
     mailbox
@@ -461,6 +461,21 @@ fn a_token_that_is_no_more_goes_with_the_ring_that_waits_for_it() {
         ]
     );
     assert_eq!(mailbox.knock(LINK, NOW), Err(Refusal::Away));
+}
+
+#[test]
+fn a_phone_hears_that_its_token_is_no_more() {
+    let gone = vec![Effect::ToOwner(ToOwner::WakeGone)];
+    let mut mailbox = asleep();
+    mailbox.cannot_wake(TOKEN);
+    let mut mailbox = Mailbox::restore(mailbox.stored().clone(), true, None);
+    assert_eq!(mailbox.from_owner(wake_by(Some(TOKEN)), NOW, || LINK), gone);
+    assert_eq!(mailbox.stored().wake, None);
+    assert_eq!(
+        mailbox.from_owner(wake_by(Some("another")), NOW, || LINK),
+        vec![Effect::Store, Effect::Wake("another".into())]
+    );
+    assert_eq!(mailbox.cannot_wake("another")[1..], gone);
 }
 
 #[test]

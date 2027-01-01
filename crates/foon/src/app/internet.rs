@@ -77,6 +77,9 @@ impl Lasting {
     }
 }
 
+/// How many new tokens foon gets in a run for those the push service gave up.
+const WAKES_GONE_MOST: u32 = 3;
+
 /// What the home window's internet part asks.
 #[derive(Debug, Clone)]
 pub enum LinkAction {
@@ -611,6 +614,12 @@ impl Foon {
             let earlier = std::mem::replace(&mut internet.snapshot, internet.calling.snapshot());
             wakes = earlier.wake_key != internet.snapshot.wake_key
                 || earlier.links.len() != internet.snapshot.links.len();
+            let gone = internet.snapshot.wakes_gone;
+            if gone != earlier.wakes_gone && gone <= WAKES_GONE_MOST {
+                waking::forget();
+                internet.registered = None;
+                wakes = true;
+            }
             let copied = self.link_form.copied;
             if !internet
                 .snapshot

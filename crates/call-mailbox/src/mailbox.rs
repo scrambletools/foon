@@ -18,6 +18,9 @@ pub struct Stored {
     /// What the owner's phone is woken by for a ring.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wake: Option<String>,
+    /// The token the push service last said is no more, which the owner's phone may still think good.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gone: Option<String>,
 }
 
 /// How the caller's connection stands, which its host keeps with the connection.
@@ -103,6 +106,7 @@ impl Mailbox {
                 key: key.hash(),
                 links: Vec::new(),
                 wake: None,
+                gone: None,
             },
             false,
             None,
@@ -242,14 +246,16 @@ impl Mailbox {
         ]
     }
 
-    /// The push service no longer knows `token`: it goes, and so does a ring that only waits for it.
+    /// The push service no longer knows `token`: it goes, and so does a ring that only waits for it, and the owner is to get another.
     pub fn cannot_wake(&mut self, token: &str) -> Vec<Effect> {
         if self.stored.wake.as_deref() != Some(token) {
             return Vec::new();
         }
-        self.stored.wake = None;
+        self.stored.gone = self.stored.wake.take();
         let mut effects = vec![Effect::Store];
-        if !self.owner && matches!(self.caller, Some(Caller::Waking(_))) {
+        if self.owner {
+            effects.push(Effect::ToOwner(ToOwner::WakeGone));
+        } else if matches!(self.caller, Some(Caller::Waking(_))) {
             effects.extend(self.away());
         }
         effects
@@ -344,8 +350,13 @@ impl Mailbox {
                 {
                     return Vec::new();
                 }
-                self.stored.wake = token;
-                vec![Effect::Store]
+                if token.is_some() && token == self.stored.gone {
+                    return vec![Effect::ToOwner(ToOwner::WakeGone)];
+                }
+                self.stored.wake.clone_from(&token);
+                // Tried at once, so that one that never worked is replaced before a ring needs it.
+                let tried = token.map(Effect::Wake);
+                std::iter::once(Effect::Store).chain(tried).collect()
             }
         }
     }

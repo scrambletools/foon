@@ -21,10 +21,12 @@ class FoonActivity : ScrambleActivity() {
 
     override fun onStart() {
         super.onStart()
+        shown = true
         shows(true)
     }
 
     override fun onStop() {
+        shown = false
         shows(false)
         super.onStop()
     }
@@ -44,6 +46,10 @@ class FoonActivity : ScrambleActivity() {
     private external fun accepted()
 
     companion object {
+        @Volatile
+        var shown = false
+            private set
+
         const val RUNG = "rung"
         const val ACCEPT = "accept"
 

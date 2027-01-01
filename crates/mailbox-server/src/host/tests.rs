@@ -228,6 +228,7 @@ fn a_ring_wakes_a_phone_that_left_its_token() {
         1,
         &to_text(&FromOwner::WakeBy { token }),
     );
+    assert_eq!(woken.try_recv(), Ok((MAILBOX, "token".into())));
     hosts.leave(MAILBOX, Role::Owner, 1);
 
     let ring = to_text(&FromCaller::Ring {

@@ -12,6 +12,10 @@ class PushReceiver : BroadcastReceiver() {
         // Google's own library answers so.
         if (isOrderedBroadcast) resultCode = Activity.RESULT_OK
         when {
+            action.equals(PUSHED) && FoonActivity.shown -> {
+                System.loadLibrary("foon_android")
+                heard()
+            }
             action.equals(PUSHED) -> RingService.wake(context)
             action.equals(DECLINE) -> {
                 System.loadLibrary("foon_android")
@@ -20,6 +24,7 @@ class PushReceiver : BroadcastReceiver() {
         }
     }
 
+    private external fun heard()
     private external fun declined()
 
     companion object {

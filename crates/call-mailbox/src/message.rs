@@ -151,6 +151,8 @@ pub enum ToOwner {
     WakeKey {
         key: Option<String>,
     },
+    /// The token left is no more: the phone's app is to get another.
+    WakeGone,
 }
 
 /// From an app that opened a link to the mailbox.
