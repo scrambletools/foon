@@ -601,11 +601,13 @@ impl Foon {
         }
     }
 
-    /// Rings while a call rings here. The ring ends before a call's microphone opens, as an iPhone's audio can hang where one stops while the other starts.
-    pub(crate) fn follow_ring(&mut self) {
+    /// Follows the call as avb-media or the internet calls say it stands: its window opens as
+    /// a call starts and closes a while after it ends, and the ring
+    /// sounds while it rings here.
+    pub(crate) fn follow_call(&mut self) -> Task<Message> {
+        let call = self.shown_call();
         // The caller's own sound takes the ring's place once its preview runs.
-        let ringing = self
-            .shown_call()
+        let ringing = call
             .as_ref()
             .is_some_and(|call| call.phase == Phase::Incoming)
             && !self.previewing()
@@ -620,14 +622,6 @@ impl Foon {
                 self.settings.ring_tone(),
             ));
         }
-    }
-
-    /// Follows the call as avb-media or the internet calls say it stands: its window opens as
-    /// a call starts and closes a while after it ends, and the ring
-    /// sounds while it rings here.
-    pub(crate) fn follow_call(&mut self) -> Task<Message> {
-        let call = self.shown_call();
-        self.follow_ring();
         let shown = self.call_window();
         let Some(call) = call else {
             return match shown {

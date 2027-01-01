@@ -639,7 +639,6 @@ impl Foon {
         if wakes {
             self.follow_wake_key();
         }
-        self.follow_ring();
         self.follow_internet_sides();
         let follow = self.follow_call();
         if waking::accepted() && rings {
