@@ -73,6 +73,11 @@ jobs:
         with:
           name: foon-${{ matrix.abi }}
           path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-${{ matrix.abi }}
+          path: ~/ffmpeg/${{ matrix.abi }}
+          retention-days: 1
 
   package:
     needs: build
@@ -87,23 +92,20 @@ jobs:
         with:
           targets: aarch64-linux-android,x86_64-linux-android
       - name: NDK
-        id: ndk
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
             "ndk;28.2.13676358" "platforms;android-36" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
-          media=$(packaging/android/kit.sh scramble-media)
-          echo "version=$(cat "$media"/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v4
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libclang-dev
+      - uses: actions/download-artifact@v4
         with:
-          path: ~/ffmpeg
-          key: ffmpeg-android-arm64-v8a-${{ steps.ndk.outputs.version }}
-          fail-on-cache-miss: true
-      - uses: actions/cache/restore@v4
+          name: ffmpeg-arm64-v8a
+          path: ffmpeg/arm64-v8a
+      - uses: actions/download-artifact@v4
         with:
-          path: ~/ffmpeg
-          key: ffmpeg-android-x86_64-${{ steps.ndk.outputs.version }}
-          fail-on-cache-miss: true
+          name: ffmpeg-x86_64
+          path: ffmpeg/x86_64
       - uses: Swatinem/rust-cache@v2
         with:
           cache-on-failure: true
@@ -112,7 +114,7 @@ jobs:
           gradle-version: "8.14.3"
       - name: Package for Google Play, unsigned
         run: |
-          packaging/android/build.sh aab ~/ffmpeg arm64-v8a x86_64
+          packaging/android/build.sh aab ffmpeg arm64-v8a x86_64
           mkdir -p dist
           cp packaging/android/app/build/outputs/bundle/release/*.aab dist/foon.aab
           sha256sum dist/foon.aab
