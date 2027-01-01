@@ -101,7 +101,7 @@ calling=$!
 echo "== $SECONDS s: both call, the iPhone first"
 TEST_RUNNER_SHOTS=$shots TEST_RUNNER_CAMERA=$camera TEST_RUNNER_LINK=$(sed 's/^https:/foon:/' "$work/link") \
     xcodebuild test-without-building -project "$work/ui/Calls.xcodeproj" -scheme Calls \
-    -destination "id=$iphone" -derivedDataPath "$work/calls" >"$shots/test.log" 2>&1 || fail "the test"
+    -only-testing:Calls/Calls -destination "id=$iphone" -derivedDataPath "$work/calls" >"$shots/test.log" 2>&1 || fail "the test"
 grep -E "error:|Test Case.*(passed|failed)" "$shots/test.log" | cut -c1-4000 || true
 kill "$looking" "$calling" 2>/dev/null || true
 carried='sent [0-9]+ sound frames and [1-9][0-9]+ pictures.*, and brought [0-9]+ sound frames and [1-9][0-9]+ pictures'
@@ -121,6 +121,14 @@ if [ "$failed" = 0 ]; then
     done
     xcrun simctl spawn "$iphone" launchctl list | grep -q "$id" || fail "foon ended with the call screen"
 fi
+
+echo "== $SECONDS s: a name typed on the iPad"
+foon "$ipad" ipad-typing
+TEST_RUNNER_SHOTS=$shots xcodebuild test-without-building -project "$work/ui/Calls.xcodeproj" -scheme Calls \
+    -only-testing:Calls/Typing -destination "id=$ipad" -derivedDataPath "$work/calls" >"$shots/typing.log" 2>&1 || fail "the test that types"
+kept="$(xcrun simctl get_app_container "$ipad" "$id" data)/Library/Application Support/foon-dev/foon-dev.toml"
+grep '^call-name' "$kept" || true
+grep -Eq '^call-name = .*XY' "$kept" || fail "the iPad did not keep the name typed"
 
 [ "$failed" = 0 ] || xcrun simctl spawn "$iphone" log show --last 15m --style compact --predicate \
     'process == "foon" OR process == "callservicesd" OR eventMessage CONTAINS "run.foon.dev"' >"$shots/iphone-system.log" 2>&1 || true

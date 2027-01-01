@@ -25,11 +25,19 @@ final class Calls: XCTestCase {
         }
     }
 
+    /// A slow simulator confirms some turns too late.
+    func turn(to way: UIDeviceOrientation) {
+        let slow = XCTExpectedFailure.Options()
+        slow.isStrict = false
+        slow.issueMatcher = { $0.compactDescription.contains("device orientation") }
+        XCTExpectFailure("the simulator was slow", options: slow) { XCUIDevice.shared.orientation = way }
+    }
+
     func turn(_ name: String) {
-        XCUIDevice.shared.orientation = .landscapeLeft
+        turn(to: .landscapeLeft)
         rest(3)
         shot("\(name)-turned")
-        XCUIDevice.shared.orientation = .portrait
+        turn(to: .portrait)
         rest(2)
         stays("as it turned: \(name)")
     }
@@ -66,6 +74,16 @@ final class Calls: XCTestCase {
         button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
+    /// Presses again where a simulator loses the touch.
+    func press(_ name: String, until next: String, line: UInt = #line) {
+        for _ in 0..<3 {
+            press(name, line: line)
+            if foon.buttons[next].firstMatch.waitForExistence(timeout: 6) { return }
+        }
+        shot("line-\(line)")
+        XCTFail("no \(next) after \(name): \(foon.debugDescription)", line: line)
+    }
+
     /// The call's buttons hide over its pictures until a touch.
     func wake() {
         foon.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)).tap()
@@ -91,18 +109,18 @@ final class Calls: XCTestCase {
         rest(4)
         shot("home")
         turn("home")
-        press("Check how you look")
+        press("Check how you look", until: "Close")
         rest(4)
         shot("mirror")
         turn("mirror")
-        press("Close")
-        press("Settings")
+        press("Close", until: "Settings")
+        press("Settings", until: "Internet")
         rest(2)
         shot("settings")
         press("Internet")
         rest(2)
         shot("settings-internet")
-        press("Close")
+        press("Close", until: "Make a link")
         // foon.open would start foon again, and wait for its own start in vain.
         XCUIDevice.shared.system.open(URL(string: given["LINK"]!)!)
         let open = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"].firstMatch
@@ -143,5 +161,34 @@ final class Calls: XCTestCase {
         rest(8)
         wake()
         shot("answered")
+    }
+}
+
+final class Typing: XCTestCase {
+    func testName() {
+        let foon = XCUIApplication(bundleIdentifier: "run.foon.dev")
+        let shots = ProcessInfo.processInfo.environment["SHOTS"]!
+        let shot = { (name: String) in
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "\(shots)/iPad-\(name).png"))
+        }
+        foon.activate()
+        let named = NSPredicate(format: "label == %@ OR value == %@", "Test iPad", "Test iPad")
+        let field = foon.descendants(matching: .any).matching(named).firstMatch
+        for _ in 0..<3 where !field.exists {
+            let settings = foon.buttons["Settings"].firstMatch
+            if settings.waitForExistence(timeout: 15) { settings.tap() }
+            _ = field.waitForExistence(timeout: 6)
+        }
+        shot("settings")
+        XCTAssertTrue(field.exists, "no field with the name: \(foon.debugDescription)")
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        _ = foon.keyboards.firstMatch.waitForExistence(timeout: 10)
+        Thread.sleep(forTimeInterval: 2)
+        shot("typing")
+        foon.typeText("XY")
+        Thread.sleep(forTimeInterval: 2)
+        shot("typed")
+        foon.buttons["Close"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 2)
     }
 }

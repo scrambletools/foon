@@ -92,7 +92,7 @@ jobs:
             echo "shot $(basename "$shot" .png) $(base64 -i "$shot.jpg" | tr -d '\n')"
           done
           tail -n 60 shots/*.log
-          for file in shots/*.ips shots/test.log shots/iphone-system.log; do
+          for file in shots/*.ips shots/test.log shots/typing.log shots/iphone-system.log; do
             echo "file $(basename "$file") $(tail -c 20000000 "$file" | gzip -9 | base64 | tr -d '\n')"
           done
 
