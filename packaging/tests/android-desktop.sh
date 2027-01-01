@@ -64,6 +64,7 @@ sleep 2
 shot desktop-entered
 choose 'While using the app'
 choose 'While using the app'
+choose Allow
 hears computer 'in the call with'
 sleep 10
 shot desktop-call
