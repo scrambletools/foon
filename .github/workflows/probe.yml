@@ -1,0 +1,37 @@
+name: Probe
+on:
+  push:
+    branches: [push-probe]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  typing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { device: pixel_7, kind: google_apis_playstore }
+          - { device: pixel_tablet, kind: google_apis }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: foon-x86_64, run-id: 53154325510, github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: computer, run-id: 53154325510, github-token: "${{ github.token }}", path: computer }
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers \
+            libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9
+      - run: |
+          sudo chmod 666 /dev/kvm
+          chmod +x computer/*
+          packaging/tests/android-typing.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots ${{ matrix.device }} "system-images;android-35;${{ matrix.kind }};x86_64"
+      - if: always()
+        run: |
+          shopt -s nullglob
+          for shot in shots/*.png; do
+            echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf scale=-2:900 -q:v 2 -f mjpeg - | base64 -w0)"
+          done
