@@ -319,6 +319,14 @@ Run by hand on a branch, the workflow builds an unsigned package to try,
 as the artifact `mac-app-store-unsigned`. If a package expired before it
 was uploaded, run the workflow by hand on the tag.
 
+To try foon on a real Mac before a release, run the workflow by hand on
+main with "testflight" ticked. It signs the package as a tag does, without
+a release, and marks it `TFInternalTestingOnly`, which keeps it from
+outside testers and from the store. The publishing repository uploads it,
+and Scramble Tools' own testers get it in the TestFlight app for 90 days.
+`Info.plist` doesn't say which encryption foon uses, so App Store Connect
+asks about it for each build before anyone can test.
+
 The store takes only an app in App Sandbox, so its version differs from
 the disk image's:
 

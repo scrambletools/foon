@@ -110,6 +110,9 @@ cat >"$app/Contents/Info.plist" <<PLIST
 </dict>
 </plist>
 PLIST
+if [ "${TESTFLIGHT_ONLY:-false}" = true ]; then
+    plutil -insert TFInternalTestingOnly -bool YES "$app/Contents/Info.plist"
+fi
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 
 entitlements=$(mktemp -d)/foon.entitlements
