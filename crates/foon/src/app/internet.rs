@@ -1035,14 +1035,9 @@ pub(crate) fn cameras() -> Vec<Camera> {
             name: "Test pictures".to_owned(),
         }];
     }
-    #[cfg_attr(not(any(target_os = "android", target_os = "ios")), allow(unused_mut))]
     let mut cameras = scramble_media::capture::cameras();
-    #[cfg(target_os = "android")]
-    cameras.sort_by_key(|camera| !scramble_media::android::is_front(camera));
-    #[cfg(target_os = "ios")]
-    {
-        let front = super::phone::front_cameras();
-        cameras.sort_by_key(|camera| !front.contains(&camera.id));
+    if super::phone::one_window() {
+        cameras.sort_by_key(|camera| !camera.is_front());
     }
     cameras
 }

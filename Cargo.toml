@@ -20,9 +20,9 @@ avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev =
 avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.8.0" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
-scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "0459ab6b78e6028403c7820f93f2374f78d4d1b8", version = "0.1.0" }
+scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "b4f4e577170af9974c26b287e35e2981ba894186", version = "0.1.0" }
 # The picture on screen.
-scramble-media-view = { git = "https://github.com/scrambletools/scramble-media", rev = "0459ab6b78e6028403c7820f93f2374f78d4d1b8", version = "0.1.0" }
+scramble-media-view = { git = "https://github.com/scrambletools/scramble-media", rev = "b4f4e577170af9974c26b287e35e2981ba894186", version = "0.1.0" }
 # TLS by Apple's own encryption on its systems and by rustls elsewhere, shared by Scramble Tools apps.
 scramble-tls = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.

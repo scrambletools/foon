@@ -12,9 +12,7 @@ use internet_calling::{Call, CallId, Ended, InternetCalling, Phase, Settings, Sn
 use objc2::rc::Retained;
 use objc2::runtime::{NSObject, NSObjectProtocol, ProtocolObject};
 use objc2::{AnyThread, define_class, msg_send};
-use objc2_avf_audio::{
-    AVAudioSession, AVAudioSessionCategoryOptions, AVAudioSessionCategoryPlayAndRecord,
-};
+use objc2_avf_audio::AVAudioSession;
 use objc2_call_kit::{
     CXAction, CXAnswerCallAction, CXCallController, CXCallEndedReason, CXCallUpdate,
     CXEndCallAction, CXHandle, CXHandleType, CXProvider, CXProviderConfiguration,
@@ -504,23 +502,6 @@ fn ended_why(call: Option<&Call>) -> CXCallEndedReason {
     }
 }
 
-/// Has the sound go both ways before iOS gives it to foon, as the microphone opens only after.
-fn ready_sound() {
-    // SAFETY: the app's one audio session, with a category and options that go together.
-    let ready = unsafe {
-        AVAudioSessionCategoryPlayAndRecord.map_or(Ok(()), |category| {
-            AVAudioSession::sharedInstance().setCategory_withOptions_error(
-                category,
-                AVAudioSessionCategoryOptions::DefaultToSpeaker
-                    | AVAudioSessionCategoryOptions::AllowBluetoothA2DP,
-            )
-        })
-    };
-    if let Err(error) = ready {
-        eprintln!("foon: the call's sound isn't ready: {error}");
-    }
-}
-
 define_class!(
     /// Hears the call screen and the pushes, all on the main thread.
     #[unsafe(super(NSObject))]
@@ -554,7 +535,10 @@ define_class!(
                     shown.answered = true;
                 }
             });
-            ready_sound();
+            // The microphone opens only once iOS has given foon the sound.
+            if let Err(error) = scramble_media::call::ready_sound() {
+                eprintln!("foon: the call's sound isn't ready: {error}");
+            }
             // SAFETY: on the main thread, with the action CallKit asks for.
             unsafe { action.fulfill() };
         }

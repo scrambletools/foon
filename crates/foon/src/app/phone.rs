@@ -34,9 +34,6 @@ mod platform {
     pub fn set_turned(_quarters: u8) {}
 }
 
-#[cfg(target_os = "ios")]
-pub(crate) use platform::front_cameras;
-
 const PHONE: bool = cfg!(any(target_os = "android", target_os = "ios"));
 
 /// Android asks before an app shows notifications, which ring there; an iPhone's call screen needs no asking.

@@ -77,12 +77,11 @@ objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSBundle", "NSString"] }
 winit = { version = "0.30", default-features = false }
 
-# Apple's call screen and the pushes that bring it up, the audio it hands over, the cameras' sides and the device's name.
+# Apple's call screen and the pushes that bring it up, the audio it hands over, and the device's name.
 [target.'cfg(target_os = "ios")'.dependencies]
 block2 = "0.6"
 dispatch2 = { version = "0.3", default-features = false, features = ["std", "objc2"] }
 objc2 = "0.6"
-objc2-av-foundation = { version = "0.3", default-features = false, features = ["std", "AVCaptureDevice", "AVMediaFormat"] }
 objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioSession"] }
 objc2-call-kit = { version = "0.3", default-features = false, features = ["std", "block2", "CXAction", "CXAnswerCallAction", "CXCallAction", "CXCallController", "CXCallUpdate", "CXEndCallAction", "CXHandle", "CXProvider", "CXProviderConfiguration", "CXSetMutedCallAction", "CXStartCallAction", "CXTransaction", "dispatch2", "objc2-avf-audio"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData", "NSDate", "NSDictionary", "NSError", "NSLocale", "NSSet", "NSString", "NSURL", "NSUUID"] }
