@@ -113,7 +113,8 @@ workflow's `windows-ffmpeg-sources` job fails: put the file it uploads as
 6. Approve the winget and Microsoft Store updates, which publishing
    prepares, and check that they went through (see
    [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
-7. Omarchy: nothing to do yet. See [Omarchy](#omarchy).
+7. Omarchy: only for foon's first version there, or a changed recipe. See
+   [Omarchy](#omarchy).
 
 ## winget and the Microsoft Store
 
@@ -212,35 +213,29 @@ Omarchy. The bot ignores drafts and prereleases, and foon's releases are
 drafts until all their files are in them.
 
 The bot changes only the version and checksums. When a release changes
-the recipe, such as with a new dependency or build step, the owner opens
-a pull request with it, as at first.
+the recipe, such as with a new dependency or build step, it takes a
+pull request of ours, as at first. For those two, once the release is
+published:
 
-`.github/workflows/omarchy.yml` prepares those two kinds of pull request,
-but is switched off for now: no release starts it, and nothing is to be
-sent. Don't run it by hand either: where `OMARCHY_FORK` is set, it can
-push a branch to our fork of omarchy-pkgs. For a release, it:
-
-1. Takes the release's own `PKGBUILD`, for x86_64 and ARM64, into a copy
-   of omarchy-pkgs (`scripts/omarchy-recipe.py`), the first time with the
-   watch the bot follows. It stops when Omarchy has that recipe already.
-2. Runs Omarchy's checks of a recipe, builds the package with Omarchy's
-   tools on both architectures, foon's tests included, and installs, runs
-   and removes the x86_64 one.
-3. Pushes a branch to our fork of omarchy-pkgs, and links the filled-in
-   form of the pull request in the run's summary. The workflow has no
-   credentials to open it.
+1. Start the Omarchy workflow on its tag:
+   `gh workflow run omarchy.yml --ref vX.Y.Z -f tag=vX.Y.Z`. It sends
+   nothing. It puts the release's own `PKGBUILD`, for x86_64 and ARM64,
+   into a copy of omarchy-pkgs (`scripts/omarchy-recipe.py`), the first
+   time with the watch the bot follows, and stops when Omarchy has that
+   recipe already. Then it runs Omarchy's checks of a recipe, builds the
+   package with Omarchy's tools on both architectures, foon's tests
+   included, and installs, runs and removes the x86_64 one. The commit and
+   the request's text are its `omarchy-recipe` artifact.
+2. Start Upload in
+   [publishing](https://github.com/scrambletools/publishing#omarchy) with
+   the platform `omarchy` and that run's number. With `upload` it puts the
+   commit in our fork of omarchy-pkgs, and links the request to open.
 
 foon's own PKGBUILD requires avb-endpointd, which requires gptpd. Omarchy
 has neither, so its recipe only suggests the two (`OPTIONAL` in the
 workflow): without them foon makes internet calls and shows AVB calls as
 unavailable. foon 1.0.0 does not do that yet, so the first version for
 Omarchy is the one after it, and the workflow refuses an earlier one.
-
-Pushing needs the variable `OMARCHY_FORK`, our fork as
-`owner/omarchy-pkgs`, and the secret `OMARCHY_FORK_KEY`, the private half
-of an SSH key which that fork has as a deploy key with write access. One
-fork and its key serve every app of ours, so both are kept on the GitHub
-organization.
 
 ## Windows code signing
 

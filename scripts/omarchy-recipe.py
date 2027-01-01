@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Puts an app's released PKGBUILD into a checkout of omarchy-pkgs, the
-recipes of Omarchy's package repository, and writes the link that opens
-the filled-in form of the pull request with it.
+recipes of Omarchy's package repository, and writes the text of the pull
+request with it.
 
     omarchy-recipe.py add --package NAME --recipe DIR --pkgs CHECKOUT
                           [--previous DIR] [--rebuild-on LIBRARY...]
                           [--optional "PACKAGE: REASON"...]
     omarchy-recipe.py current --package NAME --pkgs CHECKOUT
-    omarchy-recipe.py link --package NAME --recipe DIR --about FILE
-                          --head OWNER:REPO:BRANCH --kind KIND [--tested TEXT]
+    omarchy-recipe.py request --package NAME --recipe DIR --about FILE
+                             --kind KIND [--tested TEXT]
 
 add copies the PKGBUILD in DIR, and the install script it names, to
 pkgbuilds/NAME, for the architectures Omarchy has. The first time it also
@@ -26,8 +26,8 @@ the recipe changed.
 
 current prints the version Omarchy has, or nothing.
 
-link only prints the link: nothing here opens a pull request. The text is
-FILE's for a new package, KIND being what add printed, then what --tested says.
+request prints the text: FILE's for a new package, KIND being what add
+printed, then what --tested says.
 """
 
 import argparse
@@ -36,11 +36,8 @@ import json
 import re
 import shutil
 import sys
-import urllib.parse
 from pathlib import Path
 
-UPSTREAM = "omacom/omarchy-pkgs"
-BRANCH = "master"
 ARCHES = ("x86_64", "aarch64")
 TAGS = r"v(?P<version>[0-9]+(?:\.[0-9]+)*)"
 
@@ -164,33 +161,27 @@ def add(args):
     print(kind)
 
 
-def link(args):
+def request(args):
     recipe = (args.recipe / "PKGBUILD").read_text()
     version = field(recipe, "pkgver")
     release = f"[{version}]({field(recipe, 'url')}/releases/tag/v{version})"
-    title, text = {
-        "new": (f"Add {args.package} {version}", args.about.read_text().strip()),
-        "update": (f"{args.package}: update to {version}",
-                   f"Updates {args.package} to {release}, whose recipe changed."),
-        "recipe": (f"{args.package}: update the recipe of {version}",
-                   f"Brings the recipe to the one released with {release}."),
-    }[args.kind]
-    parts = [text]
+    print({
+        "new": args.about.read_text().strip(),
+        "update": f"Updates {args.package} to {release}, whose recipe changed.",
+        "recipe": f"Brings the recipe to the one released with {release}.",
+    }[args.kind])
     if args.tested:
-        parts.append(args.tested)
-    query = urllib.parse.urlencode(
-        {"expand": "1", "title": title, "body": "\n\n".join(parts)}, quote_via=urllib.parse.quote)
-    print(f"https://github.com/{UPSTREAM}/compare/{BRANCH}...{args.head}?{query}")
+        print(f"\n{args.tested}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    for name, run in (("add", add), ("current", None), ("link", link)):
+    for name, run in (("add", add), ("current", None), ("request", request)):
         command = commands.add_parser(name)
         command.set_defaults(run=run)
         command.add_argument("--package", required=True)
-        if name != "link":
+        if name != "request":
             command.add_argument("--pkgs", type=Path, required=True)
         if name != "current":
             command.add_argument("--recipe", type=Path, required=True)
@@ -198,9 +189,8 @@ def main():
             command.add_argument("--previous", type=Path)
             command.add_argument("--rebuild-on", nargs="+", metavar="LIBRARY")
             command.add_argument("--optional", nargs="+", default=[], metavar="PACKAGE: REASON")
-        if name == "link":
+        if name == "request":
             command.add_argument("--about", type=Path, required=True)
-            command.add_argument("--head", required=True)
             command.add_argument("--kind", choices=("new", "update", "recipe"), required=True)
             command.add_argument("--tested")
     args = parser.parse_args()
