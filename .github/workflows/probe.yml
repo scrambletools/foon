@@ -1,37 +1,129 @@
 name: Probe
-on:
+'on':
   push:
-    branches: [push-probe]
+    branches:
+    - push-probe
 permissions:
   actions: read
   contents: read
 jobs:
-  typing:
+  build:
+    name: build (${{ matrix.abi }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - abi: x86_64
+          target: x86_64-linux-android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v4
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ matrix.target }}
+    - name: NDK
+      id: ndk
+      run: "yes | \"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager\" --install \\\n  \"ndk;28.2.13676358\" \"platforms;android-36\" >/dev/null\necho \"ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358\"\
+        \ >>\"$GITHUB_ENV\"\nsudo apt-get update\nsudo apt-get install -y --no-install-recommends libclang-dev meson ninja-build\nmedia=$(packaging/android/kit.sh scramble-media)\necho \"media=$media\"\
+        \ >>\"$GITHUB_OUTPUT\"\necho \"version=$(cat \"$media\"/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)\" >>\"$GITHUB_OUTPUT\"\n"
+    - id: ffmpeg
+      uses: actions/cache/restore@v4
+      with:
+        path: ~/ffmpeg
+        key: ffmpeg-android-${{ matrix.abi }}-${{ steps.ndk.outputs.version }}
+    - if: steps.ffmpeg.outputs.cache-hit != 'true'
+      name: FFmpeg
+      run: ${{ steps.ndk.outputs.media }}/android/ffmpeg.sh ${{ matrix.abi }} ~/ffmpeg/${{ matrix.abi }} opus
+    - if: steps.ffmpeg.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: ~/ffmpeg
+        key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+    - uses: Swatinem/rust-cache@v2
+      with:
+        key: ${{ matrix.abi }}
+        cache-on-failure: true
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        gradle-version: 8.14.3
+    - name: App
+      run: 'packaging/android/build.sh apk ~/ffmpeg ${{ matrix.abi }}
+
+        mkdir -p dist
+
+        cp packaging/android/app/build/outputs/apk/debug/*.apk dist/foon-${{ matrix.abi }}.apk
+
+        '
+    - uses: actions/upload-artifact@v4
+      with:
+        name: foon-${{ matrix.abi }}
+        path: dist/
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ffmpeg-${{ matrix.abi }}
+        path: ~/ffmpeg/${{ matrix.abi }}
+        retention-days: 1
+  old:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { device: pixel_7, kind: google_apis_playstore }
-          - { device: pixel_tablet, kind: google_apis }
+        device:
+        - pixel_7
+        - pixel_tablet
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: foon-x86_64, run-id: 53154325510, github-token: "${{ github.token }}" }
-      - uses: actions/download-artifact@v4
-        with: { name: computer, run-id: 53154325510, github-token: "${{ github.token }}", path: computer }
-      - run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers \
-            libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9
-      - run: |
-          sudo chmod 666 /dev/kvm
-          chmod +x computer/*
-          packaging/tests/android-typing.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots ${{ matrix.device }} "system-images;android-35;${{ matrix.kind }};x86_64"
-      - if: always()
-        run: |
-          shopt -s nullglob
-          for shot in shots/*.png; do
-            echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf scale=-2:900 -q:v 2 -f mjpeg - | base64 -w0)"
-          done
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: foon-x86_64
+        run-id: 53154325510
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@v4
+      with:
+        name: computer
+        run-id: 53154325510
+        github-token: ${{ github.token }}
+        path: computer
+    - run: 'sudo apt-get update
+
+        sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9'
+    - run: 'sudo chmod 666 /dev/kvm
+
+        chmod +x computer/*
+
+        packaging/tests/android-typing.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots ${{ matrix.device }}'
+    - if: always()
+      run: "shopt -s nullglob\nfor shot in shots/*.png; do\n  echo \"shot $(basename \"$shot\" .png) $(ffmpeg -v error -i \"$shot\" -vf scale=-2:900 -q:v 2 -f mjpeg - | base64 -w0)\"\ndone"
+  new:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        device:
+        - pixel_7
+        - pixel_tablet
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        name: foon-x86_64
+    - uses: actions/download-artifact@v4
+      with:
+        name: computer
+        run-id: 53154325510
+        github-token: ${{ github.token }}
+        path: computer
+    - run: 'sudo apt-get update
+
+        sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9'
+    - run: 'sudo chmod 666 /dev/kvm
+
+        chmod +x computer/*
+
+        packaging/tests/android-typing.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots ${{ matrix.device }}'
+    - if: always()
+      run: "shopt -s nullglob\nfor shot in shots/*.png; do\n  echo \"shot $(basename \"$shot\" .png) $(ffmpeg -v error -i \"$shot\" -vf scale=-2:900 -q:v 2 -f mjpeg - | base64 -w0)\"\ndone"
+    needs: build
