@@ -3,7 +3,7 @@
 //! the links this computer made, the mirror, and Settings.
 
 use avb_media::EntityId;
-use iced::widget::{container, scrollable, toggler};
+use iced::widget::{container, toggler};
 use iced::{Center, Element, Fill, Theme};
 use internet_calling::{MailboxState, Problem};
 use scramble_ui::component::{self, Backdrop};
@@ -91,10 +91,16 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
     sections = sections
         .push(component::section(crate::fl!("home-internet-section")))
         .push(internet_body(foon));
-    column![header, scrollable(sections).height(Fill)]
-        .spacing(12)
-        .padding(phone::beyond(foon.phone.insets, 16.0))
-        .into()
+    // The scrollbar stands in the window's margin, beside the content.
+    let edges = phone::beyond(foon.phone.insets, 16.0);
+    let margin = iced::Padding::ZERO.right(edges.right);
+    column![
+        container(header).padding(margin),
+        component::scroll(container(sections).padding(margin)).height(Fill)
+    ]
+    .spacing(12)
+    .padding(edges.right(0))
+    .into()
 }
 
 /// A switch that lets the next call's other side see and hear this side while it rings.
@@ -187,7 +193,7 @@ fn avb_body(foon: &Foon, fill: bool) -> Element<'_, HomeAction> {
     let list = iced::widget::Column::with_children(rows).spacing(8);
     let preview = preview_switch(foon.avb_preview, HomeAction::Preview);
     if fill {
-        column![scrollable(list).height(Fill), preview]
+        column![component::scroll(list).height(Fill), preview]
             .spacing(8)
             .into()
     } else {
