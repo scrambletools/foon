@@ -39,8 +39,10 @@ cp "$root"/packaging/licenses/* "$licenses/fonts/"
 cp "$ffmpegs/$1"/licenses/* "$ffmpegs/$1/options.txt" "$licenses/ffmpeg/"
 
 cd "$here"
+# Maven Central at times turns busy builders away.
+pack() { gradle --no-daemon --quiet "$1" || { sleep 90; gradle --no-daemon --quiet "$1"; }; }
 case $kind in
-    apk) gradle --no-daemon --quiet assembleDebug; ls "$PWD"/app/build/outputs/apk/debug/*.apk ;;
-    aab) gradle --no-daemon --quiet bundleRelease; ls "$PWD"/app/build/outputs/bundle/release/*.aab ;;
+    apk) pack assembleDebug; ls "$PWD"/app/build/outputs/apk/debug/*.apk ;;
+    aab) pack bundleRelease; ls "$PWD"/app/build/outputs/bundle/release/*.aab ;;
     *) echo "$usage" >&2; exit 2 ;;
 esac
