@@ -318,3 +318,16 @@ with manual signing and the method `app-store-connect`, without an App
 Store key, signed with Apple Distribution from `APP_STORE_P12` and the
 profile in the secret `APP_STORE_PROFILE_IOS`. The publishing repository
 uploads it to TestFlight.
+
+## Google Play
+
+`.github/workflows/android.yml` builds foon for Android and calls between it
+and a computer, on emulators of a phone and a laptop. On a version's tag, and
+when started by hand on main, it also signs the package with foon's upload key
+from the environment `release` and keeps it for a day as `google-play-package`,
+with `packaging/android/whats-new/X.Y.Z.txt` beside it as `whats-new.txt`. The
+shared publishing takes it from there: a tag's run for a release, a run by hand
+on main for a trial by our own testers.
+
+Google takes each version code once. Before every upload of a version that was
+uploaded already, raise `FOON_BUILD` in the workflow.
