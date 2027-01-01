@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 90
     env:
       FOON_PRODUCTION: '1'
-      FOON_BUILD: '4'
+      FOON_BUILD: '5'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -179,7 +179,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 35, desktop]
+        api: [30, 35, desktop, typing-phone, typing-tablet]
     env:
       ANDROID_API: ${{ matrix.api }}
     steps:
@@ -203,11 +203,13 @@ jobs:
         run: |
           sudo chmod 666 /dev/kvm
           chmod +x computer/*
-          if [ "$ANDROID_API" = desktop ]; then
-            packaging/tests/android-desktop.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots
-          else
-            packaging/tests/android.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots universal.apk
-          fi
+          given=(foon-x86_64.apk computer/foon computer/foon-mailbox shots)
+          case $ANDROID_API in
+            desktop) packaging/tests/android-desktop.sh "${given[@]}" ;;
+            typing-phone) packaging/tests/android-typing.sh "${given[@]}" pixel_7 ;;
+            typing-tablet) packaging/tests/android-typing.sh "${given[@]}" pixel_tablet ;;
+            *) packaging/tests/android.sh "${given[@]}" universal.apk ;;
+          esac
       - if: always()
         uses: actions/upload-artifact@v4
         with:
