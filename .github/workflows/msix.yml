@@ -1,6 +1,12 @@
 name: MSIX
 
 on:
+  workflow_call:
+    inputs:
+      from-run:
+        description: Pack the MSIs the calling run built
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       tag:
@@ -23,16 +29,32 @@ jobs:
       version: ${{ steps.msis.outputs.version }}
     steps:
       - uses: actions/checkout@v4
-      - name: The release's MSIs
+      - if: inputs.from-run
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+          path: msi
+      - if: inputs.from-run
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-arm64
+          path: msi
+      - name: The MSIs
         id: msis
         shell: pwsh
         run: |
+          if ($env:FROM_RUN -eq 'true') {
+            $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+            "version=$version" >> $env:GITHUB_OUTPUT
+            return
+          }
           $tag = $env:TAG ? $env:TAG : (gh api "repos/$env:GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
           if ($tag -notmatch '^v\d+\.\d+\.\d+$') { throw "$tag is not a release's tag" }
           gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern '*.msi' --dir msi
           if ($LASTEXITCODE) { throw "Could not download $tag's MSIs" }
           "version=$($tag.Substring(1))" >> $env:GITHUB_OUTPUT
         env:
+          FROM_RUN: ${{ inputs.from-run }}
           TAG: ${{ inputs.tag }}
           GH_TOKEN: ${{ github.token }}
       - name: Package
@@ -48,8 +70,9 @@ jobs:
           PUBLISHER_NAME: ${{ vars.MSSTORE_IDENTITY_PUBLISHER_NAME }}
       - uses: actions/upload-artifact@v4
         with:
-          name: msix
+          name: microsoft-store-package
           path: packages/*
+          retention-days: 7
           if-no-files-found: error
 
   try:
@@ -63,7 +86,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: msix
+          name: microsoft-store-package
           path: packages
       - name: Install, start and remove it
         shell: pwsh

@@ -110,77 +110,36 @@ workflow's `windows-ffmpeg-sources` job fails: put the file it uploads as
    drafts the release. Check the draft and publish it. The manifest is
    signed when the draft is made, so the draft's files must not be
    swapped afterwards.
-6. Approve the winget and Microsoft Store updates, which publishing
-   prepares, and check that they went through (see
+6. Send it to winget and the Microsoft Store from the publishing
+   repository (see
    [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
 7. Omarchy: nothing to do yet. See [Omarchy](#omarchy).
 
 ## winget and the Microsoft Store
 
-Publishing the release starts a workflow each for winget and the
-Microsoft Store. Both prepare an update that points at the release's
-signed MSIs, the same ones foon.run's download table links to, then wait
-for the owner's approval before anything is sent. Both listings start
-with a submission made by hand; until then each workflow does nothing.
-Prereleases go to neither.
+Nothing here sends anything to either. The private publishing repository
+does, each time with the owner's approval, and holds the keys. Its README
+says how. The first version in each store is sent by hand.
 
-**Approval**: nothing goes to a store until the owner approves it.
-`.github/workflows/store-approval.yml` is that stop, which every store's
-workflow calls: the run waits in the GitHub environment `store-publish`,
-and GitHub asks its reviewer. The run's artifact holds exactly what would
-be sent. To approve it, open the run, Review deployments, and approve
-`store-publish`; to send nothing, reject it. Only the owner, in person,
-approves: no script or helper does it for them. To set it up, in the
-repository's Settings, Environments, make `store-publish` with
-`scrambletoolsdev` as its one required reviewer, and leave "Prevent
-self-review" off, as the owner also publishes the releases. Without that
-reviewer the workflows fail before sending anything. Run the Store
-approval workflow by hand to try it; it sends nothing.
+**winget** takes the release's signed MSIs, the same ones foon.run's
+download table links to, so publish the release first. The package is
+`ScrambleTools.foon`.
 
-**winget**: `.github/workflows/winget.yml` has Microsoft's `wingetcreate`
-write the manifests of `ScrambleTools.foon` and, once approved, open a
-pull request with them in `microsoft/winget-pkgs`. winget publishes it
-once its own checks and reviewers pass it, with no other stop here. The
-description and other details are carried over from the version winget
-has. It submits with `WINGET_TOKEN`, a secret of the environment `release`: a classic
-GitHub token with only the scope `public_repo`, as winget-pkgs takes no
-pull requests from fine-grained ones. When it expires the workflow
-fails; set a new one and submit the release again.
+**Microsoft Store**: foon costs $4.99 there and stays free on foon.run.
+The Store charges for MSIX packages only, so a tag's Release run packs
+its MSIs again as `foon-VERSION.msixbundle`, with the same signed
+programs, tries it on x64 and arm64 Windows, and keeps it for 7 days as
+the artifact `microsoft-store-package`. The publishing repository takes
+it from that run, which must have succeeded as a whole. The draft of the
+GitHub release doesn't wait for this package. If the package expired, run
+its jobs of that run again.
 
-**Microsoft Store**: `.github/workflows/microsoft-store.yml` has
-Microsoft's `msstore` submit the release once approved, through
-`packaging/windows/store-update.ps1`, which changes only the addresses of
-the packages in the Store's listing. Until then it only reads the Store.
-Microsoft then certifies the submission and publishes it. The Store
-doesn't update a foon that is already installed: foon's own updater does.
-To set it up:
+To pack a release's MSIs again just to try them, run `gh workflow run
+msix.yml -f tag=vX.Y.Z`, or without a tag for the latest release.
 
-1. Settle the kind of app first, as this workflow only updates an MSI
-   one. foon is to cost $4.99 in the Store and stay free from foon.run,
-   but the Store takes no payment for MSI and EXE apps; only an MSIX one
-   can be sold there. An MSI app in Partner Center is reserved as an MSI
-   or EXE app, and its first submission made by hand, with the release's
-   x64 and arm64 MSIs as two packages of type MSI.
-2. In Partner Center's account settings, link the Microsoft Entra
-   directory `AZURE_TENANT_ID` names, then under User management,
-   Microsoft Entra applications, add foon's app registration, the one
-   `AZURE_CLIENT_ID` names, with the role Manager. The workflow signs in
-   as it with GitHub's OpenID Connect token, as the code signing does, so
-   there is no secret to keep.
-3. Once the first submission is live, set the repository variables
-   `MSSTORE_SELLER_ID`, from the account's legal info, and
-   `MSSTORE_PRODUCT_ID`, the app's Partner Center ID, a GUID. The second
-   turns the workflow on.
-
-**The MSIX package**: foon costs $4.99 in the Store and stays free on
-foon.run. The Store charges for MSIX packages only, so
-`.github/workflows/msix.yml` packs a release's MSIs again as
-`foon-VERSION.msixbundle`, with the same signed programs, and tries it
-on x64 and arm64 Windows. It sends nothing. Run it with `gh workflow run
-msix.yml -f tag=vX.Y.Z`, or without a tag for the latest release. The
-Store signs the package and updates foon, so that copy has no Check for
-Updates. It takes no version that starts with 0, so the package's first
-number is one more than foon's: 1.0.0 is 2.0.0.0 there.
+The Store signs the package and updates foon, so that copy has no Check
+for Updates. It takes no version that starts with 0, so the package's
+first number is one more than foon's: 1.0.0 is 2.0.0.0 there.
 
 Until Partner Center has given foon an identity, the package carries a
 trial one the Store refuses. Once the name is reserved as an MSIX app,
@@ -189,12 +148,6 @@ set the repository variables `MSSTORE_IDENTITY_NAME`,
 its Product identity page. The first submission also asks why foon needs
 `runFullTrust`: it is a desktop program that runs with the person's own
 rights.
-
-To see what either would send, without sending it, run
-`gh workflow run winget.yml -f tag=vX.Y.Z` or
-`gh workflow run microsoft-store.yml -f tag=vX.Y.Z`, and look at the
-run's artifact. With `-f submit=true` it goes on to the approval, such as
-after a failure.
 
 ## Omarchy
 
