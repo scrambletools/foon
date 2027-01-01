@@ -46,6 +46,8 @@ else
 fi
 brew=$(brew --prefix)
 
+# For a system older than 10.14.4, the Intel build would look for Swift's libraries in the app.
+export MACOSX_DEPLOYMENT_TARGET=${MACOSX_DEPLOYMENT_TARGET:-11.0}
 cargo build --release --locked -p foon --manifest-path "$root/Cargo.toml"
 
 app="$out/$name.app"
