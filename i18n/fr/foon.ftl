@@ -176,6 +176,7 @@ settings-internet-calls = Appels par Internet
 settings-internet-calls-note = Appelez et prenez des appels avec des liens d’appel, par Internet, via le service d’appel de foon.
 settings-ring-while-closed = Sonner quand foon est fermé
 settings-ring-while-closed-note = Le service de notifications de Google réveille votre téléphone quand quelqu’un appelle. Il ne sait ni qui appelle, ni avec quel lien.
+settings-ring-while-closed-note-computer = Le service de notifications de Google réveille votre ordinateur quand quelqu’un appelle. Il ne sait ni qui appelle, ni avec quel lien.
 settings-internet-camera = Caméra pour les appels par Internet
 settings-internet-camera-none = Aucune caméra trouvée, si bien que les appels par Internet n’envoient pas d’image.
 settings-internet-microphone = Micro pour les appels par Internet

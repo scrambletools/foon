@@ -173,6 +173,7 @@ settings-internet-calls = Internetgesprekken
 settings-internet-calls-note = Bel en neem gesprekken aan met gesprekslinks, over internet, via de gespreksdienst van foon.
 settings-ring-while-closed = Overgaan als foon gesloten is
 settings-ring-while-closed-note = De pushdienst van Google wekt je telefoon als iemand belt. Die krijgt niet te horen wie er belt of met welke link.
+settings-ring-while-closed-note-computer = De pushdienst van Google wekt je computer als iemand belt. Die krijgt niet te horen wie er belt of met welke link.
 settings-internet-camera = Camera voor internetgesprekken
 settings-internet-camera-none = Geen camera gevonden, dus internetgesprekken versturen geen beeld.
 settings-internet-microphone = Microfoon voor internetgesprekken

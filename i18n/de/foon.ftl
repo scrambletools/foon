@@ -174,6 +174,7 @@ settings-internet-calls = Internetanrufe
 settings-internet-calls-note = Ruf über das Internet mit Anruflinks an und nimm Anrufe an, vermittelt durch den Anrufdienst von foon.
 settings-ring-while-closed = Klingeln, wenn foon geschlossen ist
 settings-ring-while-closed-note = Der Push-Dienst von Google weckt dein Telefon, wenn jemand anruft. Er erfährt nicht, wer anruft oder über welchen Link.
+settings-ring-while-closed-note-computer = Der Push-Dienst von Google weckt deinen Computer, wenn jemand anruft. Er erfährt nicht, wer anruft oder über welchen Link.
 settings-internet-camera = Kamera für Internetanrufe
 settings-internet-camera-none = Keine Kamera gefunden, daher senden Internetanrufe kein Bild.
 settings-internet-microphone = Mikrofon für Internetanrufe

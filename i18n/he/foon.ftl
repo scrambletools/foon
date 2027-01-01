@@ -176,6 +176,7 @@ settings-internet-calls = שיחות אינטרנט
 settings-internet-calls-note = אפשר להתקשר ולקבל שיחות עם קישורים לשיחה, דרך האינטרנט, באמצעות שירות השיחות של foon.
 settings-ring-while-closed = צלצול כש-foon סגור
 settings-ring-while-closed-note = שירות ההתראות של Google מעיר את הטלפון כשמישהו מתקשר. נתוני המתקשר והקישור אינם נמסרים לו.
+settings-ring-while-closed-note-computer = שירות ההתראות של Google מעיר את המחשב כשמישהו מתקשר. נתוני המתקשר והקישור אינם נמסרים לו.
 settings-internet-camera = מצלמה לשיחות אינטרנט
 settings-internet-camera-none = לא נמצאה מצלמה, כך ששיחות אינטרנט לא שולחות תמונה.
 settings-internet-microphone = מיקרופון לשיחות אינטרנט

@@ -9,6 +9,7 @@ use scramble_ui::{Icon, Scheme, Type, column, dropdown, row, style};
 
 use scramble_media::ring::Tone;
 
+use crate::app::phone::{beyond, on_phone};
 use crate::app::{FOON_SEED, Foon, Message};
 use crate::paths::PRODUCTION;
 use crate::settings::Settings;
@@ -143,11 +144,7 @@ fn switch_row_maybe<'a>(
 
 /// A note about the pointer, which a phone lacks.
 fn pointer_note(note: String) -> String {
-    if crate::app::phone::one_window() {
-        String::new()
-    } else {
-        note
-    }
+    if on_phone() { String::new() } else { note }
 }
 
 /// A setting with a title, a note, its value and a slider.
@@ -298,7 +295,9 @@ impl Foon {
             left: 24.0,
         })
         .center_x(Fill);
-        let whole = crate::app::phone::one_window();
+        let insets = self.phone.insets;
+        let size = size.expand([-insets.x(), -insets.y()]);
+        let whole = on_phone() && (size.width < DIALOG_WIDTH + 48.0 || size.height < DIALOG_HEIGHT);
         let width = (size.width - 48.0).clamp(320.0, DIALOG_WIDTH);
         let height = (size.height - 48.0).clamp(240.0, DIALOG_HEIGHT);
         let card = container(column![
@@ -323,12 +322,12 @@ impl Foon {
         .width(if whole { Fill } else { Length::Fixed(width) })
         .height(if whole { Fill } else { Length::Fixed(height) });
         if whole {
-            return opaque(card.padding(self.phone.insets).style(style::surface));
+            return opaque(card.padding(insets).style(style::surface));
         }
         let card = card.style(style::dialog);
         mouse_area(
             container(opaque(card))
-                .padding(24)
+                .padding(beyond(insets, 24))
                 .center(Fill)
                 .style(style::scrim),
         )
@@ -527,7 +526,11 @@ impl Foon {
         if crate::app::phone::one_window() {
             content = content.push(switch_row(
                 crate::fl!("settings-ring-while-closed"),
-                crate::fl!("settings-ring-while-closed-note"),
+                if on_phone() {
+                    crate::fl!("settings-ring-while-closed-note")
+                } else {
+                    crate::fl!("settings-ring-while-closed-note-computer")
+                },
                 self.settings.ring_while_closed,
                 SettingsMessage::RingWhileClosed,
             ));
@@ -658,7 +661,7 @@ impl Foon {
         );
         column![
             scramble_ui::styled(crate::fl!("settings-avb-call-name"), Type::BodyLarge),
-            note(if crate::app::phone::one_window() {
+            note(if on_phone() {
                 crate::fl!("settings-call-name-note-phone", name = computer)
             } else {
                 crate::fl!("settings-avb-call-name-note", name = computer)

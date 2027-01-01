@@ -182,6 +182,7 @@ settings-internet-calls = Звонки через интернет
 settings-internet-calls-note = Звоните и принимайте звонки по ссылкам для звонков через интернет с помощью службы звонков foon.
 settings-ring-while-closed = Звонить, когда foon закрыт
 settings-ring-while-closed-note = Когда кто-то звонит, служба уведомлений Google будит телефон. Ей не сообщается, кто звонит и по какой ссылке.
+settings-ring-while-closed-note-computer = Когда кто-то звонит, служба уведомлений Google будит компьютер. Ей не сообщается, кто звонит и по какой ссылке.
 settings-internet-camera = Камера для звонков через интернет
 settings-internet-camera-none = Камера не найдена, поэтому звонки через интернет не передают изображение.
 settings-internet-microphone = Микрофон для звонков через интернет

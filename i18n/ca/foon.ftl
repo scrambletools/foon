@@ -173,6 +173,7 @@ settings-internet-calls = Trucades per internet
 settings-internet-calls-note = Truca i respon trucades amb enllaços de trucada, per internet, a través del servei de trucades del foon.
 settings-ring-while-closed = Sona amb el foon tancat
 settings-ring-while-closed-note = El servei de notificacions de Google desperta el telèfon quan algú truca. No sap qui truca ni amb quin enllaç.
+settings-ring-while-closed-note-computer = El servei de notificacions de Google desperta l’ordinador quan algú truca. No sap qui truca ni amb quin enllaç.
 settings-internet-camera = Càmera de les trucades per internet
 settings-internet-camera-none = No s’ha trobat cap càmera, de manera que les trucades per internet no envien imatge.
 settings-internet-microphone = Micròfon de les trucades per internet

@@ -22,6 +22,10 @@ mod platform {
         None
     }
 
+    pub fn is_computer() -> bool {
+        false
+    }
+
     pub fn keep_call(_name: Option<&str>) {}
 
     pub fn set_turned(_quarters: u8) {}
@@ -47,6 +51,12 @@ pub(crate) fn one_window() -> bool {
         || *ASKED.get_or_init(|| {
             !crate::paths::PRODUCTION && std::env::var_os("FOON_ONE_WINDOW").is_some()
         })
+}
+
+/// Whether foon reads as on a phone: on Android's laptops everything is in one window too, yet they are computers.
+pub(crate) fn on_phone() -> bool {
+    static COMPUTER: OnceLock<bool> = OnceLock::new();
+    one_window() && !*COMPUTER.get_or_init(platform::is_computer)
 }
 
 /// `padding`, further in where the system's bars are.

@@ -36,6 +36,39 @@ sleep 10
 echo "foon's window: $(frame)"
 shot desktop-home
 
+density=$("$adb" shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1)
+# From the window's top, and from its left or, below 0, its right.
+click() {
+    local left top right across=$(($1 * density / 160))
+    read -r left top right _ <<<"$(frame)"
+    [ "$across" -lt 0 ] && across=$((right - left + across))
+    "$adb" shell input mouse tap $((left + across)) $((top + $2 * density / 160))
+}
+reads() {
+    "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+    "$adb" shell cat /sdcard/window.xml | grep -oE '(text|content-desc)="[^"]+"' | sort -u | tr '\n' ' '
+    echo
+}
+
+echo "== $SECONDS s: Settings and the mirror, which Escape closes"
+click -36 84
+sleep 3
+shot desktop-settings
+echo "Settings read: $(reads)"
+"$adb" shell input keyboard keyevent KEYCODE_ESCAPE
+sleep 2
+shot desktop-settings-closed
+click -76 84
+choose 'While using the app'
+choose Allow
+sleep 6
+shot desktop-mirror
+echo "the mirror reads: $(reads)"
+"$adb" shell input keyboard keyevent KEYCODE_ESCAPE
+sleep 3
+shot desktop-mirror-closed
+echo "home reads: $(reads)"
+
 echo "== $SECONDS s: the window takes other sizes"
 task=$("$adb" shell am stack list | tr -d '\r' | sed -n "s/.*taskId=\([0-9]*\): $app.*/\1/p" | head -1)
 echo "task ${task:=none}"
@@ -50,21 +83,17 @@ done
 echo "== $SECONDS s: a link goes in by mouse and keyboard, and calls the computer"
 hears computer 'wrote the link' 60
 hears computer 'connected to' 5
-read -r left top right _ <<<"$(frame)"
-density=$("$adb" shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1)
 "$adb" shell input keyboard keyevent KEYCODE_TAB
 sleep 1
 shot desktop-tab
 "$adb" shell am start -W -a android.intent.action.VIEW -d "'$(cat "$work/link")'" -n "$activity" >/dev/null
 sleep 3
 shot desktop-link
-"$adb" shell input mouse tap $((left + 120 * density / 160)) $((top + 179 * density / 160))
+click 120 179
 "$adb" shell input keyboard keyevent KEYCODE_ENTER
 sleep 2
 shot desktop-entered
 choose 'While using the app'
-choose 'While using the app'
-choose Allow
 hears computer 'in the call with'
 sleep 10
 shot desktop-call
