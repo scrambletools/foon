@@ -16,8 +16,6 @@ use str0m::media::{Direction, Frequency, KeyframeRequestKind, MediaKind, MediaTi
 use str0m::net::{Protocol, Receive};
 use str0m::{Candidate, Event, IceConnectionState, Input, Output, Rtc};
 
-use rustls::ClientConfig;
-
 use crate::relay::Relaying;
 use crate::{Routing, stun, turn};
 
@@ -107,8 +105,8 @@ pub(crate) struct Routes {
     pub(crate) relays: Vec<Relay>,
     /// Which ways to offer the other side.
     pub(crate) routing: Routing,
-    /// What checks a relay's server over TLS, or nothing for the system's roots.
-    pub(crate) tls: Option<Arc<ClientConfig>>,
+    /// The one authority to trust for a relay's server over TLS, in DER, or nothing for the system's.
+    pub(crate) relay_authority: Option<Vec<u8>>,
 }
 
 /// What the peer tells the running thread.
@@ -254,7 +252,7 @@ fn run(
                 relays.len(),
                 server,
                 *address,
-                routes.tls.as_ref(),
+                routes.relay_authority.as_ref(),
                 own,
                 &stop,
             ) {
@@ -916,7 +914,7 @@ mod tests {
     }
 
     /// Calls from a peer that offers only `relay`, one of the stand-in's, to a peer that offers its own addresses, giving the offer.
-    fn call_through(relay: Relay, routing: Routing, tls: Option<Arc<ClientConfig>>) -> String {
+    fn call_through(relay: Relay, routing: Routing, relay_authority: Option<Vec<u8>>) -> String {
         let call = CallId(7);
         let description = |said: &PeerSaid| matches!(said, PeerSaid::Description(_));
         let connected = |said: &PeerSaid| *said == PeerSaid::Media(MediaState::Connected);
@@ -925,7 +923,7 @@ mod tests {
             stun: Vec::new(),
             relays: vec![relay],
             routing,
-            tls,
+            relay_authority,
         };
         let offerer = Peer::start(call, None, relayed_only, said, None).unwrap();
         let PeerSaid::Description(offer) = heard(&offering, description) else {
@@ -938,7 +936,7 @@ mod tests {
             stun: Vec::new(),
             relays: Vec::new(),
             routing: Routing::Every,
-            tls: None,
+            relay_authority: None,
         };
         let answerer = Peer::start(call, Some(offer.clone()), direct, said, None).unwrap();
         let PeerSaid::Description(answer) = heard(&answering, description) else {
@@ -978,12 +976,12 @@ mod tests {
         let Some(ip) = outside_address() else {
             return;
         };
-        let (stand_in, tls) = turn::stand_in::StandIn::start_tls(ip);
+        let (stand_in, authority) = turn::stand_in::StandIn::start_tls(ip);
         let udp = turn::stand_in::StandIn::start(ip);
         // The relay over UDP is left out, so only TLS carries the call.
         let mut relay = stand_in.relay.clone();
         relay.urls.extend(udp.relay.urls.clone());
-        call_through(relay, Routing::RelayedOverTls, Some(tls));
+        call_through(relay, Routing::RelayedOverTls, Some(authority));
         assert!(stand_in.relayed() > 0);
         assert_eq!(udp.relayed(), 0);
     }

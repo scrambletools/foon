@@ -20,6 +20,7 @@
 - For Debian, Ubuntu and Fedora there is one download for each system,
   with foon, avb-endpointd and gptpd in it and a script that installs
   them. It keeps an avb-endpointd or gptpd that is already newer.
+- On a Mac, calls and secure connections use macOS's own encryption.
 
 ### Fixed
 

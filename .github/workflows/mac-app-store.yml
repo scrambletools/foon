@@ -94,7 +94,7 @@ jobs:
           path: |
             dist/ffmpeg-arm64
             dist/ffmpeg-x86_64
-          key: app-store-ffmpeg-${{ hashFiles('packaging/macos/app-store-ffmpeg.sh') }}
+          key: app-store-ffmpeg-${{ hashFiles('packaging/macos/app-store-ffmpeg.sh', 'Cargo.toml') }}
       - name: libclang for bindgen
         run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
       - if: env.SIGN == 'true'

@@ -16,8 +16,7 @@ call-mailbox.workspace = true
 getrandom = "0.4"
 # The key of TURN's long-term credentials, which RFC 8656 makes with MD5.
 md5 = "0.8"
-rustls = "0.23"
-rustls-platform-verifier = "0.7"
+scramble-tls.workspace = true
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # WebRTC without its own I/O: ICE, DTLS, SRTP, RTP and bandwidth estimates for the call's sound and picture.
@@ -36,5 +35,6 @@ str0m = { version = "0.26", default-features = false, features = ["apple-crypto"
 # Certificates for a stand-in TURN server over TLS, built as str0m's DTLS already builds it.
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
 mailbox-server = { workspace = true, features = ["testing"] }
+rustls = "0.23"
 # The encryption calls use off Apple's systems, which this system's calls are tested against.
 str0m-aws-lc-rs = "0.7"

@@ -345,6 +345,12 @@ the disk image's:
   if a library with GPL parts, or any library but FFmpeg's, gets into the
   app, or if FFmpeg lacks a codec calls need: H.264 through VideoToolbox
   and Opus. x264 and x265 aren't among them.
+- Its encryption is all Apple's, so the App Store asks for no document
+  about it: calls use CryptoKit and CommonCrypto through str0m's
+  `apple-crypto`, secure connections use Secure Transport through
+  scramble-tls, and FFmpeg is built by scramble-media's `apple/ffmpeg.sh`.
+  scramble-media's `apple/check-encryption.sh` stops the build if another
+  cipher gets in. ChaCha20 stays, for random numbers alone.
 - Its settings are its own, in `~/Library/Containers/run.foon`.
 
 A tag signs with these secrets, and makes no package until all are set:

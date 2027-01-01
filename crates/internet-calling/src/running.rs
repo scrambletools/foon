@@ -11,8 +11,6 @@ use call_mailbox::{
     CallId, CallLink, CallMessage, FromOwner, Key, Link, LinkId, MailboxId, PING, PONG, Secret,
     ToCaller, ToOwner, from_text, owner_path, to_text,
 };
-use rustls::ClientConfig;
-use rustls_platform_verifier::ConfigVerifierExt;
 
 use crate::calls::{Calls, Out};
 use crate::line::{self, Heard, Line, Service};
@@ -60,7 +58,6 @@ pub(crate) struct Running {
     service: Service,
     /// The service as the settings give it, which the store keeps mailboxes by.
     service_name: String,
-    tls: Option<Arc<ClientConfig>>,
     store_path: PathBuf,
     store: Store,
     calls: Calls,
@@ -110,21 +107,12 @@ impl Running {
                 format!("not a mailbox service: {:?}", settings.service),
             )
         })?;
-        let tls = if service.tls() {
-            let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-            Some(Arc::new(
-                ClientConfig::with_platform_verifier().map_err(io::Error::other)?,
-            ))
-        } else {
-            None
-        };
         let store = Store::load(&settings.store)?;
         let (opened_sender, opened) = mpsc::channel();
         let (peer_said_sender, peer_said) = mpsc::channel();
         Ok(Running {
             service,
             service_name: settings.service,
-            tls,
             store_path: settings.store,
             store,
             calls: Calls::new(crate::name_shown(&settings.name)),
@@ -323,15 +311,11 @@ impl Running {
         if self.state != MailboxState::Down {
             self.state = MailboxState::Connecting;
         }
-        let (service, tls, sender) = (
-            self.service.clone(),
-            self.tls.clone(),
-            self.opened_sender.clone(),
-        );
+        let (service, sender) = (self.service.clone(), self.opened_sender.clone());
         let spawned = std::thread::Builder::new()
             .name("mailbox line".into())
             .spawn(move || {
-                let opened = line::open(&service, &path, Some(&key), tls.as_ref());
+                let opened = line::open(&service, &path, Some(&key));
                 let _ = sender.send(Opened::Owner(opened));
             });
         if spawned.is_err() {
@@ -341,15 +325,11 @@ impl Running {
     }
 
     fn dial(&mut self, call: CallId, link: CallLink) {
-        let (service, tls, sender) = (
-            self.service.clone(),
-            self.tls.clone(),
-            self.opened_sender.clone(),
-        );
+        let (service, sender) = (self.service.clone(), self.opened_sender.clone());
         let spawned = std::thread::Builder::new()
             .name("call line".into())
             .spawn(move || {
-                let opened = line::open(&service, &link.caller_path(), None, tls.as_ref());
+                let opened = line::open(&service, &link.caller_path(), None);
                 let _ = sender.send(Opened::Caller(call, opened));
             });
         if spawned.is_err() {
@@ -603,7 +583,7 @@ impl Running {
                 stun: self.stun.clone(),
                 relays: self.calls.relays_for(call),
                 routing: self.routing,
-                tls: self.tls.clone(),
+                relay_authority: None,
             },
             self.peer_said_sender.clone(),
             media,

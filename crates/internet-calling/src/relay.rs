@@ -2,14 +2,12 @@
 
 use std::io::{self, ErrorKind, Read, Write};
 use std::net::{IpAddr, Shutdown, SocketAddr, TcpStream, UdpSocket};
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use rustls::pki_types::ServerName;
-use rustls::{ClientConfig, ClientConnection};
-use rustls_platform_verifier::ConfigVerifierExt;
+use scramble_tls::Trust;
 
 use crate::peer::{DATAGRAM_MOST, READ_WAIT, ToPeer};
 use crate::turn::{self, Transport};
@@ -37,12 +35,12 @@ enum Link {
 }
 
 impl Relaying {
-    /// Starts allocating on `server` from `ip`, reading what the server sends into the peer's inputs as relay number `relay` until the peer stops; `tls` checks a TLS server, or the system's roots when there is none.
+    /// Starts allocating on `server` from `ip`, reading what the server sends into the peer's inputs as relay number `relay` until the peer stops; a TLS server's certificate has to come from `authority`, or from one the system trusts when there is none.
     pub(crate) fn open(
         relay: usize,
         server: turn::Server,
         ip: IpAddr,
-        tls: Option<&Arc<ClientConfig>>,
+        authority: Option<&Vec<u8>>,
         own: &Sender<ToPeer>,
         stop: &Arc<AtomicBool>,
     ) -> Result<Relaying, String> {
@@ -59,22 +57,7 @@ impl Relaying {
             }
             Transport::Tcp | Transport::Tls => {
                 let tls = match server.transport {
-                    Transport::Tls => {
-                        let config = match tls {
-                            Some(config) => config.clone(),
-                            None => {
-                                let _ =
-                                    rustls::crypto::aws_lc_rs::default_provider().install_default();
-                                Arc::new(
-                                    ClientConfig::with_platform_verifier()
-                                        .map_err(|error| error.to_string())?,
-                                )
-                            }
-                        };
-                        let name = ServerName::try_from(server.host.clone())
-                            .map_err(|error| error.to_string())?;
-                        Some((config, name))
-                    }
+                    Transport::Tls => Some((server.host.clone(), authority.cloned())),
                     Transport::Udp | Transport::Tcp => None,
                 };
                 let (packets, outgoing) = mpsc::channel();
@@ -158,16 +141,16 @@ fn read_datagrams(
     }
 }
 
-/// Connects to the relay's server over TCP, through TLS where `tls` names the server, then writes what `outgoing` brings until the relay is dropped, while a thread of its own reads what the server sends.
+/// Connects to the relay's server over TCP, through TLS where `tls` gives the server's name and the authority to trust alone, if any, then writes what `outgoing` brings until the relay is dropped, while a thread of its own reads what the server sends.
 fn stream(
     address: SocketAddr,
-    tls: Option<(Arc<ClientConfig>, ServerName<'static>)>,
+    tls: Option<(String, Option<Vec<u8>>)>,
     relay: usize,
     outgoing: &Receiver<Vec<u8>>,
     input: &Sender<ToPeer>,
     stop: &Arc<AtomicBool>,
 ) -> io::Result<()> {
-    let mut socket = TcpStream::connect_timeout(&address, CONNECT_WAIT)?;
+    let socket = TcpStream::connect_timeout(&address, CONNECT_WAIT)?;
     if stop.load(Ordering::Relaxed) {
         return Ok(());
     }
@@ -175,53 +158,48 @@ fn stream(
     socket.set_write_timeout(Some(WRITE_WAIT))?;
     // A socket's waits are shared by all its handles: the handshake's first, then the reader's.
     socket.set_read_timeout(Some(CONNECT_WAIT))?;
-    let connection = match tls {
-        Some((config, name)) => {
-            let mut connection = ClientConnection::new(config, name).map_err(io::Error::other)?;
-            while connection.is_handshaking() {
-                connection.complete_io(&mut socket)?;
-            }
-            Some(Arc::new(Mutex::new(connection)))
+    let closing = socket.try_clone()?;
+    let (input, stopped) = (input.clone(), stop.clone());
+    let written = match tls {
+        Some((name, authority)) => {
+            let authority = authority.map(|authority| [authority]);
+            let trust = authority
+                .as_ref()
+                .map_or(Trust::System, |authority| Trust::Only(authority));
+            let connection = scramble_tls::connect(&name, socket, trust)?;
+            closing.set_read_timeout(Some(READ_WAIT))?;
+            let (reader, mut writer) = connection.split()?;
+            spawn(move || read_stream(reader, relay, &input, &stopped))
+                .map_err(io::Error::other)?;
+            let written = write_stream(&mut writer, outgoing);
+            let _ = writer.close();
+            written
         }
-        None => None,
+        None => {
+            closing.set_read_timeout(Some(READ_WAIT))?;
+            let reader = socket.try_clone()?;
+            spawn(move || read_stream(reader, relay, &input, &stopped))
+                .map_err(io::Error::other)?;
+            write_stream(&mut &socket, outgoing)
+        }
     };
-    socket.set_read_timeout(Some(READ_WAIT))?;
-    let reading = socket.try_clone()?;
-    let (reading_tls, input, stopped) = (connection.clone(), input.clone(), stop.clone());
-    spawn(move || read_stream(reading, reading_tls.as_deref(), relay, &input, &stopped))
-        .map_err(io::Error::other)?;
-    let written = outgoing.iter().try_for_each(|packet| match &connection {
-        Some(connection) => {
-            let mut connection = connection.lock().unwrap_or_else(PoisonError::into_inner);
-            connection.writer().write_all(&packet)?;
-            while connection.wants_write() {
-                connection.write_tls(&mut socket)?;
-            }
-            Ok(())
-        }
-        None => socket.write_all(&packet),
-    });
-    if let Some(connection) = &connection {
-        let mut connection = connection.lock().unwrap_or_else(PoisonError::into_inner);
-        connection.send_close_notify();
-        while connection.wants_write() && connection.write_tls(&mut socket).is_ok() {}
-    }
-    let _ = socket.shutdown(Shutdown::Both);
+    let _ = closing.shutdown(Shutdown::Both);
     written
 }
 
-/// Reads what the relay's server sends over TCP, through TLS where there is a connection, into the peer's inputs a whole message at a time, until the server closes or the peer stops.
-fn read_stream(
-    mut socket: TcpStream,
-    tls: Option<&Mutex<ClientConnection>>,
-    relay: usize,
-    input: &Sender<ToPeer>,
-    stop: &AtomicBool,
-) {
+fn write_stream(writer: &mut impl Write, outgoing: &Receiver<Vec<u8>>) -> io::Result<()> {
+    outgoing.iter().try_for_each(|packet| {
+        writer.write_all(&packet)?;
+        writer.flush()
+    })
+}
+
+/// Reads what the relay's server sends over TCP into the peer's inputs a whole message at a time, until the server closes or the peer stops.
+fn read_stream(mut reader: impl Read, relay: usize, input: &Sender<ToPeer>, stop: &AtomicBool) {
     let mut raw = vec![0; 16_384];
     let mut read = Vec::new();
     while !stop.load(Ordering::Relaxed) {
-        let size = match socket.read(&mut raw) {
+        let size = match reader.read(&mut raw) {
             Ok(0) => return,
             Ok(size) => size,
             Err(error)
@@ -239,17 +217,7 @@ fn read_stream(
                 return;
             }
         };
-        match tls {
-            Some(connection) => {
-                let mut connection = connection.lock().unwrap_or_else(PoisonError::into_inner);
-                if let Err(error) = open_tls(&mut connection, &raw[..size], &mut read, &mut socket)
-                {
-                    eprintln!("internet-calling: the call's relay sent what TLS refused: {error}");
-                    return;
-                }
-            }
-            None => read.extend_from_slice(&raw[..size]),
-        }
+        read.extend_from_slice(&raw[..size]);
         loop {
             match turn::frame_length(&read) {
                 Ok(Some(length)) => {
@@ -266,26 +234,4 @@ fn read_stream(
             }
         }
     }
-}
-
-/// Passes `bytes` read from the socket through TLS, adding what they carried to `read`, and sends the server whatever TLS answers.
-fn open_tls(
-    connection: &mut ClientConnection,
-    mut bytes: &[u8],
-    read: &mut Vec<u8>,
-    socket: &mut TcpStream,
-) -> io::Result<()> {
-    while !bytes.is_empty() {
-        connection.read_tls(&mut bytes)?;
-        connection.process_new_packets().map_err(io::Error::other)?;
-        // Whatever came is added even where the read stops for want of more.
-        match connection.reader().read_to_end(read) {
-            Err(error) if error.kind() != ErrorKind::WouldBlock => return Err(error),
-            _ => {}
-        }
-    }
-    while connection.wants_write() {
-        connection.write_tls(socket)?;
-    }
-    Ok(())
 }

@@ -66,6 +66,8 @@ done
 
 "$here/app-store-licenses.sh" "$app"
 "$here/private-apis.sh" "$app"
+# ChaCha20 is only where random numbers come from.
+"$("$here/scramble-media.sh")/apple/check-encryption.sh" "$app" ChaCha20
 
 cp -R "$out/ffmpeg-arm64/licenses/" "$licenses/"
 cp "$root/docs/THIRD-PARTY.md" "$licenses/"
