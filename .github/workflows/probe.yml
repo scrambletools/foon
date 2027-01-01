@@ -47,6 +47,8 @@ jobs:
     - uses: gradle/actions/setup-gradle@v4
       with:
         gradle-version: 8.14.3
+    - name: Log
+      run: packaging/tests/kit-log.sh
     - name: App
       run: 'packaging/android/build.sh apk ~/ffmpeg ${{ matrix.abi }}
 
@@ -64,38 +66,6 @@ jobs:
         name: ffmpeg-${{ matrix.abi }}
         path: ~/ffmpeg/${{ matrix.abi }}
         retention-days: 1
-  old:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        device:
-        - pixel_7
-        - pixel_tablet
-    steps:
-    - uses: actions/checkout@v4
-    - uses: actions/download-artifact@v4
-      with:
-        name: foon-x86_64
-        run-id: 53154325510
-        github-token: ${{ github.token }}
-    - uses: actions/download-artifact@v4
-      with:
-        name: computer
-        run-id: 53154325510
-        github-token: ${{ github.token }}
-        path: computer
-    - run: 'sudo apt-get update
-
-        sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9'
-    - run: 'sudo chmod 666 /dev/kvm
-
-        chmod +x computer/*
-
-        packaging/tests/android-typing.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots ${{ matrix.device }}'
-    - if: always()
-      run: "shopt -s nullglob\nfor shot in shots/*.png; do\n  echo \"shot $(basename \"$shot\" .png) $(ffmpeg -v error -i \"$shot\" -vf scale=-2:900 -q:v 2 -f mjpeg - | base64 -w0)\"\ndone"
   new:
     runs-on: ubuntu-24.04
     timeout-minutes: 40

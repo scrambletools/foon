@@ -27,19 +27,23 @@ strike() {
         sleep 0.3
     done
 }
-# The last of what has this text or reads so, as the dialog is over home.
+screen() { "$adb" shell 'rm -f /sdcard/window.xml; uiautomator dump /sdcard/window.xml >/dev/null 2>&1; cat /sdcard/window.xml' | tr -d '\r' | tr '>' '\n'; }
+# The last of what reads so, as the dialog is over home.
 press() {
     local left top right bottom
-    "$adb" shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
-    read -r left top right bottom <<<"$("$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep -E "$1" | tail -1 |
-        sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')" || true
+    for _ in 1 2 3 4 5; do
+        read -r left top right bottom <<<"$(screen | grep -E "$1" | tail -1 |
+            sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p')" || true
+        [ -z "$left" ] || break
+        sleep 2
+    done
     if [ -z "$left" ]; then fail "nothing on the screen is $1"; return; fi
     "$adb" shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 start() {
     "$adb" shell am force-stop "$app"
     "$adb" shell am start -W -n "$activity" >/dev/null
-    sleep 8
+    sleep 5
 }
 named() {
     local name
@@ -72,7 +76,6 @@ press 'content-desc="Settings"'
 sleep 4
 press 'class="android.widget.EditText"'
 sleep 5
-"$adb" shell dumpsys input_method | tr -d '\r' | grep -m1 mInputShown
 for across in 25 45 65; do
     "$adb" shell input tap $((width * across / 100)) $((height * 78 / 100))
     sleep 1
@@ -90,6 +93,11 @@ sleep 5
 strike 48 24 48
 sleep 3
 shot typing-link
-"$adb" shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
-"$adb" shell cat /sdcard/window.xml | tr '>' '\n' | grep EditText | grep -qi 'text="bob"' || fail "the link's field stays empty"
+screen | grep EditText | grep -i 'text="bob"' >/dev/null || fail "the link's field stays empty"
+echo "== the same keys in Android's Settings"
+"$adb" shell am start -W -a android.settings.SETTINGS >/dev/null; sleep 5
+press 'Search settings|Search Settings'; sleep 5
+strike 48 24 48; sleep 3; shot control
+screen | grep EditText || true
+"$adb" logcat -d | tr -d '\r' | grep -a 'kbd' | tail -400 || true
 exit "$failed"
