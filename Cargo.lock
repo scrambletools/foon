@@ -479,6 +479,12 @@ checksum = "fd307490d624467aa6f74b0eabb77633d1f758a7b25f12bceb0b22e08d9726f6"
 
 [[package]]
 name = "base64"
+version = "0.21.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9d297deb1925b89f2ccc13d7635fa0714f12c87adce1c75356b39ca9b7178567"
+
+[[package]]
+name = "base64"
 version = "0.23.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
@@ -2460,6 +2466,7 @@ dependencies = [
  "serde",
  "serde_json",
  "str0m",
+ "str0m-aws-lc-rs",
  "tungstenite",
 ]
 
@@ -4914,11 +4921,33 @@ dependencies = [
  "is",
  "sctp-proto",
  "serde",
+ "str0m-apple-crypto",
  "str0m-aws-lc-rs",
  "str0m-proto",
  "subtle",
  "time",
  "tracing",
+]
+
+[[package]]
+name = "str0m-apple-crypto"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "45f06db67d575095d9c87d152e8b45c85e13ab4a21e2132e494d294eaa11bad4"
+dependencies = [
+ "core-foundation 0.10.1",
+ "der",
+ "dimpl",
+ "pkcs8",
+ "sec1",
+ "security-framework",
+ "sha2 0.11.3",
+ "spki",
+ "str0m-proto",
+ "subtle",
+ "swift-rs",
+ "time",
+ "x509-cert",
 ]
 
 [[package]]
@@ -4980,6 +5009,17 @@ dependencies = [
  "skrifa 0.44.0",
  "yazi",
  "zeno",
+]
+
+[[package]]
+name = "swift-rs"
+version = "1.0.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cefd87076fd385308ee4aff597256c902f1fbb4d031de1558efc12f8ffefadd9"
+dependencies = [
+ "base64 0.21.7",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -5483,7 +5523,7 @@ version = "3.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d14ef2a0a9a4a8ae4425f87bf7e33a29dcbb7ccfa382d5becaae62dca7e588a4"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "log",
  "percent-encoding",
  "rustls",
@@ -5499,7 +5539,7 @@ version = "0.7.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cab9375d563e483ef4fa1268fbd7c0fefc0e39598920872e1e7eff4f05210b57"
 dependencies = [
- "base64",
+ "base64 0.23.1",
  "http",
  "httparse",
  "log",

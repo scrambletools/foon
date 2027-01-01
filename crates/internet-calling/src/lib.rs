@@ -17,6 +17,7 @@
 //! [`InternetCalling::media`].
 
 mod calls;
+mod hmac;
 mod line;
 mod peer;
 mod proof;
