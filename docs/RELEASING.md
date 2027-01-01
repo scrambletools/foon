@@ -179,10 +179,11 @@ published:
    package with Omarchy's tools on both architectures, foon's tests
    included, and installs, runs and removes the x86_64 one. The commit and
    the request's text are its `omarchy-recipe` artifact.
-2. Start Upload in
-   [publishing](https://github.com/scrambletools/publishing#omarchy) with
-   the platform `omarchy` and that run's number. With `upload` it puts the
-   commit in our fork of omarchy-pkgs, and links the request to open.
+2. Hand over that run's number for Upload in
+   [publishing](https://github.com/scrambletools/publishing#omarchy), with
+   the platform `omarchy`; it isn't started from foon's work. With
+   `upload` it puts the commit in our fork of omarchy-pkgs, and links the
+   request to open.
 
 foon's own PKGBUILD requires avb-endpointd, which requires gptpd. Omarchy
 has neither, so its recipe only suggests the two (`OPTIONAL` in the
@@ -259,9 +260,11 @@ build number higher than any run's before it, and `whats-new.txt` when
 calls out of that text. Tags with a hyphen, for prereleases, make none.
 
 Nothing here uploads it. A private publishing repository does, and holds
-the App Store Connect key; submitting for review there waits for the
-owner's approval each time, and every version is set to "Manually release
-this version".
+the App Store Connect key. Its Upload takes one run at a time, and a
+second one waiting cancels the first, so don't start it from foon's work,
+not even for a check: hand over the number of the finished run.
+Submitting for review there waits for the owner's approval each time, and
+every version is set to "Manually release this version".
 
 Run by hand on a branch, the workflow builds an unsigned package to try,
 as the artifact `mac-app-store-unsigned`. If a package expired before it
