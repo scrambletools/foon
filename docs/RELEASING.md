@@ -110,77 +110,37 @@ workflow's `windows-ffmpeg-sources` job fails: put the file it uploads as
    drafts the release. Check the draft and publish it. The manifest is
    signed when the draft is made, so the draft's files must not be
    swapped afterwards.
-6. Approve the winget and Microsoft Store updates, which publishing
-   prepares, and check that they went through (see
+6. Send it to winget and the Microsoft Store from the publishing
+   repository (see
    [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
-7. Omarchy: nothing to do yet. See [Omarchy](#omarchy).
+7. Omarchy: only for foon's first version there, or a changed recipe. See
+   [Omarchy](#omarchy).
 
 ## winget and the Microsoft Store
 
-Publishing the release starts a workflow each for winget and the
-Microsoft Store. Both prepare an update that points at the release's
-signed MSIs, the same ones foon.run's download table links to, then wait
-for the owner's approval before anything is sent. Both listings start
-with a submission made by hand; until then each workflow does nothing.
-Prereleases go to neither.
+Nothing here sends anything to either. The private publishing repository
+does, each time with the owner's approval, and holds the keys. Its README
+says how. The first version in each store is sent by hand.
 
-**Approval**: nothing goes to a store until the owner approves it.
-`.github/workflows/store-approval.yml` is that stop, which every store's
-workflow calls: the run waits in the GitHub environment `store-publish`,
-and GitHub asks its reviewer. The run's artifact holds exactly what would
-be sent. To approve it, open the run, Review deployments, and approve
-`store-publish`; to send nothing, reject it. Only the owner, in person,
-approves: no script or helper does it for them. To set it up, in the
-repository's Settings, Environments, make `store-publish` with
-`scrambletoolsdev` as its one required reviewer, and leave "Prevent
-self-review" off, as the owner also publishes the releases. Without that
-reviewer the workflows fail before sending anything. Run the Store
-approval workflow by hand to try it; it sends nothing.
+**winget** takes the release's signed MSIs, the same ones foon.run's
+download table links to, so publish the release first. The package is
+`ScrambleTools.foon`.
 
-**winget**: `.github/workflows/winget.yml` has Microsoft's `wingetcreate`
-write the manifests of `ScrambleTools.foon` and, once approved, open a
-pull request with them in `microsoft/winget-pkgs`. winget publishes it
-once its own checks and reviewers pass it, with no other stop here. The
-description and other details are carried over from the version winget
-has. It submits with `WINGET_TOKEN`, a secret of the environment `release`: a classic
-GitHub token with only the scope `public_repo`, as winget-pkgs takes no
-pull requests from fine-grained ones. When it expires the workflow
-fails; set a new one and submit the release again.
+**Microsoft Store**: foon costs $4.99 there and stays free on foon.run.
+The Store charges for MSIX packages only, so a tag's Release run packs
+its MSIs again as `foon-VERSION.msixbundle`, with the same signed
+programs, tries it on x64 and arm64 Windows, and keeps it for 7 days as
+the artifact `microsoft-store-package`. The publishing repository takes
+it from that run, which must have succeeded as a whole. The draft of the
+GitHub release doesn't wait for this package. If the package expired, run
+its jobs of that run again.
 
-**Microsoft Store**: `.github/workflows/microsoft-store.yml` has
-Microsoft's `msstore` submit the release once approved, through
-`packaging/windows/store-update.ps1`, which changes only the addresses of
-the packages in the Store's listing. Until then it only reads the Store.
-Microsoft then certifies the submission and publishes it. The Store
-doesn't update a foon that is already installed: foon's own updater does.
-To set it up:
+To pack a release's MSIs again just to try them, run `gh workflow run
+msix.yml -f tag=vX.Y.Z`, or without a tag for the latest release.
 
-1. Settle the kind of app first, as this workflow only updates an MSI
-   one. foon is to cost $4.99 in the Store and stay free from foon.run,
-   but the Store takes no payment for MSI and EXE apps; only an MSIX one
-   can be sold there. An MSI app in Partner Center is reserved as an MSI
-   or EXE app, and its first submission made by hand, with the release's
-   x64 and arm64 MSIs as two packages of type MSI.
-2. In Partner Center's account settings, link the Microsoft Entra
-   directory `AZURE_TENANT_ID` names, then under User management,
-   Microsoft Entra applications, add foon's app registration, the one
-   `AZURE_CLIENT_ID` names, with the role Manager. The workflow signs in
-   as it with GitHub's OpenID Connect token, as the code signing does, so
-   there is no secret to keep.
-3. Once the first submission is live, set the repository variables
-   `MSSTORE_SELLER_ID`, from the account's legal info, and
-   `MSSTORE_PRODUCT_ID`, the app's Partner Center ID, a GUID. The second
-   turns the workflow on.
-
-**The MSIX package**: foon costs $4.99 in the Store and stays free on
-foon.run. The Store charges for MSIX packages only, so
-`.github/workflows/msix.yml` packs a release's MSIs again as
-`foon-VERSION.msixbundle`, with the same signed programs, and tries it
-on x64 and arm64 Windows. It sends nothing. Run it with `gh workflow run
-msix.yml -f tag=vX.Y.Z`, or without a tag for the latest release. The
-Store signs the package and updates foon, so that copy has no Check for
-Updates. It takes no version that starts with 0, so the package's first
-number is one more than foon's: 1.0.0 is 2.0.0.0 there.
+The Store signs the package and updates foon, so that copy has no Check
+for Updates. It takes no version that starts with 0, so the package's
+first number is one more than foon's: 1.0.0 is 2.0.0.0 there.
 
 Until Partner Center has given foon an identity, the package carries a
 trial one the Store refuses. Once the name is reserved as an MSIX app,
@@ -189,12 +149,6 @@ set the repository variables `MSSTORE_IDENTITY_NAME`,
 its Product identity page. The first submission also asks why foon needs
 `runFullTrust`: it is a desktop program that runs with the person's own
 rights.
-
-To see what either would send, without sending it, run
-`gh workflow run winget.yml -f tag=vX.Y.Z` or
-`gh workflow run microsoft-store.yml -f tag=vX.Y.Z`, and look at the
-run's artifact. With `-f submit=true` it goes on to the approval, such as
-after a failure.
 
 ## Omarchy
 
@@ -212,35 +166,30 @@ Omarchy. The bot ignores drafts and prereleases, and foon's releases are
 drafts until all their files are in them.
 
 The bot changes only the version and checksums. When a release changes
-the recipe, such as with a new dependency or build step, the owner opens
-a pull request with it, as at first.
+the recipe, such as with a new dependency or build step, it takes a
+pull request of ours, as at first. For those two, once the release is
+published:
 
-`.github/workflows/omarchy.yml` prepares those two kinds of pull request,
-but is switched off for now: no release starts it, and nothing is to be
-sent. Don't run it by hand either: where `OMARCHY_FORK` is set, it can
-push a branch to our fork of omarchy-pkgs. For a release, it:
-
-1. Takes the release's own `PKGBUILD`, for x86_64 and ARM64, into a copy
-   of omarchy-pkgs (`scripts/omarchy-recipe.py`), the first time with the
-   watch the bot follows. It stops when Omarchy has that recipe already.
-2. Runs Omarchy's checks of a recipe, builds the package with Omarchy's
-   tools on both architectures, foon's tests included, and installs, runs
-   and removes the x86_64 one.
-3. Pushes a branch to our fork of omarchy-pkgs, and links the filled-in
-   form of the pull request in the run's summary. The workflow has no
-   credentials to open it.
+1. Start the Omarchy workflow on its tag:
+   `gh workflow run omarchy.yml --ref vX.Y.Z -f tag=vX.Y.Z`. It sends
+   nothing. It puts the release's own `PKGBUILD`, for x86_64 and ARM64,
+   into a copy of omarchy-pkgs (`scripts/omarchy-recipe.py`), the first
+   time with the watch the bot follows, and stops when Omarchy has that
+   recipe already. Then it runs Omarchy's checks of a recipe, builds the
+   package with Omarchy's tools on both architectures, foon's tests
+   included, and installs, runs and removes the x86_64 one. The commit and
+   the request's text are its `omarchy-recipe` artifact.
+2. Hand over that run's number for Upload in
+   [publishing](https://github.com/scrambletools/publishing#omarchy), with
+   the platform `omarchy`; it isn't started from foon's work. With
+   `upload` it puts the commit in our fork of omarchy-pkgs, and links the
+   request to open.
 
 foon's own PKGBUILD requires avb-endpointd, which requires gptpd. Omarchy
 has neither, so its recipe only suggests the two (`OPTIONAL` in the
 workflow): without them foon makes internet calls and shows AVB calls as
 unavailable. foon 1.0.0 does not do that yet, so the first version for
 Omarchy is the one after it, and the workflow refuses an earlier one.
-
-Pushing needs the variable `OMARCHY_FORK`, our fork as
-`owner/omarchy-pkgs`, and the secret `OMARCHY_FORK_KEY`, the private half
-of an SSH key which that fork has as a deploy key with write access. One
-fork and its key serve every app of ours, so both are kept on the GitHub
-organization.
 
 ## Windows code signing
 
@@ -311,9 +260,11 @@ build number higher than any run's before it, and `whats-new.txt` when
 calls out of that text. Tags with a hyphen, for prereleases, make none.
 
 Nothing here uploads it. A private publishing repository does, and holds
-the App Store Connect key; submitting for review there waits for the
-owner's approval each time, and every version is set to "Manually release
-this version".
+the App Store Connect key. Its Upload takes one run at a time, and a
+second one waiting cancels the first, so don't start it from foon's work,
+not even for a check: hand over the number of the finished run.
+Submitting for review there waits for the owner's approval each time, and
+every version is set to "Manually release this version".
 
 Run by hand on a branch, the workflow builds an unsigned package to try,
 as the artifact `mac-app-store-unsigned`. If a package expired before it
@@ -385,3 +336,16 @@ For that the mailbox service needs three secrets besides `WAKE_KEY`:
 | `APPLE_TEAM_ID` | The team's ID |
 
 Without them, iPhones ring only while foon is open.
+
+## Google Play
+
+`.github/workflows/android.yml` builds foon for Android and calls between it
+and a computer, on emulators of a phone and a laptop. On a version's tag, and
+when started by hand on main, it also signs the package with foon's upload key
+from the environment `release` and keeps it for a day as `google-play-package`,
+with `packaging/android/whats-new/X.Y.Z.txt` beside it as `whats-new.txt`. The
+shared publishing takes it from there: a tag's run for a release, a run by hand
+on main for a trial by our own testers.
+
+Google takes each version code once. Before every upload of a version that was
+uploaded already, raise `FOON_BUILD` in the workflow.

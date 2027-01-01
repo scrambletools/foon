@@ -98,7 +98,7 @@ hears computer 'in the call with'
 sleep 10
 shot desktop-call
 click 60 80
-sleep 1
+sleep 2
 shot desktop-call-buttons
 "$adb" shell am task resize "$task" 200 100 1000 850 || true
 sleep 4

@@ -91,6 +91,8 @@ for try in $(seq 30); do
     sleep 2
 done
 reaches || echo "the phone does not reach this computer" >&2
+# Another app that hangs would cover foon with the system's question.
+"$adb" shell settings put global hide_error_dialogs 1
 "$adb" shell settings put global device_name "'Test phone'"
 
 fail() {
