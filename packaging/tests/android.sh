@@ -287,7 +287,9 @@ shot locked-missed
 echo "in front of the lock: $(front)"
 front | grep -q "$app" && fail "foon stays in front of the lock after a missed call"
 "$adb" shell locksettings clear --old 1234
-"$adb" shell wm dismiss-keyguard
+"$adb" shell input keyevent KEYCODE_WAKEUP
+sleep 2
+"$adb" shell input swipe 540 1700 540 300 200
 sleep 3
 
 echo "== $SECONDS s: the phone declines while foon is closed"
