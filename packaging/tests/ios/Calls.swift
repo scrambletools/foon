@@ -5,7 +5,7 @@ final class Calls: XCTestCase {
     let foon = XCUIApplication(bundleIdentifier: "run.foon.dev")
 
     override func setUp() {
-        continueAfterFailure = true
+        continueAfterFailure = false
         foon.launchEnvironment["FOON_TEST_CAMERA"] = given["CAMERA"]
         foon.activate()
         XCTAssertTrue(foon.wait(for: .runningForeground, timeout: 60), "foon does not come to the front")
@@ -72,9 +72,13 @@ final class Calls: XCTestCase {
         rest(1)
     }
 
-    func wakeAndPress(_ name: String, line: UInt = #line) {
-        for _ in 0..<5 where !foon.buttons[name].firstMatch.exists { wake() }
-        press(name, wait: 2, line: line)
+    /// Hang up's place, as it hides again sooner than a slow simulator finds it: a touch there brings it back, and the next presses it.
+    func hangUp() {
+        let place = foon.coordinate(withNormalizedOffset: CGVector(dx: 0.62, dy: 0.9))
+        for _ in 0..<12 where !said("the call ended") {
+            place.tap()
+            rest(0.5)
+        }
     }
 
     /// Both in one test, as each start of a test takes a minute or more.
@@ -121,7 +125,7 @@ final class Calls: XCTestCase {
         rest(4)
         wake()
         shot("call-again")
-        wakeAndPress("Hang up")
+        hangUp()
         hears("the call ended")
         rest(5)
         shot("after")

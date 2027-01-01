@@ -97,7 +97,6 @@ jobs:
           done
 
   device:
-    needs: simulator
     runs-on: macos-26
     timeout-minutes: 60
     env:
@@ -120,7 +119,7 @@ jobs:
           path: dist/
 
   testflight:
-    needs: device
+    needs: [simulator, device]
     if: inputs.testflight && github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 15

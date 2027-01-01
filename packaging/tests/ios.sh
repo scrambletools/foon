@@ -110,17 +110,19 @@ hears ipad-caller 'in the call with Test iPhone' 5
 hears ipad-caller "$carried" 30
 [ "$(grep -Ec "$carried" "$shots/iphone.log")" = 2 ] || fail "the iPhone did not carry both calls"
 
-echo "== $SECONDS s: the iPhone's own call screen"
-SIMCTL_CHILD_FOON_CALL_SCREEN=1 foon "$iphone" iphone-screen
-sleep 8
-foon "$ipad" ipad-screen --call-link "$(made)" --hang-up-after 5
-for after in 1 5; do
-    sleep "$after"
-    xcrun simctl io "$iphone" screenshot "$shots/iPhone-call-screen-$after.png" 2>/dev/null
-done
-xcrun simctl spawn "$iphone" launchctl list | grep -q "$id" || fail "foon ended with the call screen"
+if [ "$failed" = 0 ]; then
+    echo "== $SECONDS s: the iPhone's own call screen"
+    SIMCTL_CHILD_FOON_CALL_SCREEN=1 foon "$iphone" iphone-screen
+    sleep 8
+    foon "$ipad" ipad-screen --call-link "$(made)" --hang-up-after 5
+    for after in 1 5; do
+        sleep "$after"
+        xcrun simctl io "$iphone" screenshot "$shots/iPhone-call-screen-$after.png" 2>/dev/null
+    done
+    xcrun simctl spawn "$iphone" launchctl list | grep -q "$id" || fail "foon ended with the call screen"
+fi
 
-xcrun simctl spawn "$iphone" log show --last 15m --style compact --predicate \
+[ "$failed" = 0 ] || xcrun simctl spawn "$iphone" log show --last 15m --style compact --predicate \
     'process == "foon" OR process == "callservicesd" OR eventMessage CONTAINS "run.foon.dev"' >"$shots/iphone-system.log" 2>&1 || true
 find "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -name '*.ips' -mmin -30 -exec cp {} "$shots/" \; 2>/dev/null || true
 grep -hE 'foon:|panicked' "$shots"/i*.log | tail -n 60 || true
