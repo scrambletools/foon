@@ -5,11 +5,11 @@ use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use call_mailbox::Relay;
 use rustls::pki_types::{PrivateKeyDer, PrivatePkcs8KeyDer};
-use rustls::{ClientConfig, RootCertStore, ServerConfig, ServerConnection, StreamOwned};
+use rustls::{ServerConfig, ServerConnection, StreamOwned};
 
 use super::{
     ALLOCATE, CREATE_PERMISSION, DATA, DATA_VALUE, ERROR, ERROR_CODE, INDICATION, LIFETIME,
@@ -46,27 +46,24 @@ impl StandIn {
         })
     }
 
-    /// Starts the server on `ip`, reached over TLS, giving with it what checks its certificate.
-    pub(crate) fn start_tls(ip: IpAddr) -> (StandIn, Arc<ClientConfig>) {
+    /// Starts the server on `ip`, reached over TLS, giving with it the authority to trust for its certificate.
+    pub(crate) fn start_tls(ip: IpAddr) -> (StandIn, Vec<u8>) {
         let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
-        let certified = rcgen::generate_simple_self_signed(vec![ip.to_string()]).unwrap();
-        let certificate = certified.cert.der().clone();
-        let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(
-            certified.signing_key.serialize_der(),
-        ));
+        // Apple's systems refuse a certificate that lasts for years or doesn't say it's a server's.
+        let mut params = rcgen::CertificateParams::new([ip.to_string()]).unwrap();
+        let (now, day) = (SystemTime::now(), Duration::from_secs(86_400));
+        params.not_before = (now - day).into();
+        params.not_after = (now + 30 * day).into();
+        params.extended_key_usages = vec![rcgen::ExtendedKeyUsagePurpose::ServerAuth];
+        let signing_key = rcgen::KeyPair::generate().unwrap();
+        let certificate = params.self_signed(&signing_key).unwrap().der().clone();
+        let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(signing_key.serialize_der()));
         let server = ServerConfig::builder_with_provider(provider.clone())
             .with_safe_default_protocol_versions()
             .unwrap()
             .with_no_client_auth()
             .with_single_cert(vec![certificate.clone()], key)
             .unwrap();
-        let mut roots = RootCertStore::empty();
-        roots.add(certificate).unwrap();
-        let client = ClientConfig::builder_with_provider(provider)
-            .with_safe_default_protocol_versions()
-            .unwrap()
-            .with_root_certificates(roots)
-            .with_no_client_auth();
         let listener = TcpListener::bind(SocketAddr::new(ip, 0)).unwrap();
         listener.set_nonblocking(true).unwrap();
         let url = format!("turns:{}?transport=tcp", listener.local_addr().unwrap());
@@ -74,7 +71,7 @@ impl StandIn {
         let stand_in = StandIn::run(url, move |key, relayed, stop| {
             serve_streams(&listener, &server, ip, key, &relayed, &stop);
         });
-        (stand_in, Arc::new(client))
+        (stand_in, certificate.to_vec())
     }
 
     fn run(

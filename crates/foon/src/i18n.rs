@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::sync::{LazyLock, Mutex, PoisonError};
 
 use i18n_embed::fluent::{FluentLanguageLoader, fluent_language_loader};
-use i18n_embed::unic_langid::{CharacterDirection, LanguageIdentifier};
+use i18n_embed::unic_langid::LanguageIdentifier;
 use i18n_embed::{DesktopLanguageRequester, LanguageLoader};
 use rust_embed::RustEmbed;
 
@@ -16,12 +16,17 @@ pub static LOADER: LazyLock<FluentLanguageLoader> = LazyLock::new(|| {
     let loader = fluent_language_loader!();
     let _ = i18n_embed::select(&loader, &Localizations, &requested_languages());
     // Direction marks keep a Latin name's order inside right to left text.
-    let right_to_left = loader.current_language().character_direction() == CharacterDirection::RTL;
+    let right_to_left = reads_right_to_left(&loader.current_language());
     loader.set_use_isolating(right_to_left);
     scramble_ui::dir::set_right_to_left(right_to_left);
     scramble_ui::update::set_language(&loader.current_language().to_string());
     loader
 });
+
+/// `character_direction` takes Malay for its Arabic script.
+fn reads_right_to_left(language: &LanguageIdentifier) -> bool {
+    matches!(language.language.as_str(), "ar" | "fa" | "he" | "ur")
+}
 
 /// `FOON_LANG` first, for trying translations, then the system's languages.
 fn requested_languages() -> Vec<LanguageIdentifier> {
@@ -105,6 +110,15 @@ mod tests {
             .map(ToString::to_string)
             .collect();
         assert_eq!(tags, ["no-NO", "nb-NO", "en"]);
+    }
+
+    #[test]
+    fn only_languages_in_arabic_or_hebrew_letters_read_right_to_left() {
+        let right_to_left: Vec<String> = folders()
+            .into_iter()
+            .filter(|language| reads_right_to_left(&language.parse().unwrap()))
+            .collect();
+        assert_eq!(right_to_left, ["ar", "fa", "he", "ur"]);
     }
 
     fn root() -> PathBuf {

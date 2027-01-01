@@ -2,12 +2,10 @@
 
 use std::io::{self, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
-use std::sync::Arc;
 use std::time::Duration;
 
 use call_mailbox::Key;
-use rustls::pki_types::ServerName;
-use rustls::{ClientConfig, ClientConnection, StreamOwned};
+use scramble_tls::Trust;
 use tungstenite::client::IntoClientRequest;
 use tungstenite::http::HeaderValue;
 use tungstenite::http::header::AUTHORIZATION;
@@ -47,10 +45,6 @@ impl Service {
         })
     }
 
-    pub(crate) fn tls(&self) -> bool {
-        self.tls
-    }
-
     fn url(&self, path: &str) -> String {
         let scheme = if self.tls { "wss" } else { "ws" };
         format!("{scheme}://{}:{}{path}", self.host, self.port)
@@ -65,14 +59,14 @@ impl Service {
 /// What a line runs over.
 pub(crate) enum Stream {
     Plain(TcpStream),
-    Tls(Box<StreamOwned<ClientConnection, TcpStream>>),
+    Tls(Box<scramble_tls::Stream>),
 }
 
 impl Stream {
     fn tcp(&self) -> &TcpStream {
         match self {
             Stream::Plain(tcp) => tcp,
-            Stream::Tls(tls) => &tls.sock,
+            Stream::Tls(tls) => tls.socket(),
         }
     }
 }
@@ -106,12 +100,7 @@ impl Write for Stream {
 pub(crate) type Line = WebSocket<Stream>;
 
 /// Opens a line to `path` on the service, with `key` as a bearer when given; this blocks, so it runs on a thread of its own.
-pub(crate) fn open(
-    service: &Service,
-    path: &str,
-    key: Option<&Key>,
-    tls: Option<&Arc<ClientConfig>>,
-) -> Result<Line, String> {
+pub(crate) fn open(service: &Service, path: &str, key: Option<&Key>) -> Result<Line, String> {
     let addresses = (service.bare_host(), service.port)
         .to_socket_addrs()
         .map_err(|error| format!("{}: {error}", service.host))?;
@@ -131,16 +120,11 @@ pub(crate) fn open(
     tcp.set_read_timeout(Some(CONNECT_WAIT)).map_err(failed)?;
     tcp.set_write_timeout(Some(CONNECT_WAIT)).map_err(failed)?;
     tcp.set_nodelay(true).map_err(failed)?;
-    let stream = match tls {
-        Some(config) if service.tls => {
-            let name = ServerName::try_from(service.bare_host().to_owned())
-                .map_err(|error| error.to_string())?;
-            let connection =
-                ClientConnection::new(config.clone(), name).map_err(|error| error.to_string())?;
-            Stream::Tls(Box::new(StreamOwned::new(connection, tcp)))
-        }
-        _ if service.tls => return Err("no TLS settings".into()),
-        _ => Stream::Plain(tcp),
+    let stream = if service.tls {
+        let tls = scramble_tls::connect(service.bare_host(), tcp, Trust::System).map_err(failed)?;
+        Stream::Tls(Box::new(tls))
+    } else {
+        Stream::Plain(tcp)
     };
     let mut request = service
         .url(path)

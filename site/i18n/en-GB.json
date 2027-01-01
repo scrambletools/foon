@@ -15,5 +15,5 @@
  "51ba3f1a04a4": "GNU GPL-3.0 or later; the bundled fonts keep their own licences (SIL Open Font License 1.1, Apache 2.0), and so do FFmpeg and the libraries the Windows and macOS packages carry",
  "5da22d0f1ae0": "Windows releases are signed by Scramble Tools LLC, and macOS releases with Scramble Tools' Developer ID and notarised by Apple; see the <a1>code signing policy</a1>",
  "6c89a9877cc0": "foon's specifications: the systems and processors it runs on, calls on an AVB network and the hardware they need, calls over the internet, its languages, the software it is built on, where it keeps its settings, and its licence and privacy.",
- "0eae1820ca8a": "foon is free software under the <a1>GNU GPL-3.0</a1>. Made by <a2>Scramble Tools</a2>. <a3>Commercial licence</a3> · <a4>Code signing policy</a4> · <a5>Privacy</a5>"
+ "24aa1dfe981f": "foon is free software under the <a1>GNU GPL-3.0</a1>. Made by <a2>Scramble Tools</a2>. <a3>Commercial licence</a3> · <a4>Code signing policy</a4> · <a5>Privacy</a5> · <a6>Support</a6>"
 }
