@@ -71,6 +71,8 @@ shot desktop-call
 "$adb" shell am task resize "$task" 200 100 1000 850 || true
 sleep 4
 shot desktop-call-smaller
+sleep 15
+shot desktop-call-smaller-later
 seen desktop-computer
 kill "$desk"
 wait "$desk" 2>/dev/null || true
