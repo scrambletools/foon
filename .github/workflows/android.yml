@@ -246,6 +246,8 @@ jobs:
           packaging/android/sign.sh foon.aab signed/foon.aab
           keytool -printcert -jarfile signed/foon.aab | grep -F "$CERTIFICATE"
           sha256sum signed/foon.aab
+          notes=packaging/android/whats-new/$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1).txt
+          if [ -s "$notes" ]; then cp "$notes" signed/whats-new.txt; fi
       - uses: actions/upload-artifact@v4
         with:
           name: google-play-package

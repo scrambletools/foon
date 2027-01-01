@@ -1,0 +1,2 @@
+1.0.0
+foon now works on Android laptops: it opens in a small window, and Settings show over it. The scrollbar no longer covers the Call button in a short window. Please try calls both ways with a computer, and with foon closed and the phone locked.
