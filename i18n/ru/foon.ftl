@@ -79,6 +79,8 @@ settings-avb-call-name = Имя в звонках
 settings-avb-call-name-note = Под этим именем этот компьютер видят другие. Если оставить пустым, это имя компьютера, { $name }.
 avb-could-not-start = Не удалось использовать { $interface }: { $error }
 avb-not-installed = Недоступно. Чтобы звонить компьютерам в этой сети, установите { $packages } с сайта foon.run.
+avb-helper-missing = Выключены. Чтобы звонить компьютерам в этой сети через AVB, нужна бесплатная программа AVB Helper от Scramble Tools, которая устанавливается отдельно. Звонки через интернет работают и без неё.
+avb-helper-about = Об AVB Helper
 
 ## foon's own
 

@@ -79,6 +79,8 @@ settings-avb-call-name = Ім’я в дзвінках
 settings-avb-call-name-note = Під цим ім’ям цей комп’ютер бачать інші. Якщо залишити порожнім, це ім’я комп’ютера, { $name }.
 avb-could-not-start = Не вдалося використати { $interface }: { $error }
 avb-not-installed = Недоступно. Щоб телефонувати комп’ютерам у цій мережі, установіть { $packages } із сайту foon.run.
+avb-helper-missing = Вимкнено. Щоб телефонувати комп’ютерам у цій мережі через AVB, потрібна безкоштовна програма AVB Helper від Scramble Tools, яку встановлюють окремо. Дзвінки через інтернет працюють і без неї.
+avb-helper-about = Про AVB Helper
 
 ## foon's own
 

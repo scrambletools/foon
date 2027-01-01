@@ -79,6 +79,8 @@ settings-avb-call-name = Aramalardaki ad
 settings-avb-call-name-note = Diğer bilgisayarların bunu gördüğü ad. Boş bırakılırsa bu bilgisayarın adıdır, { $name }.
 avb-could-not-start = { $interface } kullanılamadı: { $error }
 avb-not-installed = Kullanılamıyor. Bu ağdaki bilgisayarları aramak için foon.run adresinden { $packages } yükleyin.
+avb-helper-missing = Kapalı. Bu ağdaki bilgisayarları AVB üzerinden aramak için Scramble Tools’un ayrıca yüklenen ücretsiz AVB Helper aracı gerekir. İnternet aramaları onsuz da çalışır.
+avb-helper-about = AVB Helper hakkında
 
 ## foon's own
 

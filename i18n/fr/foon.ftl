@@ -79,6 +79,8 @@ settings-avb-call-name = Nom dans les appels
 settings-avb-call-name-note = Le nom sous lequel les autres ordinateurs voient celui-ci. Vide, c’est le nom de cet ordinateur, { $name }.
 avb-could-not-start = Impossible d’utiliser { $interface } : { $error }
 avb-not-installed = Indisponible. Pour appeler les ordinateurs de ce réseau, installez { $packages } depuis foon.run.
+avb-helper-missing = Désactivés. Pour appeler les ordinateurs de ce réseau par AVB, il faut l’AVB Helper gratuit de Scramble Tools, qui s’installe séparément. Les appels par Internet fonctionnent sans lui.
+avb-helper-about = À propos de l’AVB Helper
 
 ## foon's own
 

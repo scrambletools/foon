@@ -79,6 +79,8 @@ settings-avb-call-name = الاسم في المكالمات
 settings-avb-call-name-note = الاسم الذي ترى به الحواسيب الأخرى هذا الحاسوب. إذا تُرك فارغًا فهو اسم هذا الحاسوب، { $name }.
 avb-could-not-start = تعذّر استخدام { $interface }: { $error }
 avb-not-installed = غير متاحة. للاتصال بالحواسيب على هذه الشبكة، ثبّت { $packages } من foon.run.
+avb-helper-missing = متوقفة. يتطلب الاتصال بالحواسيب على هذه الشبكة عبر AVB أداة AVB Helper المجانية من Scramble Tools، وهي تُثبَّت على حدة. تعمل مكالمات الإنترنت من دونها.
+avb-helper-about = حول AVB Helper
 
 ## foon's own
 

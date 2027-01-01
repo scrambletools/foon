@@ -79,6 +79,8 @@ settings-avb-call-name = Jméno v hovorech
 settings-avb-call-name-note = Pod tímto jménem vidí tento počítač ostatní. Prázdné znamená jméno tohoto počítače, { $name }.
 avb-could-not-start = Rozhraní { $interface } se nepodařilo použít: { $error }
 avb-not-installed = Nedostupné. Chcete-li volat počítačům v této síti, nainstalujte { $packages } z foon.run.
+avb-helper-missing = Vypnuto. Volání počítačům v této síti přes AVB vyžaduje bezplatný AVB Helper od Scramble Tools, který se instaluje zvlášť. Internetové hovory fungují i bez něj.
+avb-helper-about = O nástroji AVB Helper
 
 ## foon's own
 

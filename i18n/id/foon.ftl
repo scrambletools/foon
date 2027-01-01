@@ -79,6 +79,8 @@ settings-avb-call-name = Nama dalam panggilan
 settings-avb-call-name-note = Nama yang dilihat komputer lain untuk komputer ini. Jika kosong, ini nama komputer ini, { $name }.
 avb-could-not-start = Tidak dapat memakai { $interface }: { $error }
 avb-not-installed = Tidak tersedia. Untuk memanggil komputer di jaringan ini, instal { $packages } dari foon.run.
+avb-helper-missing = Nonaktif. Memanggil komputer di jaringan ini melalui AVB memerlukan AVB Helper gratis dari Scramble Tools, yang diinstal terpisah. Panggilan internet berfungsi tanpanya.
+avb-helper-about = Tentang AVB Helper
 
 ## foon's own
 

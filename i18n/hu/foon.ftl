@@ -79,6 +79,8 @@ settings-avb-call-name = Név a hívásokban
 settings-avb-call-name-note = Ezen a néven látják ezt a gépet a többiek. Üresen a számítógép neve, { $name }.
 avb-could-not-start = A(z) { $interface } csatoló nem használható: { $error }
 avb-not-installed = Nem érhető el. A hálózat számítógépeinek hívásához telepítsd a foon.run oldalról: { $packages }.
+avb-helper-missing = Kikapcsolva. A hálózat számítógépeinek AVB-n keresztüli hívásához a Scramble Tools ingyenes AVB Helper programja kell, amelyet külön kell telepíteni. Az internetes hívások enélkül is működnek.
+avb-helper-about = Az AVB Helper névjegye
 
 ## foon's own
 

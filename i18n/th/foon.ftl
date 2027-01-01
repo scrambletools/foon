@@ -79,6 +79,8 @@ settings-avb-call-name = ชื่อในการโทร
 settings-avb-call-name-note = ชื่อที่คอมพิวเตอร์เครื่องอื่นเห็นเครื่องนี้ หากเว้นว่างไว้ จะเป็นชื่อของคอมพิวเตอร์เครื่องนี้ { $name }
 avb-could-not-start = ใช้ { $interface } ไม่ได้: { $error }
 avb-not-installed = ใช้งานไม่ได้ หากต้องการโทรหาคอมพิวเตอร์ในเครือข่ายนี้ ให้ติดตั้ง { $packages } จาก foon.run
+avb-helper-missing = ปิดอยู่ การโทรหาคอมพิวเตอร์ในเครือข่ายนี้ผ่าน AVB ต้องใช้ AVB Helper ฟรีจาก Scramble Tools ซึ่งติดตั้งแยกต่างหาก การโทรผ่านอินเทอร์เน็ตใช้ได้โดยไม่ต้องมี
+avb-helper-about = เกี่ยวกับ AVB Helper
 
 ## foon's own
 

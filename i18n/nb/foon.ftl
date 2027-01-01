@@ -79,6 +79,8 @@ settings-avb-call-name = Navn i samtaler
 settings-avb-call-name-note = Navnet andre datamaskiner ser denne under. Tomt blir det datamaskinens navn, { $name }.
 avb-could-not-start = Kunne ikke bruke { $interface }: { $error }
 avb-not-installed = Ikke tilgjengelig. Installer { $packages } fra foon.run for å ringe datamaskinene på dette nettverket.
+avb-helper-missing = Av. For å ringe datamaskinene på dette nettverket via AVB trengs Scramble Tools’ gratis AVB Helper, som installeres separat. Internettsamtaler fungerer uten den.
+avb-helper-about = Om AVB Helper
 
 ## foon's own
 

@@ -79,6 +79,8 @@ settings-avb-call-name = نام در تماس‌ها
 settings-avb-call-name-note = نامی که رایانه‌های دیگر این یکی را با آن می‌بینند. اگر خالی بماند، نام همین رایانه است، { $name }.
 avb-could-not-start = استفاده از { $interface } ممکن نشد: { $error }
 avb-not-installed = در دسترس نیست. برای تماس با رایانه‌های این شبکه، { $packages } را از foon.run نصب کنید.
+avb-helper-missing = خاموش. تماس با رایانه‌های این شبکه از طریق AVB به AVB Helper رایگان Scramble Tools نیاز دارد که جداگانه نصب می‌شود. تماس‌های اینترنتی بدون آن کار می‌کنند.
+avb-helper-about = دربارهٔ AVB Helper
 
 ## foon's own
 

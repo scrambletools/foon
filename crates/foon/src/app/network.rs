@@ -25,13 +25,15 @@ impl Foon {
         self.call_listing = false;
         self.ringer = None;
         self.avb_missing = crate::avb_helpers::missing();
-        if !crate::paths::AVB {
+        if !self.has_avb() {
             self.call_name_applied = None;
             return;
         }
         // Started at login, foon would only quit again with no menu bar item to stay in.
         #[cfg(target_os = "macos")]
-        crate::login_macos::follow(self.settings.calls && self.keeps_running());
+        if !crate::paths::APP_STORE {
+            crate::login_macos::follow(self.settings.calls && self.keeps_running());
+        }
         self.offer_daemon();
         let Some(interface) = self.avb_interface() else {
             self.call_name_applied = None;
@@ -67,6 +69,11 @@ impl Foon {
         self.list_callable();
     }
 
+    /// Whether foon offers AVB calls here: the App Store's version does once the helper for them is installed.
+    pub(crate) fn has_avb(&self) -> bool {
+        crate::paths::AVB && (!crate::paths::APP_STORE || self.avb_missing.is_empty())
+    }
+
     /// The interface calls are taken on, while they are on and can be.
     fn avb_interface(&self) -> Option<String> {
         let on = self.settings.calls && self.avb_missing.is_empty();
@@ -75,7 +82,7 @@ impl Foon {
 
     /// Says which packages to install for AVB calls, where any is missing.
     pub(crate) fn avb_unavailable(&self) -> Option<String> {
-        (!self.avb_missing.is_empty())
+        (!self.avb_missing.is_empty() && !crate::paths::APP_STORE)
             .then(|| crate::fl!("avb-not-installed", packages = self.avb_missing.join(" + ")))
     }
 

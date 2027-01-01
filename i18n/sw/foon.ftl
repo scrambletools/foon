@@ -79,6 +79,8 @@ settings-avb-call-name = Jina kwenye simu
 settings-avb-call-name-note = Jina ambalo kompyuta nyingine huiona hii nalo. Likiachwa tupu, ni jina la kompyuta hii, { $name }.
 avb-could-not-start = Haiwezi kutumia { $interface }: { $error }
 avb-not-installed = Haipatikani. Ili kupigia simu kompyuta zilizo kwenye mtandao huu, sakinisha { $packages } kutoka foon.run.
+avb-helper-missing = Zimezimwa. Kupigia simu kompyuta zilizo kwenye mtandao huu kupitia AVB kunahitaji AVB Helper ya bure ya Scramble Tools, ambayo husakinishwa kando. Simu za intaneti hufanya kazi bila hiyo.
+avb-helper-about = Kuhusu AVB Helper
 
 ## foon's own
 

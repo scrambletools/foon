@@ -79,6 +79,8 @@ settings-avb-call-name = 통화에서 쓸 이름
 settings-avb-call-name-note = 다른 컴퓨터에 이 컴퓨터가 표시되는 이름입니다. 비워 두면 이 컴퓨터의 이름인 { $name }입니다.
 avb-could-not-start = { $interface }을(를) 사용할 수 없습니다: { $error }
 avb-not-installed = 사용할 수 없습니다. 이 네트워크의 컴퓨터에 전화하려면 foon.run에서 { $packages } 패키지를 설치하세요.
+avb-helper-missing = 꺼짐. AVB로 이 네트워크의 컴퓨터에 전화하려면 별도로 설치하는 Scramble Tools의 무료 AVB Helper가 필요합니다. 인터넷 통화는 없어도 됩니다.
+avb-helper-about = AVB Helper 정보
 
 ## foon's own
 

@@ -79,6 +79,8 @@ settings-avb-call-name = Namn i samtal
 settings-avb-call-name-note = Namnet andra datorer ser den här under. Tomt blir det datorns namn, { $name }.
 avb-could-not-start = Det gick inte att använda { $interface }: { $error }
 avb-not-installed = Inte tillgängligt. Installera { $packages } från foon.run för att ringa datorerna i det här nätverket.
+avb-helper-missing = Av. För att ringa datorerna i det här nätverket via AVB behövs Scramble Tools kostnadsfria AVB Helper, som installeras separat. Internetsamtal fungerar utan den.
+avb-helper-about = Om AVB Helper
 
 ## foon's own
 

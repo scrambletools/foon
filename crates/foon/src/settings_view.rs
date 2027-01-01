@@ -59,6 +59,7 @@ pub enum SettingsMessage {
     /// The microphone's id, empty for the system's default.
     Microphone(String),
     Close,
+    AboutAvbHelper,
     /// What the updater's row asks or hears.
     Update(scramble_ui::update::Event),
     Appearance(Appearance),
@@ -453,6 +454,22 @@ impl Foon {
                 false,
                 None
             )];
+        }
+        if !self.has_avb() {
+            return column![
+                switch_row_maybe(
+                    crate::fl!("settings-avb-calls"),
+                    crate::fl!("avb-helper-missing"),
+                    false,
+                    None
+                ),
+                scramble_ui::button::button(
+                    scramble_ui::button::Kind::Text,
+                    crate::fl!("avb-helper-about")
+                )
+                .on_press(SettingsMessage::AboutAvbHelper),
+            ]
+            .spacing(8);
         }
         let mut content = column![switch_row(
             crate::fl!("settings-avb-calls"),
@@ -925,6 +942,7 @@ impl Foon {
                 self.save_settings();
                 self.apply_internet();
             }
+            SettingsMessage::AboutAvbHelper => crate::avb_helpers::about(),
             SettingsMessage::OpenH264(on) => {
                 self.settings.openh264 = on;
                 self.save_settings();

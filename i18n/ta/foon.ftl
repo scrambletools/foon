@@ -79,6 +79,8 @@ settings-avb-call-name = அழைப்புகளில் பெயர்
 settings-avb-call-name-note = மற்ற கணினிகள் இதைக் காணும் பெயர். காலியாக விட்டால், இது இந்தக் கணினியின் பெயர், { $name }.
 avb-could-not-start = { $interface }-ஐப் பயன்படுத்த முடியவில்லை: { $error }
 avb-not-installed = கிடைக்கவில்லை. இந்த நெட்வொர்க்கில் உள்ள கணினிகளை அழைக்க, foon.run இலிருந்து { $packages } நிறுவவும்.
+avb-helper-missing = முடக்கப்பட்டுள்ளது. AVB வழியாக இந்த நெட்வொர்க்கில் உள்ள கணினிகளை அழைக்க, தனியாக நிறுவப்படும் Scramble Tools இன் இலவச AVB Helper தேவை. இணைய அழைப்புகள் அது இல்லாமலும் செயல்படும்.
+avb-helper-about = AVB Helper பற்றி
 
 ## foon's own
 

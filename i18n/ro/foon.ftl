@@ -79,6 +79,8 @@ settings-avb-call-name = Nume în apeluri
 settings-avb-call-name-note = Numele sub care celelalte computere îl văd pe acesta. Gol, este numele acestui computer, { $name }.
 avb-could-not-start = Nu s-a putut folosi { $interface }: { $error }
 avb-not-installed = Indisponibil. Ca să apelezi computerele din această rețea, instalează { $packages } de pe foon.run.
+avb-helper-missing = Dezactivate. Ca să apelezi computerele din această rețea prin AVB ai nevoie de AVB Helper, programul gratuit de la Scramble Tools, care se instalează separat. Apelurile prin internet funcționează fără el.
+avb-helper-about = Despre AVB Helper
 
 ## foon's own
 

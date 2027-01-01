@@ -730,7 +730,7 @@ impl Foon {
         } else {
             Subscription::none()
         };
-        let helpers = if self.avb_missing.is_empty() {
+        let helpers = if self.avb_missing.is_empty() && !crate::paths::APP_STORE {
             Subscription::none()
         } else {
             Subscription::run(crate::avb_helpers::changes).map(|()| Message::AvbHelpers)

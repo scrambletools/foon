@@ -79,6 +79,8 @@ settings-avb-call-name = Tên trong cuộc gọi
 settings-avb-call-name-note = Tên mà các máy tính khác thấy máy này. Để trống thì là tên của máy tính này, { $name }.
 avb-could-not-start = Không thể dùng { $interface }: { $error }
 avb-not-installed = Không khả dụng. Để gọi các máy tính trong mạng này, hãy cài đặt { $packages } từ foon.run.
+avb-helper-missing = Đang tắt. Để gọi các máy tính trong mạng này qua AVB, cần có AVB Helper miễn phí của Scramble Tools, được cài đặt riêng. Cuộc gọi qua Internet vẫn hoạt động khi không có công cụ này.
+avb-helper-about = Giới thiệu về AVB Helper
 
 ## foon's own
 

@@ -79,6 +79,8 @@ settings-avb-call-name = 通話中的名稱
 settings-avb-call-name-note = 其他電腦看到的這台電腦名稱。留空則使用這台電腦的名稱 { $name }。
 avb-could-not-start = 無法使用 { $interface }：{ $error }
 avb-not-installed = 無法使用。若要撥打給此網路上的電腦，請從 foon.run 安裝 { $packages }。
+avb-helper-missing = 已關閉。透過 AVB 撥打給此網路上的電腦需要 Scramble Tools 的免費 AVB Helper，需另外安裝。網際網路通話不需要它也能使用。
+avb-helper-about = 關於 AVB Helper
 
 ## foon's own
 

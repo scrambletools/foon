@@ -79,6 +79,8 @@ settings-avb-call-name = کالوں میں نام
 settings-avb-call-name-note = وہ نام جس سے دوسرے کمپیوٹر اسے دیکھتے ہیں۔ خالی چھوڑیں تو یہ اس کمپیوٹر کا نام ہے، { $name }۔
 avb-could-not-start = { $interface } استعمال نہیں کیا جا سکا: { $error }
 avb-not-installed = دستیاب نہیں۔ اس نیٹ ورک کے کمپیوٹرز کو کال کرنے کے لیے foon.run سے { $packages } انسٹال کریں۔
+avb-helper-missing = بند۔ AVB کے ذریعے اس نیٹ ورک کے کمپیوٹرز کو کال کرنے کے لیے Scramble Tools کا مفت AVB Helper درکار ہے، جو الگ سے انسٹال ہوتا ہے۔ انٹرنیٹ کالیں اس کے بغیر بھی چلتی ہیں۔
+avb-helper-about = AVB Helper کے بارے میں
 
 ## foon's own
 

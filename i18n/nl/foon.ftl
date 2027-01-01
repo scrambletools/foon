@@ -79,6 +79,8 @@ settings-avb-call-name = Naam in gesprekken
 settings-avb-call-name-note = Hoe andere computers deze zien. Leeg is het de naam van deze computer, { $name }.
 avb-could-not-start = Kan { $interface } niet gebruiken: { $error }
 avb-not-installed = Niet beschikbaar. Installeer { $packages } via foon.run om de computers op dit netwerk te bellen.
+avb-helper-missing = Uit. Om de computers op dit netwerk via AVB te bellen is de gratis AVB Helper van Scramble Tools nodig, die je apart installeert. Internetgesprekken werken zonder.
+avb-helper-about = Over de AVB Helper
 
 ## foon's own
 

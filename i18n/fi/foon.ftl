@@ -79,6 +79,8 @@ settings-avb-call-name = Nimi puheluissa
 settings-avb-call-name-note = Nimi, jolla muut tietokoneet näkevät tämän. Tyhjänä se on tämän tietokoneen nimi, { $name }.
 avb-could-not-start = Liitännän { $interface } käyttäminen epäonnistui: { $error }
 avb-not-installed = Ei käytettävissä. Jos haluat soittaa tämän verkon tietokoneille, asenna { $packages } osoitteesta foon.run.
+avb-helper-missing = Pois päältä. Tämän verkon tietokoneille soittaminen AVB:n kautta vaatii Scramble Toolsin ilmaisen AVB Helperin, joka asennetaan erikseen. Internetpuhelut toimivat ilman sitä.
+avb-helper-about = Tietoja AVB Helperistä
 
 ## foon's own
 

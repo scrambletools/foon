@@ -15,9 +15,9 @@ call-mailbox = { path = "crates/call-mailbox", version = "1.0.0" }
 mailbox-server = { path = "crates/mailbox-server", version = "1.0.0" }
 internet-calling = { path = "crates/internet-calling", version = "1.0.0" }
 atdecc = "0.6.0"
-avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.7.1", default-features = false }
+avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "0b41e0b9468292d06fdc0bc8f7e34176d476cb8e", version = "0.7.1", default-features = false }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.8.0" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "0b41e0b9468292d06fdc0bc8f7e34176d476cb8e", version = "0.8.0" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
 scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "2d91b328ea16c174a8605edc5c42c9579ccbd3b6", version = "0.1.0" }
@@ -44,6 +44,11 @@ iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "917
 iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "917a4abcfc68855f8140b2b40c74a3f718f6c4fb" }
 winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "917a4abcfc68855f8140b2b40c74a3f718f6c4fb" }
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
+atdecc = { git = "https://github.com/scrambletools/avb", rev = "d4d0b33f1487eefb0a251b70078f1084f81b8891" }
+avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "d4d0b33f1487eefb0a251b70078f1084f81b8891" }
+avb-net = { git = "https://github.com/scrambletools/avb", rev = "d4d0b33f1487eefb0a251b70078f1084f81b8891" }
+avb-stream = { git = "https://github.com/scrambletools/avb", rev = "d4d0b33f1487eefb0a251b70078f1084f81b8891" }
+raw-ether = { git = "https://github.com/scrambletools/gptp", rev = "268b8589ef445dcf7a87cf178a049a92363d7772" }
 
 [patch."https://github.com/Santuzius/iced"]
 iced_core = "0.14"

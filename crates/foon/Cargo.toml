@@ -14,7 +14,7 @@ workspace = true
 [features]
 default = ["network-clock"]
 network-clock = ["avb-media/timesync"]
-app-store = ["winit/macos-public-api"]
+app-store = ["winit/macos-public-api", "avb-media/helper"]
 
 [dependencies]
 avb-media.workspace = true
