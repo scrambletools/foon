@@ -653,8 +653,8 @@ fn apple_tells_the_service_that_a_phone_is_unknown() {
     caller.open(link, false);
     wait_within(
         &maker,
-        Duration::from_secs(30),
         "Apple's answer",
+        Duration::from_secs(30),
         |snapshot| snapshot.wakes_gone > 0,
     );
     caller.leave();
