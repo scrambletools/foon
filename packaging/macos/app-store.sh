@@ -111,8 +111,14 @@ cat >"$app/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 if [ "${TESTFLIGHT_ONLY:-false}" = true ]; then
-    plutil -insert TFInternalTestingOnly -bool YES "$app/Contents/Info.plist"
+    plutil -insert TFInternalTestingOnly -bool true "$app/Contents/Info.plist"
 fi
+case ${OTHER_ENCRYPTION:-} in
+    '') ;;
+    yes) plutil -insert ITSAppUsesNonExemptEncryption -bool true "$app/Contents/Info.plist" ;;
+    no) plutil -insert ITSAppUsesNonExemptEncryption -bool false "$app/Contents/Info.plist" ;;
+    *) echo "app-store.sh: OTHER_ENCRYPTION is yes or no" >&2; exit 2 ;;
+esac
 plutil -lint "$app/Contents/Info.plist" >/dev/null
 
 entitlements=$(mktemp -d)/foon.entitlements
@@ -139,6 +145,7 @@ fi
 plutil -lint "$entitlements" >/dev/null
 
 xattr -cr "$app"
+chmod -R a+rX "$app"
 sign=(--force --options runtime --sign "$identity")
 $signed && sign+=(--timestamp)
 for library in "$frameworks"/*.dylib; do
