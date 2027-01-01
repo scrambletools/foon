@@ -276,6 +276,15 @@ jobs:
           name: windows-${{ matrix.arch }}
           path: packages/*
 
+  microsoft-store-package:
+    needs: windows
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'windows' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/msix.yml
+    with:
+      from-run: true
+
   windows-ffmpeg-sources:
     # The sources of the FFmpeg build the Windows packages carry, as its
     # GPL asks: FFmpeg's at its commit, BtbN's build scripts at theirs, and
