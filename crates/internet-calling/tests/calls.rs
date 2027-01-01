@@ -634,3 +634,28 @@ fn a_service_without_a_key_wakes_nobody_and_says_so() {
         assert_eq!(maker.snapshot().wake_key, None);
     }
 }
+
+/// Shows that the service's key for Apple is good and that Apple is reached: only then does Apple say that it doesn't know the phone.
+#[test]
+#[ignore = "needs INTERNET_CALLING_SERVICE to name a service with Apple's key, and asks Apple"]
+fn apple_tells_the_service_that_a_phone_is_unknown() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("apple");
+    let maker = app(&server, &folder, "maker");
+    let link = made_link(&maker);
+    maker.ask_wake_key();
+    wait_for(&maker, "the service to have a key for Apple", |snapshot| {
+        snapshot.wakes_apple
+    });
+    maker.wake_by(Some(format!("apple:{:064x}", std::process::id())));
+    std::thread::sleep(Duration::from_secs(1));
+    let caller = app(&server, &folder, "caller");
+    caller.open(link, false);
+    wait_within(
+        &maker,
+        Duration::from_secs(30),
+        "Apple's answer",
+        |snapshot| snapshot.wakes_gone > 0,
+    );
+    caller.leave();
+}
