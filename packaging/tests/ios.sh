@@ -56,11 +56,12 @@ iphone=$(device iPhone)
 ipad=$(device iPad)
 echo "== $SECONDS s: iOS $(xcrun simctl getenv "$iphone" SIMULATOR_RUNTIME_VERSION)"
 
+camera="testsrc2=s=640x360:r=15,realtime"
 # Runs foon on a device, its words in a file of SHOTS.
 foon() {
     local device=$1 said=$2
     shift 2
-    SIMCTL_CHILD_FOON_TEST_CAMERA="testsrc2=s=640x360:r=15,realtime" \
+    SIMCTL_CHILD_FOON_TEST_CAMERA="$camera" \
         xcrun simctl launch --terminate-running-process --stdout="$shots/$said.log" --stderr="$shots/$said.log" \
         "$device" "$id" "$@" >/dev/null
 }
@@ -98,7 +99,7 @@ data="$(xcrun simctl get_app_container "$iphone" "$id" data)/Library/Application
 ) &
 calling=$!
 echo "== $SECONDS s: both call, the iPhone first"
-TEST_RUNNER_SHOTS=$shots TEST_RUNNER_LINK=$(sed 's/^https:/foon:/' "$work/link") \
+TEST_RUNNER_SHOTS=$shots TEST_RUNNER_CAMERA=$camera TEST_RUNNER_LINK=$(sed 's/^https:/foon:/' "$work/link") \
     xcodebuild test-without-building -project "$work/ui/Calls.xcodeproj" -scheme Calls \
     -destination "id=$iphone" -derivedDataPath "$work/calls" >"$shots/test.log" 2>&1 || fail "the test"
 grep -E "error:|Test Case.*(passed|failed)" "$shots/test.log" | cut -c1-4000 || true
@@ -119,6 +120,8 @@ for after in 1 5; do
 done
 xcrun simctl spawn "$iphone" launchctl list | grep -q "$id" || fail "foon ended with the call screen"
 
-cp "$HOME"/Library/Logs/DiagnosticReports/foon* "$shots/" 2>/dev/null || true
+xcrun simctl spawn "$iphone" log show --last 15m --style compact --predicate \
+    'process == "foon" OR process == "callservicesd" OR eventMessage CONTAINS "run.foon.dev"' >"$shots/iphone-system.log" 2>&1 || true
+find "$HOME/Library/Logs/DiagnosticReports" /Library/Logs/DiagnosticReports -name '*.ips' -mmin -30 -exec cp {} "$shots/" \; 2>/dev/null || true
 grep -hE 'foon:|panicked' "$shots"/i*.log | tail -n 60 || true
 exit "$failed"

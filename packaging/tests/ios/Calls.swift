@@ -6,6 +6,7 @@ final class Calls: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = true
+        foon.launchEnvironment["FOON_TEST_CAMERA"] = given["CAMERA"]
         foon.activate()
         XCTAssertTrue(foon.wait(for: .runningForeground, timeout: 60), "foon does not come to the front")
     }
@@ -15,6 +16,23 @@ final class Calls: XCTestCase {
     }
 
     func rest(_ time: Double) { Thread.sleep(forTimeInterval: time) }
+
+    func stays(_ doing: String, line: UInt = #line) {
+        if foon.state == .notRunning {
+            XCTFail("foon ended \(doing)", line: line)
+            foon.activate()
+            rest(3)
+        }
+    }
+
+    func turn(_ name: String) {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        rest(3)
+        shot("\(name)-turned")
+        XCUIDevice.shared.orientation = .portrait
+        rest(2)
+        stays("as it turned: \(name)")
+    }
 
     func shot(_ name: String) {
         let file = "\(given["SHOTS"]!)/iPhone-\(name).png"
@@ -63,9 +81,11 @@ final class Calls: XCTestCase {
     private func calling() {
         rest(4)
         shot("home")
+        turn("home")
         press("Check how you look")
         rest(4)
         shot("mirror")
+        turn("mirror")
         press("Close")
         press("Settings")
         rest(2)
@@ -87,13 +107,10 @@ final class Calls: XCTestCase {
         rest(8)
         wake()
         shot("call")
-        XCUIDevice.shared.orientation = .landscapeLeft
-        rest(3)
-        shot("call-turned")
-        XCUIDevice.shared.orientation = .portrait
-        rest(2)
+        turn("call")
         XCUIDevice.shared.press(.home)
         rest(8)
+        stays("behind other apps")
         XCTAssertFalse(said("the call ended"), "the call ended behind other apps")
         foon.activate()
         rest(4)
