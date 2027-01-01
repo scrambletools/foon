@@ -85,7 +85,7 @@ jobs:
     timeout-minutes: 90
     env:
       FOON_PRODUCTION: '1'
-      FOON_BUILD: '3'
+      FOON_BUILD: '4'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -220,3 +220,35 @@ jobs:
             [[ $shot == */store-* ]] && height=1920
             echo "shot $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -vf "scale=-2:$height" -q:v 2 -f mjpeg - | base64 -w0)"
           done
+
+  sign:
+    if: github.event_name == 'workflow_dispatch'
+    needs: emulator
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: foon-unsigned-aab
+      - name: Sign for Google Play
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          CERTIFICATE: 26:69:44:76:2A:14:19:EC:A0:80:37:EB:C3:C9:5E:3A:90:5A:5F:D8:E7:75:F4:12:74:C6:76:9B:65:9C:95:DC
+        run: |
+          export ANDROID_KEYSTORE="$RUNNER_TEMP/upload.p12"
+          trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+          (umask 077; base64 -d <<<"$KEYSTORE" >"$ANDROID_KEYSTORE")
+          mkdir signed
+          packaging/android/sign.sh foon.aab signed/foon.aab
+          keytool -printcert -jarfile signed/foon.aab | grep -F "$CERTIFICATE"
+          sha256sum signed/foon.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: google-play-package
+          path: signed/
+          if-no-files-found: error
+          retention-days: 1
