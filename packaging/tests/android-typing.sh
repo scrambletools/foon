@@ -50,6 +50,26 @@ named() {
     name=$("$adb" shell "run-as $app cat files/.config/foon-dev.toml" | tr -d '\r' | sed -n 's/^call-name = "\(.*\)"/\1/p')
     if [[ ${name,,} =~ ^$1$ ]]; then echo "ok, $SECONDS s: the name is $name"; else fail "the name is ${name:-empty}, not $1"; fi
 }
+# First, as Gboard shrinks to a bar once a computer's keyboard types.
+echo "== $SECONDS s: the keyboard on the screen"
+"$adb" shell settings put secure show_ime_with_hard_keyboard 1
+"$adb" shell "run-as $app sed -i /^call-name/d files/.config/foon-dev.toml"
+start
+press 'content-desc="Settings"'
+sleep 4
+press 'class="android.widget.EditText"'
+sleep 5
+shot typing-screen-field
+for across in 25 45 65; do
+    "$adb" shell input tap $((width * across / 100)) $((height * 78 / 100))
+    sleep 1
+done
+sleep 3
+shot typing-screen
+"$adb" shell input keyevent KEYCODE_ENTER
+sleep 3
+named '[a-z]{3}'
+
 for shown in 0 1; do
     echo "== $SECONDS s: a computer's keyboard, with the one on the screen $shown"
     "$adb" shell settings put secure show_ime_with_hard_keyboard "$shown"
@@ -69,23 +89,6 @@ for shown in 0 1; do
     named bob
 done
 
-echo "== $SECONDS s: the keyboard on the screen"
-"$adb" shell "run-as $app sed -i /^call-name/d files/.config/foon-dev.toml"
-start
-press 'content-desc="Settings"'
-sleep 4
-press 'class="android.widget.EditText"'
-sleep 5
-for across in 25 45 65; do
-    "$adb" shell input tap $((width * across / 100)) $((height * 78 / 100))
-    sleep 1
-done
-sleep 3
-shot typing-screen
-"$adb" shell input keyevent KEYCODE_ENTER
-sleep 3
-named '[a-z]{3}'
-
 echo "== $SECONDS s: the link's field"
 start
 press 'class="android.widget.EditText"'
@@ -94,10 +97,4 @@ strike 48 24 48
 sleep 3
 shot typing-link
 screen | grep EditText | grep -i 'text="bob"' >/dev/null || fail "the link's field stays empty"
-echo "== the same keys in Android's Settings"
-"$adb" shell am start -W -a android.settings.SETTINGS >/dev/null; sleep 5
-press 'Search settings|Search Settings'; sleep 5
-strike 48 24 48; sleep 3; shot control
-screen | grep EditText || true
-"$adb" logcat -d | tr -d '\r' | grep -a 'kbd' | tail -400 || true
 exit "$failed"
