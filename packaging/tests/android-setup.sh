@@ -14,9 +14,21 @@ grep -m1 'model name' /proc/cpuinfo
 printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --install emulator platform-tools >/dev/null
 printf 'y\n%.0s' {1..50} | "$bin/sdkmanager" --channel="$channel" --install "$image" >/dev/null
 echo no | "$bin/avdmanager" create avd --force --name foon --package "$image" --device "$device"
-"$ANDROID_HOME/emulator/emulator" -avd foon -no-window -no-audio -no-snapshot -no-boot-anim \
-    -camera-front emulated -camera-back "$back_camera" -gpu "$gpu" >"$shots/emulator.txt" 2>&1 &
+export DISPLAY=:97 XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data XDG_RUNTIME_DIR=$work/run
+mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR"
+chmod 700 "$XDG_RUNTIME_DIR"
+Xvfb "$DISPLAY" -screen 0 1280x800x24 >/dev/null 2>&1 &
 started=($!)
+config="$ANDROID_AVD_HOME/foon.avd/config.ini"
+for setting in "${settings[@]}"; do
+    sed -i "/^${setting%%=*}=/d" "$config"
+    echo "$setting" >>"$config"
+done
+window=-no-window
+[ "$gpu" != host ] || window=
+"$ANDROID_HOME/emulator/emulator" -avd foon $window -no-audio -no-snapshot -no-boot-anim ${features:+-feature "$features"} \
+    -camera-front emulated -camera-back "$back_camera" -gpu "$gpu" >"$shots/emulator.txt" 2>&1 &
+started+=($!)
 finish() {
     timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true
     echo "the phone's log:"
@@ -33,11 +45,6 @@ finish() {
 }
 trap finish EXIT
 
-export DISPLAY=:97 XDG_CONFIG_HOME=$work/config XDG_DATA_HOME=$work/data XDG_RUNTIME_DIR=$work/run
-mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_RUNTIME_DIR"
-chmod 700 "$XDG_RUNTIME_DIR"
-Xvfb "$DISPLAY" -screen 0 1280x800x24 >/dev/null 2>&1 &
-started+=($!)
 pulseaudio --exit-idle-time=-1 -n -L "module-native-protocol-unix auth-anonymous=1" \
     -L "module-null-sink sink_name=quiet" >"$work/sound.log" 2>&1 &
 started+=($!)

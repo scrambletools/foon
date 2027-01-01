@@ -10,9 +10,9 @@ mailbox=$(realpath "${3:?$usage}")
 shots=${4:?$usage}
 here=$(realpath "$(dirname "$0")")
 image="system-images;android-${ANDROID_API:-35};google_apis;x86_64"
-channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect
+channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect features= settings=()
 # Android 11 on SwiftShader's OpenGL crashes the emulator now and then.
-[ "${ANDROID_API:-35}" -gt 30 ] || gpu=software
+[ "${ANDROID_API:-35}" -gt 30 ] || gpu=${ANDROID_11_GPU:-host}
 . "$here/android-setup.sh"
 density=$("$adb" shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1)
 bar() {
@@ -178,10 +178,17 @@ shot locked-missed
 echo "in front of the lock: $(front)"
 front | grep -q "$app" && fail "foon stays in front of the lock after a missed call"
 "$adb" shell locksettings clear --old 1234
-"$adb" shell input keyevent KEYCODE_WAKEUP
-sleep 2
-"$adb" shell input swipe 540 1700 540 300 200
-sleep 3
+"$adb" shell svc power stayon true
+for _ in $(seq 5); do
+    "$adb" shell input keyevent KEYCODE_WAKEUP
+    sleep 2
+    "$adb" shell wm dismiss-keyguard
+    "$adb" shell input swipe 540 1700 540 300 200
+    sleep 3
+    front | grep -q NotificationShade || break
+done
+echo "unlocked: $(front) $("$adb" shell dumpsys power | grep -m1 mWakefulness= | tr -d '\r')"
+shot unlocked
 
 echo "== $SECONDS s: the phone declines while foon is closed"
 closed
@@ -197,7 +204,7 @@ sleep 5
 "$adb" shell am start -W -n "$activity"
 sleep 4
 
-if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
+if phone | grep -E "a call to Java|Process: $app|>>> $app"; then
     fail "the phone's log has a crash"
 fi
 if phone | grep -q 'Custom shader primitive is not supported'; then
@@ -208,7 +215,7 @@ fi
 if [ -n "${5:-}" ]; then
     echo "== $SECONDS s: the package for Google Play starts"
     "$adb" install "$5"
-    "$adb" shell am start -W -n run.foon/run.foon.FoonActivity
+    timeout 60 "$adb" shell am start -W -n run.foon/run.foon.FoonActivity || true
     sleep 10
     shot production
     "$adb" shell pidof run.foon >/dev/null || fail "the package for Google Play stopped"

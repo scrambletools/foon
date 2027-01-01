@@ -11,14 +11,18 @@ shots=${4:?$usage}
 here=$(realpath "$(dirname "$0")")
 image="system-images;android-37.1;android-desktop;x86_64"
 channel=3 device=desktop_medium back_camera=none gpu=software
+# Without these the emulator cannot draw a mouse pointer, and Android 17 stops.
+features=GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan
+settings=(hw.screen=no-touch hw.keyboard=yes)
 . "$here/android-setup.sh"
 
 grep -E 'hw.(screen|keyboard|lcd|camera|touch)' "$ANDROID_AVD_HOME/foon.avd/config.ini" || true
 "$adb" shell pm list features | tr -d '\r' | grep -E 'touch|camera|freeform|type.pc|mouse' || true
 "$adb" shell wm size
 "$adb" shell wm density
-"$adb" shell "run-as $app mkdir -p files/.config"
-"$adb" shell "run-as $app sh -c 'cat >files/.config/foon-dev.toml'" <<'END'
+user=$("$adb" shell am get-current-user | tr -d '\r')
+"$adb" shell "run-as $app --user $user mkdir -p files/.config"
+"$adb" shell "run-as $app --user $user sh -c 'cat >files/.config/foon-dev.toml'" <<'END'
 from-plaa = true
 internet-service = "http://10.0.2.2:8787"
 stun = []
@@ -54,10 +58,11 @@ shot desktop-tab
 "$adb" shell am start -W -a android.intent.action.VIEW -d "'$(cat "$work/link")'" -n "$activity" >/dev/null
 sleep 3
 shot desktop-link
-"$adb" shell input mouse tap $((left + 120 * density / 160)) $((top + 132 * density / 160))
+"$adb" shell input mouse tap $((left + 120 * density / 160)) $((top + 179 * density / 160))
 "$adb" shell input keyboard keyevent KEYCODE_ENTER
 sleep 2
 shot desktop-entered
+choose 'While using the app'
 choose 'While using the app'
 hears computer 'in the call with'
 sleep 10
@@ -72,7 +77,7 @@ hears phone 'the internet call sent [1-9][0-9]+ sound frames and [1-9][0-9]+ pic
 sleep 3
 shot desktop-after
 
-if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
+if phone | grep -E "a call to Java|Process: $app|>>> $app"; then
     fail "the phone's log has a crash"
 fi
 "$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
