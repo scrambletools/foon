@@ -191,10 +191,9 @@ impl Foon {
             .shown_call()
             .filter(|call| !matches!(call.phase, Phase::Ended(_)));
         if call.is_none() {
-            if self.phone.awake.is_some() {
+            if self.phone.awake.take().is_some() || super::waking::rang_for_nothing() {
                 super::waking::behind_lock();
             }
-            self.phone.awake = None;
         } else if cfg!(target_os = "android") && self.phone.awake.is_none() {
             self.phone.awake = awake::hold(Awake::Screen, "run.foon", "").ok();
         }

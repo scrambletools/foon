@@ -28,6 +28,10 @@ mod platform {
         false
     }
 
+    pub fn rang_for_nothing() -> bool {
+        false
+    }
+
     pub fn behind_lock() {}
 }
 

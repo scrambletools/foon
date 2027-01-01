@@ -257,6 +257,7 @@ hears lately 'and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures' 5
 
 echo "== $SECONDS s: the computer calls a closed foon on a locked phone"
 closed
+"$adb" shell locksettings set-pin 1234
 "$adb" shell input keyevent KEYCODE_SLEEP
 sleep 5
 desk --call-link "$link" --hang-up-after 12
@@ -271,6 +272,20 @@ over
 sleep 6
 shot locked-after
 "$adb" shell input keyevent KEYCODE_WAKEUP
+sleep 2
+shot locked-awake
+front() { "$adb" shell dumpsys window | tr -d '\r' | grep mCurrentFocus | tail -1; }
+echo "in front of the lock: $(front)"
+front | grep -q "$app" && fail "foon stays in front of the lock"
+desk --call-link "$link" --hang-up-after 12
+hears rings 'title=.*Desk' 45
+kill "$desk"
+wait "$desk" 2>/dev/null || true
+sleep 12
+shot locked-missed
+echo "in front of the lock: $(front)"
+front | grep -q "$app" && fail "foon stays in front of the lock after a missed call"
+"$adb" shell locksettings clear --old 1234
 "$adb" shell wm dismiss-keyguard
 
 echo "== $SECONDS s: the phone declines while foon is closed"

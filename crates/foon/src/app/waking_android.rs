@@ -44,6 +44,8 @@ static HELD: Mutex<Held> = Mutex::new(Held {
 });
 static VISIBLE: AtomicBool = AtomicBool::new(false);
 static ACCEPTED: AtomicBool = AtomicBool::new(false);
+/// Whether foon came to the front and may show over the lock screen for a call that is gone.
+static CAME: AtomicBool = AtomicBool::new(false);
 
 fn held() -> MutexGuard<'static, Held> {
     HELD.lock().unwrap_or_else(PoisonError::into_inner)
@@ -166,6 +168,16 @@ pub fn rings_here() -> bool {
 /// Whether the person just accepted a call on its notification.
 pub fn accepted() -> bool {
     ACCEPTED.swap(false, Ordering::Relaxed)
+}
+
+/// Whether foon came to the front since this last said so, with no call on.
+pub fn rang_for_nothing() -> bool {
+    let idle = held()
+        .calling
+        .as_ref()
+        .and_then(|calling| calling.snapshot().call)
+        .is_none_or(|call| matches!(call.phase, Phase::Ended(_)));
+    idle && CAME.swap(false, Ordering::Relaxed)
 }
 
 /// Once the call is over, foon no longer shows over the lock screen.
@@ -304,6 +316,9 @@ extern "system" fn Java_run_foon_PushAddress_came(mut env: JNIEnv, _: JObject, a
 #[unsafe(no_mangle)]
 extern "system" fn Java_run_foon_FoonActivity_shows(_: JNIEnv, _: JObject, now: jboolean) {
     VISIBLE.store(now != 0, Ordering::Relaxed);
+    if now != 0 {
+        CAME.store(true, Ordering::Relaxed);
+    }
     crate::post(External::Internet);
     std::thread::spawn(follow);
 }
