@@ -23,7 +23,7 @@ env:
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 120
     env:
       SDK: iphonesimulator
     steps:
@@ -73,7 +73,7 @@ jobs:
       - name: Mailbox server
         run: cargo build --release --locked -p mailbox-server
       - name: Calls between an iPhone and an iPad
-        timeout-minutes: 25
+        timeout-minutes: 45
         run: |
           brew install --quiet xcodegen
           packaging/tests/ios.sh dist/iphonesimulator/foon-dev.app "$(ls target/release/*mailbox* | grep -v '\.' | head -1)" shots

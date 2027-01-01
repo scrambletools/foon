@@ -72,6 +72,11 @@ final class Calls: XCTestCase {
         rest(1)
     }
 
+    func wakeAndPress(_ name: String, line: UInt = #line) {
+        for _ in 0..<5 where !foon.buttons[name].firstMatch.exists { wake() }
+        press(name, wait: 2, line: line)
+    }
+
     /// Both in one test, as each start of a test takes a minute or more.
     func testCalls() {
         calling()
@@ -116,7 +121,7 @@ final class Calls: XCTestCase {
         rest(4)
         wake()
         shot("call-again")
-        press("Hang up")
+        wakeAndPress("Hang up")
         hears("the call ended")
         rest(5)
         shot("after")

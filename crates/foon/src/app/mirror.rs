@@ -43,6 +43,8 @@ pub(crate) struct Mirror {
     pub(crate) shown: Shown,
     /// None once a call took the camera.
     camera: Option<MirrorCamera>,
+    /// Whether a phone is held upright, and its camera's pictures with it.
+    upright: Arc<AtomicBool>,
 }
 
 impl Mirror {
@@ -66,7 +68,7 @@ impl MirrorCamera {
     fn open(
         pick: impl FnOnce() -> Option<Camera> + Send + 'static,
         pictures: SyncSender<LiveItem>,
-        upright: bool,
+        upright: Arc<AtomicBool>,
     ) -> Self {
         let standing = Arc::new(Mutex::new(Standing::Opening));
         let (keep, kept) = channel();
@@ -75,7 +77,7 @@ impl MirrorCamera {
         let spawned = std::thread::Builder::new()
             .name("foon-mirror".into())
             .spawn(move || {
-                keep_open(pick, pictures, &told, &kept, upright);
+                keep_open(pick, pictures, &told, &kept, &upright);
                 // The camera is closed by now.
                 drop(closing);
             });
@@ -112,13 +114,13 @@ fn tell(standing: &Mutex<Standing>, now: Standing) {
     crate::post(External::Mirror);
 }
 
-/// Keeps the camera `pick` finds open until `kept`'s other end goes, or the camera does.
+/// Keeps the camera `pick` finds open until `kept`'s other end goes, or the camera does, and opens it anew when pictures coded here must turn with the phone.
 fn keep_open(
     pick: impl FnOnce() -> Option<Camera>,
     pictures: SyncSender<LiveItem>,
     standing: &Arc<Mutex<Standing>>,
     kept: &Receiver<()>,
-    upright: bool,
+    upright: &AtomicBool,
 ) {
     let Some(camera) = pick() else {
         return tell(standing, Standing::Missing);
@@ -134,33 +136,39 @@ fn keep_open(
     let first = Arc::new(first);
     // A Mac's camera shows its pictures as it takes them, in place of those coded here, once it does.
     let as_taken = Arc::new(AtomicBool::new(false));
-    let coded = {
-        let (pictures, first, as_taken) = (pictures.clone(), first.clone(), as_taken.clone());
-        move |data: Vec<u8>, _| {
-            if !as_taken.load(Ordering::Relaxed) {
-                let _ = pictures.try_send(LiveItem::Coded(LivePicture {
-                    codec: LiveCodec::Mjpeg,
-                    data,
-                    key: true,
-                    at: None,
-                }));
+    let ((width, height), rate, bits) = PICTURES;
+    loop {
+        let coded = {
+            let (pictures, first, as_taken) = (pictures.clone(), first.clone(), as_taken.clone());
+            move |data: Vec<u8>, _| {
+                if !as_taken.load(Ordering::Relaxed) {
+                    let _ = pictures.try_send(LiveItem::Coded(LivePicture {
+                        codec: LiveCodec::Mjpeg,
+                        data,
+                        key: true,
+                        at: None,
+                    }));
+                    first();
+                }
+            }
+        };
+        let taken = {
+            let (pictures, first, as_taken) = (pictures.clone(), first.clone(), as_taken.clone());
+            move |frame| {
+                as_taken.store(true, Ordering::Relaxed);
+                let _ = pictures.try_send(LiveItem::Ready(frame));
                 first();
             }
-        }
-    };
-    let taken = move |frame| {
-        as_taken.store(true, Ordering::Relaxed);
-        let _ = pictures.try_send(LiveItem::Ready(frame));
-        first();
-    };
-    let ((width, height), rate, bits) = PICTURES;
-    let size = if upright {
-        (height, width)
-    } else {
-        (width, height)
-    };
-    let opened =
-        match EncodedCamera::open_showing(&camera, Coding::Mjpeg, size, rate, bits, coded, taken) {
+        };
+        let stands = upright.load(Ordering::Relaxed);
+        let size = if stands {
+            (height, width)
+        } else {
+            (width, height)
+        };
+        let opened =
+            EncodedCamera::open_showing(&camera, Coding::Mjpeg, size, rate, bits, coded, taken);
+        let opened = match opened {
             Ok(opened) => opened,
             Err(error) => {
                 eprintln!(
@@ -170,9 +178,16 @@ fn keep_open(
                 return tell(standing, Standing::Failed(error));
             }
         };
-    while kept.recv_timeout(LOOK) == Err(RecvTimeoutError::Timeout) {
-        if let Some(why) = opened.ended_because() {
-            return tell(standing, Standing::Failed(why));
+        loop {
+            if kept.recv_timeout(LOOK) != Err(RecvTimeoutError::Timeout) {
+                return;
+            }
+            if let Some(why) = opened.ended_because() {
+                return tell(standing, Standing::Failed(why));
+            }
+            if upright.load(Ordering::Relaxed) != stands && !as_taken.load(Ordering::Relaxed) {
+                break;
+            }
         }
     }
 }
@@ -234,15 +249,11 @@ impl Foon {
             .chain(self.settings.camera.clone())
             .collect();
         let (pictures, waiting) = sync_channel(WAITING);
-        // Upright as a phone is held, and its camera's pictures with it.
-        let upright = self
-            .phone_size()
-            .filter(|_| super::phone::on_phone())
-            .is_some_and(|size| size.height > size.width);
+        let upright = Arc::new(AtomicBool::new(self.held_upright()));
         let camera = MirrorCamera::open(
             move || chosen(&wanted, super::internet::cameras()),
             pictures,
-            upright,
+            upright.clone(),
         );
         let pictures = LiveVideo::new(Box::new(move |timeout| {
             let picture = waiting.recv_timeout(timeout);
@@ -256,6 +267,22 @@ impl Foon {
         Mirror {
             shown,
             camera: Some(camera),
+            upright,
+        }
+    }
+
+    fn held_upright(&self) -> bool {
+        self.phone_size()
+            .filter(|_| super::phone::on_phone())
+            .is_some_and(|size| size.height > size.width)
+    }
+
+    pub(crate) fn turn_mirror(&self) {
+        let upright = self.held_upright();
+        for window in self.windows.values() {
+            if let Content::Mirror(mirror) = &window.content {
+                mirror.upright.store(upright, Ordering::Relaxed);
+            }
         }
     }
 
@@ -337,7 +364,7 @@ mod tests {
     #[test]
     fn the_camera_shows_until_it_is_closed() {
         let (pictures, waiting) = sync_channel(WAITING);
-        let camera = MirrorCamera::open(test_picture, pictures, false);
+        let camera = MirrorCamera::open(test_picture, pictures, Arc::default());
         for _ in 0..5 {
             let picture = waiting.recv_timeout(Duration::from_secs(10)).unwrap();
             assert!(matches!(picture, LiveItem::Coded(picture) if picture.key));
@@ -356,7 +383,7 @@ mod tests {
     fn no_camera_and_one_that_fails_are_told_apart() {
         let stands = |pick: fn() -> Option<Camera>| {
             let (pictures, _waiting) = sync_channel(WAITING);
-            let camera = MirrorCamera::open(pick, pictures, false);
+            let camera = MirrorCamera::open(pick, pictures, Arc::default());
             let _ = camera.closed.recv_timeout(Duration::from_secs(10));
             camera.standing()
         };

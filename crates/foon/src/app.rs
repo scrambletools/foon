@@ -636,6 +636,7 @@ impl Foon {
                 for window in self.windows.values_mut() {
                     window.size = size;
                 }
+                self.turn_mirror();
                 Task::none()
             }
             Message::Resized(id, size) => {
