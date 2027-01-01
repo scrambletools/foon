@@ -14,13 +14,16 @@ use str0m::change::{SdpAnswer, SdpOffer, SdpPendingOffer};
 use str0m::format::Codec;
 use str0m::media::{Direction, Frequency, KeyframeRequestKind, MediaKind, MediaTime, Mid, Pt};
 use str0m::net::{Protocol, Receive};
-use str0m::{Candidate, Event, IceConnectionState, Input, Output, Rtc};
+use str0m::{Candidate, Event, IceConnectionState, Input, Output, Rtc, RtcConfig};
 
 use crate::relay::Relaying;
 use crate::{Routing, stun, turn};
 
 /// What the network is first thought to bear, and what this side would like to send at most.
 const START_RATE: Bitrate = Bitrate::kbps(1_000);
+
+/// H.264's constrained baseline profile at level 5.1, as descriptions write it.
+const CONSTRAINED_BASELINE: u32 = 0x0042_e033;
 
 /// The most a call may send a second unless the app says less: a camera's picture at its full resolution.
 pub const MOST_RATE: u64 = 15_000_000;
@@ -279,12 +282,7 @@ fn run(
     };
     let mut session = Session {
         call,
-        rtc: Rtc::builder()
-            .clear_codecs()
-            .enable_opus(true, false)
-            .enable_h264(true)
-            .enable_bwe(Some(START_RATE))
-            .build(Instant::now()),
+        rtc: coding().build(Instant::now()),
         sockets,
         relays,
         said,
@@ -365,6 +363,25 @@ fn run(
         )),
     ));
     session.go(inputs, pending)
+}
+
+/// A peer for Opus, and for H.264 of up to 4K at 30 pictures a second, each profile at level 5.1.
+fn coding() -> RtcConfig {
+    let mut config = Rtc::builder()
+        .clear_codecs()
+        .enable_opus(true, false)
+        .enable_bwe(Some(START_RATE));
+    for (payload, resent, profile) in [
+        (127, 121, 0x0042_0033),
+        (108, 109, CONSTRAINED_BASELINE),
+        (123, 119, 0x004d_0033),
+        (114, 115, 0x0064_0033),
+    ] {
+        config
+            .codec_config()
+            .add_h264(payload.into(), Some(resent.into()), true, profile);
+    }
+    config
 }
 
 /// Sets the readers' flag when the peer ends, however it ends.
@@ -866,7 +883,11 @@ fn payload_type<'a>(
         let rank = match (kind, spec.codec) {
             (Kind::Sound, Codec::Opus) => 2,
             (Kind::Picture, Codec::H264) if spec.format.packetization_mode == Some(1) => {
-                if spec.format.profile_level_id == Some(0x0042_e01f) {
+                if spec
+                    .format
+                    .profile_level_id
+                    .is_some_and(|id| id >> 8 == CONSTRAINED_BASELINE >> 8)
+                {
                     2
                 } else {
                     1

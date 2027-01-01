@@ -10,6 +10,8 @@
 - On Arch, Update and Restart installs the new version, unless foon came
   from a pacman repository, which then updates it.
 - Packages for Fedora 45 and Ubuntu 26.10.
+- Internet calls send the camera's full resolution, up to 4K, as far as
+  the network and the computer bear it. They sent 720p at most.
 - Settings can lower the quality of internet calls to save data. It
   limits what foon sends, and what it asks the other side to send.
 

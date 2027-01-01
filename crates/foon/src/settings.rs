@@ -128,6 +128,15 @@ impl Quality {
             Quality::Saver => 500_000,
         }
     }
+
+    /// The largest pictures a call sends.
+    pub fn most_size(self) -> (u32, u32) {
+        match self {
+            Quality::Full => scramble_media::call::FULL_SIZE,
+            Quality::Medium => scramble_media::call::MOST_SIZE,
+            Quality::Saver => (640, 360),
+        }
+    }
 }
 
 #[derive(Debug, Default, Deserialize)]

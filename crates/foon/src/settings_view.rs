@@ -653,8 +653,8 @@ impl Foon {
 
     fn quality_row(&self) -> Element<'_, SettingsMessage> {
         let qualities = [
-            // The camera's full resolution waits for scramble-media, which sends 720p at most.
-            (Quality::Full, crate::fl!("settings-quality-medium")),
+            (Quality::Full, crate::fl!("settings-quality-full")),
+            (Quality::Medium, crate::fl!("settings-quality-medium")),
             (Quality::Saver, crate::fl!("settings-quality-saver")),
         ];
         let shown = qualities

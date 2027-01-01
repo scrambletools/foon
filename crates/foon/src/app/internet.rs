@@ -27,9 +27,6 @@ use crate::External;
 const PICTURE_RATE: u32 = 30;
 const START_BITS: u64 = 1_000_000;
 
-/// The most bits a second of pictures, plenty for the 720p that scramble-media sends at most.
-const MOST_BITS: u64 = 4_000_000;
-
 /// The share in percent of what the network bears that the pictures
 /// take, once the sound has its own.
 const PICTURE_SHARE: u64 = 85;
@@ -408,8 +405,7 @@ fn h264_key(data: &[u8]) -> bool {
 
 /// What the pictures may take of what the network bears.
 fn picture_bits(network: u64) -> u64 {
-    (network.saturating_sub(u64::from(SOUND_BITS)) * PICTURE_SHARE / 100)
-        .clamp(LEAST_BITS, MOST_BITS)
+    (network.saturating_sub(u64::from(SOUND_BITS)) * PICTURE_SHARE / 100).max(LEAST_BITS)
 }
 
 /// An internet call as the call's window shows it, as it shows an AVB
@@ -569,6 +565,13 @@ impl Foon {
         if let Some(internet) = &self.internet {
             let most = self.settings.quality.most_bits();
             internet.calling.sending().set_most(most);
+            if let Some(showing) = internet
+                .sides
+                .as_ref()
+                .and_then(|sides| sides.showing.as_ref())
+            {
+                showing.set_most(self.settings.quality.most_size());
+            }
         }
     }
 
@@ -1004,7 +1007,8 @@ impl Foon {
             });
         };
         let rate = (PICTURE_RATE, sides.bits);
-        match Showing::start(&camera, sides.start, rate, openh264, send) {
+        let most = self.settings.quality.most_size();
+        match Showing::start_up_to(most, &camera, sides.start, rate, openh264, send) {
             Ok(showing) => {
                 sides.showing = Some(showing);
                 self.show_own(taken);
@@ -1149,7 +1153,6 @@ mod tests {
         assert_eq!(picture_bits(1_032_000), 850_000);
         assert_eq!(picture_bits(100_000), LEAST_BITS);
         assert_eq!(picture_bits(0), LEAST_BITS);
-        assert_eq!(picture_bits(15_000_000), MOST_BITS);
     }
 
     #[test]
