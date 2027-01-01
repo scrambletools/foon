@@ -18,7 +18,7 @@ use scramble_ui::{Icon, Scheme, Type, button, column, icon, row, style};
 use tslan_av_calling::{Call, Ended, Phase};
 
 use crate::app::call::{CallAction, CallMedia, Corner, Pictures, Shown};
-use crate::app::phone::{beyond, on_phone};
+use crate::app::phone::{beyond, on_phone, one_window};
 
 /// This side's own picture: this share of the window's width, within
 /// these bounds, sixteen by nine.
@@ -137,7 +137,7 @@ fn in_call_view<'a>(
                     placed.align_right(Fill).align_bottom(Fill).padding(beyond(
                         insets,
                         Padding {
-                            bottom: 96.0,
+                            bottom: if one_window() { 128.0 } else { 96.0 },
                             ..Padding::new(16.0)
                         },
                     ))
@@ -176,6 +176,16 @@ fn in_call_view<'a>(
     ]
     .spacing(8)
     .align_y(Center);
+    // A window of the call's own says the name in its title.
+    let buttons = match call.filter(|_| one_window()) {
+        Some(call) => column![
+            container(scramble_ui::styled(call.name.clone(), Type::LabelLarge)).max_width(280),
+            buttons
+        ]
+        .spacing(8)
+        .align_x(Center),
+        None => column![buttons],
+    };
     // One tree either way, the pictures first, so how the buttons show never resets them.
     let (docked, floating): (Element<'a, CallAction>, Element<'a, CallAction>) =
         if !controls.floating {
