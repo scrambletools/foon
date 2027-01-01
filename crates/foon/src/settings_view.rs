@@ -296,8 +296,9 @@ impl Foon {
         })
         .center_x(Fill);
         let insets = self.phone.insets;
-        let size = size.expand([-insets.x(), -insets.y()]);
+        // Not by what a keyboard leaves of it: a field that changes places loses the focus.
         let whole = on_phone() && (size.width < DIALOG_WIDTH + 48.0 || size.height < DIALOG_HEIGHT);
+        let size = size.expand([-insets.x(), -insets.y()]);
         let width = (size.width - 48.0).clamp(320.0, DIALOG_WIDTH);
         let height = (size.height - 48.0).clamp(240.0, DIALOG_HEIGHT);
         let card = container(column![
