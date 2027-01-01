@@ -78,6 +78,15 @@ pub(crate) fn device_name() -> String {
         .clone()
 }
 
+/// The link another app opened foon by, also where `foon:` stands in for its `https:`.
+fn call_link(file: &mobile::File) -> Option<String> {
+    let address = file.address();
+    match address.strip_prefix("foon:") {
+        Some(rest) => Some(format!("https:{rest}")),
+        None => file.is_link().then(|| address.into_owned()),
+    }
+}
+
 /// What needs permissions, and which.
 fn needs(message: &Message) -> &'static [Permission] {
     match message {
@@ -152,9 +161,9 @@ impl Foon {
             Event::Turned(quarters) => platform::set_turned(quarters),
             Event::Opened(files) => {
                 // The link waits for a press of Call, as any web page can open it.
-                if let Some(file) = files.into_iter().rev().find(mobile::File::is_link) {
+                if let Some(link) = files.iter().rev().find_map(call_link) {
                     self.close_settings();
-                    let typed = self.link_action(LinkAction::Typed(file.address().into_owned()));
+                    let typed = self.link_action(LinkAction::Typed(link));
                     let mirror =
                         self.close_showing(|content| matches!(content, Content::Mirror(_)));
                     return Task::batch([typed, mirror]);
