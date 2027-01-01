@@ -1,9 +1,9 @@
 #!/bin/bash
 # Calls between foon in an emulator and foon on this computer, both ways, through a mailbox server here.
-# usage: android.sh APK FOON MAILBOX SHOTS
+# usage: android.sh APK FOON MAILBOX SHOTS [PRODUCTION_APK]
 set -euo pipefail
 
-usage="usage: android.sh APK FOON MAILBOX SHOTS"
+usage="usage: android.sh APK FOON MAILBOX SHOTS [PRODUCTION_APK]"
 apk=${1:?$usage}
 foon=$(realpath "${2:?$usage}")
 mailbox=$(realpath "${3:?$usage}")
@@ -313,6 +313,16 @@ if phone | grep -q 'Custom shader primitive is not supported'; then
     fail "foon draws in software, without the pictures"
 fi
 "$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
+
+if [ -n "${5:-}" ]; then
+    echo "== $SECONDS s: the package for Google Play starts"
+    "$adb" install "$5"
+    "$adb" shell am start -W -n run.foon/run.foon.FoonActivity
+    sleep 10
+    shot production
+    "$adb" shell pidof run.foon >/dev/null || fail "the package for Google Play stopped"
+    "$adb" uninstall run.foon
+fi
 [ "${ANDROID_API:-35}" -ge 33 ] || exit "$failed"
 
 echo "== $SECONDS s: pictures for the store"

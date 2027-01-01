@@ -74,6 +74,75 @@ jobs:
           name: foon-${{ matrix.abi }}
           path: dist/
 
+  package:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      FOON_PRODUCTION: '1'
+      FOON_BUILD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - name: NDK
+        id: ndk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "ndk;28.2.13676358" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >>"$GITHUB_ENV"
+          media=$(packaging/android/kit.sh scramble-media)
+          echo "version=$(cat "$media"/android/{ffmpeg,ndk}.sh | sha256sum | cut -c1-16)" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-android-arm64-v8a-${{ steps.ndk.outputs.version }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-android-x86_64-${{ steps.ndk.outputs.version }}
+          fail-on-cache-miss: true
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14.3"
+      - name: Package for Google Play, unsigned
+        run: |
+          packaging/android/build.sh aab ~/ffmpeg arm64-v8a x86_64
+          mkdir -p dist
+          cp packaging/android/app/build/outputs/bundle/release/*.aab dist/foon.aab
+          sha256sum dist/foon.aab
+          unzip -q dist/foon.aab 'base/lib/*' -d unpacked
+          tools=$(echo "$ANDROID_NDK_HOME"/toolchains/llvm/prebuilt/*/bin)
+          for lib in unpacked/base/lib/*/*.so; do
+            align=$("$tools/llvm-readelf" -lW "$lib" | awk '$1=="LOAD" {print $NF}' | sort -u | tr '\n' ' ')
+            echo "$lib $align"
+            ! grep -qw '0x1000' <<<"$align"
+          done
+      - name: The same package for an emulator
+        run: |
+          curl -fsSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
+          echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  bundletool.jar" | sha256sum -c
+          keytool -genkeypair -keystore try.keystore -storepass android -alias try -dname CN=try -keyalg RSA -validity 30
+          java -jar bundletool.jar validate --bundle=dist/foon.aab >/dev/null
+          java -jar bundletool.jar dump manifest --bundle=dist/foon.aab | grep -E 'package=|versionCode|versionName' | head -5
+          java -jar bundletool.jar build-apks --bundle=dist/foon.aab --output=try.apks --mode=universal \
+            --ks=try.keystore --ks-pass=pass:android --ks-key-alias=try
+          unzip -q try.apks universal.apk -d try
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foon-unsigned-aab
+          path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: production-apk
+          path: try/universal.apk
+          retention-days: 1
+
   computer:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -98,7 +167,7 @@ jobs:
             target/release/foon-mailbox
 
   emulator:
-    needs: [build, computer]
+    needs: [build, package, computer]
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
@@ -116,6 +185,9 @@ jobs:
         with:
           name: computer
           path: computer
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-apk
       - name: Install system packages
         run: |
           sudo apt-get update
@@ -125,7 +197,7 @@ jobs:
         run: |
           sudo chmod 666 /dev/kvm
           chmod +x computer/*
-          packaging/tests/android.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots
+          packaging/tests/android.sh foon-x86_64.apk computer/foon computer/foon-mailbox shots universal.apk
       - if: always()
         uses: actions/upload-artifact@v4
         with:

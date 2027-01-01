@@ -1487,10 +1487,11 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 annotate-snippets 0.11.5, anstream 1.0.0, anstyle 1.0.14, anstyle 1.0.15,
 anstyle-parse 1.0.0, anstyle-query 1.1.5, anstyle-wincon 3.0.11, clap 4.6.0,
 clap_builder 4.6.0, clap_derive 4.6.0, clap_lex 1.1.0, colorchoice 1.0.5,
-env_filter 1.0.1, env_logger 0.10.2, env_logger 0.11.10, foreign-types 0.5.0,
-foreign-types-macros 0.2.4, foreign-types-shared 0.3.1, hex 0.4.3, humantime
-2.3.0, is_terminal_polyfill 1.70.2, jni-sys 0.3.1, jni-sys 0.4.1,
-jni-sys-macros 0.4.1, once_cell_polyfill 1.70.2
+env_filter 1.0.1, env_logger 0.10.2, env_logger 0.11.10, foreign-types 0.3.2,
+foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.1.1,
+foreign-types-shared 0.3.1, hex 0.4.3, humantime 2.3.0, is_terminal_polyfill
+1.70.2, jni-sys 0.3.1, jni-sys 0.4.1, jni-sys-macros 0.4.1, native-tls 0.2.18,
+once_cell_polyfill 1.70.2, openssl 0.10.83, openssl-macros 0.1.2
 ==============================================================================
 
                                  Apache License
@@ -4202,10 +4203,11 @@ THE SOFTWARE.
 cc 1.13.0, cc 1.2.59, cc 1.4.3, cfg-if 1.0.4, cfg-if 1.0.5, cmake 0.1.58,
 dlmalloc 0.2.14, find-msvc-tools 0.1.11, find-msvc-tools 0.1.17,
 find-msvc-tools 0.1.9, id-arena 2.3.0, jobserver 0.1.35, js-sys 0.3.107,
-openssl-probe 0.2.2, pkg-config 0.3.34, rustc-demangle 0.1.28, scoped-tls
-1.0.1, socket2 0.6.7, toml 0.5.11, wasm-bindgen 0.2.130, wasm-bindgen-futures
-0.4.80, wasm-bindgen-macro 0.2.130, wasm-bindgen-macro-support 0.2.130,
-wasm-bindgen-shared 0.2.130, web-sys 0.3.107
+openssl-probe 0.2.2, openssl-sys 0.9.119, pkg-config 0.3.34, rustc-demangle
+0.1.28, scoped-tls 1.0.1, socket2 0.6.7, toml 0.5.11, wasm-bindgen 0.2.130,
+wasm-bindgen-futures 0.4.80, wasm-bindgen-macro 0.2.130,
+wasm-bindgen-macro-support 0.2.130, wasm-bindgen-shared 0.2.130, web-sys
+0.3.107
 ==============================================================================
 
 Copyright (c) 2014 Alex Crichton
@@ -8429,7 +8431,8 @@ Karoly Barta bartakarcsi@gmail.com
 Michael Evans http://www.evertype.com
 
 ==============================================================================
-foreign-types 0.5.0, foreign-types-macros 0.2.4, foreign-types-shared 0.3.1
+foreign-types 0.3.2, foreign-types 0.5.0, foreign-types-macros 0.2.4,
+foreign-types-shared 0.1.1, foreign-types-shared 0.3.1
 ==============================================================================
 
 Copyright (c) 2017 The foreign-types Developers
@@ -12481,6 +12484,30 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
+native-tls 0.2.18
+==============================================================================
+
+Copyright (c) 2016 The rust-native-tls Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
 ndk 0.9.0
 ==============================================================================
 
@@ -12698,6 +12725,50 @@ LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
 ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+==============================================================================
+openssl 0.10.83
+==============================================================================
+
+Copyright 2011-2017 Google Inc.
+          2013 Jack Lloyd
+          2013-2014 Steven Fackler
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+==============================================================================
+openssl-macros 0.1.2
+==============================================================================
+
+Copyright (c) 2022 Steven Fackler
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 ==============================================================================
 orbclient 0.3.55
