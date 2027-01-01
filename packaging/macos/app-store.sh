@@ -55,7 +55,7 @@ done
 for file in "$app/Contents/MacOS/foon" "$frameworks"/*.dylib; do
     archs=" $(lipo -archs "$file") "
     [[ $archs == *" arm64 "* && $archs == *" x86_64 "* ]] || { echo "$file holds only$archs" >&2; exit 1; }
-    otool -L "$file" | awk '/^\t/ {print $1}' | sort -u | while read -r library; do
+    otool -arch all -L "$file" | awk '/^\t/ {print $1}' | sort -u | while read -r library; do
         case $library in
             /usr/lib/* | /System/*) ;;
             @rpath/*) [ -e "$frameworks/${library#@rpath/}" ] || { echo "$file: $library is missing" >&2; exit 1; } ;;
