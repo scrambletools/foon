@@ -8,8 +8,8 @@ use std::time::{Duration, Instant};
 
 use call_mailbox::Secret;
 use internet_calling::{
-    CallLink, Ended, Frame, InternetCalling, Kind, MailboxState, Media, MediaState, Phase, Preview,
-    Routing, Settings, Snapshot, start,
+    CallLink, Ended, Frame, InternetCalling, Kind, MOST_RATE, MailboxState, Media, MediaState,
+    Phase, Preview, Routing, Settings, Snapshot, start,
 };
 use mailbox_server::Server;
 
@@ -81,6 +81,7 @@ fn app(server: &Mailboxes, folder: &Folder, name: &str) -> InternetCalling {
             .filter(|server| !server.is_empty())
             .collect(),
         routing: Routing::Every,
+        most: MOST_RATE,
     };
     start(settings, || {}).unwrap()
 }
@@ -350,6 +351,7 @@ struct Heard {
     sounds: usize,
     pictures: usize,
     rates: usize,
+    rate: u64,
     keyframes_wanted: usize,
 }
 
@@ -371,6 +373,7 @@ impl Heard {
                 Media::Rate(rate) => {
                     assert!(rate > 0);
                     self.rates += 1;
+                    self.rate = rate;
                 }
                 Media::KeyframeWanted => self.keyframes_wanted += 1,
             }
@@ -461,6 +464,36 @@ fn a_call_carries_sound_and_picture_both_ways() {
     wait_for(&maker, "the hang up", in_phase(Phase::Ended(Ended::HungUp)));
     assert!(!caller.sending().send(sound(Duration::ZERO)));
     assert!(!maker.sending().send(sound(Duration::ZERO)));
+}
+
+#[test]
+fn both_sides_keep_to_what_the_one_that_saves_asks_for() {
+    let server = Mailboxes::start();
+    let folder = Folder::new("saving");
+    let maker = app(&server, &folder, "Mac mini");
+    let caller = app(&server, &folder, "Linux Desktop");
+    let (maker_media, caller_media) = (maker.media(), caller.media());
+    let link = made_link(&maker);
+    caller.sending().set_most(500_000);
+
+    in_call(&maker, &caller, link);
+    let (mut at_maker, mut at_caller) = (Heard::default(), Heard::default());
+    let until = Instant::now() + WAIT;
+    while at_maker.rate != 500_000 || at_caller.rate != 500_000 {
+        assert!(Instant::now() < until, "{at_maker:?} {at_caller:?}");
+        std::thread::sleep(Duration::from_millis(20));
+        at_maker.take(&maker_media);
+        at_caller.take(&caller_media);
+    }
+
+    maker.sending().set_most(300_000);
+    let until = Instant::now() + WAIT;
+    while at_maker.rate != 300_000 {
+        assert!(Instant::now() < until, "{at_maker:?}");
+        std::thread::sleep(Duration::from_millis(20));
+        at_maker.take(&maker_media);
+    }
+    assert_eq!(at_caller.rate, 500_000);
 }
 
 fn preview_is(preview: Preview) -> impl Fn(&Snapshot) -> bool {

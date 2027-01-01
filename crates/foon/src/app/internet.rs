@@ -27,6 +27,9 @@ use crate::External;
 const PICTURE_RATE: u32 = 30;
 const START_BITS: u64 = 1_000_000;
 
+/// The most bits a second of pictures, plenty for the 720p that scramble-media sends at most.
+const MOST_BITS: u64 = 4_000_000;
+
 /// The share in percent of what the network bears that the pictures
 /// take, once the sound has its own.
 const PICTURE_SHARE: u64 = 85;
@@ -405,7 +408,8 @@ fn h264_key(data: &[u8]) -> bool {
 
 /// What the pictures may take of what the network bears.
 fn picture_bits(network: u64) -> u64 {
-    (network.saturating_sub(u64::from(SOUND_BITS)) * PICTURE_SHARE / 100).max(LEAST_BITS)
+    (network.saturating_sub(u64::from(SOUND_BITS)) * PICTURE_SHARE / 100)
+        .clamp(LEAST_BITS, MOST_BITS)
 }
 
 /// An internet call as the call's window shows it, as it shows an AVB
@@ -509,6 +513,7 @@ pub(crate) fn calling_settings(
         store: crate::paths::internet_store().filter(|_| settings.internet_calls)?,
         stun: settings.stun.clone(),
         routing,
+        most: settings.quality.most_bits(),
     })
 }
 
@@ -547,6 +552,7 @@ impl Foon {
                     sides: None,
                     registered: None,
                 });
+                self.follow_quality();
                 self.follow_wake_key();
             }
             Err(error) => {
@@ -555,6 +561,14 @@ impl Foon {
                     error = error.to_string()
                 ));
             }
+        }
+    }
+
+    /// Keeps calls to the quality Settings name, one under way too.
+    pub(crate) fn follow_quality(&self) {
+        if let Some(internet) = &self.internet {
+            let most = self.settings.quality.most_bits();
+            internet.calling.sending().set_most(most);
         }
     }
 
@@ -929,7 +943,7 @@ impl Foon {
             start,
             microphone,
             showing: None,
-            bits: START_BITS,
+            bits: START_BITS.min(picture_bits(self.settings.quality.most_bits())),
             problems: Vec::new(),
             sent,
             connected,
@@ -1135,6 +1149,7 @@ mod tests {
         assert_eq!(picture_bits(1_032_000), 850_000);
         assert_eq!(picture_bits(100_000), LEAST_BITS);
         assert_eq!(picture_bits(0), LEAST_BITS);
+        assert_eq!(picture_bits(15_000_000), MOST_BITS);
     }
 
     #[test]

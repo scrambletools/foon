@@ -40,6 +40,8 @@ pub struct Settings {
     pub stun: Vec<String>,
     /// The camera internet calls send, by its capture id; none for the first listed.
     pub internet_camera: Option<String>,
+    /// How good the pictures of internet calls are, against the data they take.
+    pub quality: Quality,
     /// The microphone internet calls send, by its input device id; none for the system's default.
     pub microphone: Option<String>,
     /// Whether internet calls may code pictures with Cisco's OpenH264, downloaded from Cisco, where no hardware encoder can.
@@ -91,6 +93,7 @@ impl Default for Settings {
             internet_service: INTERNET_SERVICE.to_owned(),
             stun: vec![STUN.to_owned()],
             internet_camera: None,
+            quality: Quality::Full,
             microphone: None,
             openh264: false,
             appearance: Appearance::System,
@@ -101,6 +104,28 @@ impl Default for Settings {
             corner_radius: DEFAULT_CORNER_RADIUS,
             overlay_transparency: 15.0,
             animations: true,
+        }
+    }
+}
+
+/// How good the pictures of internet calls are, against the data they take.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Quality {
+    /// The camera's full resolution, as far as the network bears it.
+    #[default]
+    Full,
+    Medium,
+    Saver,
+}
+
+impl Quality {
+    /// The most bits a second a call sends, and asks of the other side.
+    pub fn most_bits(self) -> u64 {
+        match self {
+            Quality::Full => internet_calling::MOST_RATE,
+            Quality::Medium => 2_500_000,
+            Quality::Saver => 500_000,
         }
     }
 }

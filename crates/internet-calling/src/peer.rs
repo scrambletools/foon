@@ -2,7 +2,7 @@
 
 use std::io::{self, ErrorKind};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, ToSocketAddrs, UdpSocket};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread::JoinHandle;
@@ -21,7 +21,9 @@ use crate::{Routing, stun, turn};
 
 /// What the network is first thought to bear, and what this side would like to send at most.
 const START_RATE: Bitrate = Bitrate::kbps(1_000);
-const MOST_RATE: Bitrate = Bitrate::kbps(2_500);
+
+/// The most a call may send a second unless the app says less: a camera's picture at its full resolution.
+pub const MOST_RATE: u64 = 15_000_000;
 
 /// How long the STUN servers have to say this computer's address outside its network, and when each is asked.
 const GATHER_WAIT: Duration = Duration::from_millis(1_000);
@@ -107,6 +109,8 @@ pub(crate) struct Routes {
     pub(crate) routing: Routing,
     /// The one authority to trust for a relay's server over TLS, in DER, or nothing for the system's.
     pub(crate) relay_authority: Option<Vec<u8>>,
+    /// The most bits a second to send, which the app may change, and to ask of the other side.
+    pub(crate) most: Arc<AtomicU64>,
 }
 
 /// What the peer tells the running thread.
@@ -143,6 +147,7 @@ pub struct Sending {
     pub(crate) peer: Arc<Mutex<Option<Sender<ToPeer>>>>,
     /// Whether the call lets this side's sound and pictures go: once answered, or for a caller during a preview it lets run.
     allowed: Arc<AtomicBool>,
+    pub(crate) most: Arc<AtomicU64>,
 }
 
 impl Sending {
@@ -158,6 +163,11 @@ impl Sending {
     /// Asks the other side for a keyframe, as when the picture can't be decoded.
     pub fn want_keyframe(&self) -> bool {
         self.tell(ToPeer::WantKeyframe)
+    }
+
+    /// Sends at most `bits` a second from now on, and asks as much of the other side from the next call on.
+    pub fn set_most(&self, bits: u64) {
+        self.most.store(bits, Ordering::Relaxed);
     }
 
     fn tell(&self, message: ToPeer) -> bool {
@@ -287,6 +297,10 @@ fn run(
         state: MediaState::Waiting,
         connecting_since: None,
         timeout: Instant::now(),
+        most: routes.most.clone(),
+        asked: None,
+        estimate: START_RATE.as_u64(),
+        allowed: 0,
     };
     if routes.routing == Routing::Every {
         let hosts: Vec<SocketAddr> = session.sockets.iter().map(|(local, _)| *local).collect();
@@ -331,6 +345,7 @@ fn run(
             offer.to_sdp_string()
         }
         Some(offer) => {
+            session.asked = picture_limit(&offer);
             let offer = SdpOffer::from_sdp_string(&offer).map_err(|error| error.to_string())?;
             let answer = session
                 .rtc
@@ -342,9 +357,13 @@ fn run(
             answer.to_sdp_string()
         }
     };
-    let _ = session
-        .said
-        .send((call, PeerSaid::Description(description)));
+    let _ = session.said.send((
+        call,
+        PeerSaid::Description(with_picture_limit(
+            &description,
+            routes.most.load(Ordering::Relaxed),
+        )),
+    ));
     session.go(inputs, pending)
 }
 
@@ -562,6 +581,12 @@ struct Session {
     /// When both descriptions were known, until the two sides connect.
     connecting_since: Option<Instant>,
     timeout: Instant,
+    /// The most bits a second the app lets go, and the most the other side asked for.
+    most: Arc<AtomicU64>,
+    asked: Option<u64>,
+    /// What the network bears, and the most the call is set to send.
+    estimate: u64,
+    allowed: u64,
 }
 
 impl Session {
@@ -572,6 +597,7 @@ impl Session {
         mut pending: Option<SdpPendingOffer>,
     ) -> Result<(), String> {
         loop {
+            self.follow_most();
             let wait = self
                 .timeout
                 .saturating_duration_since(Instant::now())
@@ -586,6 +612,7 @@ impl Session {
                     let Some(pending) = pending.take() else {
                         continue;
                     };
+                    self.asked = picture_limit(&answer);
                     let answer =
                         SdpAnswer::from_sdp_string(&answer).map_err(|error| error.to_string())?;
                     self.rtc
@@ -625,10 +652,23 @@ impl Session {
 
     /// Both descriptions are known: the two sides start looking for each other.
     fn connecting(&mut self) -> Result<(), String> {
-        self.rtc.bwe().set_bitrate(Bitrate::ZERO, MOST_RATE);
+        self.follow_most();
         self.connecting_since = Some(Instant::now());
         self.set_state(MediaState::Connecting);
         self.drain()
+    }
+
+    /// Keeps to the less of what the app lets go and what the other side asked for.
+    fn follow_most(&mut self) {
+        let most = self.most.load(Ordering::Relaxed);
+        let allowed = self.asked.map_or(most, |asked| asked.min(most));
+        if self.allowed != allowed {
+            self.allowed = allowed;
+            self.rtc
+                .bwe()
+                .set_bitrate(Bitrate::ZERO, Bitrate::bps(allowed));
+            self.tell_app(Media::Rate(self.estimate.min(allowed)));
+        }
     }
 
     fn set_state(&mut self, state: MediaState) {
@@ -805,7 +845,10 @@ impl Session {
             }
             Event::EgressBitrateEstimate(
                 BweKind::Twcc { estimate, .. } | BweKind::Remb { estimate, .. },
-            ) => self.tell_app(Media::Rate(estimate.as_u64())),
+            ) => {
+                self.estimate = estimate.as_u64();
+                self.tell_app(Media::Rate(self.estimate.min(self.allowed)));
+            }
             Event::KeyframeRequest(_) => self.tell_app(Media::KeyframeWanted),
             _ => {}
         }
@@ -838,9 +881,45 @@ fn payload_type<'a>(
     best.map(|(_, pt)| pt)
 }
 
+/// `sdp` asking the other side for at most `bits` a second in its pictures, where that is less than every call may send.
+fn with_picture_limit(sdp: &str, bits: u64) -> String {
+    let mut limited = String::with_capacity(sdp.len() + 16);
+    let mut picture = false;
+    for line in sdp.split_inclusive('\n') {
+        limited.push_str(line);
+        if line.starts_with("m=") {
+            picture = line.starts_with("m=video");
+        } else if picture && line.starts_with("c=") && bits < MOST_RATE {
+            limited.push_str(&format!("b=AS:{}\r\n", bits / 1_000));
+        }
+    }
+    limited
+}
+
+/// The most bits a second `sdp` asks for in pictures.
+fn picture_limit(sdp: &str) -> Option<u64> {
+    sdp.lines()
+        .skip_while(|line| !line.starts_with("m=video"))
+        .skip(1)
+        .take_while(|line| !line.starts_with("m="))
+        .find_map(|line| line.strip_prefix("b=AS:"))
+        .and_then(|kilobits| kilobits.trim().parse::<u64>().ok())
+        .map(|kilobits| kilobits.saturating_mul(1_000))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_description_asks_for_fewer_bits_in_pictures_alone() {
+        let sdp = "v=0\r\nm=audio 9 X 111\r\nc=IN IP4 0.0.0.0\r\na=mid:0\r\nm=video 9 X 96\r\nc=IN IP4 0.0.0.0\r\na=mid:1\r\n";
+        assert_eq!(with_picture_limit(sdp, MOST_RATE), sdp);
+        assert_eq!(picture_limit(sdp), None);
+        let limited = with_picture_limit(sdp, 500_000);
+        assert_eq!(limited.matches("b=AS:500\r\n").count(), 1);
+        assert_eq!(picture_limit(&limited), Some(500_000));
+    }
 
     /// A STUN server on loopback that answers the sockets in `answers` with the address given for each, and ignores the rest.
     fn server(answers: Vec<(SocketAddr, SocketAddr)>) -> (String, Arc<AtomicBool>) {
@@ -924,6 +1003,7 @@ mod tests {
             relays: vec![relay],
             routing,
             relay_authority,
+            most: Arc::new(AtomicU64::new(MOST_RATE)),
         };
         let offerer = Peer::start(call, None, relayed_only, said, None).unwrap();
         let PeerSaid::Description(offer) = heard(&offering, description) else {
@@ -937,6 +1017,7 @@ mod tests {
             relays: Vec::new(),
             routing: Routing::Every,
             relay_authority: None,
+            most: Arc::new(AtomicU64::new(MOST_RATE)),
         };
         let answerer = Peer::start(call, Some(offer.clone()), direct, said, None).unwrap();
         let PeerSaid::Description(answer) = heard(&answering, description) else {

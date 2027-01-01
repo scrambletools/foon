@@ -35,7 +35,7 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 pub use call_mailbox::{CallId, CallLink, LinkId, NAME_MOST};
-pub use peer::{Frame, Kind, Media, MediaState, Sending};
+pub use peer::{Frame, Kind, MOST_RATE, Media, MediaState, Sending};
 
 use running::{Input, Running};
 
@@ -166,6 +166,8 @@ pub struct Settings {
     pub stun: Vec<String>,
     /// Which ways to the other side calls offer: every way in use, or only a relay, to test relays.
     pub routing: Routing,
+    /// The most bits a second a call sends, and asks of the other side; [`Sending::set_most`] changes it.
+    pub most: u64,
 }
 
 /// Which ways to the other side a call offers.
@@ -187,6 +189,7 @@ pub fn start(
 ) -> io::Result<InternetCalling> {
     let shared = Arc::new(Mutex::new(Snapshot::default()));
     let (sending, media) = (Sending::default(), MediaSink::default());
+    sending.set_most(settings.most);
     let running = Running::new(
         settings,
         shared.clone(),
