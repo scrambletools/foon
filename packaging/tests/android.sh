@@ -185,6 +185,7 @@ for _ in $(seq 5); do
     "$adb" shell wm dismiss-keyguard
     "$adb" shell input swipe 540 1700 540 300 200
     sleep 3
+    "$adb" shell dumpsys power | grep -q mWakefulness=Awake || continue
     front | grep -q NotificationShade || break
 done
 echo "unlocked: $(front) $("$adb" shell dumpsys power | grep -m1 mWakefulness= | tr -d '\r')"
