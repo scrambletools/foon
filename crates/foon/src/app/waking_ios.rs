@@ -532,6 +532,7 @@ define_class!(
     unsafe impl CXProviderDelegate for Listener {
         #[unsafe(method(providerDidReset:))]
         fn reset(&self, _provider: &CXProvider) {
+            eprintln!("foon: the phone's call screen started over");
             with_screen(CallScreen::ended_here);
         }
 
@@ -547,6 +548,7 @@ define_class!(
 
         #[unsafe(method(provider:performAnswerCallAction:))]
         fn answer(&self, _provider: &CXProvider, action: &CXAnswerCallAction) {
+            eprintln!("foon: the call screen answered the call");
             with_screen(|screen| {
                 if let Some(shown) = &mut screen.shown {
                     shown.answered = true;
@@ -559,6 +561,7 @@ define_class!(
 
         #[unsafe(method(provider:performEndCallAction:))]
         fn end(&self, _provider: &CXProvider, action: &CXEndCallAction) {
+            eprintln!("foon: the call screen ended the call");
             with_screen(CallScreen::ended_here);
             // SAFETY: as above.
             unsafe { action.fulfill() };

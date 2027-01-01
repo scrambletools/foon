@@ -22,7 +22,7 @@ final class Calls: XCTestCase {
     }
 
     func said(_ what: String) -> Bool {
-        let said = (try? String(contentsOfFile: given["SAID"]!, encoding: .utf8)) ?? ""
+        let said = (try? String(contentsOfFile: given["SHOTS"]! + "/ipad.log", encoding: .utf8)) ?? ""
         return said.range(of: what, options: .regularExpression) != nil
     }
 
@@ -54,7 +54,13 @@ final class Calls: XCTestCase {
         rest(1)
     }
 
-    func testCalling() {
+    /// Both in one test, as each start of a test takes a minute or more.
+    func testCalls() {
+        calling()
+        answering()
+    }
+
+    private func calling() {
         rest(4)
         shot("home")
         press("Check how you look")
@@ -68,7 +74,12 @@ final class Calls: XCTestCase {
         rest(2)
         shot("settings-internet")
         press("Close")
-        foon.open(URL(string: given["LINK"]!)!)
+        // foon.open would start foon again, and wait for its own start in vain.
+        XCUIDevice.shared.system.open(URL(string: given["LINK"]!)!)
+        let open = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Open"].firstMatch
+        if open.waitForExistence(timeout: 5) {
+            open.tap()
+        }
         rest(3)
         shot("link")
         press("Call")
@@ -94,13 +105,12 @@ final class Calls: XCTestCase {
         shot("after")
     }
 
-    func testMaking() {
+    private func answering() {
         press("Make a link")
         rest(4)
         shot("made")
-    }
-
-    func testAnswering() {
+        // The iPad calls the link once this file is there.
+        FileManager.default.createFile(atPath: given["SHOTS"]! + "/made", contents: nil)
         XCTAssertTrue(foon.buttons["Accept"].firstMatch.waitForExistence(timeout: 60), "it does not ring")
         shot("ringing")
         press("Accept")

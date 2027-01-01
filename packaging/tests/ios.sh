@@ -71,15 +71,6 @@ hears() {
         sleep 1
     done
 }
-try() {
-    echo "== $SECONDS s: $1"
-    TEST_RUNNER_SHOTS=$shots TEST_RUNNER_SAID="$shots/$2.log" TEST_RUNNER_LINK=${3:-} \
-        xcodebuild test-without-building -project "$work/ui/Calls.xcodeproj" -scheme Calls \
-        -destination "id=$iphone" -derivedDataPath "$work/calls" -only-testing:"Calls/Calls/$1" \
-        >"$shots/$1.log" 2>&1 || fail "$1"
-    grep -E "error:|Test Case.*(passed|failed)" "$shots/$1.log" | cut -c1-4000 || true
-}
-
 foon "$iphone" iphone
 foon "$ipad" ipad --make-link "$work/link"
 hears ipad 'wrote the link' 60
@@ -91,33 +82,41 @@ xcrun simctl io "$ipad" screenshot "$shots/iPad-home.png" 2>/dev/null
     xcrun simctl io "$ipad" screenshot "$shots/iPad-call.png" 2>/dev/null
 ) &
 looking=$!
-link=$(sed 's/^https:/foon:/' "$work/link")
-try testCalling ipad "$link"
-kill "$looking" 2>/dev/null || true
-carried='sent [0-9]+ sound frames and [1-9][0-9]+ pictures.*, and brought [0-9]+ sound frames and [1-9][0-9]+ pictures'
-hears ipad "$carried" 5
-hears iphone "$carried" 5
-
-try testMaking ipad
-data="$(xcrun simctl get_app_container "$iphone" "$id" data)/Library/Application Support/foon-dev"
-link=$(python3 - "$data/foon-dev-links.json" <<'END' || true
+made() {
+    python3 - "$data/foon-dev-links.json" <<'END'
 import json, sys
 mailbox = json.load(open(sys.argv[1]))["mailboxes"][0]
 link = mailbox["links"][-1]
 print(f"https://call.foon.run/{mailbox['mailbox']}.{link['id']}#{link['secret']}")
 END
-)
-foon "$ipad" ipad-caller --call-link "$link" --hang-up-after 15
-try testAnswering ipad-caller
+}
+data="$(xcrun simctl get_app_container "$iphone" "$id" data)/Library/Application Support/foon-dev"
+(
+    until [ -e "$shots/made" ]; do sleep 1; done
+    made >"$work/made"
+    foon "$ipad" ipad-caller --call-link "$(cat "$work/made")" --hang-up-after 15
+) &
+calling=$!
+echo "== $SECONDS s: both call, the iPhone first"
+TEST_RUNNER_SHOTS=$shots TEST_RUNNER_LINK=$(sed 's/^https:/foon:/' "$work/link") \
+    xcodebuild test-without-building -project "$work/ui/Calls.xcodeproj" -scheme Calls \
+    -destination "id=$iphone" -derivedDataPath "$work/calls" >"$shots/test.log" 2>&1 || fail "the test"
+grep -E "error:|Test Case.*(passed|failed)" "$shots/test.log" | cut -c1-4000 || true
+kill "$looking" "$calling" 2>/dev/null || true
+carried='sent [0-9]+ sound frames and [1-9][0-9]+ pictures.*, and brought [0-9]+ sound frames and [1-9][0-9]+ pictures'
+hears ipad "$carried" 5
 hears ipad-caller 'in the call with Test iPhone' 5
 hears ipad-caller "$carried" 30
+[ "$(grep -Ec "$carried" "$shots/iphone.log")" = 2 ] || fail "the iPhone did not carry both calls"
 
 echo "== $SECONDS s: the iPhone's own call screen"
 SIMCTL_CHILD_FOON_CALL_SCREEN=1 foon "$iphone" iphone-screen
 sleep 8
-foon "$ipad" ipad-screen --call-link "$link" --hang-up-after 5
-sleep 8
-xcrun simctl io "$iphone" screenshot "$shots/iPhone-call-screen.png" 2>/dev/null
+foon "$ipad" ipad-screen --call-link "$(made)" --hang-up-after 5
+for after in 1 5; do
+    sleep "$after"
+    xcrun simctl io "$iphone" screenshot "$shots/iPhone-call-screen-$after.png" 2>/dev/null
+done
 xcrun simctl spawn "$iphone" launchctl list | grep -q "$id" || fail "foon ended with the call screen"
 
 cp "$HOME"/Library/Logs/DiagnosticReports/foon* "$shots/" 2>/dev/null || true
