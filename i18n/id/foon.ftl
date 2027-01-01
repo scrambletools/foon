@@ -171,6 +171,7 @@ settings-internet-calls-note = Panggil dan terima panggilan dengan tautan panggi
 settings-ring-while-closed = Berdering saat foon ditutup
 settings-ring-while-closed-note = Layanan push Google membangunkan ponsel Anda saat ada yang memanggil. Layanan itu tidak diberi tahu siapa yang memanggil atau dengan tautan mana.
 settings-ring-while-closed-note-apple = Layanan push Apple membangunkan ponsel Anda saat ada yang memanggil. Layanan itu tidak diberi tahu siapa yang memanggil atau dengan tautan mana.
+settings-ring-while-closed-note-computer = Layanan push Google membangunkan komputer Anda saat ada yang memanggil. Layanan itu tidak diberi tahu siapa yang memanggil atau dengan tautan mana.
 settings-internet-camera = Kamera untuk panggilan internet
 settings-internet-camera-none = Tidak ada kamera yang ditemukan, sehingga panggilan internet tidak mengirim gambar.
 settings-internet-microphone = Mikrofon untuk panggilan internet

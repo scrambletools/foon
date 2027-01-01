@@ -171,6 +171,7 @@ settings-internet-calls-note = foon の通話サービスを通じて、通話�
 settings-ring-while-closed = foon を閉じていても鳴らす
 settings-ring-while-closed-note = 誰かが電話をかけると、Google のプッシュサービスがスマートフォンを起こします。発信者やどのリンクかは伝わりません。
 settings-ring-while-closed-note-apple = 誰かが電話をかけると、Apple のプッシュサービスがスマートフォンを起こします。発信者やどのリンクかは伝わりません。
+settings-ring-while-closed-note-computer = 誰かが電話をかけると、Google のプッシュサービスがコンピュータを起こします。発信者やどのリンクかは伝わりません。
 settings-internet-camera = インターネット通話のカメラ
 settings-internet-camera-none = カメラが見つからないため、インターネット通話では映像を送りません。
 settings-internet-microphone = インターネット通話のマイク

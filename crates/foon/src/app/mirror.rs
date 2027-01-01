@@ -237,6 +237,7 @@ impl Foon {
         // Upright as a phone is held, and its camera's pictures with it.
         let upright = self
             .phone_size()
+            .filter(|_| super::phone::on_phone())
             .is_some_and(|size| size.height > size.width);
         let camera = MirrorCamera::open(
             move || chosen(&wanted, super::internet::cameras()),

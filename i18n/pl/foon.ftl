@@ -180,6 +180,7 @@ settings-internet-calls-note = Dzwoń i odbieraj połączenia przez internet za 
 settings-ring-while-closed = Dzwoń, gdy foon jest zamknięty
 settings-ring-while-closed-note = Gdy ktoś dzwoni, usługa powiadomień Google wybudza telefon. Nie wie, kto dzwoni ani przez który link.
 settings-ring-while-closed-note-apple = Gdy ktoś dzwoni, usługa powiadomień Apple wybudza telefon. Nie wie, kto dzwoni ani przez który link.
+settings-ring-while-closed-note-computer = Gdy ktoś dzwoni, usługa powiadomień Google wybudza komputer. Nie wie, kto dzwoni ani przez który link.
 settings-internet-camera = Kamera do połączeń internetowych
 settings-internet-camera-none = Nie znaleziono kamery, więc połączenia internetowe nie wysyłają obrazu.
 settings-internet-microphone = Mikrofon do połączeń internetowych

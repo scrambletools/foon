@@ -174,6 +174,7 @@ settings-internet-calls-note = Faça e receba chamadas com links de chamada pela
 settings-ring-while-closed = Tocar com o foon fechado
 settings-ring-while-closed-note = O serviço de notificações da Google acorda o seu telemóvel quando alguém liga. Não sabe quem liga nem com que link.
 settings-ring-while-closed-note-apple = O serviço de notificações da Apple acorda o seu telemóvel quando alguém liga. Não sabe quem liga nem com que link.
+settings-ring-while-closed-note-computer = O serviço de notificações da Google acorda o seu computador quando alguém liga. Não sabe quem liga nem com que link.
 settings-internet-camera = Câmara das chamadas pela Internet
 settings-internet-camera-none = Nenhuma câmara encontrada, por isso as chamadas pela Internet não enviam imagem.
 settings-internet-microphone = Microfone das chamadas pela Internet

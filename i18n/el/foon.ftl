@@ -174,6 +174,7 @@ settings-internet-calls-note = Καλέστε και δεχτείτε κλήσε
 settings-ring-while-closed = Κουδούνισμα όταν το foon είναι κλειστό
 settings-ring-while-closed-note = Η υπηρεσία ειδοποιήσεων της Google ξυπνά το τηλέφωνό σας όταν κάποιος καλεί. Δεν μαθαίνει ποιος καλεί ούτε με ποιον σύνδεσμο.
 settings-ring-while-closed-note-apple = Η υπηρεσία ειδοποιήσεων της Apple ξυπνά το τηλέφωνό σας όταν κάποιος καλεί. Δεν μαθαίνει ποιος καλεί ούτε με ποιον σύνδεσμο.
+settings-ring-while-closed-note-computer = Η υπηρεσία ειδοποιήσεων της Google ξυπνά τον υπολογιστή σας όταν κάποιος καλεί. Δεν μαθαίνει ποιος καλεί ούτε με ποιον σύνδεσμο.
 settings-internet-camera = Κάμερα για κλήσεις μέσω διαδικτύου
 settings-internet-camera-none = Δεν βρέθηκε κάμερα, οπότε οι κλήσεις μέσω διαδικτύου δεν στέλνουν εικόνα.
 settings-internet-microphone = Μικρόφωνο για κλήσεις μέσω διαδικτύου

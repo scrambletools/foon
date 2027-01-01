@@ -35,6 +35,12 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize|stateHidden">
+            <layout
+                android:defaultWidth="420dp"
+                android:defaultHeight="608dp"
+                android:gravity="center"
+                android:minWidth="320dp"
+                android:minHeight="288dp" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

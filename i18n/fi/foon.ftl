@@ -174,6 +174,7 @@ settings-internet-calls-note = Soita ja ota vastaan puheluita puhelulinkeillä i
 settings-ring-while-closed = Soi, kun foon on suljettu
 settings-ring-while-closed-note = Googlen push-palvelu herättää puhelimesi, kun joku soittaa. Se ei saa tietää, kuka soittaa tai millä linkillä.
 settings-ring-while-closed-note-apple = Applen push-palvelu herättää puhelimesi, kun joku soittaa. Se ei saa tietää, kuka soittaa tai millä linkillä.
+settings-ring-while-closed-note-computer = Googlen push-palvelu herättää tietokoneesi, kun joku soittaa. Se ei saa tietää, kuka soittaa tai millä linkillä.
 settings-internet-camera = Internetpuheluiden kamera
 settings-internet-camera-none = Kameraa ei löytynyt, joten internetpuhelut eivät lähetä kuvaa.
 settings-internet-microphone = Internetpuheluiden mikrofoni

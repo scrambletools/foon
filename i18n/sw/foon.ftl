@@ -174,6 +174,7 @@ settings-internet-calls-note = Piga na upokee simu kwa viungo vya simu, kupitia 
 settings-ring-while-closed = Ilie wakati foon imefungwa
 settings-ring-while-closed-note = Huduma ya arifa ya Google huamsha simu yako mtu anapopiga. Haiambiwi ni nani anayepiga wala kwa kiungo kipi.
 settings-ring-while-closed-note-apple = Huduma ya arifa ya Apple huamsha simu yako mtu anapopiga. Haiambiwi ni nani anayepiga wala kwa kiungo kipi.
+settings-ring-while-closed-note-computer = Huduma ya arifa ya Google huamsha kompyuta yako mtu anapopiga. Haiambiwi ni nani anayepiga wala kwa kiungo kipi.
 settings-internet-camera = Kamera kwa simu za intaneti
 settings-internet-camera-none = Hakuna kamera iliyopatikana, kwa hivyo simu za intaneti hazitumi picha.
 settings-internet-microphone = Maikrofoni kwa simu za intaneti

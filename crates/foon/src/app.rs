@@ -621,6 +621,7 @@ impl Foon {
                 self.quit_if_unseen()
             }
             Message::Escape(id) => {
+                let id = self.on_screen(id);
                 let mirror = self
                     .windows
                     .get(&id)

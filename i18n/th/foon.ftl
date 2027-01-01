@@ -171,6 +171,7 @@ settings-internet-calls-note = โทรและรับสายด้วย�
 settings-ring-while-closed = ส่งเสียงเรียกเข้าเมื่อปิด foon
 settings-ring-while-closed-note = บริการพุชของ Google จะปลุกโทรศัพท์ของคุณเมื่อมีคนโทรมา โดยไม่รู้ว่าใครโทรมาหรือใช้ลิงก์ใด
 settings-ring-while-closed-note-apple = บริการพุชของ Apple จะปลุกโทรศัพท์ของคุณเมื่อมีคนโทรมา โดยไม่รู้ว่าใครโทรมาหรือใช้ลิงก์ใด
+settings-ring-while-closed-note-computer = บริการพุชของ Google จะปลุกคอมพิวเตอร์ของคุณเมื่อมีคนโทรมา โดยไม่รู้ว่าใครโทรมาหรือใช้ลิงก์ใด
 settings-internet-camera = กล้องสำหรับการโทรผ่านอินเทอร์เน็ต
 settings-internet-camera-none = ไม่พบกล้อง การโทรผ่านอินเทอร์เน็ตจึงไม่ส่งภาพ
 settings-internet-microphone = ไมโครโฟนสำหรับการโทรผ่านอินเทอร์เน็ต

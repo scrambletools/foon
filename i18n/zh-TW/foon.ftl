@@ -171,6 +171,7 @@ settings-internet-calls-note = 透過 foon 的通話服務，用通話連結在�
 settings-ring-while-closed = foon 關閉時也響鈴
 settings-ring-while-closed-note = 有人來電時，Google 的推播服務會喚醒您的手機。它不會得知是誰來電，也不會得知用的是哪個連結。
 settings-ring-while-closed-note-apple = 有人來電時，Apple 的推播服務會喚醒您的手機。它不會得知是誰來電，也不會得知用的是哪個連結。
+settings-ring-while-closed-note-computer = 有人來電時，Google 的推播服務會喚醒您的電腦。它不會得知是誰來電，也不會得知用的是哪個連結。
 settings-internet-camera = 網際網路通話的攝影機
 settings-internet-camera-none = 找不到攝影機，因此網際網路通話不會傳送畫面。
 settings-internet-microphone = 網際網路通話的麥克風

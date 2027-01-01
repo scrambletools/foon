@@ -174,6 +174,7 @@ settings-internet-calls-note = Call and take calls with call links, over the int
 settings-ring-while-closed = Ring while foon is closed
 settings-ring-while-closed-note = Google’s push service wakes your phone when someone calls. It isn’t told who calls, or with which link.
 settings-ring-while-closed-note-apple = Apple’s push service wakes your phone when someone calls. It isn’t told who calls, or with which link.
+settings-ring-while-closed-note-computer = Google’s push service wakes your computer when someone calls. It isn’t told who calls, or with which link.
 settings-internet-camera = Camera for internet calls
 settings-internet-camera-none = No camera found, so internet calls send no picture.
 settings-internet-microphone = Microphone for internet calls

@@ -174,6 +174,7 @@ settings-internet-calls-note = foon’un arama hizmeti aracılığıyla, interne
 settings-ring-while-closed = foon kapalıyken çal
 settings-ring-while-closed-note = Biri aradığında Google’ın bildirim hizmeti telefonunuzu uyandırır. Kimin aradığı veya hangi bağlantıyla aradığı ona bildirilmez.
 settings-ring-while-closed-note-apple = Biri aradığında Apple’ın bildirim hizmeti telefonunuzu uyandırır. Kimin aradığı veya hangi bağlantıyla aradığı ona bildirilmez.
+settings-ring-while-closed-note-computer = Biri aradığında Google’ın bildirim hizmeti bilgisayarınızı uyandırır. Kimin aradığı veya hangi bağlantıyla aradığı ona bildirilmez.
 settings-internet-camera = İnternet aramaları için kamera
 settings-internet-camera-none = Kamera bulunamadı; bu yüzden internet aramaları görüntü göndermez.
 settings-internet-microphone = İnternet aramaları için mikrofon

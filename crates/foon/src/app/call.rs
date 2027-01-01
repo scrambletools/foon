@@ -163,6 +163,11 @@ impl CallMedia {
         // A finger that lifts leaves the window, and any touch shows the buttons.
         if super::phone::one_window() {
             self.moved = Some(Instant::now());
+            self.over_controls = match action {
+                CallAction::OverControls(over) => over && !super::phone::on_phone(),
+                CallAction::PointerLeft => false,
+                _ => self.over_controls,
+            };
             return;
         }
         match action {

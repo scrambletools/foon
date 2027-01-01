@@ -15,6 +15,10 @@ pub fn device_name() -> Option<String> {
     (!name.trim().is_empty()).then_some(name)
 }
 
+pub fn is_computer() -> bool {
+    false
+}
+
 /// The phone's call screen keeps the call going.
 pub fn keep_call(_name: Option<&str>) {}
 

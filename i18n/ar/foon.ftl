@@ -186,6 +186,7 @@ settings-internet-calls-note = اتصل واستقبل المكالمات برو
 settings-ring-while-closed = الرنين عندما يكون foon مغلقًا
 settings-ring-while-closed-note = توقظ خدمة الإشعارات من Google هاتفك عندما يتصل بك أحد. ولا تُبلَّغ بهوية المتصل ولا بالرابط المستخدم.
 settings-ring-while-closed-note-apple = توقظ خدمة الإشعارات من Apple هاتفك عندما يتصل بك أحد. ولا تُبلَّغ بهوية المتصل ولا بالرابط المستخدم.
+settings-ring-while-closed-note-computer = توقظ خدمة الإشعارات من Google حاسوبك عندما يتصل بك أحد. ولا تُبلَّغ بهوية المتصل ولا بالرابط المستخدم.
 settings-internet-camera = كاميرا مكالمات الإنترنت
 settings-internet-camera-none = لم يُعثَر على كاميرا، لذا لا ترسل مكالمات الإنترنت أي صورة.
 settings-internet-microphone = ميكروفون مكالمات الإنترنت

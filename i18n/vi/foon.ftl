@@ -171,6 +171,7 @@ settings-internet-calls-note = Gọi và nhận cuộc gọi bằng liên kết 
 settings-ring-while-closed = Đổ chuông khi foon đã đóng
 settings-ring-while-closed-note = Dịch vụ thông báo đẩy của Google đánh thức điện thoại của bạn khi có người gọi. Dịch vụ này không được biết ai gọi hay gọi bằng liên kết nào.
 settings-ring-while-closed-note-apple = Dịch vụ thông báo đẩy của Apple đánh thức điện thoại của bạn khi có người gọi. Dịch vụ này không được biết ai gọi hay gọi bằng liên kết nào.
+settings-ring-while-closed-note-computer = Dịch vụ thông báo đẩy của Google đánh thức máy tính của bạn khi có người gọi. Dịch vụ này không được biết ai gọi hay gọi bằng liên kết nào.
 settings-internet-camera = Camera cho cuộc gọi qua Internet
 settings-internet-camera-none = Không tìm thấy camera, nên cuộc gọi qua Internet không gửi hình.
 settings-internet-microphone = Micrô cho cuộc gọi qua Internet

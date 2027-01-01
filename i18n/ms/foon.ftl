@@ -171,6 +171,7 @@ settings-internet-calls-note = Buat dan terima panggilan dengan pautan panggilan
 settings-ring-while-closed = Berdering semasa foon ditutup
 settings-ring-while-closed-note = Perkhidmatan tolak Google membangunkan telefon anda apabila seseorang memanggil. Ia tidak diberitahu siapa yang memanggil atau dengan pautan mana.
 settings-ring-while-closed-note-apple = Perkhidmatan tolak Apple membangunkan telefon anda apabila seseorang memanggil. Ia tidak diberitahu siapa yang memanggil atau dengan pautan mana.
+settings-ring-while-closed-note-computer = Perkhidmatan tolak Google membangunkan komputer anda apabila seseorang memanggil. Ia tidak diberitahu siapa yang memanggil atau dengan pautan mana.
 settings-internet-camera = Kamera untuk panggilan internet
 settings-internet-camera-none = Tiada kamera ditemui, jadi panggilan internet tidak menghantar gambar.
 settings-internet-microphone = Mikrofon untuk panggilan internet

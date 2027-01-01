@@ -255,7 +255,7 @@ fn internet_body(foon: &Foon) -> Element<'_, HomeAction> {
     .size(button::Size::Small)
     .on_press(link(LinkAction::Make));
     body = body
-        .push(note(if phone::one_window() {
+        .push(note(if phone::on_phone() {
             crate::fl!("home-links-note-phone")
         } else {
             crate::fl!("home-links-note")

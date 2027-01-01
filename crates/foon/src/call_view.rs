@@ -18,7 +18,7 @@ use scramble_ui::{Icon, Scheme, Type, button, column, icon, row, style};
 use tslan_av_calling::{Call, Ended, Phase};
 
 use crate::app::call::{CallAction, CallMedia, Corner, Pictures, Shown};
-use crate::app::phone::{beyond, one_window};
+use crate::app::phone::{beyond, on_phone};
 
 /// This side's own picture: this share of the window's width, within
 /// these bounds, sixteen by nine.
@@ -106,7 +106,7 @@ fn in_call_view<'a>(
         Some(shown) => {
             let width = (size.width * OWN_SHARE).clamp(OWN_WIDTH.0, OWN_WIDTH.1);
             // As a phone is held: its camera's pictures are upright too.
-            let height = if one_window() && size.height > size.width {
+            let height = if on_phone() && size.height > size.width {
                 width * 16.0 / 9.0
             } else {
                 width * 9.0 / 16.0

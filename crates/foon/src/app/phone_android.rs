@@ -42,6 +42,28 @@ pub fn device_name() -> Option<String> {
     })
 }
 
+pub fn is_computer() -> bool {
+    with_context(|env, context| {
+        let packages = env
+            .call_method(
+                context,
+                "getPackageManager",
+                "()Landroid/content/pm/PackageManager;",
+                &[],
+            )?
+            .l()?;
+        let feature = env.new_string("android.hardware.type.pc")?;
+        env.call_method(
+            packages,
+            "hasSystemFeature",
+            "(Ljava/lang/String;)Z",
+            &[JValue::Object(&feature)],
+        )?
+        .z()
+    })
+    .unwrap_or(false)
+}
+
 /// Shows the call with `name` in a notification, which lets it go on behind other apps, or takes it away.
 pub fn keep_call(name: Option<&str>) {
     with_context(|env, context| {
