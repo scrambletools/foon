@@ -1,0 +1,79 @@
+#!/bin/bash
+# foon on a desktop-size Android with a mouse, a keyboard, resizable windows, no touchscreen and no back camera.
+# usage: android-desktop.sh APK FOON MAILBOX SHOTS
+set -euo pipefail
+
+usage="usage: android-desktop.sh APK FOON MAILBOX SHOTS"
+apk=${1:?$usage}
+foon=$(realpath "${2:?$usage}")
+mailbox=$(realpath "${3:?$usage}")
+shots=${4:?$usage}
+here=$(realpath "$(dirname "$0")")
+image="system-images;android-37.1;android-desktop;x86_64"
+channel=3 device=desktop_medium back_camera=none gpu=software
+. "$here/android-setup.sh"
+
+grep -E 'hw.(screen|keyboard|lcd|camera|touch)' "$ANDROID_AVD_HOME/foon.avd/config.ini" || true
+"$adb" shell pm list features | tr -d '\r' | grep -E 'touch|camera|freeform|type.pc|mouse' || true
+"$adb" shell wm size
+"$adb" shell wm density
+"$adb" shell "run-as $app mkdir -p files/.config"
+"$adb" shell "run-as $app sh -c 'cat >files/.config/foon-dev.toml'" <<'END'
+from-plaa = true
+internet-service = "http://10.0.2.2:8787"
+stun = []
+END
+frame() {
+    "$adb" shell dumpsys window windows | tr -d '\r' | grep -A40 "Window{.*$app/" |
+        grep -m1 -oE ' frame=\[-?[0-9]+,-?[0-9]+\]\[[0-9]+,[0-9]+\]' | tr -c '0-9\n-' ' '
+}
+"$adb" shell am start -W -n "$activity"
+sleep 10
+echo "foon's window: $(frame)"
+shot desktop-home
+
+echo "== $SECONDS s: the window takes other sizes"
+task=$("$adb" shell am stack list | tr -d '\r' | sed -n "s/.*taskId=\([0-9]*\): $app.*/\1/p" | head -1)
+echo "task ${task:=none}"
+for size in "100 100 1300 900" "100 100 700 900" "50 60 1700 700"; do
+    # shellcheck disable=SC2086
+    "$adb" shell am task resize "$task" $size || true
+    sleep 4
+    echo "asked for $size, foon's window: $(frame)"
+    shot "desktop-size-$(tr ' ' - <<<"$size")"
+done
+
+echo "== $SECONDS s: a link goes in by mouse and keyboard, and calls the computer"
+hears computer 'wrote the link' 60
+hears computer 'connected to' 5
+read -r left top right _ <<<"$(frame)"
+density=$("$adb" shell wm density | tr -d '\r' | sed 's/.*: //' | tail -1)
+"$adb" shell input keyboard keyevent KEYCODE_TAB
+sleep 1
+shot desktop-tab
+"$adb" shell am start -W -a android.intent.action.VIEW -d "'$(cat "$work/link")'" -n "$activity" >/dev/null
+sleep 3
+shot desktop-link
+"$adb" shell input mouse tap $((left + 120 * density / 160)) $((top + 132 * density / 160))
+"$adb" shell input keyboard keyevent KEYCODE_ENTER
+sleep 2
+shot desktop-entered
+choose 'While using the app'
+hears computer 'in the call with'
+sleep 10
+shot desktop-call
+"$adb" shell am task resize "$task" 200 100 1000 850 || true
+sleep 4
+shot desktop-call-smaller
+seen desktop-computer
+kill "$desk"
+wait "$desk" 2>/dev/null || true
+hears phone 'the internet call sent [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures.* and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures'
+sleep 3
+shot desktop-after
+
+if phone | grep -E 'a call to Java|FATAL EXCEPTION|signal [0-9]+ \(SIG'; then
+    fail "the phone's log has a crash"
+fi
+"$adb" shell pidof "$app" >/dev/null || fail "foon stopped"
+exit "$failed"
