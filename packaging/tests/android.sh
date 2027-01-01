@@ -136,6 +136,12 @@ buttons=435
 echo "== $SECONDS s: the computer calls a closed foon"
 hears phone "push service (wakes|gave no token)" 90
 hears phone "push service wakes this phone" 1
+# Google at times gives new tokens up at once, and foon then asks for others.
+held() {
+    sleep 3
+    [ "$(phone | grep -c 'push service wakes this phone')" -gt "$(grep -c 'a phone stays asleep' "$work/mailbox.log")" ] && echo "the token holds"
+}
+hears held 'the token holds' 60
 closed
 desk --call-link "$link" --hang-up-after 12
 hears rings 'title=.*Desk' 45

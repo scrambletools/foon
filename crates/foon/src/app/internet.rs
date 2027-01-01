@@ -77,8 +77,16 @@ impl Lasting {
     }
 }
 
-/// How many new tokens foon gets in a run for those the push service gave up.
-const WAKES_GONE_MOST: u32 = 3;
+/// How long foon waits for its next token, where the push service gave up `gone` in this run.
+fn next_token(gone: u32) -> Duration {
+    Duration::from_secs(match gone {
+        0..=3 => 0,
+        4 => 30,
+        5 => 2 * 60,
+        6 => 10 * 60,
+        _ => 60 * 60,
+    })
+}
 
 /// What the home window's internet part asks.
 #[derive(Debug, Clone)]
@@ -575,6 +583,15 @@ impl Foon {
         }
     }
 
+    /// Asks for a token under a new name, as the push service gave the last one up.
+    pub(crate) fn next_token(&mut self) {
+        if let Some(internet) = &mut self.internet {
+            waking::forget();
+            internet.registered = None;
+            self.follow_wake_key();
+        }
+    }
+
     /// Has a ring wake this phone while foon is closed, where Settings say so and there is a link to ring.
     pub(crate) fn follow_wake_key(&mut self) {
         let Some(internet) = self.internet.as_mut().filter(|_| waking::POSSIBLE) else {
@@ -629,10 +646,12 @@ impl Foon {
             wakes = waking::waker(&earlier) != waking::waker(&internet.snapshot)
                 || earlier.links.len() != internet.snapshot.links.len();
             let gone = internet.snapshot.wakes_gone;
-            if gone != earlier.wakes_gone && gone <= WAKES_GONE_MOST {
-                waking::forget();
-                internet.registered = None;
-                wakes = true;
+            if gone != earlier.wakes_gone {
+                let wait = next_token(gone);
+                std::thread::spawn(move || {
+                    std::thread::sleep(wait);
+                    crate::post(crate::External::NextToken);
+                });
             }
             let copied = self.link_form.copied;
             if !internet
@@ -1071,6 +1090,13 @@ fn internet_camera(id: Option<&str>) -> Option<Camera> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_phone_given_up_again_and_again_asks_ever_later() {
+        let waits: Vec<_> = (1..9).map(|gone| next_token(gone).as_secs()).collect();
+        assert!(waits.is_sorted());
+        assert_eq!((waits[2], waits[3], waits[7]), (0, 30, 60 * 60));
+    }
 
     #[test]
     fn a_new_link_has_as_long_left_as_was_picked() {
