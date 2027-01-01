@@ -173,6 +173,7 @@ settings-internet-calls = Chiamate via Internet
 settings-internet-calls-note = Chiama e rispondi alle chiamate con i link di chiamata, via Internet, tramite il servizio di chiamata di foon.
 settings-ring-while-closed = Squilla quando foon è chiuso
 settings-ring-while-closed-note = Il servizio push di Google risveglia il telefono quando qualcuno chiama. Non sa chi chiama né con quale link.
+settings-ring-while-closed-note-apple = Il servizio push di Apple risveglia il telefono quando qualcuno chiama. Non sa chi chiama né con quale link.
 settings-internet-camera = Videocamera per le chiamate via Internet
 settings-internet-camera-none = Nessuna videocamera trovata, quindi le chiamate via Internet non inviano immagini.
 settings-internet-microphone = Microfono per le chiamate via Internet

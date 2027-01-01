@@ -173,6 +173,7 @@ settings-internet-calls = Internetes hívások
 settings-internet-calls-note = Hívj másokat, és fogadj hívásokat hívási linkekkel az interneten keresztül, a foon hívásszolgáltatásán át.
 settings-ring-while-closed = Csörgés akkor is, ha a foon be van zárva
 settings-ring-while-closed-note = Ha valaki hív, a Google értesítési szolgáltatása felébreszti a telefonodat. Azt nem tudja meg, hogy ki hív, és azt sem, melyik linkkel.
+settings-ring-while-closed-note-apple = Ha valaki hív, az Apple értesítési szolgáltatása felébreszti a telefonodat. Azt nem tudja meg, hogy ki hív, és azt sem, melyik linkkel.
 settings-internet-camera = Kamera az internetes hívásokhoz
 settings-internet-camera-none = Nem található kamera, így az internetes hívások nem küldenek képet.
 settings-internet-microphone = Mikrofon az internetes hívásokhoz

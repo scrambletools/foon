@@ -179,6 +179,7 @@ settings-internet-calls = Internetové hovory
 settings-internet-calls-note = Volejte a přijímejte hovory přes internet pomocí odkazů na hovor, prostřednictvím služby hovorů foon.
 settings-ring-while-closed = Vyzvánět, i když je foon zavřený
 settings-ring-while-closed-note = Když někdo volá, telefon probudí služba oznámení od Googlu. Nedozví se, kdo volá ani přes jaký odkaz.
+settings-ring-while-closed-note-apple = Když někdo volá, telefon probudí služba oznámení od Applu. Nedozví se, kdo volá ani přes jaký odkaz.
 settings-internet-camera = Kamera pro internetové hovory
 settings-internet-camera-none = Nebyla nalezena žádná kamera, takže internetové hovory neposílají obraz.
 settings-internet-microphone = Mikrofon pro internetové hovory

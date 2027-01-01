@@ -7,6 +7,9 @@ use crate::message::{
     FromCaller, FromOwner, Link, NAME_MOST, PROOF_MOST, Refusal, TOKEN_MOST, ToCaller, ToOwner,
 };
 
+/// What an iPhone's token starts with, before the hex Apple gave its app.
+pub const APPLE: &str = "apple:";
+
 /// The most links a mailbox holds at once.
 pub const LINKS_MOST: usize = 100;
 
@@ -86,8 +89,8 @@ pub enum Effect {
     EndRelays(CallId),
     /// Tells the owner the key to be woken by, as [`ToOwner::WakeKey`].
     WakeKey,
-    /// Wakes the owner's phone by that token, or says with [`Mailbox::cannot_wake`] that the token is no more.
-    Wake(String),
+    /// Wakes the owner's phone by that token, for a ring or to try the token, or says with [`Mailbox::cannot_wake`] that the token is no more.
+    Wake(String, Option<CallId>),
 }
 
 /// One mailbox: its links, whether its owner's app is connected, and the caller's connection.
@@ -234,7 +237,7 @@ impl Mailbox {
         if self.owner {
             effects.extend([Effect::Relays(call), Effect::ToOwner(ring.into())]);
         }
-        effects.push(Effect::Wake(token));
+        effects.push(Effect::Wake(token, Some(call)));
         effects
     }
 
@@ -354,8 +357,10 @@ impl Mailbox {
                     return vec![Effect::ToOwner(ToOwner::WakeGone)];
                 }
                 self.stored.wake.clone_from(&token);
-                // Tried at once, so that one that never worked is replaced before a ring needs it.
-                let tried = token.map(Effect::Wake);
+                // Tried at once, so that one that never worked is replaced before a ring needs it; an iPhone would ring for it.
+                let tried = token
+                    .filter(|token| !token.starts_with(APPLE))
+                    .map(|token| Effect::Wake(token, None));
                 std::iter::once(Effect::Store).chain(tried).collect()
             }
         }

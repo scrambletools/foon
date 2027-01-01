@@ -150,6 +150,9 @@ pub enum ToOwner {
     /// The key asked for, or none where the service wakes nobody.
     WakeKey {
         key: Option<String>,
+        /// The service wakes iPhones too, by the token Apple gives their app.
+        #[serde(default, skip_serializing_if = "is_false")]
+        apple: bool,
     },
     /// The token left is no more: the phone's app is to get another.
     WakeGone,

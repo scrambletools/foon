@@ -173,6 +173,7 @@ settings-internet-calls = تماس‌های اینترنتی
 settings-internet-calls-note = با پیوندهای تماس، از راه اینترنت و با سرویس تماس foon، تماس بگیرید و تماس بپذیرید.
 settings-ring-while-closed = زنگ خوردن وقتی foon بسته است
 settings-ring-while-closed-note = وقتی کسی تماس می‌گیرد، سرویس اعلان Google تلفن شما را بیدار می‌کند. به آن گفته نمی‌شود چه کسی یا با کدام پیوند تماس می‌گیرد.
+settings-ring-while-closed-note-apple = وقتی کسی تماس می‌گیرد، سرویس اعلان Apple تلفن شما را بیدار می‌کند. به آن گفته نمی‌شود چه کسی یا با کدام پیوند تماس می‌گیرد.
 settings-internet-camera = دوربین تماس‌های اینترنتی
 settings-internet-camera-none = هیچ دوربینی پیدا نشد، پس تماس‌های اینترنتی تصویری نمی‌فرستند.
 settings-internet-microphone = میکروفون تماس‌های اینترنتی

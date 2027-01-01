@@ -173,6 +173,7 @@ settings-internet-calls = انٹرنیٹ کالیں
 settings-internet-calls-note = کال لنکس کے ساتھ، انٹرنیٹ پر، foon کی کال سروس کے ذریعے کال کریں اور کالیں لیں۔
 settings-ring-while-closed = foon بند ہونے پر بھی گھنٹی بجے
 settings-ring-while-closed-note = جب کوئی کال کرتا ہے تو Google کی پُش سروس آپ کے فون کو جگاتی ہے۔ اسے نہیں بتایا جاتا کہ کون کال کر رہا ہے یا کس لنک سے۔
+settings-ring-while-closed-note-apple = جب کوئی کال کرتا ہے تو Apple کی پُش سروس آپ کے فون کو جگاتی ہے۔ اسے نہیں بتایا جاتا کہ کون کال کر رہا ہے یا کس لنک سے۔
 settings-internet-camera = انٹرنیٹ کالوں کے لیے کیمرا
 settings-internet-camera-none = کوئی کیمرا نہیں ملا، اس لیے انٹرنیٹ کالیں کوئی تصویر نہیں بھیجتیں۔
 settings-internet-microphone = انٹرنیٹ کالوں کے لیے مائیکروفون

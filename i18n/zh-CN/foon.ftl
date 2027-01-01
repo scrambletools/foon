@@ -170,6 +170,7 @@ settings-internet-calls = 互联网通话
 settings-internet-calls-note = 通过 foon 的通话服务，用通话链接在互联网上呼叫和接听通话。
 settings-ring-while-closed = foon 关闭时也响铃
 settings-ring-while-closed-note = 有人呼叫时，Google 的推送服务会唤醒您的手机。它不会得知是谁呼叫，也不会得知用的是哪个链接。
+settings-ring-while-closed-note-apple = 有人呼叫时，Apple 的推送服务会唤醒您的手机。它不会得知是谁呼叫，也不会得知用的是哪个链接。
 settings-internet-camera = 互联网通话的摄像头
 settings-internet-camera-none = 找不到摄像头，因此互联网通话不会发送画面。
 settings-internet-microphone = 互联网通话的麦克风

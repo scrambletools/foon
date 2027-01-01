@@ -176,6 +176,7 @@ settings-internet-calls = Apeluri prin internet
 settings-internet-calls-note = Apelează și primește apeluri cu linkuri de apel, pe internet, prin serviciul de apeluri al foon.
 settings-ring-while-closed = Sună când foon este închis
 settings-ring-while-closed-note = Serviciul de notificări Google îți trezește telefonul când te sună cineva. Nu află cine sună sau cu ce link.
+settings-ring-while-closed-note-apple = Serviciul de notificări Apple îți trezește telefonul când te sună cineva. Nu află cine sună sau cu ce link.
 settings-internet-camera = Cameră pentru apelurile prin internet
 settings-internet-camera-none = Nu s-a găsit nicio cameră, așa că apelurile prin internet nu trimit imagine.
 settings-internet-microphone = Microfon pentru apelurile prin internet

@@ -29,13 +29,19 @@ mod test_call;
 mod timing;
 mod waking;
 
+#[cfg(target_os = "ios")]
+pub(crate) use waking::listen as listen_for_calls;
+
 pub use link_test::LinkTest;
 #[cfg(target_os = "macos")]
 pub use send::camera_test;
 pub use test_call::{TestCall, seconds};
 
 /// foon's id, reversed domain style: its desktop entry and bus name on Linux, and its bundle ID on a Mac.
-#[cfg_attr(any(windows, target_os = "android"), allow(dead_code))]
+#[cfg_attr(
+    any(windows, target_os = "android", target_os = "ios"),
+    allow(dead_code)
+)]
 pub const APP_ID: &str = if PRODUCTION {
     "run.foon"
 } else {
@@ -419,6 +425,10 @@ impl Foon {
         }
         self.calling = None;
         self.avb = None;
+        // iced can't leave iOS's loop.
+        #[cfg(target_os = "ios")]
+        std::process::exit(0);
+        #[cfg(not(target_os = "ios"))]
         iced::exit()
     }
 
@@ -638,6 +648,13 @@ impl Foon {
             Message::Permitted(then) => self.permitted(*then),
             #[cfg(target_os = "android")]
             Message::External(External::Removed) => self.call_action(call::CallAction::Leave),
+            #[cfg(target_os = "ios")]
+            Message::External(External::Muted(muted)) => {
+                if self.on_internet() && self.call_muted != muted {
+                    self.internet_call_action(call::CallAction::ToggleMute);
+                }
+                Task::none()
+            }
             Message::Tick => {
                 if let Some(media) = self.call_media_mut() {
                     media.start_resting();
@@ -871,6 +888,7 @@ fn platform_settings() -> PlatformSpecific {
 
 #[cfg(not(target_os = "linux"))]
 fn platform_settings() -> PlatformSpecific {
+    #[cfg_attr(target_os = "ios", allow(clippy::default_constructed_unit_structs))]
     PlatformSpecific::default()
 }
 

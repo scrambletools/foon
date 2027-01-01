@@ -527,7 +527,11 @@ impl Foon {
         if crate::app::phone::one_window() {
             content = content.push(switch_row(
                 crate::fl!("settings-ring-while-closed"),
-                crate::fl!("settings-ring-while-closed-note"),
+                if cfg!(target_os = "ios") {
+                    crate::fl!("settings-ring-while-closed-note-apple")
+                } else {
+                    crate::fl!("settings-ring-while-closed-note")
+                },
                 self.settings.ring_while_closed,
                 SettingsMessage::RingWhileClosed,
             ));

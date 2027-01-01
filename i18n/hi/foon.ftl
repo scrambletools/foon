@@ -173,6 +173,7 @@ settings-internet-calls = इंटरनेट कॉल
 settings-internet-calls-note = कॉल लिंक से, इंटरनेट पर, foon की कॉल सेवा के ज़रिए कॉल करें और कॉल लें।
 settings-ring-while-closed = foon बंद होने पर भी घंटी बजे
 settings-ring-while-closed-note = जब कोई कॉल करता है, तो Google की पुश सेवा आपके फ़ोन को जगाती है। उसे यह नहीं बताया जाता कि कौन कॉल कर रहा है या किस लिंक से।
+settings-ring-while-closed-note-apple = जब कोई कॉल करता है, तो Apple की पुश सेवा आपके फ़ोन को जगाती है। उसे यह नहीं बताया जाता कि कौन कॉल कर रहा है या किस लिंक से।
 settings-internet-camera = इंटरनेट कॉल के लिए कैमरा
 settings-internet-camera-none = कोई कैमरा नहीं मिला, इसलिए इंटरनेट कॉल कोई तस्वीर नहीं भेजतीं।
 settings-internet-microphone = इंटरनेट कॉल के लिए माइक्रोफ़ोन

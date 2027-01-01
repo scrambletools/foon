@@ -182,6 +182,7 @@ settings-internet-calls = Дзвінки через інтернет
 settings-internet-calls-note = Телефонуйте й приймайте дзвінки за посиланнями для дзвінків через інтернет за допомогою служби дзвінків foon.
 settings-ring-while-closed = Дзвонити, коли foon закрито
 settings-ring-while-closed-note = Коли хтось телефонує, служба сповіщень Google будить телефон. Їй не повідомляється, хто телефонує й за яким посиланням.
+settings-ring-while-closed-note-apple = Коли хтось телефонує, служба сповіщень Apple будить телефон. Їй не повідомляється, хто телефонує й за яким посиланням.
 settings-internet-camera = Камера для дзвінків через інтернет
 settings-internet-camera-none = Камеру не знайдено, тож дзвінки через інтернет не передають зображення.
 settings-internet-microphone = Мікрофон для дзвінків через інтернет

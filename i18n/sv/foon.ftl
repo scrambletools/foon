@@ -173,6 +173,7 @@ settings-internet-calls = Internetsamtal
 settings-internet-calls-note = Ring och ta emot samtal med samtalslänkar, över internet, via foons samtalstjänst.
 settings-ring-while-closed = Ring när foon är stängt
 settings-ring-while-closed-note = Googles pushtjänst väcker telefonen när någon ringer. Den får inte veta vem som ringer eller med vilken länk.
+settings-ring-while-closed-note-apple = Apples pushtjänst väcker telefonen när någon ringer. Den får inte veta vem som ringer eller med vilken länk.
 settings-internet-camera = Kamera för internetsamtal
 settings-internet-camera-none = Ingen kamera hittades, så internetsamtal skickar ingen bild.
 settings-internet-microphone = Mikrofon för internetsamtal

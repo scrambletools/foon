@@ -173,6 +173,7 @@ settings-internet-calls = ইন্টারনেট কল
 settings-internet-calls-note = কল লিংক দিয়ে, ইন্টারনেটে, foon-এর কল পরিষেবার মাধ্যমে কল করুন ও কল নিন।
 settings-ring-while-closed = foon বন্ধ থাকলেও রিং করুক
 settings-ring-while-closed-note = কেউ কল করলে Google-এর পুশ পরিষেবা আপনার ফোনকে জাগায়। কে কল করছেন বা কোন লিংক দিয়ে, তা তাকে জানানো হয় না।
+settings-ring-while-closed-note-apple = কেউ কল করলে Apple-এর পুশ পরিষেবা আপনার ফোনকে জাগায়। কে কল করছেন বা কোন লিংক দিয়ে, তা তাকে জানানো হয় না।
 settings-internet-camera = ইন্টারনেট কলের ক্যামেরা
 settings-internet-camera-none = কোনো ক্যামেরা পাওয়া যায়নি, তাই ইন্টারনেট কলে কোনো ছবি যায় না।
 settings-internet-microphone = ইন্টারনেট কলের মাইক্রোফোন

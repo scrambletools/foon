@@ -173,6 +173,7 @@ settings-internet-calls = Chamadas pela internet
 settings-internet-calls-note = Faça e receba chamadas com links de chamada pela internet, através do serviço de chamadas do foon.
 settings-ring-while-closed = Tocar com o foon fechado
 settings-ring-while-closed-note = O serviço de notificações do Google acorda seu telefone quando alguém liga. Ele não sabe quem está ligando nem com qual link.
+settings-ring-while-closed-note-apple = O serviço de notificações da Apple acorda seu telefone quando alguém liga. Ele não sabe quem está ligando nem com qual link.
 settings-internet-camera = Câmera das chamadas pela internet
 settings-internet-camera-none = Nenhuma câmera encontrada, então as chamadas pela internet não enviam imagem.
 settings-internet-microphone = Microfone das chamadas pela internet

@@ -147,6 +147,8 @@ pub struct Snapshot {
     pub problem: Option<Problem>,
     /// The key a phone's app gets a token with, once [`InternetCalling::ask_wake_key`] asked and the service has one.
     pub wake_key: Option<String>,
+    /// Whether the service wakes iPhones, by the token Apple gives their app.
+    pub wakes_apple: bool,
     /// How often the mailbox said that the token left with [`InternetCalling::wake_by`] is no more.
     pub wakes_gone: u32,
 }

@@ -16,7 +16,10 @@ use crate::home_view::HomeAction;
 #[cfg(target_os = "android")]
 #[path = "phone_android.rs"]
 mod platform;
-#[cfg(not(target_os = "android"))]
+#[cfg(target_os = "ios")]
+#[path = "phone_ios.rs"]
+mod platform;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 mod platform {
     pub fn device_name() -> Option<String> {
         None
@@ -26,6 +29,14 @@ mod platform {
 
     pub fn set_turned(_quarters: u8) {}
 }
+
+#[cfg(target_os = "ios")]
+pub(crate) use platform::front_cameras;
+
+const PHONE: bool = cfg!(any(target_os = "android", target_os = "ios"));
+
+/// Android asks before an app shows notifications, which ring there; an iPhone's call screen needs no asking.
+const ASKS_TO_NOTIFY: bool = !cfg!(target_os = "ios");
 
 #[derive(Default)]
 pub(crate) struct Phone {
@@ -43,7 +54,7 @@ pub(crate) struct Phone {
 /// `FOON_ONE_WINDOW` asks a development build for the phone's one window on a computer.
 pub(crate) fn one_window() -> bool {
     static ASKED: OnceLock<bool> = OnceLock::new();
-    cfg!(target_os = "android")
+    PHONE
         || *ASKED.get_or_init(|| {
             !crate::paths::PRODUCTION && std::env::var_os("FOON_ONE_WINDOW").is_some()
         })
@@ -74,7 +85,9 @@ fn needs(message: &Message) -> &'static [Permission] {
             &[Permission::Camera, Permission::Microphone]
         }
         Message::Home(HomeAction::OpenMirror) => &[Permission::Camera],
-        Message::Home(HomeAction::Link(LinkAction::Make)) => &[Permission::Notifications],
+        Message::Home(HomeAction::Link(LinkAction::Make)) if ASKS_TO_NOTIFY => {
+            &[Permission::Notifications]
+        }
         _ => &[],
     }
 }
@@ -106,15 +119,11 @@ impl Foon {
     /// Asks for the permissions `message` needs, which then goes on whatever the answer: the call says what it lacks.
     pub(super) fn ask_first(&mut self, message: &Message) -> Option<Task<Message>> {
         let needed = needs(message);
-        if !cfg!(target_os = "android")
-            || self.phone.asked
-            || needed.is_empty()
-            || permissions::allowed(needed)
-        {
+        if !PHONE || self.phone.asked || needed.is_empty() || permissions::allowed(needed) {
             return None;
         }
         let mut asked = needed.to_vec();
-        if !asked.contains(&Permission::Notifications) {
+        if ASKS_TO_NOTIFY && !asked.contains(&Permission::Notifications) {
             asked.push(Permission::Notifications);
         }
         let then = message.clone();
@@ -194,7 +203,7 @@ impl Foon {
             if self.phone.awake.take().is_some() || super::waking::rang_for_nothing() {
                 super::waking::behind_lock();
             }
-        } else if cfg!(target_os = "android") && self.phone.awake.is_none() {
+        } else if PHONE && self.phone.awake.is_none() {
             self.phone.awake = awake::hold(Awake::Screen, "run.foon", "").ok();
         }
         let kept = call

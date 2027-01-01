@@ -170,6 +170,7 @@ settings-internet-calls = 인터넷 통화
 settings-internet-calls-note = foon의 통화 서비스를 거쳐, 인터넷을 통해 통화 링크로 전화를 걸고 받습니다.
 settings-ring-while-closed = foon이 닫혀 있어도 울리기
 settings-ring-while-closed-note = 누군가 전화를 걸면 Google 푸시 서비스가 휴대전화를 깨웁니다. 누가 어떤 링크로 거는지는 전달되지 않습니다.
+settings-ring-while-closed-note-apple = 누군가 전화를 걸면 Apple 푸시 서비스가 휴대전화를 깨웁니다. 누가 어떤 링크로 거는지는 전달되지 않습니다.
 settings-internet-camera = 인터넷 통화에 쓸 카메라
 settings-internet-camera-none = 카메라를 찾을 수 없으므로 인터넷 통화에서 영상을 보내지 않습니다.
 settings-internet-microphone = 인터넷 통화에 쓸 마이크

@@ -10,7 +10,7 @@ pub const PRODUCTION: bool = option_env!("FOON_PRODUCTION").is_some();
 pub const APP_STORE: bool = option_env!("FOON_APP_STORE").is_some();
 
 /// Windows has no AVB, App Sandbox blocks the BPF devices it needs on a Mac, and a phone has no port for it.
-pub const AVB: bool = !cfg!(any(windows, target_os = "android")) && !APP_STORE;
+pub const AVB: bool = !cfg!(any(windows, target_os = "android", target_os = "ios")) && !APP_STORE;
 
 const APP_DIR: &str = if PRODUCTION { "foon" } else { "foon-dev" };
 const PLAA_DIR: &str = if PRODUCTION { "plaa" } else { "plaa-dev" };
@@ -20,7 +20,7 @@ fn home() -> Option<PathBuf> {
     env::var_os("HOME").map(PathBuf::from)
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_vendor = "apple")))]
 fn config_home() -> Option<PathBuf> {
     env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -29,11 +29,11 @@ fn config_home() -> Option<PathBuf> {
 }
 
 fn settings_of(app: &str) -> Option<PathBuf> {
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, target_vendor = "apple")))]
     {
         config_home().map(|dir| dir.join(format!("{app}.toml")))
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(target_vendor = "apple")]
     {
         home().map(|home| {
             home.join("Library/Application Support")
@@ -58,9 +58,9 @@ pub fn plaa_config_file() -> Option<PathBuf> {
     settings_of(PLAA_DIR)
 }
 
-/// Where foon keeps what it downloads, as Cisco's OpenH264: under `$XDG_DATA_HOME`, Application Support on a Mac, or `%LOCALAPPDATA%` on Windows.
+/// Where foon keeps what it downloads, as Cisco's OpenH264: under `$XDG_DATA_HOME`, Application Support on Apple's systems, or `%LOCALAPPDATA%` on Windows.
 pub fn data_dir() -> Option<PathBuf> {
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(not(any(windows, target_vendor = "apple")))]
     {
         env::var_os("XDG_DATA_HOME")
             .map(PathBuf::from)
@@ -68,7 +68,7 @@ pub fn data_dir() -> Option<PathBuf> {
             .or_else(|| home().map(|home| home.join(".local/share")))
             .map(|dir| dir.join(APP_DIR))
     }
-    #[cfg(target_os = "macos")]
+    #[cfg(target_vendor = "apple")]
     {
         home().map(|home| home.join("Library/Application Support").join(APP_DIR))
     }
