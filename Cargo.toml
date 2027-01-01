@@ -24,11 +24,11 @@ scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev 
 # The picture on screen.
 scramble-media-view = { git = "https://github.com/scrambletools/scramble-media", rev = "b4f4e577170af9974c26b287e35e2981ba894186", version = "0.1.0" }
 # TLS by Apple's own encryption on its systems and by rustls elsewhere, shared by Scramble Tools apps.
-scramble-tls = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f", version = "0.1.0" }
+scramble-tls = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16", version = "0.1.0" }
 # Material Design 3 for iced, shared by Scramble Tools apps.
-scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f", version = "0.1.0" }
+scramble-ui = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16", version = "0.1.0" }
 # What an app asks of the system it runs on, from the same commit.
-scramble-system = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f", version = "0.1.0" }
+scramble-system = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16", version = "0.1.0" }
 
 [workspace.lints.rust]
 unsafe_code = "deny"
@@ -44,10 +44,10 @@ strip = true
 # Right to left text in text inputs and the keyboard layout in use; the
 # copies live with scramble-ui, see its vendor/PATCHES.md.
 [patch.crates-io]
-iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f" }
-iced_wgpu = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f" }
-iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f" }
-iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f" }
-smithay-clipboard = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f" }
-winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "f0a655471915668d7dc47cf70af543a04535654f" }
+iced_graphics = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16" }
+iced_wgpu = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16" }
+iced_widget = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16" }
+iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16" }
+smithay-clipboard = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16" }
+winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "75384272f8de810925837c9e9ab5138339101f16" }
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
