@@ -85,7 +85,7 @@ jobs:
     timeout-minutes: 90
     env:
       FOON_PRODUCTION: '1'
-      FOON_BUILD: '2'
+      FOON_BUILD: '3'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -123,8 +123,10 @@ jobs:
           for lib in unpacked/base/lib/*/*.so; do
             align=$("$tools/llvm-readelf" -lW "$lib" | awk '$1=="LOAD" {print $NF}' | sort -u | tr '\n' ' ')
             echo "$lib $align"
-            ! grep -qw '0x1000' <<<"$align"
+            if grep -qw '0x1000' <<<"$align"; then exit 1; fi
+            if "$tools/llvm-readelf" -SW "$lib" | grep ' \.symtab '; then exit 1; fi
           done
+          unzip -l dist/foon.aab | grep 'debugsymbols/.*/libfoon_android.so'
       - name: The same package for an emulator
         run: |
           curl -fsSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar

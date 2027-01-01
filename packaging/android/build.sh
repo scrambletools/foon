@@ -14,6 +14,9 @@ built=${CARGO_TARGET_DIR:-$root/target}
 kit=$("$here/kit.sh" scramble-ui)
 tools=$(echo "${ANDROID_NDK_HOME:?}"/toolchains/llvm/prebuilt/*/bin)
 
+# Gradle strips the package and sets the names of functions beside it, for the reports of crashes.
+[ "$kind" != aab ] || export CARGO_PROFILE_RELEASE_STRIP=none
+
 rm -rf "$main/jniLibs" "$main/assets/licenses"
 for abi in "$@"; do
     case $abi in
