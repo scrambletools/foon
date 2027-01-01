@@ -546,6 +546,10 @@ impl Foon {
                 self.internet_keyframe();
                 Task::none()
             }
+            Message::External(External::NextToken) => {
+                self.next_token();
+                Task::none()
+            }
             Message::External(External::Call(parameter, flags)) => {
                 self.rung(&parameter, flags);
                 Task::none()

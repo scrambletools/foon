@@ -52,6 +52,8 @@ pub enum External {
     InternetRate(u64),
     /// The other side of an internet call lost a picture, and asks for a key one.
     InternetKeyframe,
+    /// It is time to ask again for the token that wakes this phone.
+    NextToken,
     /// avb-endpointd woke foon for a call ringing here, as its parameter and the Ring's flags say it.
     Call(String, u8),
     /// The ended call of this number has shown long enough.
