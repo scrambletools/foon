@@ -54,6 +54,10 @@ END
 wait "$building"
 iphone=$(device iPhone)
 ipad=$(device iPad)
+# New simulators are busy at first, too busy to take a picture or open their sound.
+settled=$((SECONDS + 420))
+until [ "$(sysctl -n vm.loadavg | awk '{ print int($2) }')" -lt "$(sysctl -n hw.ncpu)" ] || [ "$SECONDS" -gt "$settled" ]; do sleep 5; done
+echo "== load $(sysctl -n vm.loadavg) on $(sysctl -n hw.ncpu) processors"
 echo "== $SECONDS s: iOS $(xcrun simctl getenv "$iphone" SIMULATOR_RUNTIME_VERSION)"
 
 camera="testsrc2=s=640x360:r=15,realtime"

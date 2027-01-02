@@ -44,7 +44,12 @@ final class Calls: XCTestCase {
 
     func shot(_ name: String) {
         let file = "\(given["SHOTS"]!)/iPhone-\(name).png"
-        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
+        let slow = XCTExpectedFailure.Options()
+        slow.isStrict = false
+        slow.issueMatcher = { $0.compactDescription.contains("screenshot") }
+        XCTExpectFailure("the simulator was slow", options: slow) {
+            try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: file))
+        }
     }
 
     func said(_ what: String) -> Bool {
