@@ -74,13 +74,22 @@ for language; do
     place "$one" home 70 60 540 780
     place "$one" other 650 205 720 490
     shot 3-links light "$one" both
+    place "$one" other 100 50 1240 800
+    shot 4-mirror light "$one"
+    finish "$one"
+    start Studio light links=8,sound,mirror self-wide.jpg
+    one=$started
+    sleep 8
+    place "$one" other 650 205 720 490
+    place "$one" home 70 60 540 780
+    shot 6-sound light "$one" both
     finish "$one"
     start Studio dark links=8,colors,mirror self-wide.jpg
     one=$started
     sleep 8
     place "$one" other 650 205 720 490
     place "$one" home 70 60 540 780
-    shot 4-colors dark "$one" both
+    shot 5-colors dark "$one" both
     finish "$one"
     rm -f "$work/link"
     start Studio light plain self-wide.jpg --make-link "$work/link" --preview 25

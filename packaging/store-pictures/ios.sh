@@ -58,6 +58,9 @@ pictures() {
     foon "$device" one mirror "$self"
     sleep 10
     shot 4-mirror
+    foon "$device" one sound "$self"
+    sleep 8
+    shot 6-sound
     settle "$device" Studio dark
     foon "$device" one colors "$self"
     sleep 8

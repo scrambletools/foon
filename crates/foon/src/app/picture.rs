@@ -1,10 +1,11 @@
-//! What a development build shows for the stores' pictures, as `FOON_PICTURE` lists them: `colors` opens Settings there, `mirror` shows this side's camera, and `links=8` makes that many call links.
+//! What a development build shows for the stores' pictures, as `FOON_PICTURE` lists them: `colors` and `sound` open Settings there, `mirror` shows this side's camera, and `links=8` makes that many call links.
 
 use std::time::Duration;
 
 use iced::Task;
 
 use super::{Foon, Message};
+use crate::settings_view::SettingsTab;
 
 const HOUR: u64 = 60 * 60;
 
@@ -35,8 +36,12 @@ impl Foon {
         let mut tasks = Vec::new();
         for page in asked.split(',') {
             match page {
-                "colors" => {
-                    self.settings_tab = crate::settings_view::SettingsTab::Appearance;
+                "colors" | "sound" => {
+                    self.settings_tab = if page == "colors" {
+                        SettingsTab::Appearance
+                    } else {
+                        SettingsTab::Sound
+                    };
                     tasks.push(self.show_settings());
                 }
                 "mirror" => tasks.push(self.show_mirror()),
