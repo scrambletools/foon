@@ -49,13 +49,17 @@ END
         sleep 1
     done
     cat "$work/place.log" >&2
-    return 1
+    osascript -e "tell application \"System Events\" to get {name, position, size} of windows of (first process whose unix id is $1)" >&2 || true
+    "$work/screen" windows >&2
+    screencapture -x -D 1 "$out/failed-$foon_language-$2.png" || true
+    failed=1
 }
 # shot NAME light|dark PID [the home window too]
 shot() {
     sleep 2
     "$work/screen" windows | awk -v pid="$3" '$1 == pid && $3 == 0' >"$work/windows"
     [ "${4:-}" ] || sed -i '' '2,$d' "$work/windows"
+    [ -s "$work/windows" ] || { echo "$1: no windows" >&2; failed=1; return 0; }
     while read -r _ window _; do screencapture -x -o -l "$window" "$work/window-$window.png"; done <"$work/windows"
     python3 "$here/desk.py" "$work" "$2" "$out/$language/$1.png"
 }
@@ -84,7 +88,8 @@ for language; do
     hears Studio 'wrote the link' 40
     start Anna light plain caller-wide.jpg --call-link "$(cat "$work/link")" --preview 25
     two=$started
-    if hears Studio 'the preview runs' 40 && place "$one" other 100 50 1240 800; then
+    if hears Studio 'the preview runs' 40; then
+        place "$one" other 100 50 1240 800
         sleep 4
         shot 2-ringing light "$one"
     else

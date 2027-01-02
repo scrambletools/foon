@@ -790,7 +790,7 @@ impl Foon {
             Some(Content::Mirror(_)) => crate::fl!("mirror-title"),
             _ => crate::fl!("app-name"),
         };
-        if PRODUCTION {
+        if PRODUCTION || picture::asked().is_some() {
             base
         } else {
             format!("{base} (dev)")
