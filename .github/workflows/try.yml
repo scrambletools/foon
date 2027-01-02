@@ -25,10 +25,14 @@ jobs:
           export DISPLAY=:97
           Xvfb :97 -screen 0 1280x800x24 >/dev/null 2>&1 &
           computer/foon-mailbox --listen 127.0.0.1:8787 --wake-key wake.key >mailbox.log 2>&1 &
+          mkdir -p $PWD/pulse; chmod 700 $PWD/pulse
+          XDG_RUNTIME_DIR=$PWD/pulse pulseaudio --exit-idle-time=-1 -n -L "module-native-protocol-unix auth-anonymous=1 socket=$PWD/pulse/sock" -L "module-null-sink sink_name=quiet" >sound.log 2>&1 &
+          export PULSE_SERVER=unix:$PWD/pulse/sock
+          sleep 5
           start() {
             local side=$1 camera=$2 quality=$3; shift 3
             mkdir -p $side/run $side/config $side/data; chmod 700 $side/run
-            printf 'from-plaa = true\ncall-name = "%s"\ntray = false\nopenh264 = true\ninternet-service = "http://127.0.0.1:8787"\nstun = []\nquality = "%s"\n' $side $quality >$side/config/foon-dev.toml
+            printf 'from-plaa = true\ncall-name = "%s"\ntray = false\nopenh264 = true\nmicrophone = "pulseaudio:quiet.monitor"\ninternet-service = "http://127.0.0.1:8787"\nstun = []\nquality = "%s"\n' $side $quality >$side/config/foon-dev.toml
             env -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$PWD/$side/run XDG_CONFIG_HOME=$PWD/$side/config XDG_DATA_HOME=$PWD/$side/data \
               FOON_TEST_CAMERA="testsrc2=s=$camera:r=30,realtime" computer/foon "$@" >$side.log 2>&1 &
           }
@@ -36,7 +40,7 @@ jobs:
             echo "== camera $1, caller $2, maker $3"
             rm -f link; rm -rf maker caller
             start maker 320x180 $3 --make-link $PWD/link
-            sleep 12
+            for _ in $(seq 40); do [ -s link ] && break; sleep 1; done; sleep 8
             start caller $1 $2 --call-link "$(cat link)" --hang-up-after 45
             sleep 65
             ffmpeg -v error -y -f x11grab -video_size 1280x800 -i :97 -frames:v 1 x.png || true
