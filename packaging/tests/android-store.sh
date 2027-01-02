@@ -18,7 +18,7 @@ case $kind in
     tablet-7) size=2160x3840 density=576 links=11 ;;
     tablet-10) size=4320x7680 density=864 links=16 part=4 device=pixel_tablet ;;
     laptop)
-        size=7680x4800 density=960 links=8 tries=30 slow=2 part=4
+        size=7680x4320 density=960 links=8 tries=30 slow=2 part=4
         image="system-images;android-37.1;android-desktop;x86_64"
         channel=3 device=desktop_medium back_camera=none gpu=software
         features=GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan
@@ -31,10 +31,10 @@ width=${size%x*} height=${size#*x}
 settings+=("hw.lcd.width=$((width / 2))" "hw.lcd.height=$((height / 2))" hw.lcd.density=320 hw.initialOrientation=portrait hw.ramSize=6144)
 [ "$kind" != laptop ] || settings+=(hw.initialOrientation=landscape)
 art=$here/../store-pictures
-shape=tall self=self-tall
+shape=tall self=self-tall cut=
 case $kind in
     tablet-10) shape=tablet ;;
-    laptop) shape=wide self=self-wide ;;
+    laptop) shape=wide self=self-wide cut=,crop=1920:1080 ;;
 esac
 if [ -e /dev/video0 ]; then
     front_camera=webcam0
@@ -49,7 +49,7 @@ kill "$desk" 2>/dev/null || true
 app=run.foon
 activity=$app/run.foon.FoonActivity
 sed -i 's/"Desk"/"Anna"/' "$XDG_CONFIG_HOME/foon-dev.toml"
-export FOON_TEST_CAMERA="movie=$art/caller-$shape.jpg,loop=-1:1,fps=3,format=yuv420p,realtime"
+export FOON_TEST_CAMERA="movie=$art/caller-$shape.jpg$cut,loop=-1:1,fps=3,format=yuv420p,realtime"
 
 root() { "$adb" shell "su 0 sh -c '$1'"; }
 root id
@@ -72,6 +72,8 @@ bars() {
 full() {
     "$adb" shell "wm density $density; wm size $size"
     bars
+    # Out of the picture's middle.
+    [ "$kind" != laptop ] || "$adb" shell input mouse motionevent HOVER_MOVE $((width - 2)) $((height - 2)) || true
     sleep $((8 * slow))
 }
 low() {
@@ -209,6 +211,12 @@ END
     grown 5-colors
     "$adb" shell input keyevent KEYCODE_ESCAPE
     night no
+    press settings-title || return 0
+    press settings-tab-sound || return 0
+    sleep $((2 * slow))
+    grown 6-sound
+    "$adb" shell input keyevent KEYCODE_ESCAPE
+    sleep $((2 * slow))
     link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[0].id)#\(.links[0].secret)"' "$work/links.json")
     ringing
     call
