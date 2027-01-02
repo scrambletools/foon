@@ -5312,7 +5312,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-cosmic-text 0.15.0
+cosmic-text 0.15.0, scramble-ui 0.1.0
 ==============================================================================
 
                                  Apache License
@@ -5518,7 +5518,7 @@ cosmic-text 0.15.0
    limitations under the License.
 
 ==============================================================================
-cosmic-text 0.15.0
+cosmic-text 0.15.0, scramble-ui 0.1.0
 ==============================================================================
 
 The MIT License (MIT)
