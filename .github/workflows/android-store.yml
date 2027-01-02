@@ -2,10 +2,10 @@ name: Google Play pictures
 
 on:
   push:
-    branches: [google-play-pictures]
+    branches: [store-camera-trial]
 
 concurrency:
-  group: google-play-pictures
+  group: store-camera-trial
   cancel-in-progress: true
 
 permissions:
@@ -22,8 +22,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [tablet-10, tablet-10-smaller, tablet-10-half, laptop, laptop-smaller, laptop-half]
-        languages: [en]
+        include:
+          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan', format: yuyv422, rate: 30}
+          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan', format: yuv420p, rate: 30}
+          - {features: 'HasSharedSlotsHostMemoryAllocator,Vulkan', format: yuyv422, rate: 10}
+          - {features: '', format: yuyv422, rate: 10}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -58,8 +61,8 @@ jobs:
         run: |
           sudo chmod 666 /dev/kvm /dev/video0
           chmod +x computer/*
-          packaging/tests/android-store.sh universal.apk computer/foon computer/foon-mailbox shots \
-            ${{ matrix.kind }} ${{ matrix.languages }}
+          packaging/tests/camera-trial.sh universal.apk computer/foon computer/foon-mailbox shots \
+            '${{ matrix.features }}' ${{ matrix.format }} ${{ matrix.rate }}
       - if: always()
         name: Pictures in the log
         run: |
