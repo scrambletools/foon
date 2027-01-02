@@ -18,7 +18,8 @@ which made them until now.
   tabs, turns each kind of call on and picks the wired port, the name
   calls show, the camera on Linux, the camera and microphone internet
   calls send, the ring's tone and volume, the speaker, and the tray
-  icon, which keeps foon running with its window closed. A call opens a
+  icon, which keeps foon running with its window closed; on a Mac foon is
+  then only in the menu bar, not in the Dock. A call opens a
   window of its own, and so does the mirror, which shows this
   computer's camera to the person at it alone, with no call.
 - `tslan-av-calling`: calls between computers on an AVB network, as

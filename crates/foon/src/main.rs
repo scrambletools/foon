@@ -9,6 +9,8 @@ mod app;
 mod avb_helpers;
 mod call_view;
 mod camera;
+#[cfg(target_os = "macos")]
+mod dock_macos;
 mod home_view;
 mod i18n;
 #[cfg(unix)]
