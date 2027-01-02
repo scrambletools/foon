@@ -234,7 +234,11 @@ fn internet_body(foon: &Foon) -> Element<'_, HomeAction> {
     .size(button::Size::Small)
     .on_press_maybe((free && !form.typed.trim().is_empty()).then_some(link(LinkAction::Open)));
     let preview = preview_switch(form.preview, move |on| link(LinkAction::Preview(on)));
-    let mut body = column![row![field, call].spacing(8).align_y(Center), preview].spacing(8);
+    let mut body = column![
+        row![field, call].spacing(8).align_y(Center),
+        container(preview).padding(iced::Padding::ZERO.top(8))
+    ]
+    .spacing(8);
     if form.unreadable {
         body = body.push(error(crate::fl!("home-link-unreadable")));
     }

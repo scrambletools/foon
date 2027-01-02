@@ -98,7 +98,7 @@ kill "$desk"
 wait "$desk" 2>/dev/null || true
 
 echo "== $SECONDS s: the computer calls the phone's link"
-tap 331 280
+tap 331 288
 sleep 4
 shot made
 kept=$("$adb" shell "run-as $app cat files/.config/foon-dev-links.json" | tr -d '\r')
@@ -257,7 +257,7 @@ demo -e command notifications -e visible false
 "$adb" shell am start -W -n "$activity"
 sleep 8
 top=$(bar statusBars)
-tap 331 280
+tap 331 288
 sleep 4
 shot store-2-link
 tap 376 36
