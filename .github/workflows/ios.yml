@@ -74,10 +74,16 @@ jobs:
       - name: Mailbox server
         run: cargo build --release --locked -p mailbox-server
       - name: Calls between an iPhone and an iPad
-        timeout-minutes: 45
+        timeout-minutes: 70
         run: |
           brew install --quiet xcodegen
-          packaging/tests/ios.sh dist/iphonesimulator/foon-dev.app "$(ls target/release/*mailbox* | grep -v '\.' | head -1)" shots
+          calls() { packaging/tests/ios.sh dist/iphonesimulator/foon-dev.app "$(ls target/release/*mailbox* | grep -v '\.' | head -1)" shots; }
+          calls && exit
+          grep -qs _ReportRPCTimeout shots/*.ips || exit 1
+          echo "::warning::The simulator's sound service stopped answering, which ends any app: once more, in new simulators"
+          xcrun simctl shutdown all
+          mv shots shots-first
+          calls
       - if: always()
         uses: actions/upload-artifact@v4
         with:
