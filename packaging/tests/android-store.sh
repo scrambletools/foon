@@ -14,17 +14,19 @@ here=$(realpath "$(dirname "$0")")
 image="system-images;android-35;google_apis;x86_64"
 channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect features= settings=()
 case $kind in
-    phone) size=1080x1920 density=420 ;;
-    tablet-7) size=1080x1920 density=288 ;;
-    tablet-10) size=1440x2560 density=288 device=pixel_tablet ;;
+    phone) size=2160x3840 density=840 ;;
+    tablet-7) size=2160x3840 density=576 ;;
+    tablet-10) size=4320x7680 density=864 device=pixel_tablet ;;
     laptop)
-        size=3840x2160 density=480
+        size=7680x4800 density=960
         image="system-images;android-37.1;android-desktop;x86_64"
         channel=3 device=desktop_medium back_camera=none gpu=software
         features=GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan
         settings=(hw.screen=no-touch hw.keyboard=yes)
         ;;
 esac
+settings+=("hw.lcd.width=${size%x*}" "hw.lcd.height=${size#*x}" hw.lcd.density=320 hw.initialOrientation=portrait hw.ramSize=6144)
+[ "$kind" != laptop ] || settings+=(hw.initialOrientation=landscape)
 . "$here/android-setup.sh"
 kill "$desk" 2>/dev/null || true
 app=run.foon
@@ -83,7 +85,11 @@ pictures() {
     "$adb" shell "su 0 sh -c 'cat >$files/foon.toml'" <<'END'
 from-plaa = true
 call-name = "Ben"
+appearance = "system"
 system-accent = false
+accent-color = "#757575"
+overlay = true
+overlay-delay = 10.0
 animations = false
 internet-service = "http://10.0.2.2:8787"
 stun = []
