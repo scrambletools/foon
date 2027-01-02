@@ -5,8 +5,8 @@ use std::collections::hash_map::Entry;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use call_mailbox::{
-    Effect, FromCaller, FromOwner, Key, LinkId, Mailbox, MailboxId, Refusal, Route, ToCaller,
-    ToOwner, from_text, to_text,
+    APPLE, Effect, FromCaller, FromOwner, Key, LinkId, Mailbox, MailboxId, Refusal, Route,
+    ToCaller, ToOwner, from_text, to_text,
 };
 use tokio::sync::mpsc::UnboundedSender;
 
@@ -344,10 +344,16 @@ impl Hosts {
                 Effect::WakeKey => {
                     if let Some((_, owner)) = &host.owner {
                         let key = self.wake_key.clone();
-                        let _ = owner.send(Say::Text(to_text(&ToOwner::WakeKey { key })));
+                        let _ =
+                            owner.send(Say::Text(to_text(&ToOwner::WakeKey { key, apple: false })));
                     }
                 }
-                Effect::Wake(token) => {
+                Effect::Wake(token, _) if token.starts_with(APPLE) => {
+                    eprintln!(
+                        "foon-mailbox: an iPhone stays asleep, as only foon's own service wakes those"
+                    );
+                }
+                Effect::Wake(token, _) => {
                     let _ = self.wakes.send((mailbox, token));
                 }
                 // The sweep lets links go, connections carry their own state here, and the relays given are the same for every call.

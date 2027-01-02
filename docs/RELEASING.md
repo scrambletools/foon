@@ -313,14 +313,29 @@ A tag signs with these secrets, and makes no package until all are set:
 
 ### iPhone and iPad
 
-foon has no version for them. If it gets one, a tag's run hands it over
-the same way, as `app-store-package-ios`, kept for a day: one `.ipa` with
-the bundle ID `run.foon`, the tag's version and a build number higher than
-any uploaded before, and `whats-new.txt` if there is one. It is exported
-with manual signing and the method `app-store-connect`, without an App
-Store key, signed with Apple Distribution from `APP_STORE_P12` and the
-profile in the secret `APP_STORE_PROFILE_IOS`. The publishing repository
-uploads it to TestFlight.
+The iOS workflow builds `foon.app` with `packaging/ios/bundle.sh` and has an
+iPhone's and an iPad's simulator call each other (`packaging/tests/ios.sh`).
+
+For a TestFlight trial, run it by hand on main with "testflight" ticked.
+`packaging/ios/app-store-sign.sh` signs the app with Apple Distribution from
+`APP_STORE_P12` and the profile in the secret `APP_STORE_PROFILE_IOS`, marks
+it `TFInternalTestingOnly`, and the run keeps the `.ipa` for a day as
+`app-store-package-ios`. The publishing repository uploads it to TestFlight.
+
+The App ID `run.foon` needs Push Notifications, for a closed foon to ring,
+and Associated Domains, for call links to open it. The signing script says
+which of them the profile lacks.
+
+Apple's push service rings a closed iPhone through Apple's own call screen.
+For that the mailbox service needs three secrets besides `WAKE_KEY`:
+
+| Secret | What |
+|---|---|
+| `APPLE_KEY` | The text of the .p8 key file for Apple's push service |
+| `APPLE_KEY_ID` | The key's ID |
+| `APPLE_TEAM_ID` | The team's ID |
+
+Without them, iPhones ring only while foon is open.
 
 ## Google Play
 

@@ -27,6 +27,9 @@ use crate::External;
 const PICTURE_RATE: u32 = 30;
 const START_BITS: u64 = 1_000_000;
 
+/// The most bits a second of pictures, plenty for the 720p that scramble-media sends at most.
+const MOST_BITS: u64 = 4_000_000;
+
 /// The share in percent of what the network bears that the pictures
 /// take, once the sound has its own.
 const PICTURE_SHARE: u64 = 85;
@@ -128,7 +131,7 @@ pub(crate) struct Internet {
     /// Where the other side's sound and pictures go, in the call under way.
     route: Arc<Mutex<Option<Route>>>,
     sides: Option<Sides>,
-    /// The key Google's push service was last asked for a token with.
+    /// Who was last asked for a token, as `waking::waker` says it.
     registered: Option<String>,
 }
 
@@ -413,7 +416,8 @@ fn h264_key(data: &[u8]) -> bool {
 
 /// What the pictures may take of what the network bears.
 fn picture_bits(network: u64) -> u64 {
-    (network.saturating_sub(u64::from(SOUND_BITS)) * PICTURE_SHARE / 100).max(LEAST_BITS)
+    (network.saturating_sub(u64::from(SOUND_BITS)) * PICTURE_SHARE / 100)
+        .clamp(LEAST_BITS, MOST_BITS)
 }
 
 /// An internet call as the call's window shows it, as it shows an AVB
@@ -517,6 +521,7 @@ pub(crate) fn calling_settings(
         store: crate::paths::internet_store().filter(|_| settings.internet_calls)?,
         stun: settings.stun.clone(),
         routing,
+        most: settings.quality.most_bits(),
     })
 }
 
@@ -555,6 +560,7 @@ impl Foon {
                     sides: None,
                     registered: None,
                 });
+                self.follow_quality();
                 self.follow_wake_key();
             }
             Err(error) => {
@@ -563,6 +569,14 @@ impl Foon {
                     error = error.to_string()
                 ));
             }
+        }
+    }
+
+    /// Keeps calls to the quality Settings name, one under way too.
+    pub(crate) fn follow_quality(&self) {
+        if let Some(internet) = &self.internet {
+            let most = self.settings.quality.most_bits();
+            internet.calling.sending().set_most(most);
         }
     }
 
@@ -585,14 +599,11 @@ impl Foon {
             internet.calling.wake_by(None);
             return;
         }
-        if internet.snapshot.wake_key.is_none() {
+        let waker = waking::waker(&internet.snapshot);
+        if waker.is_none() {
             internet.calling.ask_wake_key();
         }
-        let key = internet
-            .snapshot
-            .wake_key
-            .clone()
-            .filter(|_| !internet.snapshot.links.is_empty());
+        let key = waker.filter(|_| !internet.snapshot.links.is_empty());
         if key.is_some() && key != internet.registered {
             waking::register(key.as_deref().unwrap_or_default());
             internet.registered = key;
@@ -629,7 +640,7 @@ impl Foon {
         let mut rings = false;
         if let Some(internet) = &mut self.internet {
             let earlier = std::mem::replace(&mut internet.snapshot, internet.calling.snapshot());
-            wakes = earlier.wake_key != internet.snapshot.wake_key
+            wakes = waking::waker(&earlier) != waking::waker(&internet.snapshot)
                 || earlier.links.len() != internet.snapshot.links.len();
             let gone = internet.snapshot.wakes_gone;
             if gone != earlier.wakes_gone {
@@ -717,6 +728,7 @@ impl Foon {
             CallAction::PermitPreview(permit) => internet.calling.permit_preview(permit),
             CallAction::ToggleMute => {
                 self.call_muted = !self.call_muted;
+                waking::muted(self.call_muted);
                 if let Some(microphone) = internet
                     .sides
                     .as_ref()
@@ -950,7 +962,7 @@ impl Foon {
             start,
             microphone,
             showing: None,
-            bits: START_BITS,
+            bits: START_BITS.min(picture_bits(self.settings.quality.most_bits())),
             problems: Vec::new(),
             sent,
             connected,
@@ -1056,10 +1068,10 @@ pub(crate) fn cameras() -> Vec<Camera> {
             name: "Test pictures".to_owned(),
         }];
     }
-    #[cfg_attr(not(target_os = "android"), allow(unused_mut))]
     let mut cameras = scramble_media::capture::cameras();
-    #[cfg(target_os = "android")]
-    cameras.sort_by_key(|camera| !scramble_media::android::is_front(camera));
+    if super::phone::one_window() {
+        cameras.sort_by_key(|camera| !camera.is_front());
+    }
     cameras
 }
 
@@ -1163,6 +1175,7 @@ mod tests {
         assert_eq!(picture_bits(1_032_000), 850_000);
         assert_eq!(picture_bits(100_000), LEAST_BITS);
         assert_eq!(picture_bits(0), LEAST_BITS);
+        assert_eq!(picture_bits(15_000_000), MOST_BITS);
     }
 
     #[test]

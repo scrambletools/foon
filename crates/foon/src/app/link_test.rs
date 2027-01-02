@@ -79,7 +79,8 @@ impl Foon {
                     .iter()
                     .any(|input| &input.id == id)
             });
-            if !present {
+            // A simulator names no microphone it has.
+            if !present && !cfg!(target_abi = "sim") {
                 eprintln!(
                     "foon: link test: no microphone {microphone:?} to send, and the test never sends the default one"
                 );

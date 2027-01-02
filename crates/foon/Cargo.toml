@@ -64,7 +64,7 @@ log = { version = "0.4", features = ["std"] }
 
 # SIGTERM and its kin, as at logout or shutdown, quit foon as closing it
 # does, so a call under way ends on the other side too.
-[target.'cfg(all(unix, not(target_os = "android")))'.dependencies]
+[target.'cfg(all(unix, not(any(target_os = "android", target_os = "ios"))))'.dependencies]
 signal-hook = { version = "0.3", default-features = false, features = ["iterator"] }
 
 # A single foon per user, through a named pipe, and a console for --help and --version.
@@ -76,6 +76,17 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Storage
 objc2 = "0.6"
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSBundle", "NSString"] }
 winit = { version = "0.30", default-features = false }
+
+# Apple's call screen and the pushes that bring it up, the audio it hands over, and the device's name.
+[target.'cfg(target_os = "ios")'.dependencies]
+block2 = "0.6"
+dispatch2 = { version = "0.3", default-features = false, features = ["std", "objc2"] }
+objc2 = "0.6"
+objc2-avf-audio = { version = "0.3", default-features = false, features = ["std", "AVAudioSession"] }
+objc2-call-kit = { version = "0.3", default-features = false, features = ["std", "block2", "CXAction", "CXAnswerCallAction", "CXCallAction", "CXCallController", "CXCallUpdate", "CXEndCallAction", "CXHandle", "CXProvider", "CXProviderConfiguration", "CXSetMutedCallAction", "CXStartCallAction", "CXTransaction", "dispatch2", "objc2-avf-audio"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSData", "NSDate", "NSDictionary", "NSError", "NSLocale", "NSSet", "NSString", "NSURL", "NSUUID"] }
+objc2-push-kit = { version = "0.3", default-features = false, features = ["std", "block2", "PKDefines", "PKPushCredentials", "PKPushPayload", "PKPushRegistry", "dispatch2"] }
+objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "UIDevice"] }
 
 [dev-dependencies]
 tempfile = "3"

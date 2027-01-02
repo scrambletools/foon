@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use internet_calling::{CallId, InternetCalling, Phase, Routing, Settings};
+use internet_calling::{CallId, InternetCalling, Phase, Routing, Settings, Snapshot};
 use scramble_ui::mobile::java::jni::errors::Result;
 use scramble_ui::mobile::java::jni::objects::{JObject, JString, JValue};
 use scramble_ui::mobile::java::jni::sys::{jboolean, jstring};
@@ -135,6 +135,13 @@ fn tell_service(what: &str) {
         Ok(())
     });
 }
+
+/// The key Google's push service binds the token to, once the call service gave it.
+pub fn waker(snapshot: &Snapshot) -> Option<String> {
+    snapshot.wake_key.clone()
+}
+
+pub fn muted(_muted: bool) {}
 
 /// Asks Google's push service for the token that wakes this phone, bound to `key`.
 pub fn register(key: &str) {

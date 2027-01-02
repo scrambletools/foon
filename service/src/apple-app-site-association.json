@@ -1,0 +1,20 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "8EN7PJ4532.run.foon"
+        ],
+        "components": [
+          {
+            "/": "/mailbox/*",
+            "exclude": true
+          },
+          {
+            "/": "/*.*"
+          }
+        ]
+      }
+    ]
+  }
+}

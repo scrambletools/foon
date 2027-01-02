@@ -1665,6 +1665,7 @@ dependencies = [
  "ff",
  "group",
  "hybrid-array",
+ "pkcs8",
  "rand_core 0.10.1",
  "sec1",
  "subtle",
@@ -1942,7 +1943,9 @@ version = "1.0.0"
 dependencies = [
  "avb-endpointd",
  "avb-media",
+ "block2 0.6.2",
  "bzip2",
+ "dispatch2",
  "fluent-syntax",
  "i18n-embed",
  "i18n-embed-fl",
@@ -1953,7 +1956,11 @@ dependencies = [
  "ksni",
  "log",
  "objc2 0.6.5",
+ "objc2-avf-audio",
+ "objc2-call-kit",
  "objc2-foundation 0.3.2",
+ "objc2-push-kit",
+ "objc2-ui-kit 0.3.2",
  "pipewire",
  "rust-embed",
  "scramble-media",
@@ -3508,6 +3515,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "objc2-call-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4e33ab4dde42f7a6955a9ed8af82b9ff7d163b3791f5cf6288312742dc874403"
+dependencies = [
+ "block2 0.6.2",
+ "dispatch2",
+ "objc2 0.6.5",
+ "objc2-avf-audio",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
 name = "objc2-cloud-kit"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3762,6 +3782,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fdddde9dfb986546746e3115021a85c4a83e1c5e9037b3c865a688fe9bf94ebb"
 dependencies = [
  "bitflags 2.13.2",
+ "objc2 0.6.5",
+ "objc2-foundation 0.3.2",
+]
+
+[[package]]
+name = "objc2-push-kit"
+version = "0.3.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "34a021f6e2cd480134c091ac9e173f4ea4bbc7213589232ff8ccb287b2c10b82"
+dependencies = [
+ "block2 0.6.2",
+ "dispatch2",
  "objc2 0.6.5",
  "objc2-foundation 0.3.2",
 ]
@@ -4837,7 +4869,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 [[package]]
 name = "scramble-media"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=0459ab6b78e6028403c7820f93f2374f78d4d1b8#0459ab6b78e6028403c7820f93f2374f78d4d1b8"
+source = "git+https://github.com/scrambletools/scramble-media?rev=3cf3fcffb2f342a33a48b614eb0ea27b4804b50a#3cf3fcffb2f342a33a48b614eb0ea27b4804b50a"
 dependencies = [
  "block2 0.6.2",
  "cpal",
@@ -4846,8 +4878,10 @@ dependencies = [
  "libc",
  "libloading 0.9.1",
  "objc2 0.6.5",
+ "objc2-audio-toolbox",
  "objc2-av-foundation",
  "objc2-avf-audio",
+ "objc2-core-audio-types",
  "objc2-core-foundation",
  "objc2-core-graphics",
  "objc2-core-media",
@@ -4865,7 +4899,7 @@ dependencies = [
 [[package]]
 name = "scramble-media-view"
 version = "0.1.0"
-source = "git+https://github.com/scrambletools/scramble-media?rev=0459ab6b78e6028403c7820f93f2374f78d4d1b8#0459ab6b78e6028403c7820f93f2374f78d4d1b8"
+source = "git+https://github.com/scrambletools/scramble-media?rev=3cf3fcffb2f342a33a48b614eb0ea27b4804b50a#3cf3fcffb2f342a33a48b614eb0ea27b4804b50a"
 dependencies = [
  "iced",
  "metal",

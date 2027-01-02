@@ -1,0 +1,21 @@
+name: Calls
+options:
+  bundleIdPrefix: run.foon
+targets:
+  Calls:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Calls.swift]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: run.foon.calls
+        SWIFT_VERSION: "5"
+schemes:
+  Calls:
+    build:
+      targets:
+        Calls: [test]
+    test:
+      targets: [Calls]

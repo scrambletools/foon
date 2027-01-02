@@ -23,7 +23,7 @@ pub const APP: App = App {
     version: env!("CARGO_PKG_VERSION"),
     production: updates_itself(
         crate::paths::PRODUCTION,
-        crate::paths::APP_STORE || cfg!(target_os = "android"),
+        crate::paths::APP_STORE || cfg!(any(target_os = "android", target_os = "ios")),
     ),
     key: KEY,
     mac: MacFormat::DiskImage,

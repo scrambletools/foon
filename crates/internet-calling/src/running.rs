@@ -100,6 +100,7 @@ pub(crate) struct Running {
     /// Whether the app wants the key phones are woken with, and the key.
     wants_wake_key: bool,
     wake_key: Option<String>,
+    wakes_apple: bool,
     wakes_gone: u32,
     /// The token the mailbox is to wake this phone by, once the app says.
     wake_by: Option<Option<String>>,
@@ -154,6 +155,7 @@ impl Running {
             media,
             wants_wake_key: false,
             wake_key: None,
+            wakes_apple: false,
             wakes_gone: 0,
             wake_by: None,
         })
@@ -537,7 +539,10 @@ impl Running {
             }
             ToOwner::CallerLeft { call } => self.calls.caller_left(call),
             ToOwner::Relays { call, relays } => self.calls.give_relays(call, relays),
-            ToOwner::WakeKey { key } => self.wake_key = key,
+            ToOwner::WakeKey { key, apple } => {
+                self.wake_key = key;
+                self.wakes_apple = apple;
+            }
             ToOwner::WakeGone => {
                 self.wake_by = None;
                 self.wakes_gone += 1;
@@ -640,6 +645,7 @@ impl Running {
                 relays: self.calls.relays_for(call),
                 routing: self.routing,
                 relay_authority: None,
+                most: self.sending.most.clone(),
             },
             self.peer_said_sender.clone(),
             media,
@@ -714,6 +720,7 @@ impl Running {
             call: self.calls.call(),
             problem: self.problem,
             wake_key: self.wake_key.clone(),
+            wakes_apple: self.wakes_apple,
             wakes_gone: self.wakes_gone,
         };
         let mut shared = self.shared.lock().unwrap_or_else(PoisonError::into_inner);

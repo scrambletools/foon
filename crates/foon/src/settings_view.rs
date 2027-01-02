@@ -12,7 +12,7 @@ use scramble_media::ring::Tone;
 use crate::app::phone::{beyond, on_phone};
 use crate::app::{FOON_SEED, Foon, Message};
 use crate::paths::PRODUCTION;
-use crate::settings::Settings;
+use crate::settings::{Quality, Settings};
 
 /// The largest Settings grows over the home window, the size its own window had.
 const DIALOG_WIDTH: f32 = 520.0;
@@ -55,6 +55,7 @@ pub enum SettingsMessage {
     InternetCalls(bool),
     RingWhileClosed(bool),
     InternetCamera(String),
+    Quality(Quality),
     InternetService(String),
     InternetServiceDone,
     OpenH264(bool),
@@ -527,7 +528,9 @@ impl Foon {
         if crate::app::phone::one_window() {
             content = content.push(switch_row(
                 crate::fl!("settings-ring-while-closed"),
-                if on_phone() {
+                if cfg!(target_os = "ios") {
+                    crate::fl!("settings-ring-while-closed-note-apple")
+                } else if on_phone() {
                     crate::fl!("settings-ring-while-closed-note")
                 } else {
                     crate::fl!("settings-ring-while-closed-note-computer")
@@ -537,6 +540,7 @@ impl Foon {
             ));
         }
         content = content.push(self.internet_camera_row());
+        content = content.push(self.quality_row());
         if crate::openh264::offered() {
             content = content.push(switch_row(
                 crate::fl!("settings-openh264"),
@@ -645,6 +649,35 @@ impl Foon {
         })
         .width(Fill);
         row.push(pick).into()
+    }
+
+    fn quality_row(&self) -> Element<'_, SettingsMessage> {
+        let qualities = [
+            // The camera's full resolution waits for scramble-media, which sends 720p at most.
+            (Quality::Full, crate::fl!("settings-quality-medium")),
+            (Quality::Saver, crate::fl!("settings-quality-saver")),
+        ];
+        let shown = qualities
+            .iter()
+            .find(|(value, _)| *value == self.settings.quality)
+            .map(|(_, label)| label.clone());
+        let labels: Vec<String> = qualities.iter().map(|(_, label)| label.clone()).collect();
+        let pick = dropdown::pick(labels, shown, move |picked| {
+            SettingsMessage::Quality(
+                qualities
+                    .iter()
+                    .find(|(_, label)| *label == picked)
+                    .map_or(Quality::Full, |(value, _)| *value),
+            )
+        })
+        .width(Fill);
+        column![
+            scramble_ui::styled(crate::fl!("settings-quality"), Type::BodyLarge),
+            note(crate::fl!("settings-quality-note")),
+            pick,
+        ]
+        .spacing(8)
+        .into()
     }
 
     fn call_name_row(&self) -> Element<'_, SettingsMessage> {
@@ -972,6 +1005,11 @@ impl Foon {
             SettingsMessage::InternetCamera(id) => {
                 self.settings.internet_camera = Some(id).filter(|id| !id.is_empty());
                 self.save_settings();
+            }
+            SettingsMessage::Quality(quality) => {
+                self.settings.quality = quality;
+                self.save_settings();
+                self.follow_quality();
             }
             SettingsMessage::Microphone(id) => {
                 self.settings.microphone = Some(id).filter(|id| !id.is_empty());

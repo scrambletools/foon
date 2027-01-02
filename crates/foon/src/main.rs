@@ -75,6 +75,9 @@ pub enum External {
     /// The person swept foon off the phone's list of open apps.
     #[cfg(target_os = "android")]
     Removed,
+    /// The phone's own call screen turned the microphone off, or on again.
+    #[cfg(target_os = "ios")]
+    Muted(bool),
     /// Started for a ring that never came, or at login with calls or the menu bar item off since: foon goes.
     WokenIdle,
 }
@@ -237,6 +240,11 @@ fn android_main(app: scramble_ui::mobile::AndroidApp) {
 }
 
 fn main() -> iced::Result {
+    #[cfg(target_os = "ios")]
+    {
+        scramble_ui::mobile::start();
+        app::listen_for_calls();
+    }
     // Started by an update's download, this installs it, starts foon again and goes.
     if let Some(code) = update::run_helper() {
         std::process::exit(code);
@@ -402,7 +410,7 @@ fn main() -> iced::Result {
     *EXTERNAL_EVENTS
         .lock()
         .unwrap_or_else(PoisonError::into_inner) = Some(receiver);
-    #[cfg(all(unix, not(target_os = "android")))]
+    #[cfg(all(unix, not(any(target_os = "android", target_os = "ios"))))]
     watch_signals();
 
     #[cfg(target_os = "linux")]
@@ -445,7 +453,7 @@ fn main() -> iced::Result {
 }
 
 /// SIGTERM, SIGINT and SIGHUP quit foon as closing it does, so a call under way ends on the other side too; a second one ends it at once.
-#[cfg(all(unix, not(target_os = "android")))]
+#[cfg(all(unix, not(any(target_os = "android", target_os = "ios"))))]
 fn watch_signals() {
     use signal_hook::consts::{SIGHUP, SIGINT, SIGTERM};
     let Ok(mut signals) = signal_hook::iterator::Signals::new([SIGTERM, SIGINT, SIGHUP]) else {

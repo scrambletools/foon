@@ -1,0 +1,146 @@
+name: iOS
+
+on:
+  push:
+    branches: [ios]
+  workflow_dispatch:
+    inputs:
+      testflight:
+        description: Sign it for a TestFlight trial by our own testers. Only on main.
+        type: boolean
+        default: false
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 120
+    env:
+      SDK: iphonesimulator
+    steps:
+      - &checkout
+        uses: actions/checkout@v4
+      - &rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+      # The App Store takes only builds of iOS 26's SDK or later.
+      - &xcode
+        name: Xcode
+        id: xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          media=$(packaging/macos/scramble-media.sh)
+          echo "media=$media" >>"$GITHUB_OUTPUT"
+          echo "version=$( (xcodebuild -version; cat "$media"/apple/ffmpeg.*) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      - &kept
+        id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-${{ env.SDK }}-${{ steps.xcode.outputs.version }}
+      - &ffmpeg
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: |
+          brew install --quiet pkgconf
+          ${{ steps.xcode.outputs.media }}/apple/ffmpeg.sh "$SDK" ~/ffmpeg opus
+      - &keep
+        if: steps.ffmpeg.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/ffmpeg
+          key: ${{ steps.ffmpeg.outputs.cache-primary-key }}
+      - &crates
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ env.SDK }}-${{ steps.xcode.outputs.version }}
+          cache-on-failure: true
+      - name: App
+        run: packaging/ios/bundle.sh "$SDK" ~/ffmpeg --out dist
+      - name: Mailbox server
+        run: cargo build --release --locked -p mailbox-server
+      - name: Calls between an iPhone and an iPad
+        timeout-minutes: 45
+        run: |
+          brew install --quiet xcodegen
+          packaging/tests/ios.sh dist/iphonesimulator/foon-dev.app "$(ls target/release/*mailbox* | grep -v '\.' | head -1)" shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
+          if-no-files-found: ignore
+      - if: always()
+        name: Pictures and logs, in the log
+        run: |
+          shopt -s nullglob
+          for shot in shots/*.png; do
+            sips -Z 1000 -s format jpeg -s formatOptions 60 "$shot" --out "$shot.jpg" >/dev/null
+            echo "shot $(basename "$shot" .png) $(base64 -i "$shot.jpg" | tr -d '\n')"
+          done
+          tail -n 60 shots/*.log
+          for file in shots/*.ips shots/test.log shots/typing.log shots/iphone-system.log; do
+            echo "file $(basename "$file") $(tail -c 20000000 "$file" | gzip -9 | base64 | tr -d '\n')"
+          done
+
+  device:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      SDK: iphoneos
+      FOON_PRODUCTION: '1'
+      FOON_BUILD: ${{ github.run_number }}
+    steps:
+      - *checkout
+      - *rust
+      - *xcode
+      - *kept
+      - *ffmpeg
+      - *keep
+      - *crates
+      - name: App
+        run: packaging/ios/bundle.sh "$SDK" ~/ffmpeg --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foon-ios
+          path: dist/
+
+  testflight:
+    needs: [simulator, device]
+    if: inputs.testflight && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 15
+    environment: release
+    steps:
+      - *checkout
+      - *rust
+      - uses: actions/download-artifact@v4
+        with:
+          name: foon-ios
+          path: dist
+      - name: Signed app
+        env:
+          APP_STORE_P12: ${{ secrets.APP_STORE_P12 }}
+          APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
+          APP_STORE_PROFILE_IOS: ${{ secrets.APP_STORE_PROFILE_IOS }}
+          FOON_BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
+        run: packaging/ios/app-store-sign.sh dist/iphoneos/foon.app signed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-store-package-ios
+          path: signed/
+          retention-days: 1
+          if-no-files-found: error

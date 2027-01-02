@@ -363,7 +363,7 @@ fn asleep() -> Mailbox {
     let mut mailbox = ready();
     assert_eq!(
         mailbox.from_owner(wake_by(Some(TOKEN)), NOW, || LINK),
-        vec![Effect::Store, Effect::Wake(TOKEN.into())]
+        vec![Effect::Store, Effect::Wake(TOKEN.into(), None)]
     );
     mailbox.owner_left();
     mailbox
@@ -388,7 +388,7 @@ fn a_ring_wakes_a_sleeping_phone_which_then_hears_it() {
         vec![
             Effect::CallerIs(Caller::Waking(kept_ring())),
             Effect::ToCaller(ToCaller::Waking { call: CALL }),
-            Effect::Wake(TOKEN.into()),
+            Effect::Wake(TOKEN.into(), Some(CALL)),
         ]
     );
     let caller = from_text::<Caller>(&to_text(mailbox.caller().unwrap()));
@@ -423,7 +423,7 @@ fn a_phone_that_seems_connected_is_rung_and_woken() {
         [
             Effect::Relays(CALL),
             Effect::ToOwner(ToOwner::from(kept_ring())),
-            Effect::Wake(TOKEN.into()),
+            Effect::Wake(TOKEN.into(), Some(CALL)),
         ]
     );
 }
@@ -473,7 +473,7 @@ fn a_phone_hears_that_its_token_is_no_more() {
     assert_eq!(mailbox.stored().wake, None);
     assert_eq!(
         mailbox.from_owner(wake_by(Some("another")), NOW, || LINK),
-        vec![Effect::Store, Effect::Wake("another".into())]
+        vec![Effect::Store, Effect::Wake("another".into(), None)]
     );
     assert_eq!(mailbox.cannot_wake("another")[1..], gone);
 }
@@ -507,5 +507,14 @@ fn mailboxes_stored_before_phones_were_woken_still_open() {
     assert_eq!(
         from_text::<Stored>(&stored).as_ref(),
         Some(ready().stored())
+    );
+}
+
+#[test]
+fn an_iphone_is_not_rung_to_try_its_token() {
+    let mut mailbox = ready();
+    assert_eq!(
+        mailbox.from_owner(wake_by(Some("apple:00ff")), NOW, || LINK),
+        vec![Effect::Store]
     );
 }

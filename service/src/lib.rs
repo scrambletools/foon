@@ -4,11 +4,12 @@
 //!
 //! When a call rings, the object gives both sides credentials for Cloudflare's TURN service, made with the TURN key the secrets `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` name, and revokes them once the call is over. It gives none once the account's TURN traffic nears Cloudflare's free allowance, which it reads with the secrets `ACCOUNT_ID` and `ANALYTICS_API_TOKEN`, or when it can't read it.
 //!
-//! A phone's app leaves a token with its mailbox, and a ring wakes it through Google's push service, signed with the key the secret `WAKE_KEY` holds, made with `openssl rand 32 | basenc --base64url | tr -d =`.
+//! A phone's app leaves a token with its mailbox, and a ring wakes it through Google's push service, signed with the key the secret `WAKE_KEY` holds, made with `openssl rand 32 | basenc --base64url | tr -d =`. An iPhone's goes through Apple's, signed with the key file the secret `APPLE_KEY` holds, whose ID is in `APPLE_KEY_ID` and team in `APPLE_TEAM_ID`.
 
 use call_mailbox::{
-    Caller, Effect, FromCaller, FromOwner, Key, Knock, LinkId, Mailbox, PING, PONG, Relay, Route,
-    Stored, ToCaller, ToOwner, WakeKey, from_text, is_gone, to_text,
+    APPLE, AppleKey, CallId, Caller, Effect, FromCaller, FromOwner, Key, Knock, LinkId, Mailbox,
+    PING, PONG, Relay, Route, Stored, ToCaller, ToOwner, WakeKey, from_text, is_gone,
+    is_gone_at_apple, to_text,
 };
 use std::collections::VecDeque;
 
@@ -61,6 +62,15 @@ const BUDGET_DAYS: f64 = 31.0;
 /// The secret holding the key phones are woken with.
 const WAKE_KEY: &str = "WAKE_KEY";
 
+/// The secrets holding the key Apple's push service knows foon's maker by, its ID, and the maker's team.
+const APPLE_KEY: &str = "APPLE_KEY";
+const APPLE_KEY_ID: &str = "APPLE_KEY_ID";
+const APPLE_TEAM_ID: &str = "APPLE_TEAM_ID";
+
+/// Where iPhones look up which app opens this site's links, and the answer: foon, for call links alone.
+const APPLE_LINKS_PATH: &str = "/.well-known/apple-app-site-association";
+const APPLE_LINKS: &str = include_str!("apple-app-site-association.json");
+
 /// How long the push service may take to answer, in milliseconds.
 const WAKE_WAIT: u32 = 10_000;
 
@@ -98,6 +108,13 @@ struct IceServer {
 
 #[event(fetch)]
 async fn fetch(request: Request, env: Env, _context: Context) -> Result<Response> {
+    if request.path() == APPLE_LINKS_PATH {
+        let mut links = Response::ok(APPLE_LINKS)?;
+        links
+            .headers_mut()
+            .set("Content-Type", "application/json")?;
+        return Ok(links);
+    }
     let Some(route) = Route::of(&request.path()) else {
         return Response::error("Not found", 404);
     };
@@ -387,13 +404,14 @@ impl MailboxObject {
                 Effect::EndRelays(_) => self.end_relays().await,
                 Effect::WakeKey => {
                     let key = self.wake_key().map(|key| key.public());
-                    let text = to_text(&ToOwner::WakeKey { key });
+                    let apple = self.apple_key().is_some();
+                    let text = to_text(&ToOwner::WakeKey { key, apple });
                     for owner in &owners {
                         let _ = owner.send_with_str(&text);
                     }
                 }
-                Effect::Wake(token) => {
-                    if self.wake(&token).await {
+                Effect::Wake(token, call) => {
+                    if self.wake(&token, call).await {
                         continue;
                     }
                     // Others may have come and gone while the push service answered.
@@ -563,18 +581,45 @@ impl MailboxObject {
         key
     }
 
-    /// Wakes the phone `token` names; false once the push service no longer knows it.
-    async fn wake(&self, token: &str) -> bool {
-        let Some(key) = self.wake_key() else {
+    fn apple_key(&self) -> Option<AppleKey> {
+        let secret = |name| self.env.secret(name).ok().map(|secret| secret.to_string());
+        let (key, id, team) = (
+            secret(APPLE_KEY)?,
+            secret(APPLE_KEY_ID)?,
+            secret(APPLE_TEAM_ID)?,
+        );
+        let key = AppleKey::parse(&key, &id, &team);
+        if key.is_none() {
+            console_error!("foon-mailbox: APPLE_KEY isn't a key, so iPhones stay asleep");
+        }
+        key
+    }
+
+    /// Wakes the phone `token` names, for `call` if one rings; false once the push service no longer knows it.
+    async fn wake(&self, token: &str, call: Option<CallId>) -> bool {
+        let apple = token.starts_with(APPLE);
+        let knock = if apple {
+            self.apple_key()
+                .zip(call)
+                .and_then(|(key, call)| key.knock(token, call, now()))
+        } else {
+            self.wake_key().map(|key| key.knock(token, now()))
+        };
+        let Some(knock) = knock else {
             return true;
         };
-        match post(&key.knock(token, now())).await {
-            Ok(200..300) => true,
-            Ok(status) => {
+        match post(&knock).await {
+            Ok((200..300, _)) => true,
+            Ok((status, answer)) => {
+                let why: String = answer.chars().take(200).collect();
                 console_error!(
-                    "foon-mailbox: a phone stays asleep, the push service said {status}"
+                    "foon-mailbox: a phone stays asleep, the push service said {status} {why:?}"
                 );
-                !is_gone(status)
+                if apple {
+                    !is_gone_at_apple(status, &answer)
+                } else {
+                    !is_gone(status)
+                }
             }
             Err(error) => {
                 console_error!("foon-mailbox: a phone stays asleep: {error}");
@@ -584,18 +629,22 @@ impl MailboxObject {
     }
 }
 
-/// Posts `knock` to the push service, and gives the status it answers with.
-async fn post(knock: &Knock) -> Result<u16> {
+/// Posts `knock` to the push service, and gives the status and text it answers with.
+async fn post(knock: &Knock) -> Result<(u16, String)> {
     let headers = Headers::new();
     for (name, value) in &knock.headers {
         headers.set(name, value)?;
     }
     let mut init = RequestInit::new();
     init.with_method(Method::Post).with_headers(headers);
+    if !knock.body.is_empty() {
+        init.with_body(Some(JsValue::from_str(&knock.body)));
+    }
     let request = Request::new_with_init(&knock.url, &init)?;
     let signal = AbortSignal::from(worker::web_sys::AbortSignal::timeout_with_u32(WAKE_WAIT));
-    let answer = Fetch::Request(request).send_with_signal(&signal).await?;
-    Ok(answer.status_code())
+    let mut answer = Fetch::Request(request).send_with_signal(&signal).await?;
+    let text = answer.text().await.unwrap_or_default();
+    Ok((answer.status_code(), text))
 }
 
 fn gigabytes(bytes: u64) -> String {
@@ -714,5 +763,12 @@ mod tests {
         assert!(headers["Content-Security-Policy"].starts_with("default-src 'none';"));
         assert!(headers["Content-Security-Policy"].contains("form-action 'none'"));
         assert_eq!(headers["Referrer-Policy"], "no-referrer");
+    }
+
+    #[test]
+    fn iphones_open_call_links_in_foon() {
+        let links: serde_json::Value = serde_json::from_str(super::APPLE_LINKS).unwrap();
+        let app = links.pointer("/applinks/details/0/appIDs/0").unwrap();
+        assert_eq!(app, "8EN7PJ4532.run.foon");
     }
 }
