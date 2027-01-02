@@ -1,2 +1,2 @@
 1.0.0
-Typing now works with a computer's keyboard, also in an emulator, and Settings on a tablet keep what you type. Please try typing a name in Settings, calls both ways with a computer, and calls with foon closed and the phone locked.
+Calls now send your camera's full resolution, as far as the network allows, and the picture stays upright as you turn the phone. foon also keeps asking when Google's push service refuses to wake the phone. Please try a call while turning the phone, and calls with foon closed.
