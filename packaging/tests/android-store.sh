@@ -1,6 +1,6 @@
 #!/bin/bash
 # Takes the pictures for Google Play with the production package, in each language.
-# usage: android-store.sh APK FOON MAILBOX SHOTS phone|tablet-7|tablet-10|laptop[-smaller] LANGUAGE...
+# usage: android-store.sh APK FOON MAILBOX SHOTS phone|tablet-7|tablet-10|laptop[-smaller|-half] LANGUAGE...
 set -euo pipefail
 
 usage="usage: android-store.sh APK FOON MAILBOX SHOTS phone|tablet-7|tablet-10|laptop LANGUAGE..."
@@ -13,7 +13,9 @@ shift 5
 here=$(realpath "$(dirname "$0")")
 image="system-images;android-35;google_apis;x86_64"
 tries=12 slow=1 launch=() channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect features= settings=()
-case ${kind%-smaller} in
+base=${kind%-smaller}
+base=${base%-half}
+case $base in
     phone) size=2160x3840 density=840 links=7 ;;
     tablet-7) size=2160x3840 density=576 links=11 ;;
     tablet-10) size=4320x7680 density=864 links=16 slow=2 device=pixel_tablet ;;
@@ -27,24 +29,27 @@ case ${kind%-smaller} in
         ;;
 esac
 width=${size%x*} height=${size#*x}
-if [ "$kind" != "${kind%-smaller}" ]; then
-    width=$((width * 2 / 3)) height=$((height * 2 / 3)) density=$((density * 2 / 3))
-fi
+case $kind in
+    *-smaller) width=$((width * 2 / 3)) height=$((height * 2 / 3)) density=$((density * 2 / 3)) ;;
+    *-half) width=$((width / 2)) height=$((height / 2)) density=$((density / 2)) ;;
+esac
+# Each picture of a call draws the whole screen anew, which takes seconds at the largest sizes.
+rate=3
+[ "$slow" = 1 ] || rate=3/2
 # The emulated panel is half as large, as putting the screen together costs the most; apps draw at the full size.
 settings+=("hw.lcd.width=$((width / 2))" "hw.lcd.height=$((height / 2))" hw.lcd.density=320 hw.initialOrientation=portrait hw.ramSize=6144)
-[ "${kind%-smaller}" != laptop ] || settings+=(hw.initialOrientation=landscape)
+[ "$base" != laptop ] || settings+=(hw.initialOrientation=landscape)
 art=$here/../store-pictures
 shape=tall self=self-tall cut=
-case ${kind%-smaller} in
-    tablet-10) shape=tablet ;;
-    laptop) shape=wide self=self-wide cut=,crop=1920:1080 ;;
-esac
+if [ "$base" = laptop ]; then
+    shape=wide self=self-wide cut=,crop=1920:1080
+fi
 if [ -e /dev/video0 ]; then
     front_camera=webcam0
     # An upright screen gets the left end of a wide picture.
     placed="scale=405:720,pad=1280:720:0:0:color=0xb8d2da"
-    [ "${kind%-smaller}" != laptop ] || placed="scale=1280:720"
-    ffmpeg -v error -re -loop 1 -framerate 5 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
+    [ "$base" != laptop ] || placed="scale=1280:720"
+    ffmpeg -v error -re -loop 1 -framerate 3 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
     sleep 2
 fi
 . "$here/android-setup.sh"
@@ -52,7 +57,7 @@ kill "$desk" 2>/dev/null || true
 app=run.foon
 activity=$app/run.foon.FoonActivity
 sed -i 's/"Desk"/"Anna"/' "$XDG_CONFIG_HOME/foon-dev.toml"
-export FOON_TEST_CAMERA="movie=$art/caller-$shape.jpg$cut,loop=-1:1,fps=3,format=yuv420p,realtime"
+export FOON_TEST_CAMERA="movie=$art/caller-$shape.jpg$cut,loop=-1:1,fps=$rate,format=yuv420p,realtime"
 
 root() { "$adb" shell "su 0 sh -c '$1'"; }
 root id
@@ -153,11 +158,22 @@ call() {
     done
     fail "$language: no picture in the call"
 }
+mirror() {
+    for _ in 1 2 3; do
+        again
+        press mirror-title || continue
+        sleep $((8 * slow))
+        settled 4-mirror
+        ! colorful 4-mirror || return 0
+        "$adb" logcat -d -t 4000 | grep -iE 'camera|webcam' | cut -c1-240 | tail -n 40 || true
+    done
+    fail "$language: no picture in the mirror"
+}
 take() { shot "$kind-$language-$1"; }
 settled() {
     bars
     # Out of the picture's middle.
-    [ "${kind%-smaller}" != laptop ] || "$adb" shell input mouse motionevent HOVER_MOVE $((width - 2)) $((height - 2)) || true
+    [ "$base" != laptop ] || "$adb" shell input mouse motionevent HOVER_MOVE $((width - 2)) $((height - 2)) || true
     sleep $((5 * slow))
     take "$1"
 }
@@ -199,24 +215,19 @@ END
     "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
     await home-link-withdraw || return 0
     settled 3-links
-    press mirror-title || return 0
-    sleep $((6 * slow))
-    settled 4-mirror
-    "$adb" shell input keyevent KEYCODE_BACK
-    sleep $((2 * slow))
+    mirror
     night yes
+    again
     press settings-title || return 0
     press settings-tab-appearance || return 0
     sleep $((2 * slow))
     settled 5-colors
-    "$adb" shell input keyevent KEYCODE_ESCAPE
     night no
+    again
     press settings-title || return 0
     press settings-tab-sound || return 0
     sleep $((2 * slow))
     settled 6-sound
-    "$adb" shell input keyevent KEYCODE_ESCAPE
-    sleep $((2 * slow))
     link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[0].id)#\(.links[0].secret)"' "$work/links.json")
     again
     ringing
