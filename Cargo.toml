@@ -15,9 +15,9 @@ call-mailbox = { path = "crates/call-mailbox", version = "1.0.0" }
 mailbox-server = { path = "crates/mailbox-server", version = "1.0.0" }
 internet-calling = { path = "crates/internet-calling", version = "1.0.0" }
 atdecc = "0.6.0"
-avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.7.1", default-features = false }
+avb-media = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "432cda616f15095b80f3324025fe7604b8fc2db1", version = "0.7.1", default-features = false }
 # avb-endpointd's files: the camera calls send, from the entity that takes them.
-avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "2771de01980c840016f805b4379835d02025363e", version = "0.8.0" }
+avb-endpointd = { git = "https://github.com/scrambletools/Linux-AVB-Endpoint", rev = "432cda616f15095b80f3324025fe7604b8fc2db1", version = "0.8.0" }
 # Decoding the other side's pictures, the ring, and an internet call's
 # camera, microphone and speaker, shared with plaa.
 scramble-media = { git = "https://github.com/scrambletools/scramble-media", rev = "71195752f1cca6f86cd23f50827871a692f411bc", version = "0.1.0" }
@@ -51,3 +51,10 @@ iced_winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "d0ce
 smithay-clipboard = { git = "https://github.com/scrambletools/scramble-ui", rev = "d0ced5d1ed152c79601f6b0c292e7842d12de900" }
 winit = { git = "https://github.com/scrambletools/scramble-ui", rev = "d0ced5d1ed152c79601f6b0c292e7842d12de900" }
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
+# avb-endpointd's AVB Core fixes need scrambletools/avb main, not yet on
+# crates.io: until it is released, the avb crates come from the commit
+# avb-endpointd pins, as its own patches do not reach foon.
+atdecc = { git = "https://github.com/scrambletools/avb", rev = "34f9e04c6a25291e224b1812271e89597abd0603" }
+avb-mrp = { git = "https://github.com/scrambletools/avb", rev = "34f9e04c6a25291e224b1812271e89597abd0603" }
+avb-net = { git = "https://github.com/scrambletools/avb", rev = "34f9e04c6a25291e224b1812271e89597abd0603" }
+avb-stream = { git = "https://github.com/scrambletools/avb", rev = "34f9e04c6a25291e224b1812271e89597abd0603" }
