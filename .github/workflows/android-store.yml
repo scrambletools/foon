@@ -23,7 +23,7 @@ jobs:
       fail-fast: false
       matrix:
         kind: [phone, tablet-7, tablet-10, laptop]
-        languages: [en de ar]
+        languages: [en]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
