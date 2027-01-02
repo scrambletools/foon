@@ -87,7 +87,7 @@ jobs:
     timeout-minutes: 90
     env:
       FOON_PRODUCTION: '1'
-      FOON_BUILD: '5'
+      FOON_BUILD: '6'
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
