@@ -12,6 +12,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 . "$here/common.sh"
 id=run.foon.dev
 work=$(mktemp -d)
+logs=$(dirname "$out")/picture-logs
+mkdir -p "$logs"
 "$mailbox" --listen 127.0.0.1:8787 >"$work/mailbox.log" 2>&1 &
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 
@@ -34,9 +36,10 @@ device() {
 }
 # foon DEVICE LOG PICTURE CAMERA [OPTION...]
 foon() {
-    local device=$1 log=$work/$2.log
+    local device=$1 log=$logs/$2.log
+    : >"$log"
     SIMCTL_CHILD_FOON_PICTURE=$3 SIMCTL_CHILD_FOON_TEST_CAMERA=$(camera "$4") SIMCTL_CHILD_FOON_LANG=$foon_language \
-        xcrun simctl launch --terminate-running-process --stdout="$log" --stderr="$log" "$device" "$id" "${@:5}" >/dev/null
+        xcrun simctl launch --terminate-running-process --stdout="$log" --stderr="$log" "$device" "$id" "${@:5}"
 }
 settle() {
     local data
@@ -69,13 +72,20 @@ pictures() {
         settle "$device" Studio light
         rm -f "$work/link"
         foon "$device" one plain "$self" --make-link "$work/link" --preview 20
-        hears one 'wrote the link' 40 || continue
+        for _ in $(seq 60); do
+            [ -s "$work/link" ] && break
+            sleep 1
+        done
+        if [ ! -s "$work/link" ]; then
+            shot 0-no-link
+            continue
+        fi
         settle "$caller" Anna light
         foon "$caller" two plain "$other" --call-link "$(cat "$work/link")" --preview 20
-        hears one 'the preview runs' 40 || continue
+        hears one 'the preview runs' 40 || { shot 0-no-preview; continue; }
         sleep 8
         shot 2-ringing
-        hears one 'in the call with' 40 || continue
+        hears one 'in the call with' 60 || { shot 0-no-call; continue; }
         sleep 6
         shot 1-call
         if grep "$id" >/dev/null < <(xcrun simctl spawn "$device" launchctl list); then return; fi
@@ -97,5 +107,5 @@ for each in 'iphone-69|iPhone (\d+) Pro Max|tall|10' 'iphone-63|iPhone (\d+) Pro
     done
     xcrun simctl shutdown "$device"
 done
-tail -n 30 "$work"/*.log
+tail -n 40 "$work"/*.log "$logs"/*.log
 exit "$failed"

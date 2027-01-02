@@ -30,7 +30,7 @@ END
 
 hears() {
     local end=$((SECONDS + $3))
-    until grep -Eq "$2" "$work/$1.log" 2>/dev/null; do
+    until grep -Eq "$2" "${logs:-$work}/$1.log" 2>/dev/null; do
         [ "$SECONDS" -lt "$end" ] || { echo "$1 did not say $2" >&2; return 1; }
         sleep 0.5
     done

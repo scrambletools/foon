@@ -47,6 +47,12 @@ jobs:
           read -ra languages <<<"$LANGUAGES"
           packaging/store-pictures/macos.sh target/release/foon target/release/foon-mailbox pictures "${languages[@]}"
       - if: always()
+        name: Pictures, in the log
+        run: |
+          find pictures -name '*.png' | sort | while read -r file; do
+            echo "shot $file $(base64 -i "$file" | tr -d '\n')"
+          done
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: macos
@@ -97,6 +103,12 @@ jobs:
           pip install --quiet pillow
           read -ra languages <<<"$LANGUAGES"
           packaging/store-pictures/ios.sh dist/iphonesimulator/foon-dev.app target/release/foon-mailbox pictures "${languages[@]}"
+      - if: always()
+        name: Pictures, in the log
+        run: |
+          find pictures -name '*.png' | sort | while read -r file; do
+            echo "shot $file $(base64 -i "$file" | tr -d '\n')"
+          done
       - if: always()
         uses: actions/upload-artifact@v4
         with:
