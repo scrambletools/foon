@@ -158,6 +158,12 @@ impl Sides {
             .and_then(Showing::encoder)
             .map(|encoder| format!(" coded by {encoder}"))
             .unwrap_or_default();
+        let size = self
+            .showing
+            .as_ref()
+            .and_then(Showing::size)
+            .map(|(width, height)| format!(" at {width}x{height}"))
+            .unwrap_or_default();
         let sounds = route.map_or(0, |route| route.sounds);
         let came = route.and_then(|route| route.pictures.as_ref()).map_or_else(
             || format!("brought {sounds} sound frames and no pictures"),
@@ -182,7 +188,7 @@ impl Sides {
             )
         });
         eprintln!(
-            "foon: the internet call sent {} sound frames and {} pictures ({} key){coded}, and {came}{heard}",
+            "foon: the internet call sent {} sound frames and {} pictures ({} key){coded}{size}, and {came}{heard}",
             self.sent.sounds.load(Ordering::Relaxed),
             self.sent.pictures.load(Ordering::Relaxed),
             self.sent.keys.load(Ordering::Relaxed),
