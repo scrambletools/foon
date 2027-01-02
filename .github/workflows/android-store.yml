@@ -1,0 +1,57 @@
+name: Google Play pictures
+
+on:
+  push:
+    branches: [google-play-pictures]
+
+concurrency:
+  group: google-play-pictures
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  PACKAGES: '53247316211'
+
+jobs:
+  pictures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [phone, tablet-7, tablet-10, laptop]
+        languages: [en de ar]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: production-apk
+          run-id: ${{ env.PACKAGES }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: computer
+          path: computer
+          run-id: ${{ env.PACKAGES }}
+          github-token: ${{ github.token }}
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers \
+            libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9
+      - name: Pictures
+        run: |
+          sudo chmod 666 /dev/kvm
+          chmod +x computer/*
+          packaging/tests/android-store.sh universal.apk computer/foon computer/foon-mailbox shots \
+            ${{ matrix.kind }} ${{ matrix.languages }}
+      - if: always()
+        name: Pictures in the log
+        run: |
+          shopt -s nullglob
+          for shot in shots/*.png; do
+            echo "picture $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -q:v 2 -f mjpeg - | base64 -w0)"
+          done
