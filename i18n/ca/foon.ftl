@@ -212,7 +212,6 @@ settings-colors = Colors
 settings-system-accent = Utilitza el color d'accent del sistema
 settings-omarchy-note = Els colors es creen a partir de l'accent de «{ $theme }».
 settings-system-accent-note = Els colors es creen a partir del color d'accent del sistema.
-settings-system-accent-none = El sistema no té cap color d'accent, de manera que el foon utilitza el que s'ha triat a continuació.
 settings-accent-chosen-note = Els colors es creen a partir del color triat a continuació.
 settings-controls = Controls
 settings-overlay = Controls flotants

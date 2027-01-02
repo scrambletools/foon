@@ -212,7 +212,6 @@ settings-colors = रंग
 settings-system-accent = सिस्टम के एक्सेंट रंग का उपयोग करें
 settings-omarchy-note = रंग “{ $theme }” के एक्सेंट से बनाए जाते हैं।
 settings-system-accent-note = रंग सिस्टम के एक्सेंट रंग से बनाए जाते हैं।
-settings-system-accent-none = सिस्टम में कोई एक्सेंट रंग नहीं है, इसलिए foon नीचे चुने गए रंग का उपयोग करता है।
 settings-accent-chosen-note = रंग नीचे चुने गए रंग से बनाए जाते हैं।
 settings-controls = नियंत्रण
 settings-overlay = तैरते नियंत्रण

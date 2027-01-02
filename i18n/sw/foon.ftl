@@ -212,7 +212,6 @@ settings-colors = Rangi
 settings-system-accent = Tumia rangi ya msisitizo ya mfumo
 settings-omarchy-note = Rangi zinatokana na rangi ya msisitizo ya “{ $theme }”.
 settings-system-accent-note = Rangi zinatokana na rangi ya msisitizo ya mfumo.
-settings-system-accent-none = Mfumo hauna rangi ya msisitizo, kwa hivyo foon inatumia rangi iliyochaguliwa hapa chini.
 settings-accent-chosen-note = Rangi zinatokana na rangi iliyochaguliwa hapa chini.
 settings-controls = Vidhibiti
 settings-overlay = Vidhibiti vinavyoelea

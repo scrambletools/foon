@@ -209,7 +209,6 @@ settings-colors = Màu sắc
 settings-system-accent = Dùng màu nhấn của hệ thống
 settings-omarchy-note = Màu sắc được tạo từ màu nhấn của “{ $theme }”.
 settings-system-accent-note = Màu sắc được tạo từ màu nhấn của hệ thống.
-settings-system-accent-none = Hệ thống không có màu nhấn nên foon dùng màu được chọn bên dưới.
 settings-accent-chosen-note = Màu sắc được tạo từ màu được chọn bên dưới.
 settings-controls = Nút điều khiển
 settings-overlay = Nút điều khiển nổi

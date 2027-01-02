@@ -209,7 +209,6 @@ settings-colors = カラー
 settings-system-accent = システムのアクセントカラーを使用
 settings-omarchy-note = 「{ $theme }」のアクセントからカラーを作成しています。
 settings-system-accent-note = システムのアクセントカラーからカラーを作成しています。
-settings-system-accent-none = システムにアクセントカラーがないため、foonは下で選択したカラーを使用しています。
 settings-accent-chosen-note = 下で選択したカラーからカラーを作成しています。
 settings-controls = コントロール
 settings-overlay = コントロールをフローティング表示

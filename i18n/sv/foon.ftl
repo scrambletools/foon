@@ -212,7 +212,6 @@ settings-colors = Färger
 settings-system-accent = Använd systemets accentfärg
 settings-omarchy-note = Färgerna bygger på accentfärgen i ”{ $theme }”.
 settings-system-accent-note = Färgerna bygger på systemets accentfärg.
-settings-system-accent-none = Systemet har ingen accentfärg, så foon använder den som är vald nedan.
 settings-accent-chosen-note = Färgerna bygger på färgen som är vald nedan.
 settings-controls = Kontroller
 settings-overlay = Svävande kontroller

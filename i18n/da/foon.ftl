@@ -212,7 +212,6 @@ settings-colors = Farver
 settings-system-accent = Brug systemets accentfarve
 settings-omarchy-note = Farverne er dannet ud fra accentfarven i “{ $theme }”.
 settings-system-accent-note = Farverne er dannet ud fra systemets accentfarve.
-settings-system-accent-none = Systemet har ingen accentfarve, så foon bruger den, der er valgt nedenfor.
 settings-accent-chosen-note = Farverne er dannet ud fra den farve, der er valgt nedenfor.
 settings-controls = Betjening
 settings-overlay = Svævende betjening

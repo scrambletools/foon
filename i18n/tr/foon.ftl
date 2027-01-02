@@ -212,7 +212,6 @@ settings-colors = Renkler
 settings-system-accent = Sistem vurgu rengini kullan
 settings-omarchy-note = Renkler “{ $theme }” temasının vurgu renginden oluşturulur.
 settings-system-accent-note = Renkler sistemin vurgu renginden oluşturulur.
-settings-system-accent-none = Sistemin vurgu rengi yok, bu yüzden foon aşağıda seçilen rengi kullanıyor.
 settings-accent-chosen-note = Renkler aşağıda seçilen renkten oluşturulur.
 settings-controls = Denetimler
 settings-overlay = Yüzen denetimler

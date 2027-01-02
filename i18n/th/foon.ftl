@@ -209,7 +209,6 @@ settings-colors = สี
 settings-system-accent = ใช้สีเน้นของระบบ
 settings-omarchy-note = สีสร้างจากสีเน้นของ “{ $theme }”
 settings-system-accent-note = สีสร้างจากสีเน้นของระบบ
-settings-system-accent-none = ระบบไม่มีสีเน้น foon จึงใช้สีที่เลือกไว้ด้านล่าง
 settings-accent-chosen-note = สีสร้างจากสีที่เลือกไว้ด้านล่าง
 settings-controls = ตัวควบคุม
 settings-overlay = ตัวควบคุมแบบลอย

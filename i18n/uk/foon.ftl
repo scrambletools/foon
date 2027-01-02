@@ -221,7 +221,6 @@ settings-colors = Кольори
 settings-system-accent = Використовувати акцентний колір системи
 settings-omarchy-note = Кольори побудовано на основі акцентного кольору теми «{ $theme }».
 settings-system-accent-note = Кольори побудовано на основі акцентного кольору системи.
-settings-system-accent-none = У системі немає акцентного кольору, тому foon використовує колір, вибраний нижче.
 settings-accent-chosen-note = Кольори побудовано на основі кольору, вибраного нижче.
 settings-controls = Елементи керування
 settings-overlay = Плаваючі елементи керування

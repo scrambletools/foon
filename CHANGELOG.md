@@ -28,6 +28,8 @@
 
 ### Fixed
 
+- Settings offer the system's accent color only where the system has one.
+  Elsewhere the switch stayed on and did nothing.
 - foon in Malay reads from left to right. It was mirrored as if
   Malay were written in Arabic letters.
 - A new link for a day says that it ends in 24 hours, not 25.

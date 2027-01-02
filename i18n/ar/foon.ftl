@@ -224,7 +224,6 @@ settings-colors = الألوان
 settings-system-accent = استخدام لون التمييز في النظام
 settings-omarchy-note = الألوان مبنية على لون التمييز في سمة “{ $theme }”.
 settings-system-accent-note = الألوان مبنية على لون التمييز في النظام.
-settings-system-accent-none = لا يوجد لون تمييز في النظام، لذا يستخدم foon اللون المختار أدناه.
 settings-accent-chosen-note = الألوان مبنية على اللون المختار أدناه.
 settings-controls = عناصر التحكم
 settings-overlay = عناصر تحكم عائمة

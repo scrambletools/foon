@@ -209,7 +209,6 @@ settings-colors = Warna
 settings-system-accent = Gunakan warna aksen sistem
 settings-omarchy-note = Warna dibuat dari aksen “{ $theme }”.
 settings-system-accent-note = Warna dibuat dari warna aksen sistem.
-settings-system-accent-none = Sistem tidak memiliki warna aksen, sehingga foon memakai warna yang dipilih di bawah.
 settings-accent-chosen-note = Warna dibuat dari warna yang dipilih di bawah.
 settings-controls = Kontrol
 settings-overlay = Kontrol melayang

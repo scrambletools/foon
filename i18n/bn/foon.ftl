@@ -212,7 +212,6 @@ settings-colors = রং
 settings-system-accent = সিস্টেমের অ্যাকসেন্ট রং ব্যবহার করুন
 settings-omarchy-note = রংগুলো “{ $theme }”-এর অ্যাকসেন্ট থেকে তৈরি।
 settings-system-accent-note = রংগুলো সিস্টেমের অ্যাকসেন্ট রং থেকে তৈরি।
-settings-system-accent-none = সিস্টেমে কোনো অ্যাকসেন্ট রং নেই, তাই foon নিচে বেছে নেওয়া রং ব্যবহার করে।
 settings-accent-chosen-note = রংগুলো নিচে বেছে নেওয়া রং থেকে তৈরি।
 settings-controls = কন্ট্রোল
 settings-overlay = ভাসমান কন্ট্রোল

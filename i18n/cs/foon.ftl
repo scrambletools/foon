@@ -218,7 +218,6 @@ settings-colors = Barvy
 settings-system-accent = Použít zvýrazňující barvu systému
 settings-omarchy-note = Barvy vycházejí ze zvýrazňující barvy motivu „{ $theme }“.
 settings-system-accent-note = Barvy vycházejí ze zvýrazňující barvy systému.
-settings-system-accent-none = Systém nemá žádnou zvýrazňující barvu, proto foon používá barvu vybranou níže.
 settings-accent-chosen-note = Barvy vycházejí z barvy vybrané níže.
 settings-controls = Ovládací prvky
 settings-overlay = Plovoucí ovládací prvky

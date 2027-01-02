@@ -212,7 +212,6 @@ settings-colors = Színek
 settings-system-accent = A rendszer kiemelőszínének használata
 settings-omarchy-note = A színek az Omarchy-téma („{ $theme }”) kiemelőszínéből készülnek.
 settings-system-accent-note = A színek a rendszer kiemelőszínéből készülnek.
-settings-system-accent-none = A rendszernek nincs kiemelőszíne, ezért a foon az alább kiválasztott színt használja.
 settings-accent-chosen-note = A színek az alább kiválasztott színből készülnek.
 settings-controls = Vezérlők
 settings-overlay = Lebegő vezérlők

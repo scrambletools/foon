@@ -209,7 +209,6 @@ settings-colors = 색상
 settings-system-accent = 시스템 강조 색상 사용
 settings-omarchy-note = “{ $theme }”의 강조 색상으로 색상을 만듭니다.
 settings-system-accent-note = 시스템 강조 색상으로 색상을 만듭니다.
-settings-system-accent-none = 시스템에 강조 색상이 없어 foon는 아래에서 선택한 색상을 사용합니다.
 settings-accent-chosen-note = 아래에서 선택한 색상으로 색상을 만듭니다.
 settings-controls = 컨트롤
 settings-overlay = 컨트롤 띄우기

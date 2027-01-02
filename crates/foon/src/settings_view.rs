@@ -817,20 +817,24 @@ impl Foon {
             )
         })
         .width(Fill);
-        let accent_note = match (
-            self.settings.system_accent,
-            &self.omarchy,
-            self.system_accent,
-        ) {
-            (false, _, _) => crate::fl!("settings-accent-chosen-note"),
-            (true, Some(palette), _) => {
+        let accent_note = match (self.settings.system_accent, &self.omarchy) {
+            (false, _) => crate::fl!("settings-accent-chosen-note"),
+            (true, Some(palette)) => {
                 crate::fl!("settings-omarchy-note", theme = palette.name.as_str())
             }
-            (true, None, Some(_)) => crate::fl!("settings-system-accent-note"),
-            (true, None, None) => crate::fl!("settings-system-accent-none"),
+            (true, None) => crate::fl!("settings-system-accent-note"),
         };
-        let picking = !self.settings.system_accent
-            || (self.omarchy.is_none() && self.system_accent.is_none());
+        let has_accent = self.omarchy.is_some() || self.system_accent.is_some();
+        let picking = !self.settings.system_accent || !has_accent;
+        // Phones give apps no accent color, nor do some desktops, so there the switch would do nothing.
+        let follows = has_accent.then(|| {
+            switch_row(
+                crate::fl!("settings-system-accent"),
+                accent_note,
+                self.settings.system_accent,
+                SettingsMessage::SystemAccent,
+            )
+        });
         let chosen = scramble_ui::appearance::color_to_hex(chosen_accent(&self.settings));
         let swatches = picking.then(|| {
             scramble_ui::dir::row(ACCENT_SWATCHES.iter().map(|&swatch| {
@@ -851,12 +855,7 @@ impl Foon {
             component::section(crate::fl!("settings-appearance")),
             appearance,
             component::section(crate::fl!("settings-colors")),
-            switch_row(
-                crate::fl!("settings-system-accent"),
-                accent_note,
-                self.settings.system_accent,
-                SettingsMessage::SystemAccent,
-            ),
+            follows.unwrap_or_else(|| Element::from(space())),
             swatches.map_or_else(|| Element::from(space()), Element::from),
             component::section(crate::fl!("settings-controls")),
             switch_row(
@@ -1027,6 +1026,7 @@ impl Foon {
             }
             SettingsMessage::Accent(hex) => {
                 self.settings.accent_color = Some(hex);
+                self.settings.system_accent = false;
                 self.save_settings();
                 self.refresh_theme();
             }

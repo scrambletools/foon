@@ -212,7 +212,6 @@ settings-colors = Colours
 settings-system-accent = Use the system accent colour
 settings-omarchy-note = Colours are built from the accent of “{ $theme }”.
 settings-system-accent-note = Colours are built from the system's accent colour.
-settings-system-accent-none = The system has no accent colour, so foon uses the one chosen below.
 settings-accent-chosen-note = Colours are built from the colour chosen below.
 settings-controls = Controls
 settings-overlay = Float controls

@@ -215,7 +215,6 @@ settings-colors = Culori
 settings-system-accent = Folosește culoarea de accent a sistemului
 settings-omarchy-note = Culorile sunt create din culoarea de accent a temei „{ $theme }”.
 settings-system-accent-note = Culorile sunt create din culoarea de accent a sistemului.
-settings-system-accent-none = Sistemul nu are o culoare de accent, așa că foon o folosește pe cea aleasă mai jos.
 settings-accent-chosen-note = Culorile sunt create din culoarea aleasă mai jos.
 settings-controls = Comenzi
 settings-overlay = Comenzi plutitoare

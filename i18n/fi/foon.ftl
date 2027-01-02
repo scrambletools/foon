@@ -212,7 +212,6 @@ settings-colors = Värit
 settings-system-accent = Käytä järjestelmän korostusväriä
 settings-omarchy-note = Värit muodostetaan teeman ”{ $theme }” korostusväristä.
 settings-system-accent-note = Värit muodostetaan järjestelmän korostusväristä.
-settings-system-accent-none = Järjestelmässä ei ole korostusväriä, joten foon käyttää alla valittua.
 settings-accent-chosen-note = Värit muodostetaan alla valitusta väristä.
 settings-controls = Säätimet
 settings-overlay = Kelluvat säätimet

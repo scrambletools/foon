@@ -215,7 +215,6 @@ settings-colors = צבעים
 settings-system-accent = שימוש בצבע ההדגשה של המערכת
 settings-omarchy-note = הצבעים נבנים מצבע ההדגשה של "{ $theme }".
 settings-system-accent-note = הצבעים נבנים מצבע ההדגשה של המערכת.
-settings-system-accent-none = למערכת אין צבע הדגשה, ולכן foon משתמש בצבע שנבחר למטה.
 settings-accent-chosen-note = הצבעים נבנים מהצבע שנבחר למטה.
 settings-controls = פקדים
 settings-overlay = פקדים צפים

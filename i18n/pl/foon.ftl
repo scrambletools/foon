@@ -218,7 +218,6 @@ settings-colors = Kolory
 settings-system-accent = Użyj koloru akcentu systemu
 settings-omarchy-note = Kolory są tworzone na podstawie akcentu motywu „{ $theme }”.
 settings-system-accent-note = Kolory są tworzone na podstawie koloru akcentu systemu.
-settings-system-accent-none = System nie ma koloru akcentu, więc foon używa koloru wybranego poniżej.
 settings-accent-chosen-note = Kolory są tworzone na podstawie koloru wybranego poniżej.
 settings-controls = Elementy sterujące
 settings-overlay = Pływające elementy sterujące

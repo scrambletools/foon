@@ -213,7 +213,6 @@ settings-colors = Farben
 settings-system-accent = Akzentfarbe des Systems verwenden
 settings-omarchy-note = Die Farben werden aus der Akzentfarbe von „{ $theme }“ abgeleitet.
 settings-system-accent-note = Die Farben werden aus der Akzentfarbe des Systems abgeleitet.
-settings-system-accent-none = Das System hat keine Akzentfarbe, daher verwendet foon die unten gewählte.
 settings-accent-chosen-note = Die Farben werden aus der unten gewählten Farbe abgeleitet.
 settings-controls = Steuerelemente
 settings-overlay = Schwebende Steuerelemente

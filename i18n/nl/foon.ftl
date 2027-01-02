@@ -212,7 +212,6 @@ settings-colors = Kleuren
 settings-system-accent = Accentkleur van het systeem gebruiken
 settings-omarchy-note = De kleuren zijn afgeleid van het accent van ‘{ $theme }’.
 settings-system-accent-note = De kleuren zijn afgeleid van de accentkleur van het systeem.
-settings-system-accent-none = Het systeem heeft geen accentkleur, dus foon gebruikt de hieronder gekozen kleur.
 settings-accent-chosen-note = De kleuren zijn afgeleid van de hieronder gekozen kleur.
 settings-controls = Bediening
 settings-overlay = Zwevende bediening

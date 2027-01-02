@@ -212,7 +212,6 @@ settings-colors = Χρώματα
 settings-system-accent = Χρήση του χρώματος έμφασης του συστήματος
 settings-omarchy-note = Τα χρώματα προκύπτουν από το χρώμα έμφασης του θέματος «{ $theme }».
 settings-system-accent-note = Τα χρώματα προκύπτουν από το χρώμα έμφασης του συστήματος.
-settings-system-accent-none = Το σύστημα δεν έχει χρώμα έμφασης, οπότε το foon χρησιμοποιεί αυτό που έχει επιλεγεί παρακάτω.
 settings-accent-chosen-note = Τα χρώματα προκύπτουν από το χρώμα που έχει επιλεγεί παρακάτω.
 settings-controls = Στοιχεία ελέγχου
 settings-overlay = Αιωρούμενα στοιχεία ελέγχου

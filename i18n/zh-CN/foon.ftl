@@ -209,7 +209,6 @@ settings-colors = 颜色
 settings-system-accent = 使用系统强调色
 settings-omarchy-note = 颜色根据“{ $theme }”的强调色生成。
 settings-system-accent-note = 颜色根据系统的强调色生成。
-settings-system-accent-none = 系统没有强调色，因此 foon 使用下方选择的颜色。
 settings-accent-chosen-note = 颜色根据下方选择的颜色生成。
 settings-controls = 控件
 settings-overlay = 浮动控件

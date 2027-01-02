@@ -212,7 +212,6 @@ settings-colors = رنگ‌ها
 settings-system-accent = استفاده از رنگ تأکیدی سیستم
 settings-omarchy-note = رنگ‌ها از رنگ تأکیدی پوستهٔ «{ $theme }» ساخته می‌شوند.
 settings-system-accent-note = رنگ‌ها از رنگ تأکیدی سیستم ساخته می‌شوند.
-settings-system-accent-none = سیستم رنگ تأکیدی ندارد، پس foon از رنگ انتخاب‌شده در پایین استفاده می‌کند.
 settings-accent-chosen-note = رنگ‌ها از رنگ انتخاب‌شده در پایین ساخته می‌شوند.
 settings-controls = کنترل‌ها
 settings-overlay = کنترل‌های شناور
