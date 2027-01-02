@@ -142,21 +142,24 @@ ringing() {
 }
 call() {
     for _ in 1 2 3; do
+        off=
         desk --call-link "$link"
         if press call-accept; then
             sleep $((6 * slow))
             aside
             for try in $(seq 10); do
                 "$adb" shell input tap $((width / 2)) $((height / 3))
-                if [ "$base" = laptop ] && at=$(spot call-camera); then
+                if [ "$base" = laptop ] && [ -z "$off" ]; then
+                    at=$(spot call-camera) || continue
+                    off=1
                     # shellcheck disable=SC2086
                     "$adb" shell input tap $at
-                    sleep $((4 * slow))
-                    continue
+                    sleep $((6 * slow))
+                    "$adb" shell input tap $((width / 2)) $((height / 3))
                 fi
                 sleep $((3 * slow))
                 take 1-call
-                if [ "$try" -gt 2 ] && colorful 1-call && { [ "$base" != laptop ] || spot call-camera-off >/dev/null; }; then
+                if [ "$try" -gt 2 ] && colorful 1-call; then
                     ends
                     return
                 fi
