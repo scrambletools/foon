@@ -15,7 +15,7 @@ started from foon's work: hand over the number of the finished run.
 | Step | The owner's approval |
 |---|---|
 | Publish a GitHub release | A yes that names the version |
-| A test build to our own testers, in TestFlight or Google Play's internal testing | None, once it passes publishing's check |
+| A test build to our own testers, in TestFlight or Google Play's internal testing | None, once it passes publishing's check. A yes first if waiting Google Play listing changes would go into review with it |
 | Outside testers | A yes for that build |
 | Prepare a version in a store, without sending it for review | None |
 | Send a version for store review, or to winget | The owner's code, in publishing |
