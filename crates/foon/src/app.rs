@@ -150,6 +150,8 @@ pub struct Foon {
     pub(crate) call_ended: Option<u64>,
     pub(crate) call_preview: Option<std::sync::mpsc::Receiver<scramble_media::LiveItem>>,
     pub(crate) tray: Option<Tray>,
+    #[cfg(target_os = "macos")]
+    in_dock: bool,
     /// The cameras avb-endpointd lists on the interface calls are taken on.
     pub(crate) cameras: Vec<crate::camera::Local>,
     #[cfg(target_os = "linux")]
@@ -251,6 +253,8 @@ impl Foon {
             call_ended: None,
             call_preview: None,
             tray: None,
+            #[cfg(target_os = "macos")]
+            in_dock: true,
             cameras: Vec::new(),
             #[cfg(target_os = "linux")]
             camera: None,
@@ -303,6 +307,8 @@ impl Foon {
             #[cfg(target_os = "macos")]
             crate::post(External::WokenIdle);
         }
+        #[cfg(target_os = "macos")]
+        foon.follow_dock();
         (foon, Task::batch(tasks))
     }
 
@@ -461,6 +467,16 @@ impl Foon {
         }
     }
 
+    /// Keeps foon in the Dock while it has a window, or no menu bar item to reach it by.
+    #[cfg(target_os = "macos")]
+    fn follow_dock(&mut self) {
+        let shown = !self.windows.is_empty() || !self.keeps_running();
+        if shown != self.in_dock {
+            self.in_dock = shown;
+            crate::dock_macos::show(shown);
+        }
+    }
+
     /// Hands the settings that change how components look to scramble-ui.
     pub(crate) fn apply_looks(&self) {
         scramble_ui::component::set_floating_bars(self.settings.overlay);
@@ -520,7 +536,10 @@ impl Foon {
             self.follow_self_view(on);
         }
         #[cfg(target_os = "macos")]
-        self.follow_sending();
+        {
+            self.follow_sending();
+            self.follow_dock();
+        }
         Task::batch([task, mirror])
     }
 

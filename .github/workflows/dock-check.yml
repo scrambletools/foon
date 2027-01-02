@@ -1,0 +1,22 @@
+name: Dock check
+on:
+  push:
+    branches: [mac-dock-check]
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ffmpeg pkgconf
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      - run: cargo clippy -p foon --all-targets -- -D warnings
+      - run: packaging/macos/bundle.sh
+      - run: bash scripts/dock-check.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots
