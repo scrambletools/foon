@@ -90,7 +90,7 @@ tap 100 300
 sleep 1
 tap 254 -52
 hears computer 'the call ended'
-hears phone 'the internet call sent [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures.* coded by MediaCodec, and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures'
+hears phone 'the internet call sent [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures.* coded by MediaCodec at [0-9]+x[0-9]+, and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures'
 hears computer 'and brought [1-9][0-9]+ sound frames and [1-9][0-9]+ pictures'
 sleep 6
 shot after

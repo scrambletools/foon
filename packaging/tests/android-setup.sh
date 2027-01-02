@@ -60,7 +60,7 @@ internet-service = "http://127.0.0.1:8787"
 stun = []
 END
 desk() {
-    env -u DBUS_SESSION_BUS_ADDRESS FOON_TEST_CAMERA="${FOON_TEST_CAMERA:-testsrc2=s=640x360:r=15,realtime}" \
+    env -u DBUS_SESSION_BUS_ADDRESS FOON_TEST_CAMERA="${FOON_TEST_CAMERA:-testsrc2=s=3840x2160:r=30,realtime}" \
         "$foon" "$@" >>"$work/desk.log" 2>&1 &
     desk=$!
     started+=("$desk")
