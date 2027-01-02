@@ -12,30 +12,36 @@ kind=${5:?$usage}
 shift 5
 here=$(realpath "$(dirname "$0")")
 image="system-images;android-35;google_apis;x86_64"
-tries=12 slow=1 channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect features= settings=()
+tries=12 slow=1 part=2 launch=() channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect features= settings=()
 case $kind in
     phone) size=2160x3840 density=840 links=7 ;;
     tablet-7) size=2160x3840 density=576 links=11 ;;
-    tablet-10) size=4320x7680 density=864 links=16 device=pixel_tablet ;;
+    tablet-10) size=4320x7680 density=864 links=16 part=4 device=pixel_tablet ;;
     laptop)
-        size=7680x4800 density=960 links=8 tries=40 slow=4
+        size=7680x4800 density=960 links=8 tries=30 slow=2 part=4
         image="system-images;android-37.1;android-desktop;x86_64"
         channel=3 device=desktop_medium back_camera=none gpu=software
         features=GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan
+        launch=(--windowingMode 1)
         settings=(hw.screen=no-touch hw.keyboard=yes)
         ;;
 esac
-settings+=("hw.lcd.width=${size%x*}" "hw.lcd.height=${size#*x}" hw.lcd.density=320 hw.initialOrientation=portrait hw.ramSize=6144)
+width=${size%x*} height=${size#*x}
+# The emulator draws too slowly at the full size to be used there, so it runs smaller and grows for each picture.
+settings+=("hw.lcd.width=$((width / 2))" "hw.lcd.height=$((height / 2))" hw.lcd.density=320 hw.initialOrientation=portrait hw.ramSize=6144)
 [ "$kind" != laptop ] || settings+=(hw.initialOrientation=landscape)
 art=$here/../store-pictures
-shape=tall self=self-wide
+shape=tall self=self-tall
 case $kind in
     tablet-10) shape=tablet ;;
-    laptop) shape=wide ;;
+    laptop) shape=wide self=self-wide ;;
 esac
 if [ -e /dev/video0 ]; then
     front_camera=webcam0
-    ffmpeg -v error -re -loop 1 -framerate 15 -i "$art/$self.jpg" -vf scale=1280:720 -pix_fmt yuyv422 -f v4l2 /dev/video0 &
+    # An upright screen gets the left end of a wide picture.
+    placed="scale=405:720,pad=1280:720:0:0:color=0xb8d2da"
+    [ "$kind" != laptop ] || placed="scale=1280:720"
+    ffmpeg -v error -re -loop 1 -framerate 5 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
     sleep 2
 fi
 . "$here/android-setup.sh"
@@ -43,7 +49,7 @@ kill "$desk" 2>/dev/null || true
 app=run.foon
 activity=$app/run.foon.FoonActivity
 sed -i 's/"Desk"/"Anna"/' "$XDG_CONFIG_HOME/foon-dev.toml"
-export FOON_TEST_CAMERA="movie=$art/caller-$shape.jpg,loop=-1:1,fps=15,format=yuv420p,realtime"
+export FOON_TEST_CAMERA="movie=$art/caller-$shape.jpg,loop=-1:1,fps=3,format=yuv420p,realtime"
 
 root() { "$adb" shell "su 0 sh -c '$1'"; }
 root id
@@ -53,8 +59,15 @@ owner=$(root "stat -c %u /data/user/$user/$app" | tr -d '\r')
 for permission in CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do
     "$adb" shell pm grant --user "$user" "$app" "android.permission.$permission"
 done
-"$adb" shell wm size "$size"
-"$adb" shell wm density "$density"
+full() {
+    "$adb" shell "wm size $size; wm density $density"
+    sleep $((8 * slow))
+}
+low() {
+    "$adb" shell "wm size $((width / part))x$((height / part)); wm density $((density / part))"
+    sleep $((3 * slow))
+}
+low
 "$adb" shell settings put global sysui_demo_allowed 1
 sleep 5
 demo() { "$adb" shell am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
@@ -88,18 +101,63 @@ night() {
     "$adb" shell cmd uimode night "$1" >/dev/null
     sleep $((4 * slow))
 }
-# A call's pictures come late at times, so this waits until the screen has one, which takes more room than plain colors.
-take_video() {
-    for _ in $(seq 10); do
-        take "$1"
-        if [ "$(stat -c %s "$shots/$kind-$language-$1.png")" -gt 1500000 ] && { [ -z "${2:-}" ] || spot "$2" >/dev/null; }; then return; fi
-        # shellcheck disable=SC2086
-        [ -z "${2:-}" ] || "$adb" shell input tap $at
-        sleep $((3 * slow))
+# Whether a picture shows a camera: foon itself is grey.
+colorful() {
+    ffmpeg -v error -i "$shots/$kind-$language-$1.png" \
+        -vf 'scale=96:-2,format=yuv444p,signalstats,metadata=print:key=lavfi.signalstats.SATAVG:file=-' -f null - |
+        awk -F= '/SATAVG/ { found = $2 > 8 } END { exit !found }'
+}
+ends() {
+    kill "$desk" 2>/dev/null || true
+    wait "$desk" 2>/dev/null || true
+    low
+}
+ringing() {
+    for _ in 1 2 3 4; do
+        desk --call-link "$link" --preview 60
+        if await call-accept; then
+            full
+            for _ in 1 2 3; do
+                take 2-ringing
+                if colorful 2-ringing; then
+                    ends
+                    return
+                fi
+                sleep 2
+            done
+        fi
+        ends
+        sleep $((4 * slow))
     done
-    fail "$language: $1 has no video"
+    fail "$language: no picture while it rings"
+}
+call() {
+    for _ in 1 2 3; do
+        desk --call-link "$link"
+        if press call-accept; then
+            sleep $((6 * slow))
+            full
+            for try in $(seq 10); do
+                "$adb" shell input tap $((width / 2)) $((height / 3))
+                sleep $((3 * slow))
+                take 1-call
+                if [ "$try" -gt 2 ] && colorful 1-call; then
+                    ends
+                    return
+                fi
+            done
+        fi
+        ends
+        sleep $((4 * slow))
+    done
+    fail "$language: no picture in the call"
 }
 take() { shot "$kind-$language-$1"; }
+grown() {
+    full
+    take "$1"
+    low
+}
 
 pictures() {
     "$adb" shell am force-stop --user "$user" "$app"
@@ -118,7 +176,7 @@ stun = []
 END
     root "chown -R $owner:$owner /data/user/$user/$app/files; restorecon -R /data/user/$user/$app/files"
     night no
-    "$adb" shell am start -W --user "$user" -n "$activity" >/dev/null
+    "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
     await home-link-make || return 0
     for _ in $(seq "$links"); do
         # shellcheck disable=SC2086
@@ -134,36 +192,26 @@ END
     jq '.mailboxes[0].links | length' "$work/links.json"
     "$adb" push "$work/links.json" /data/local/tmp/links.json >/dev/null
     root "cat /data/local/tmp/links.json >$files/foon-links.json"
-    "$adb" shell am start -W --user "$user" -n "$activity" >/dev/null
+    "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
     await home-link-withdraw || return 0
     bars
     sleep $((2 * slow))
-    take 3-links
+    grown 3-links
     press mirror-title || return 0
     sleep $((6 * slow))
-    take 4-mirror
+    grown 4-mirror
     "$adb" shell input keyevent KEYCODE_BACK
     sleep $((2 * slow))
     night yes
     press settings-title || return 0
     press settings-tab-appearance || return 0
     sleep $((2 * slow))
-    take 5-colors
+    grown 5-colors
     "$adb" shell input keyevent KEYCODE_ESCAPE
     night no
     link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[0].id)#\(.links[0].secret)"' "$work/links.json")
-    desk --call-link "$link" --preview 60
-    await call-accept || return 0
-    sleep $((5 * slow))
-    take_video 2-ringing
-    press call-accept
-    sleep $((7 * slow))
-    # shellcheck disable=SC2086
-    "$adb" shell input tap $at
-    sleep $((2 * slow))
-    take_video 1-call call-hang-up
-    kill "$desk" 2>/dev/null || true
-    wait "$desk" 2>/dev/null || true
+    ringing
+    call
 }
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
     "$adb" shell settings put global "$scale" 0
