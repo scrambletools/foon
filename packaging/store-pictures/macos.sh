@@ -98,16 +98,16 @@ for language; do
     start Anna light plain caller-wide.jpg --call-link "$(cat "$work/link")" --preview 25
     two=$started
     if hears Studio 'the preview runs' 40; then
-        place "$one" other 135 44 1170 812
+        place "$one" other 161 44 1118 777
         sleep 4
         shot 2-ringing light "$one"
     else
         failed=1
     fi
     if hears Studio 'in the call with' 40; then
-        place "$one" other 135 44 1170 812
+        place "$one" other 161 44 1118 777
         "$work/screen" hover 640 400
-        "$work/screen" hover 720 820
+        "$work/screen" hover 720 780
         shot 1-call light "$one"
     else
         failed=1
