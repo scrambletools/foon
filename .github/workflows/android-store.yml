@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [phone, tablet-7, tablet-10, laptop]
+        kind: [phone, tablet-7, tablet-10, laptop, tablet-10-smaller, laptop-smaller]
         languages: [en]
     steps:
       - uses: actions/checkout@v4

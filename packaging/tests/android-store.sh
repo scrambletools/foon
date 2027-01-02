@@ -1,6 +1,6 @@
 #!/bin/bash
 # Takes the pictures for Google Play with the production package, in each language.
-# usage: android-store.sh APK FOON MAILBOX SHOTS phone|tablet-7|tablet-10|laptop LANGUAGE...
+# usage: android-store.sh APK FOON MAILBOX SHOTS phone|tablet-7|tablet-10|laptop[-smaller] LANGUAGE...
 set -euo pipefail
 
 usage="usage: android-store.sh APK FOON MAILBOX SHOTS phone|tablet-7|tablet-10|laptop LANGUAGE..."
@@ -12,13 +12,13 @@ kind=${5:?$usage}
 shift 5
 here=$(realpath "$(dirname "$0")")
 image="system-images;android-35;google_apis;x86_64"
-tries=12 slow=1 part=2 launch=() channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect features= settings=()
-case $kind in
+tries=12 slow=1 launch=() channel=0 device=pixel_7 back_camera=emulated gpu=swiftshader_indirect features= settings=()
+case ${kind%-smaller} in
     phone) size=2160x3840 density=840 links=7 ;;
     tablet-7) size=2160x3840 density=576 links=11 ;;
-    tablet-10) size=4320x7680 density=864 links=16 part=4 device=pixel_tablet ;;
+    tablet-10) size=4320x7680 density=864 links=16 slow=2 device=pixel_tablet ;;
     laptop)
-        size=7680x4320 density=960 links=8 tries=30 slow=2 part=4
+        size=7680x4320 density=960 links=8 tries=30 slow=2
         image="system-images;android-37.1;android-desktop;x86_64"
         channel=3 device=desktop_medium back_camera=none gpu=software
         features=GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan
@@ -27,12 +27,15 @@ case $kind in
         ;;
 esac
 width=${size%x*} height=${size#*x}
-# The emulator draws too slowly at the full size to be used there, so it runs smaller and grows for each picture.
+if [ "$kind" != "${kind%-smaller}" ]; then
+    width=$((width * 2 / 3)) height=$((height * 2 / 3)) density=$((density * 2 / 3))
+fi
+# The emulated panel is half as large, as putting the screen together costs the most; apps draw at the full size.
 settings+=("hw.lcd.width=$((width / 2))" "hw.lcd.height=$((height / 2))" hw.lcd.density=320 hw.initialOrientation=portrait hw.ramSize=6144)
-[ "$kind" != laptop ] || settings+=(hw.initialOrientation=landscape)
+[ "${kind%-smaller}" != laptop ] || settings+=(hw.initialOrientation=landscape)
 art=$here/../store-pictures
 shape=tall self=self-tall cut=
-case $kind in
+case ${kind%-smaller} in
     tablet-10) shape=tablet ;;
     laptop) shape=wide self=self-wide cut=,crop=1920:1080 ;;
 esac
@@ -40,8 +43,8 @@ if [ -e /dev/video0 ]; then
     front_camera=webcam0
     # An upright screen gets the left end of a wide picture.
     placed="scale=405:720,pad=1280:720:0:0:color=0xb8d2da"
-    [ "$kind" != laptop ] || placed="scale=1280:720"
-    ffmpeg -v error -re -loop 1 -framerate 15 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
+    [ "${kind%-smaller}" != laptop ] || placed="scale=1280:720"
+    ffmpeg -v error -re -loop 1 -framerate 5 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
     sleep 2
 fi
 . "$here/android-setup.sh"
@@ -69,18 +72,8 @@ bars() {
     demo -e command notifications -e visible false
     demo -e command status -e volume hide -e bluetooth hide -e location hide -e alarm hide -e mute hide
 }
-full() {
-    "$adb" shell "wm density $density; wm size $size"
-    bars
-    # Out of the picture's middle.
-    [ "$kind" != laptop ] || "$adb" shell input mouse motionevent HOVER_MOVE $((width - 2)) $((height - 2)) || true
-    sleep $((8 * slow))
-}
-low() {
-    "$adb" shell "wm density $((density / part)); wm size $((width / part))x$((height / part))"
-    sleep $((3 * slow))
-}
-low
+"$adb" shell "wm density $density; wm size ${width}x$height"
+"$adb" shell "svc power stayon true; settings put system screen_off_timeout 86400000; locksettings set-disabled true" || true
 "$adb" shell settings put global sysui_demo_allowed 1
 sleep 5
 spot() {
@@ -114,13 +107,20 @@ colorful() {
 ends() {
     kill "$desk" 2>/dev/null || true
     wait "$desk" 2>/dev/null || true
-    low
+}
+# A stuck window comes back with foon started anew.
+again() {
+    ends
+    "$adb" shell am force-stop --user "$user" "$app"
+    sleep $((2 * slow))
+    "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
+    await home-link-make || true
 }
 ringing() {
     for _ in 1 2 3 4; do
         desk --call-link "$link" --preview 60
         if await call-accept; then
-            full
+            sleep $((3 * slow))
             for _ in 1 2 3; do
                 take 2-ringing
                 if colorful 2-ringing; then
@@ -130,8 +130,7 @@ ringing() {
                 sleep 2
             done
         fi
-        ends
-        sleep $((4 * slow))
+        again
     done
     fail "$language: no picture while it rings"
 }
@@ -140,7 +139,6 @@ call() {
         desk --call-link "$link"
         if press call-accept; then
             sleep $((6 * slow))
-            full
             for try in $(seq 10); do
                 "$adb" shell input tap $((width / 2)) $((height / 3))
                 sleep $((3 * slow))
@@ -151,16 +149,17 @@ call() {
                 fi
             done
         fi
-        ends
-        sleep $((4 * slow))
+        again
     done
     fail "$language: no picture in the call"
 }
 take() { shot "$kind-$language-$1"; }
-grown() {
-    full
+settled() {
+    bars
+    # Out of the picture's middle.
+    [ "${kind%-smaller}" != laptop ] || "$adb" shell input mouse motionevent HOVER_MOVE $((width - 2)) $((height - 2)) || true
+    sleep $((5 * slow))
     take "$1"
-    low
 }
 
 pictures() {
@@ -182,6 +181,7 @@ END
     night no
     "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
     await home-link-make || return 0
+    bars
     for _ in $(seq "$links"); do
         # shellcheck disable=SC2086
         "$adb" shell input tap $at
@@ -198,27 +198,29 @@ END
     root "cat /data/local/tmp/links.json >$files/foon-links.json"
     "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
     await home-link-withdraw || return 0
-    grown 3-links
+    settled 3-links
     press mirror-title || return 0
     sleep $((6 * slow))
-    grown 4-mirror
+    settled 4-mirror
     "$adb" shell input keyevent KEYCODE_BACK
     sleep $((2 * slow))
     night yes
     press settings-title || return 0
     press settings-tab-appearance || return 0
     sleep $((2 * slow))
-    grown 5-colors
+    settled 5-colors
     "$adb" shell input keyevent KEYCODE_ESCAPE
     night no
     press settings-title || return 0
     press settings-tab-sound || return 0
     sleep $((2 * slow))
-    grown 6-sound
+    settled 6-sound
     "$adb" shell input keyevent KEYCODE_ESCAPE
     sleep $((2 * slow))
     link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[0].id)#\(.links[0].secret)"' "$work/links.json")
+    again
     ringing
+    again
     call
 }
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
