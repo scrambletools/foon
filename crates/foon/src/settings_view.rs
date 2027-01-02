@@ -277,7 +277,7 @@ impl Foon {
         }
         let build = env!("FOON_COMMIT").to_owned();
         let version = env!("CARGO_PKG_VERSION").to_owned();
-        let version = if PRODUCTION {
+        let version = if PRODUCTION || crate::app::picture::asked().is_some() {
             crate::fl!("settings-version", version = version, build = build)
         } else {
             crate::fl!(

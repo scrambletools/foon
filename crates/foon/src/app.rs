@@ -23,6 +23,7 @@ mod link_test;
 pub(crate) mod mirror;
 mod network;
 pub(crate) mod phone;
+pub(crate) mod picture;
 #[cfg(target_os = "macos")]
 mod send;
 mod test_call;
@@ -309,6 +310,7 @@ impl Foon {
         }
         #[cfg(target_os = "macos")]
         foon.follow_dock();
+        tasks.push(foon.show_picture());
         (foon, Task::batch(tasks))
     }
 

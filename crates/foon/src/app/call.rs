@@ -308,6 +308,10 @@ impl Foon {
 
     /// What the call's window says of this computer's call sound.
     pub(crate) fn call_sound_notices(&self) -> Vec<String> {
+        // The machines that take the stores' pictures have no microphone.
+        if super::picture::asked().is_some() {
+            return Vec::new();
+        }
         if self.on_internet() {
             self.internet_notices()
         } else {

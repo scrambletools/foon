@@ -1,0 +1,104 @@
+name: Store pictures
+
+on:
+  push:
+    branches: [store-pictures]
+  workflow_dispatch:
+    inputs:
+      languages:
+        description: Apple's codes of the languages, such as "en-US de-DE"
+        default: en-US
+
+concurrency:
+  group: store-pictures-${{ github.ref }}-${{ contains(github.event.head_commit.message, 'iOS') }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  LANGUAGES: ${{ inputs.languages || 'en-US' }}
+
+jobs:
+  macos:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'iOS')
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: brew install --quiet ffmpeg pkgconf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
+      - name: foon as the Mac App Store has it
+        env:
+          FOON_APP_STORE: '1'
+        run: |
+          export LIBCLANG_PATH="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib"
+          cargo build --release --locked -p foon --no-default-features --features app-store
+          cargo build --release --locked -p mailbox-server
+      - name: Pictures
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          export PATH="$RUNNER_TEMP/python/bin:$PATH"
+          pip install --quiet pillow
+          read -ra languages <<<"$LANGUAGES"
+          packaging/store-pictures/macos.sh target/release/foon target/release/foon-mailbox pictures "${languages[@]}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: pictures/
+
+  ios:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'iOS')
+    runs-on: macos-26
+    timeout-minutes: 180
+    env:
+      SDK: iphonesimulator
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios-sim
+      - name: Xcode
+        id: xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$xcode"
+          media=$(packaging/macos/scramble-media.sh)
+          echo "media=$media" >>"$GITHUB_OUTPUT"
+          echo "version=$( (xcodebuild -version; cat "$media"/apple/ffmpeg.*) | shasum -a 256 | cut -c1-16)" >>"$GITHUB_OUTPUT"
+          echo "LIBCLANG_PATH=$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib" >>"$GITHUB_ENV"
+      - id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/ffmpeg
+          key: ffmpeg-${{ env.SDK }}-${{ steps.xcode.outputs.version }}
+      - if: steps.ffmpeg.outputs.cache-hit != 'true'
+        name: FFmpeg
+        run: |
+          brew install --quiet pkgconf
+          ${{ steps.xcode.outputs.media }}/apple/ffmpeg.sh "$SDK" ~/ffmpeg opus
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ env.SDK }}-${{ steps.xcode.outputs.version }}
+          cache-on-failure: true
+      - name: App and mailbox server
+        run: |
+          packaging/ios/bundle.sh "$SDK" ~/ffmpeg --out dist
+          cargo build --release --locked -p mailbox-server
+      - name: Pictures
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python"
+          export PATH="$RUNNER_TEMP/python/bin:$PATH"
+          pip install --quiet pillow
+          read -ra languages <<<"$LANGUAGES"
+          packaging/store-pictures/ios.sh dist/iphonesimulator/foon-dev.app target/release/foon-mailbox pictures "${languages[@]}"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: pictures/
