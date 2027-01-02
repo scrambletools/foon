@@ -68,6 +68,13 @@ int main(int argc, char **argv) {
     @autoreleasepool {
         NSString *what = argc > 1 ? @(argv[1]) : @"";
         if ([what isEqual:@"display"]) return display();
+        if ([what isEqual:@"hover"]) {
+            CGEventRef event = CGEventCreateMouseEvent(NULL, kCGEventMouseMoved, CGPointMake(atof(argv[2]), atof(argv[3])), kCGMouseButtonLeft);
+            CGEventPost(kCGHIDEventTap, event);
+            CFRelease(event);
+            usleep(300000);
+            return 0;
+        }
         if ([what isEqual:@"windows"]) {
             NSArray *all = CFBridgingRelease(CGWindowListCopyWindowInfo(kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements, kCGNullWindowID));
             for (NSDictionary *window in all) {

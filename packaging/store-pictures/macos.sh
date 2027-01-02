@@ -72,22 +72,22 @@ for language; do
     one=$started
     sleep 8
     place "$one" home 70 60 540 780
-    place "$one" other 650 205 720 490
+    place "$one" other 650 235 720 437
     shot 3-links light "$one" both
-    place "$one" other 100 50 1240 800
+    place "$one" other 100 85 1240 730
     shot 4-mirror light "$one"
     finish "$one"
     start Studio light links=8,sound,mirror self-wide.jpg
     one=$started
     sleep 8
-    place "$one" other 650 205 720 490
+    place "$one" other 650 235 720 437
     place "$one" home 70 60 540 780
     shot 6-sound light "$one" both
     finish "$one"
     start Studio dark links=8,colors,mirror self-wide.jpg
     one=$started
     sleep 8
-    place "$one" other 650 205 720 490
+    place "$one" other 650 235 720 437
     place "$one" home 70 60 540 780
     shot 5-colors dark "$one" both
     finish "$one"
@@ -98,15 +98,16 @@ for language; do
     start Anna light plain caller-wide.jpg --call-link "$(cat "$work/link")" --preview 25
     two=$started
     if hears Studio 'the preview runs' 40; then
-        place "$one" other 100 50 1240 800
+        place "$one" other 135 44 1170 812
         sleep 4
         shot 2-ringing light "$one"
     else
         failed=1
     fi
     if hears Studio 'in the call with' 40; then
-        place "$one" other 100 50 1240 800
-        sleep 2
+        place "$one" other 135 44 1170 812
+        "$work/screen" hover 640 400
+        "$work/screen" hover 720 820
         shot 1-call light "$one"
     else
         failed=1

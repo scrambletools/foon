@@ -1,6 +1,6 @@
 # shellcheck shell=bash disable=SC2154
 # What ios.sh and macos.sh share.
-camera() { echo "movie=$here/$1,loop=-1:1,fps=10,format=yuv420p,realtime"; }
+camera() { echo "movie=$here/$1,loop=-1:1,fps=10,scale=out_range=tv,format=yuv420p,realtime"; }
 
 # foon's own code for one of Apple's languages.
 own() {
