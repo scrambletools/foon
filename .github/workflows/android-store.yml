@@ -23,10 +23,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan', format: yuyv422, rate: 30}
-          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan', format: yuv420p, rate: 30}
-          - {features: 'HasSharedSlotsHostMemoryAllocator,Vulkan', format: yuyv422, rate: 10}
-          - {features: '', format: yuyv422, rate: 10}
+          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan', camera: 'imagefile', format: yuyv422, rate: 30}
+          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan', camera: 'videofile', format: yuyv422, rate: 30}
+          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan', camera: 'emulated', format: yuyv422, rate: 30}
+          - {features: 'GLDirectMem,HasSharedSlotsHostMemoryAllocator,Vulkan,-VirtioGpuNativeSync', camera: 'imagefile', format: yuyv422, rate: 30}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -62,7 +62,7 @@ jobs:
           sudo chmod 666 /dev/kvm /dev/video0
           chmod +x computer/*
           packaging/tests/camera-trial.sh universal.apk computer/foon computer/foon-mailbox shots \
-            '${{ matrix.features }}' ${{ matrix.format }} ${{ matrix.rate }}
+            '${{ matrix.features }}' ${{ matrix.format }} ${{ matrix.rate }} ${{ matrix.camera }}
       - if: always()
         name: Pictures in the log
         run: |

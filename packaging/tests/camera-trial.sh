@@ -10,6 +10,15 @@ ffmpeg -v error -re -loop 1 -framerate "$rate" -i "$here/../store-pictures/self-
 sleep 2
 v4l2-ctl -d /dev/video0 --all | head -30 || true
 v4l2-ctl -d /dev/video0 --list-formats-ext || true
+case $8 in
+    imagefile)
+        ffmpeg -v error -i "$here/../store-pictures/self-wide.jpg" -vf scale=1280:720 /tmp/self.png
+        front_camera=imagefile:/tmp/self.png ;;
+    videofile)
+        ffmpeg -v error -loop 1 -framerate 10 -t 60 -i "$here/../store-pictures/self-wide.jpg" -vf scale=1280:720 -pix_fmt yuv420p /tmp/self.mp4
+        front_camera=videofile:/tmp/self.mp4 ;;
+    emulated) front_camera=emulated ;;
+esac
 . "$here/android-setup.sh"
 "$ANDROID_HOME/emulator/emulator" -help-camera-front || true
 "$ANDROID_HOME/emulator/emulator" -webcam-list || true
