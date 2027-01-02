@@ -392,7 +392,7 @@ Without them, iPhones ring only while foon is open.
 `.github/workflows/android.yml` builds foon for Android and calls between it
 and a computer, on emulators of a phone and a laptop. On a version's tag, and
 when started by hand on main, it also signs the package with foon's upload key
-from the environment `release` and keeps it for a day as `google-play-package`,
+from the environment `release` and keeps it for a day, or 30 on a tag, as `google-play-package`,
 with `packaging/android/whats-new/X.Y.Z.txt` beside it as `whats-new.txt`. The
 shared publishing takes it from there: a tag's run for a release, a run by hand
 on main for a trial by our own testers.
