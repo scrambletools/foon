@@ -41,11 +41,21 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers \
-            "linux-modules-extra-$(uname -r)" v4l2loopback-dkms v4l-utils \
+            v4l-utils \
             libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9
+      - name: A camera for the emulator
+        continue-on-error: true
+        run: |
+          sudo modprobe videodev || sudo apt-get install -y "linux-modules-extra-azure" "linux-headers-$(uname -r)" || true
+          find "/lib/modules/$(uname -r)" -name 'videodev*' -o -name 'v4l2loopback*'
+          apt-cache search linux-modules | grep "$(uname -r | cut -d- -f1)" | head || true
+          git clone --depth 1 https://github.com/v4l2loopback/v4l2loopback "$RUNNER_TEMP/loopback"
+          make -C "$RUNNER_TEMP/loopback"
+          sudo modprobe videodev
+          sudo insmod "$RUNNER_TEMP/loopback/v4l2loopback.ko" video_nr=0 card_label=camera exclusive_caps=1
+          sudo chmod 666 /dev/video0
       - name: Pictures
         run: |
-          sudo modprobe v4l2loopback video_nr=0 card_label=camera exclusive_caps=1 && sudo chmod 666 /dev/video0
           sudo chmod 666 /dev/kvm
           chmod +x computer/*
           packaging/tests/android-store.sh universal.apk computer/foon computer/foon-mailbox shots \
