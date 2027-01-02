@@ -27,7 +27,7 @@ done
 window=-no-window
 [ "$gpu" != host ] || window=
 "$ANDROID_HOME/emulator/emulator" -avd foon $window -no-audio -no-snapshot -no-boot-anim ${features:+-feature "$features"} \
-    -camera-front emulated -camera-back "$back_camera" -gpu "$gpu" >"$shots/emulator.txt" 2>&1 &
+    -camera-front "${front_camera:-emulated}" -camera-back "$back_camera" -gpu "$gpu" >"$shots/emulator.txt" 2>&1 &
 started+=($!)
 finish() {
     timeout 20 "$adb" logcat -d >"$shots/log.txt" 2>/dev/null || true

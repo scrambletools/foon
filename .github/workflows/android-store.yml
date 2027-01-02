@@ -41,9 +41,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers \
+            "linux-modules-extra-$(uname -r)" v4l2loopback-dkms v4l-utils \
             libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9
       - name: Pictures
         run: |
+          sudo modprobe v4l2loopback video_nr=0 card_label=camera exclusive_caps=1 && sudo chmod 666 /dev/video0
           sudo chmod 666 /dev/kvm
           chmod +x computer/*
           packaging/tests/android-store.sh universal.apk computer/foon computer/foon-mailbox shots \
@@ -53,5 +55,6 @@ jobs:
         run: |
           shopt -s nullglob
           for shot in shots/*.png; do
-            echo "picture $(basename "$shot" .png) $(ffmpeg -v error -i "$shot" -q:v 2 -f mjpeg - | base64 -w0)"
+            ffmpeg -v error -i "$shot" -q:v 1 -qmin 1 -pix_fmt yuvj444p -f mjpeg - | base64 -w 60000 |
+              sed "s/^/picture $(basename "$shot" .png) /"
           done
