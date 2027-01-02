@@ -123,7 +123,7 @@ if [ "$failed" = 0 ]; then
         sleep "$after"
         xcrun simctl io "$iphone" screenshot "$shots/iPhone-call-screen-$after.png" 2>/dev/null
     done
-    xcrun simctl spawn "$iphone" launchctl list | grep -q "$id" || fail "foon ended with the call screen"
+    xcrun simctl spawn "$iphone" launchctl list | grep "$id" >/dev/null || fail "foon ended with the call screen"
 fi
 
 echo "== $SECONDS s: a name typed on the iPad"
