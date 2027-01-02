@@ -36,11 +36,11 @@ mkdir -p "$work/Payload"
 ditto "$source" "$app"
 info() { plutil -extract "$1" raw "$app/Info.plist"; }
 plutil -replace CFBundleVersion -string "${FOON_BUILD:?}" "$app/Info.plist"
+"$("$(dirname "$0")/../macos/scramble-media.sh")/apple/check-encryption.sh" "$app" ChaCha20
+plutil -replace ITSAppUsesNonExemptEncryption -bool false "$app/Info.plist"
 # Apple offers a build with TFInternalTestingOnly to internal testers only, never to the App Store.
 if [ "${GITHUB_REF_TYPE:-}" != tag ]; then
-    "$("$(dirname "$0")/../macos/scramble-media.sh")/apple/check-encryption.sh" "$app" ChaCha20
     plutil -replace TFInternalTestingOnly -bool true "$app/Info.plist"
-    plutil -replace ITSAppUsesNonExemptEncryption -bool false "$app/Info.plist"
 fi
 
 profile="$app/embedded.mobileprovision"

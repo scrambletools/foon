@@ -3,6 +3,7 @@ name: iOS
 on:
   push:
     branches: [ios]
+    tags: ['v*', '!v*-*']
   workflow_dispatch:
     inputs:
       testflight:
@@ -118,14 +119,22 @@ jobs:
           name: foon-ios
           path: dist/
 
-  testflight:
+  sign:
     needs: [simulator, device]
-    if: inputs.testflight && github.ref == 'refs/heads/main'
+    if: github.ref_type == 'tag' || (inputs.testflight && github.ref == 'refs/heads/main')
     runs-on: macos-26
     timeout-minutes: 15
     environment: release
     steps:
       - *checkout
+      - name: Version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >>"$GITHUB_ENV"
       - *rust
       - uses: actions/download-artifact@v4
         with:
@@ -137,7 +146,10 @@ jobs:
           APP_STORE_P12_PASSWORD: ${{ secrets.APP_STORE_P12_PASSWORD }}
           APP_STORE_PROFILE_IOS: ${{ secrets.APP_STORE_PROFILE_IOS }}
           FOON_BUILD: ${{ github.run_number }}.${{ github.run_attempt }}
-        run: packaging/ios/app-store-sign.sh dist/iphoneos/foon.app signed
+        run: |
+          packaging/ios/app-store-sign.sh dist/iphoneos/foon.app signed
+          notes=packaging/ios/whats-new/$VERSION.txt
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ -s "$notes" ]; then cp "$notes" signed/whats-new.txt; fi
       - uses: actions/upload-artifact@v4
         with:
           name: app-store-package-ios
