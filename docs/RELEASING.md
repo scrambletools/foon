@@ -12,9 +12,15 @@ and keeps the packages. The private
 them, internal testing included, and holds the store keys. Its Upload isn't
 started from foon's work: hand over the number of the finished run.
 
+The Publish button doesn't work yet. Until it does, releases are built and
+tested here and stay drafts, nothing is sent to winget or for store review,
+and nobody asks the owner for a yes to publish in chat. Test builds to our own
+testers go on as before. What a draft needs for the button is still to be
+written here.
+
 | Step | The owner's approval |
 |---|---|
-| Publish a GitHub release | A yes that names the version |
+| Publish a GitHub release | The Publish button on the Scramble Tools Admin release page, with the owner's code |
 | A test build to our own testers, in TestFlight or Google Play's internal testing | None, once it passes publishing's check. A yes first if waiting Google Play listing changes would go into review with it |
 | Outside testers | A yes for that build |
 | Prepare a version in a store, without sending it for review | None |
@@ -130,9 +136,10 @@ workflow's `windows-ffmpeg-sources` job fails: put the file it uploads as
    checks that the tag matches `Cargo.toml`, builds the packages and
    drafts the release. The manifest is signed when the draft is made, so
    the draft's files must not be swapped afterwards.
-6. Check that the draft has all its files, and publish it once the owner
-   has said yes to that version. Never change, add or remove a published
-   file: a fix is a new version.
+6. Check that the draft has all its files, and leave it a draft. The owner
+   publishes it with the Publish button, once that works (see
+   [Who sends what, and when](#who-sends-what-and-when)). Never change, add
+   or remove a published file: a fix is a new version.
 7. Hand over the tag's finished runs for the stores and winget: Release,
    Mac App Store, iOS and Android. The packages of the last three are kept
    for a day.
