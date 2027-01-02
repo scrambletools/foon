@@ -3,6 +3,27 @@
 `.github/workflows/release.yml` builds foon's packages, follows plaa's
 release workflow, and drafts a GitHub release from a tag.
 
+## Who sends what, and when
+
+foon's repository publishes the direct downloads, as GitHub releases that
+foon.run links to. For the stores and winget it only builds, tests, signs
+and keeps the packages. The private
+[publishing](https://github.com/scrambletools/publishing) repository sends
+them, internal testing included, and holds the store keys. Its Upload isn't
+started from foon's work: hand over the number of the finished run.
+
+| Step | The owner's approval |
+|---|---|
+| Publish a GitHub release | A yes that names the version |
+| A test build to our own testers, in TestFlight or Google Play's internal testing | None, once it passes publishing's check |
+| Outside testers | A yes for that build |
+| Prepare a version in a store, without sending it for review | None |
+| Send a version for store review, or to winget | The owner's code, in publishing |
+| Put a version on sale that passed review | Another yes |
+| Google Play's first version | The yes comes before the review, as it goes on sale once it passes |
+| Homebrew | None: it follows public releases |
+| Omarchy | A yes for the first request, then none: it follows public releases |
+
 ## What it builds
 
 | System | Package | Notes |
@@ -107,20 +128,23 @@ workflow's `windows-ffmpeg-sources` job fails: put the file it uploads as
    `gh workflow run release.yml -f only=windows`.
 5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow
    checks that the tag matches `Cargo.toml`, builds the packages and
-   drafts the release. Check the draft and publish it. The manifest is
-   signed when the draft is made, so the draft's files must not be
-   swapped afterwards.
-6. Send it to winget and the Microsoft Store from the publishing
-   repository (see
-   [winget and the Microsoft Store](#winget-and-the-microsoft-store)).
-7. Omarchy: only for foon's first version there, or a changed recipe. See
+   drafts the release. The manifest is signed when the draft is made, so
+   the draft's files must not be swapped afterwards.
+6. Check that the draft has all its files, and publish it once the owner
+   has said yes to that version. Never change, add or remove a published
+   file: a fix is a new version.
+7. Hand over the tag's finished runs for the stores and winget: Release,
+   Mac App Store, iOS and Android. The packages of the last three are kept
+   for a day.
+8. Omarchy: only for foon's first version there, or a changed recipe. See
    [Omarchy](#omarchy).
 
 ## winget and the Microsoft Store
 
 Nothing here sends anything to either. The private publishing repository
 does, each time with the owner's approval, and holds the keys. Its README
-says how. The first version in each store is sent by hand.
+says how. The Microsoft Store takes the first version only by hand;
+winget's first goes from publishing too.
 
 **winget** takes the release's signed MSIs, the same ones foon.run's
 download table links to, so publish the release first. The package is
@@ -149,6 +173,13 @@ set the repository variables `MSSTORE_IDENTITY_NAME`,
 its Product identity page. The first submission also asks why foon needs
 `runFullTrust`: it is a desktop program that runs with the person's own
 rights.
+
+## Homebrew
+
+Nothing here sends anything to Homebrew. Once
+[our tap](https://github.com/scrambletools/homebrew-tap) has a cask for
+foon, the tap moves it to the latest public release once a day. foon has
+none yet.
 
 ## Omarchy
 
@@ -264,7 +295,8 @@ the App Store Connect key. Its Upload takes one run at a time, and a
 second one waiting cancels the first, so don't start it from foon's work,
 not even for a check: hand over the number of the finished run.
 Submitting for review there waits for the owner's approval each time, and
-every version is set to "Manually release this version".
+every version is set to "Manually release this version", which takes
+another yes once it has passed.
 
 Run by hand on a branch, the workflow builds an unsigned package to try,
 as the artifact `mac-app-store-unsigned`. If a package expired before it
@@ -316,11 +348,22 @@ A tag signs with these secrets, and makes no package until all are set:
 The iOS workflow builds `foon.app` with `packaging/ios/bundle.sh` and has an
 iPhone's and an iPad's simulator call each other (`packaging/tests/ios.sh`).
 
-For a TestFlight trial, run it by hand on main with "testflight" ticked.
-`packaging/ios/app-store-sign.sh` signs the app with Apple Distribution from
-`APP_STORE_P12` and the profile in the secret `APP_STORE_PROFILE_IOS`, marks
-it `TFInternalTestingOnly`, and the run keeps the `.ipa` for a day as
-`app-store-package-ios`. The publishing repository uploads it to TestFlight.
+On a version's tag, `packaging/ios/app-store-sign.sh` then signs the app with
+Apple Distribution from `APP_STORE_P12` and the profile in the secret
+`APP_STORE_PROFILE_IOS`. The run keeps the `.ipa` for a day as
+`app-store-package-ios`, with `whats-new.txt` when
+`packaging/ios/whats-new/X.Y.Z.txt` exists, whose first line is the version.
+Tags with a hyphen make none. If the package expired before it was uploaded,
+run the workflow by hand on the tag. Review and going on sale take the same
+approvals as on the Mac.
+
+For a TestFlight trial, run it by hand on main with "testflight" ticked. That
+package is signed the same way and marked `TFInternalTestingOnly`, which keeps
+it from the store. The publishing repository uploads both.
+
+Both packages say `ITSAppUsesNonExemptEncryption` is no, which publishing
+requires of an iPhone package. The signing stops if the app has encryption
+other than Apple's.
 
 The App ID `run.foon` needs Push Notifications, for a closed foon to ring,
 and Associated Domains, for call links to open it. The signing script says
@@ -346,6 +389,9 @@ from the environment `release` and keeps it for a day as `google-play-package`,
 with `packaging/android/whats-new/X.Y.Z.txt` beside it as `whats-new.txt`. The
 shared publishing takes it from there: a tag's run for a release, a run by hand
 on main for a trial by our own testers.
+
+foon's first version goes on sale as soon as Google's review passes it, so the
+owner's yes to sell it comes before it is sent for review.
 
 Google takes each version code once. Before every upload of a version that was
 uploaded already, raise `FOON_BUILD` in the workflow.
