@@ -1,2 +1,2 @@
 1.0.0
-Calls now send your camera's full resolution, as far as the network allows, and the picture stays upright as you turn the phone. foon also keeps asking when Google's push service refuses to wake the phone. Please try a call while turning the phone, and calls with foon closed.
+A field tapped right as the keyboard first opens now takes what you type; before, it stayed empty until you tapped it again. Please try typing a name in Settings and pasting a call link, and a call while turning the phone.
