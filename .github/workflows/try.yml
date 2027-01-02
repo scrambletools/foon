@@ -33,7 +33,7 @@ jobs:
             local side=$1 camera=$2 quality=$3; shift 3
             mkdir -p $side/run $side/config $side/data; chmod 700 $side/run
             printf 'from-plaa = true\ncall-name = "%s"\ntray = false\nopenh264 = true\nmicrophone = "pulseaudio:quiet.monitor"\ninternet-service = "http://127.0.0.1:8787"\nstun = []\nquality = "%s"\n' $side $quality >$side/config/foon-dev.toml
-            env -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$PWD/$side/run XDG_CONFIG_HOME=$PWD/$side/config XDG_DATA_HOME=$PWD/$side/data \
+            env -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$PWD/$side/run XDG_CONFIG_HOME=$PWD/$side/config XDG_DATA_HOME=$PWD/data \
               FOON_TEST_CAMERA="testsrc2=s=$camera:r=30,realtime" computer/foon "$@" >$side.log 2>&1 &
           }
           try() {
@@ -45,7 +45,7 @@ jobs:
             sleep 65
             ffmpeg -v error -y -f x11grab -video_size 1280x800 -i :97 -frames:v 1 x.png || true
             pkill -x foon || true; sleep 2
-            for side in maker caller; do echo "-- $side"; grep -v bEnableFrameSkip $side.log | tail -n 25; done
+            for side in maker caller; do echo "-- $side"; grep -v "bEnableFrameSkip\|CUDA\|cuda\|hwaccel\|VK_KHR" $side.log | tail -n 25; done
           }
           try 1920x1080 full full
           try 3840x2160 full full
