@@ -41,7 +41,7 @@ if [ -e /dev/video0 ]; then
     # An upright screen gets the left end of a wide picture.
     placed="scale=405:720,pad=1280:720:0:0:color=0xb8d2da"
     [ "$kind" != laptop ] || placed="scale=1280:720"
-    ffmpeg -v error -re -loop 1 -framerate 5 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
+    ffmpeg -v error -re -loop 1 -framerate 15 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
     sleep 2
 fi
 . "$here/android-setup.sh"
@@ -59,19 +59,9 @@ owner=$(root "stat -c %u /data/user/$user/$app" | tr -d '\r')
 for permission in CAMERA RECORD_AUDIO POST_NOTIFICATIONS; do
     "$adb" shell pm grant --user "$user" "$app" "android.permission.$permission"
 done
-full() {
-    "$adb" shell "wm size $size; wm density $density"
-    sleep $((8 * slow))
-}
-low() {
-    "$adb" shell "wm size $((width / part))x$((height / part)); wm density $((density / part))"
-    sleep $((3 * slow))
-}
-low
-"$adb" shell settings put global sysui_demo_allowed 1
-sleep 5
 demo() { "$adb" shell am broadcast -a com.android.systemui.demo "$@" >/dev/null; }
 bars() {
+    demo -e command exit
     demo -e command enter
     demo -e command clock -e hhmm 1000
     demo -e command battery -e level 100 -e plugged false
@@ -79,6 +69,18 @@ bars() {
     demo -e command notifications -e visible false
     demo -e command status -e volume hide -e bluetooth hide -e location hide -e alarm hide -e mute hide
 }
+full() {
+    "$adb" shell "wm density $density; wm size $size"
+    bars
+    sleep $((8 * slow))
+}
+low() {
+    "$adb" shell "wm density $((density / part)); wm size $((width / part))x$((height / part))"
+    sleep $((3 * slow))
+}
+low
+"$adb" shell settings put global sysui_demo_allowed 1
+sleep 5
 spot() {
     "$adb" shell 'rm -f /sdcard/window.xml; uiautomator dump /sdcard/window.xml >/dev/null 2>&1; cat /sdcard/window.xml' 2>/dev/null |
         python3 "$here/android-spot.py" "$here/../../i18n/$language/foon.ftl" "$@"
@@ -194,8 +196,6 @@ END
     root "cat /data/local/tmp/links.json >$files/foon-links.json"
     "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
     await home-link-withdraw || return 0
-    bars
-    sleep $((2 * slow))
     grown 3-links
     press mirror-title || return 0
     sleep $((6 * slow))

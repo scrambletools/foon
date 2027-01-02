@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 env:
-  PACKAGES: '53247316211'
+  PACKAGES: '53265418651'
 
 jobs:
   pictures:
@@ -56,7 +56,7 @@ jobs:
           sudo chmod 666 /dev/video0
       - name: Pictures
         run: |
-          sudo chmod 666 /dev/kvm
+          sudo chmod 666 /dev/kvm /dev/video0
           chmod +x computer/*
           packaging/tests/android-store.sh universal.apk computer/foon computer/foon-mailbox shots \
             ${{ matrix.kind }} ${{ matrix.languages }}
