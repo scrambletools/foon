@@ -40,16 +40,16 @@ rate=3
 settings+=("hw.lcd.width=$((width / 2))" "hw.lcd.height=$((height / 2))" hw.lcd.density=320 hw.initialOrientation=portrait hw.ramSize=6144)
 [ "$base" != laptop ] || settings+=(hw.initialOrientation=landscape)
 art=$here/../store-pictures
-shape=tall self=self-tall cut=
+shape=tall cut=
 if [ "$base" = laptop ]; then
-    shape=wide self=self-wide cut=,crop=1920:1080
-fi
-if [ -e /dev/video0 ]; then
+    shape=wide cut=,crop=1920:1080
+    # The desktop emulator shows no camera but its own test picture.
+    front_camera=emulated
+elif [ -e /dev/video0 ]; then
     front_camera=webcam0
     # An upright screen gets the left end of a wide picture.
     placed="scale=405:720,pad=1280:720:0:0:color=0xb8d2da"
-    [ "$base" != laptop ] || placed="scale=1280:720"
-    ffmpeg -v error -re -loop 1 -framerate 3 -i "$art/$self.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
+    ffmpeg -v error -re -loop 1 -framerate 3 -i "$art/self-tall.jpg" -vf "$placed" -pix_fmt yuyv422 -f v4l2 /dev/video0 &
     sleep 2
 fi
 . "$here/android-setup.sh"
@@ -125,6 +125,7 @@ ringing() {
     for _ in 1 2 3 4; do
         desk --call-link "$link" --preview 60
         if await call-accept; then
+            aside
             sleep $((3 * slow))
             for _ in 1 2 3; do
                 take 2-ringing
@@ -144,11 +145,18 @@ call() {
         desk --call-link "$link"
         if press call-accept; then
             sleep $((6 * slow))
+            aside
             for try in $(seq 10); do
                 "$adb" shell input tap $((width / 2)) $((height / 3))
+                if [ "$base" = laptop ] && at=$(spot call-camera); then
+                    # shellcheck disable=SC2086
+                    "$adb" shell input tap $at
+                    sleep $((4 * slow))
+                    continue
+                fi
                 sleep $((3 * slow))
                 take 1-call
-                if [ "$try" -gt 2 ] && colorful 1-call; then
+                if [ "$try" -gt 2 ] && colorful 1-call && { [ "$base" != laptop ] || spot call-camera-off >/dev/null; }; then
                     ends
                     return
                 fi
@@ -170,10 +178,31 @@ mirror() {
     fail "$language: no picture in the mirror"
 }
 take() { shot "$kind-$language-$1"; }
+# Moves the pointer to the screen's right edge.
+aside() {
+    [ "$base" = laptop ] || return 0
+    cat >"$work/mouse" <<'END'
+{"id":1,"command":"register","name":"mouse","vid":6353,"pid":11584,"bus":"usb","configuration":[{"type":"UI_SET_EVBIT","data":["EV_KEY","EV_REL"]},{"type":"UI_SET_KEYBIT","data":["BTN_LEFT"]},{"type":"UI_SET_RELBIT","data":["REL_X","REL_Y"]}]}
+{"id":1,"command":"delay","duration":2000}
+{"id":1,"command":"inject","events":["EV_REL","REL_X",9000,"EV_SYN","SYN_REPORT",0]}
+{"id":1,"command":"delay","duration":2000}
+END
+    "$adb" push "$work/mouse" /data/local/tmp/mouse >/dev/null
+    root "uinput /data/local/tmp/mouse" || true
+}
+# Opens Settings at a tab, and waits for a text there.
+tab() {
+    press settings-title || return 1
+    for _ in 1 2 3 4; do
+        press "settings-tab-$1" || return 1
+        sleep $((4 * slow))
+        ! spot "$2" >/dev/null || return 0
+    done
+    fail "$language: the tab $1 did not open"
+}
 settled() {
     bars
-    # Out of the picture's middle.
-    [ "$base" != laptop ] || "$adb" shell input mouse motionevent HOVER_MOVE $((width - 2)) $((height - 2)) || true
+    aside
     sleep $((5 * slow))
     take "$1"
 }
@@ -215,18 +244,14 @@ END
     "$adb" shell am start -W "${launch[@]}" --user "$user" -n "$activity" >/dev/null
     await home-link-withdraw || return 0
     settled 3-links
-    mirror
+    [ "$base" = laptop ] || mirror
     night yes
     again
-    press settings-title || return 0
-    press settings-tab-appearance || return 0
-    sleep $((2 * slow))
+    tab appearance settings-colors || return 0
     settled 5-colors
     night no
     again
-    press settings-title || return 0
-    press settings-tab-sound || return 0
-    sleep $((2 * slow))
+    tab sound settings-ring-volume || return 0
     settled 6-sound
     link=$(jq -r '.mailboxes[0] | "https://call.foon.run/\(.mailbox).\(.links[0].id)#\(.links[0].secret)"' "$work/links.json")
     again
