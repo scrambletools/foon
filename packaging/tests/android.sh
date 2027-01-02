@@ -42,7 +42,7 @@ echo "bars: ${top:=100} and ${bottom:=63}, density $density"
 shot home
 
 echo "== $SECONDS s: the mirror asks for the camera"
-tap 336 36
+tap 320 36
 choose 'While using the app'
 [ "${ANDROID_API:-35}" -lt 33 ] || choose 'Allow'
 sleep 6

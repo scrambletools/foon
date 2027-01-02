@@ -66,6 +66,7 @@ pub fn view(foon: &Foon) -> Element<'_, HomeAction> {
             Some(HomeAction::OpenSettings)
         ),
     ]
+    .spacing(if phone::one_window() { 16 } else { 0 })
     .align_y(Center);
     // Where the desktop draws no title bar, the window has a close button of its own.
     if !phone::one_window() && !scramble_ui::desktop::draws_title_bars() {

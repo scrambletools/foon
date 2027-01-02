@@ -28,6 +28,7 @@
 
 ### Fixed
 
+- On phones, the camera button stands further from the settings button.
 - Settings offer the system's accent color only where the system has one.
   Elsewhere the switch stayed on and did nothing.
 - foon in Malay reads from left to right. It was mirrored as if
