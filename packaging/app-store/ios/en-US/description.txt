@@ -1,0 +1,32 @@
+foon makes video calls between two people, and nobody has to sign up. Make a call link and send it to someone you want to hear from. When they paste it into foon, it rings on your side.
+
+Call links
+• Make a link that lasts an hour, a day, a week or until you withdraw it
+• Send it in a message, an email or however you like
+• Paste a link someone sent you to call them
+• Withdraw a link and it stops ringing at once
+
+Before you answer
+• See the name the caller gives, then accept or decline
+• The person you call can see and hear you while it rings, if you both allow it
+• Check how you look first, in a mirror only you can see
+
+In a call
+• You see the other person, with your own picture in a corner
+• foon removes echo and background noise from your sound
+• The picture quality adapts to your connection
+• Mute, turn the camera off or hang up in one step
+
+Privacy
+• Sound and pictures are encrypted from one device to the other
+• They travel directly when they can, and otherwise through a relay that can't read them
+• Part of each link is a secret that never reaches foon's call service, so the service can't listen in
+• You don't need an account or a phone number, and foon doesn't ask for your contacts
+
+On iPhone and iPad
+• Calls ring even while foon is closed
+• A call goes on while you use another app
+• Use light or dark colors, or follow your device, and pick the accent color
+• foon speaks 38 languages, including ones written from right to left
+
+Both people need foon to call each other.

@@ -318,6 +318,11 @@ The run also asks for `ITSAppUsesNonExemptEncryption`: no if foon uses
 only encryption Apple exempts, such as macOS's own. That answer is the
 owner's. A package from a tag leaves it out, so App Store Connect asks.
 
+The listing's texts are in `packaging/app-store`, by Apple's language codes:
+`listing` for every device, and the description that differs on a Mac in
+`macos` and on iPhone and iPad in `ios`. Publishing's Pictures workflow puts
+them in the version being prepared, and its README has the rules.
+
 The store takes only an app in App Sandbox, so its version differs from
 the disk image's:
 
