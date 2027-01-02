@@ -1,0 +1,49 @@
+name: Try large pictures
+on:
+  push:
+    branches: [try-large-pictures]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  calls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: computer
+          path: computer
+          run-id: 53221009565
+          github-token: ${{ github.token }}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb pulseaudio mesa-vulkan-drivers \
+            libxkbcommon-x11-0 libfontconfig1 libpipewire-0.3-0 libavdevice60 libavfilter9
+      - run: |
+          chmod +x computer/*
+          export DISPLAY=:97
+          Xvfb :97 -screen 0 1280x800x24 >/dev/null 2>&1 &
+          computer/foon-mailbox --listen 127.0.0.1:8787 --wake-key wake.key >mailbox.log 2>&1 &
+          start() {
+            local side=$1 camera=$2 quality=$3; shift 3
+            mkdir -p $side/run $side/config $side/data; chmod 700 $side/run
+            printf 'from-plaa = true\ncall-name = "%s"\ntray = false\nopenh264 = true\ninternet-service = "http://127.0.0.1:8787"\nstun = []\nquality = "%s"\n' $side $quality >$side/config/foon-dev.toml
+            env -u DBUS_SESSION_BUS_ADDRESS XDG_RUNTIME_DIR=$PWD/$side/run XDG_CONFIG_HOME=$PWD/$side/config XDG_DATA_HOME=$PWD/$side/data \
+              FOON_TEST_CAMERA="testsrc2=s=$camera:r=30,realtime" computer/foon "$@" >$side.log 2>&1 &
+          }
+          try() {
+            echo "== camera $1, caller $2, maker $3"
+            rm -f link; rm -rf maker caller
+            start maker 320x180 $3 --make-link $PWD/link
+            sleep 12
+            start caller $1 $2 --call-link "$(cat link)" --hang-up-after 45
+            sleep 65
+            ffmpeg -v error -y -f x11grab -video_size 1280x800 -i :97 -frames:v 1 x.png || true
+            pkill -x foon || true; sleep 2
+            for side in maker caller; do echo "-- $side"; grep -v bEnableFrameSkip $side.log | tail -n 25; done
+          }
+          try 1920x1080 full full
+          try 3840x2160 full full
+          try 1920x1080 medium full
+          try 1920x1080 full saver
